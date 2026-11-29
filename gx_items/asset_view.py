@@ -1,10 +1,12 @@
 """Read-only windows for GX meshes, textures, animations and media."""
 
+from io import BytesIO
 from os import environ
 from pathlib import Path
 from sqlite3 import Error as SQLiteError
 from tempfile import TemporaryDirectory
 from time import monotonic
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from PIL.Image import DecompressionBombError
 
@@ -34,6 +36,7 @@ from .svmap_view import ServerMapView
 from .wld import WorldLayout
 from .wld_draft import WorldDraft, install_world_draft
 from .wld_live import LiveWorldView
+from .wld_terrain import local_mask_overrides
 from .wld_info import dungeon_bounds, dungeon_summary, field_summary, world_minimap
 from .wld_view import WorldLayoutView
 
@@ -389,6 +392,9 @@ class AssetWindow(QMainWindow):
         self.preview_timer = QTimer(self, singleShot=True, interval=65)
         self.preview_timer.timeout.connect(self.write_world_preview)
         self.preview_temp = None
+        self.preview_masks = {}
+        self.preview_base_masks = {}
+        self.preview_jump = 0
         self.preview_output = b""
         self.preview_partial = b""
         self.preview_button = QPushButton("Open Live 3D View", clicked=self.open_world_preview)
@@ -401,6 +407,7 @@ class AssetWindow(QMainWindow):
         self.live_world.edited.connect(self.queue_world_preview)
         self.live_world.view_changed.connect(self.write_preview_view)
         self.live_world.tools_changed.connect(self.write_preview_tools)
+        self.live_world.navigate.connect(self.jump_to_region)
         self.live_world.finish.connect(self.finish_world_preview)
         self.live_world.undo.connect(lambda: self.world_history(-1))
         self.live_world.redo.connect(lambda: self.world_history(1))
@@ -582,7 +589,13 @@ class AssetWindow(QMainWindow):
             if not executable:
                 return
             self.settings.setValue("asset/worldPreviewExecutable", executable)
+        try:
+            self.preview_base_masks = local_mask_overrides(self.source, data)
+        except OSError as error:
+            self.world_layout.error(error)
+            return
         self.preview_temp = TemporaryDirectory(prefix="gx-studio-wld-")
+        self.preview_masks = {}
         self.preview_output = b""
         self.preview_partial = b""
         if not self.write_world_preview():
@@ -623,6 +636,15 @@ class AssetWindow(QMainWindow):
             except OSError as error:
                 self.statusBar().showMessage(str(error))
 
+    def jump_to_region(self, x, y, z):
+        if self.preview_temp is not None:
+            self.preview_jump += 1
+            try:
+                profile = f"{self.preview_jump} {x} {y} {z}".encode()
+                replace_file(Path(self.preview_temp.name) / "jump", profile, allow_create=True)
+            except OSError as error:
+                self.statusBar().showMessage(str(error))
+
     def world_history(self, direction):
         if self.mode == "world_layout" and self.studio.task is None:
             self.live_world.cancel_edit()
@@ -645,7 +667,17 @@ class AssetWindow(QMainWindow):
         if self.preview_temp is None or self.world_layout.data is None:
             return False
         try:
-            replace_file(Path(self.preview_temp.name) / "draft.wld", self.world_layout.data.raw, allow_create=True)
+            draft = Path(self.preview_temp.name)
+            data = self.world_layout.data
+            masks = self.preview_base_masks | {name.casefold(): value for name, value in data.terrain_masks.items()}
+            if self.preview_masks != masks:
+                buffer = BytesIO()
+                with ZipFile(buffer, "w", ZIP_DEFLATED, compresslevel=1) as archive:
+                    for name, (_, raw) in masks.items():
+                        archive.writestr(name, raw)
+                replace_file(draft / "masks.zip", buffer.getvalue(), allow_create=True)
+                self.preview_masks = masks
+            replace_file(draft / "draft.wld", data.raw, allow_create=True)
         except OSError as error:
             self.statusBar().showMessage(f"Could not update the live draft: {error}")
             return False
@@ -661,6 +693,12 @@ class AssetWindow(QMainWindow):
                 self.live_world.embed(int(line.split()[1]))
             elif line.startswith(b"GX_STUDIO_LISTENER "):
                 self.live_world.set_listener(*map(float, line.split()[1:]))
+            elif line == b"GX_STUDIO_BRUSH_START":
+                self.live_world.terrain.start()
+            elif line == b"GX_STUDIO_BRUSH_END":
+                self.live_world.terrain.end()
+            elif line.startswith(b"GX_STUDIO_BRUSH "):
+                self.live_world.terrain.dab(*map(float, line.split()[1:]))
             elif line.startswith(b"GX_STUDIO_REGION "):
                 self.live_world.select_region(int(line.split()[1]))
             elif line == b"GX_STUDIO_UNDO":
@@ -691,6 +729,7 @@ class AssetWindow(QMainWindow):
             self.settings.remove("asset/worldPreviewExecutable")
 
     def stop_world_preview(self):
+        self.live_world.terrain.end()
         self.preview_timer.stop()
         draft, self.preview_temp = self.preview_temp, None
         if self.preview_process.state() != QProcess.ProcessState.NotRunning:
@@ -751,7 +790,7 @@ class AssetWindow(QMainWindow):
                 view.error(error)
                 self.clear()
                 return
-            if finish:
+            if finish or data.terrain_masks:
                 self.stop_world_preview()
             if close_after:
                 self.close()

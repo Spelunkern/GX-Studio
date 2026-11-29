@@ -13,6 +13,7 @@ from .equipment_models import ModelAssets, basename, dds_name
 from .image_assets import read_image
 from .world_assets import read_wtr
 from .wld_regions import RegionTools
+from .wld_terrain_view import TerrainTools
 
 IMAGE_TYPES = {".png", ".dds", ".tga", ".bmp"}
 
@@ -75,6 +76,7 @@ class LiveWorldView(QWidget):
     edited = Signal()
     view_changed = Signal()
     tools_changed = Signal()
+    navigate = Signal(float, float, float)
     finish = Signal()
     undo = Signal()
     redo = Signal()
@@ -91,7 +93,7 @@ class LiveWorldView(QWidget):
         sidebar = QVBoxLayout(panel)
         self.module = ModuleSelector()
         self.module.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels"))
+        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain"))
         self.module.setAccessibleName("Editing module")
         sidebar.addWidget(self.module)
         modules = QStackedWidget()
@@ -137,6 +139,12 @@ class LiveWorldView(QWidget):
         for tools in (self.sound_regions, self.label_regions):
             modules.addWidget(tools)
             tools.selection_changed.connect(self.tools_changed)
+            tools.navigate.connect(self.navigate)
+        self.terrain = TerrainTools(document)
+        modules.addWidget(self.terrain)
+        self.terrain.preview.connect(self.edited)
+        self.terrain.brush_changed.connect(self.tools_changed)
+        self.module.currentIndexChanged.connect(lambda _: self.terrain.end())
         self.module.currentIndexChanged.connect(modules.setCurrentIndex)
         self.module.currentIndexChanged.connect(self.update_water_reflections)
         self.module.currentIndexChanged.connect(lambda _: self.tools_changed.emit())
@@ -206,6 +214,7 @@ class LiveWorldView(QWidget):
             for key, file in sorted(self.assets.items()):
                 combo.addItem(icons.get(key, QIcon()), file.name, file.name)
         self.load_water(workspace)
+        self.terrain.load(workspace, source)
         for tools in (self.sound_regions, self.label_regions):
             tools.load(workspace, source)
         self.refresh()
@@ -259,8 +268,10 @@ class LiveWorldView(QWidget):
 
     def tools_settings(self):
         tools = self.active_regions()
+        terrain = self.module.currentIndex() == 4 and self.document.data is not None and self.document.data.kind == b"FLD"
         return (int(self.sound_on.isChecked()), int(self.music_on.isChecked()),
-                tools.kind if tools else 0, tools.area.currentIndex() if tools else -1)
+                5 if terrain else tools.kind if tools else 0, tools.area.currentIndex() if tools else -1,
+                self.terrain.radius.value())
 
     def set_listener(self, x, y, z):
         self.sound_regions.set_listener(x, y, z)
@@ -276,6 +287,7 @@ class LiveWorldView(QWidget):
             return
         for tools in (self.sound_regions, self.label_regions):
             tools.refresh()
+        self.terrain.refresh()
         section = data.sections.get("Sky")
         names = data.record(section, 0) if section else ("", "", "")
         sky_editable = section is not None or data.kind == b"DUN" and data.footer == len(data.raw)
@@ -356,6 +368,7 @@ class LiveWorldView(QWidget):
         self.edited.emit()
 
     def commit_edit(self):
+        self.terrain.end()
         if self.edit_base is not None:
             changed = self.document.data
             self.document.data, self.edit_base = self.edit_base, None
@@ -363,6 +376,7 @@ class LiveWorldView(QWidget):
         self.refresh()
 
     def cancel_edit(self):
+        self.terrain.cancel()
         if self.edit_base is not None:
             self.document.data, self.edit_base = self.edit_base, None
             self.edited.emit()

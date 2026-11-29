@@ -173,6 +173,16 @@ image. The outline captions show the selected sound filename, localized
 label text, or banner filename at the center of the region. Localized
 text uses the record number in the map's `.txt` file.
 
+**Terrain** is available on field maps. Select a layer and choose a
+texture from the installed detail-texture thumbnails. **Add texture
+layer** fills an empty slot or appends one within GX's eight-slot limit.
+Hold the left mouse button over the 3D terrain to paint or sculpt. The
+ring shows the brush radius. Adjust hardness and strength before
+painting, raising, lowering, smoothing, or flattening to a world Y.
+Each drag is one undo step. Texture painting edits the WLD material
+indices and its companion section alpha DDS files together.
+
+
 
 The viewport shows its measured FPS in the top-right corner.
 
@@ -181,7 +191,10 @@ are general preview controls at the bottom of the panel. They use the
 canonical client settings. Reflections are temporarily disabled while
 Water is open and the selected preference returns when leaving it. Map
 sounds and music follow the player-height position beneath the camera at
-low volume across every module and can be muted independently.
+low volume across every module and can be muted independently. Sound
+spheres use their authored radius. **Go to region** moves the listener
+into a selected audio volume. Fields without music boxes show that in
+the Music boxes panel.
 
 Studio automatically keeps each completed edit and its undo history
 in a local draft. Ctrl+Z undoes an edit and Ctrl+Shift+Z or Ctrl+Y redoes
@@ -189,7 +202,7 @@ it. Reopening the source resumes its draft. **Finish editing** offers
 installation, keeping the draft for later, discarding it and its undo
 history, or returning to editing.
 Installation requires confirmation and verifies a backup of the previous
-WLD when present, the new WLD, and the draft history.
-Models, textures, field masks, lightmaps, water geometry, dungeon geometry
-and server gameplay data are separate assets. A new WLD does not create
+WLD and modified alpha masks when present, the new versions, and the
+draft history. Models, detail textures, lightmaps, water geometry,
+dungeon geometry and server gameplay data are separate assets. A new WLD does not create
 those companion files or register the map with the server.

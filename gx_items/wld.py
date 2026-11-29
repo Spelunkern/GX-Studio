@@ -48,8 +48,9 @@ class Section:
 
 
 class WorldLayout:
-    def __init__(self, raw):
+    def __init__(self, raw, terrain_masks=None):
         self.raw = raw
+        self.terrain_masks = terrain_masks or {}
         self.sections = {}
         self.offset = 0
         self.kind = self.take(4).rstrip(b"\0")
@@ -224,7 +225,7 @@ class WorldLayout:
         return self.patch(offset, offset + len(data), data)
 
     def patch(self, start, end, replacement):
-        return type(self)(self.raw[:start] + replacement + self.raw[end:])
+        return type(self)(self.raw[:start] + replacement + self.raw[end:], self.terrain_masks)
 
     def sound_links(self, index):
         section = self.sections["Sound zone links"]
@@ -256,7 +257,7 @@ class WorldLayout:
         raw = bytearray(self.raw)
         U16.pack_into(raw, self.heights + index * 2, height)
         raw[self.texture_map + index] = layer
-        return type(self)(bytes(raw))
+        return type(self)(bytes(raw), self.terrain_masks)
 
     def add_sky(self):
         if self.kind != b"DUN" or "Sky" in self.sections or self.footer != len(self.raw):

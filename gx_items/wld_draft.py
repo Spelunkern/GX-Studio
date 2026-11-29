@@ -1,14 +1,29 @@
 """Persistent, transactional WLD draft revisions."""
 
+from base64 import b64decode, b64encode
 from contextlib import closing
 from hashlib import sha256
+from json import dumps, loads
 from pathlib import Path
 from tempfile import mkdtemp
 from sqlite3 import connect
 from zlib import compress, decompress
 
-from .install import create_file, replace_file
+from .equipment_models import ModelAssets
+from .install import create_file, replace_file, sync_folder
 from .wld import WorldLayout
+from .wld_terrain import mask_directory
+
+
+def decode_revision(row):
+    raw, encoded = row
+    masks = {} if encoded is None else {
+        name: (digest, b64decode(payload)) for name, (digest, payload) in loads(decompress(encoded)).items()
+    }
+    return WorldLayout(decompress(raw), masks)
+
+
+CURRENT = "SELECT layout, payload FROM revision JOIN cursor USING (id) LEFT JOIN terrain USING (id)"
 
 
 class WorldDraft:
@@ -18,6 +33,7 @@ class WorldDraft:
         self.path = Path(folder) / f"{source.stem}-{key.hexdigest()[:24]}.sqlite"
         with closing(connect(self.path)) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS revision (id INTEGER PRIMARY KEY, layout BLOB NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS terrain (id INTEGER PRIMARY KEY, payload BLOB NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS cursor (singleton INTEGER PRIMARY KEY CHECK(singleton = 1), id INTEGER)")
             payload = compress(original.raw, 1)
             db.execute("INSERT OR IGNORE INTO revision VALUES (0, ?)", (payload,))
@@ -28,15 +44,19 @@ class WorldDraft:
 
     def current(self):
         with closing(connect(self.path)) as db:
-            row = db.execute("SELECT layout FROM revision JOIN cursor USING (id)").fetchone()
-        return WorldLayout(decompress(row[0]))
+            row = db.execute(CURRENT).fetchone()
+        return decode_revision(row)
 
     def append(self, data):
         payload = compress(data.raw, 1)
         with closing(connect(self.path, isolation_level="IMMEDIATE")) as db, db:
             db.execute("DELETE FROM revision WHERE id > (SELECT id FROM cursor)")
+            db.execute("DELETE FROM terrain WHERE id > (SELECT id FROM cursor)")
             db.execute("INSERT INTO revision SELECT id + 1, ? FROM cursor", (payload,))
             db.execute("UPDATE cursor SET id = id + 1")
+            if data.terrain_masks:
+                encoded = {name: (digest, b64encode(raw).decode()) for name, (digest, raw) in data.terrain_masks.items()}
+                db.execute("INSERT INTO terrain SELECT id, ? FROM cursor", (compress(dumps(encoded).encode(), 1),))
 
     def has_edits(self):
         with closing(connect(self.path)) as db:
@@ -46,6 +66,7 @@ class WorldDraft:
         with closing(connect(self.path, isolation_level="IMMEDIATE")) as db, db:
             db.execute("UPDATE cursor SET id = 0")
             db.execute("DELETE FROM revision WHERE id > 0")
+            db.execute("DELETE FROM terrain WHERE id > 0")
 
     def move(self, direction):
         with closing(connect(self.path, isolation_level="IMMEDIATE")) as db, db:
@@ -55,39 +76,119 @@ class WorldDraft:
             ).rowcount
             if not moved:
                 return None
-            raw = db.execute("SELECT layout FROM revision JOIN cursor USING (id)").fetchone()[0]
-            return WorldLayout(decompress(raw))
+            return decode_revision(db.execute(CURRENT).fetchone())
+
+
+def read_existing(path):
+    try:
+        return path.read_bytes()
+    except FileNotFoundError:
+        return None
+
+
+def recover_world_draft(source, backup_root):
+    """Roll back an interrupted install before writing another revision."""
+    for marker in backup_root.glob("WLD-*/world-pending.json"):
+        transaction = loads(marker.read_bytes())
+        if transaction["source"] != str(source.resolve()):
+            continue
+        folder = marker.parent
+        files = []
+        for name in transaction["masks"] + [None]:
+            if name is None:
+                target, relative = source, Path(source.name)
+            elif Path(name).name == name and name.lower().endswith(".dds"):
+                target, relative = mask_directory(source) / name, Path("terrain") / name
+            else:
+                raise ValueError(f"Invalid terrain recovery record: {marker}")
+            before = read_existing(folder / "previous" / relative)
+            after = (folder / "installed" / relative).read_bytes()
+            current = read_existing(target)
+            if current not in (before, after):
+                raise ValueError(f"{target.name} changed during an interrupted install. Backups: {folder}")
+            files.append((target, before, after))
+        rollback_world_files(files)
+        marker.rename(folder / "world-rolled-back.json")
+        sync_folder(folder)
+
+
+def rollback_world_files(files):
+    for target, old, new in reversed(files):
+        if read_existing(target) != new:
+            continue
+        if old is None:
+            target.unlink()
+            sync_folder(target.parent)
+        elif old != new:
+            replace_file(target, old)
 
 
 def install_world_draft(source, original, data, new_file, backup_root, draft=None):
-    if new_file:
-        if source.exists():
-            raise FileExistsError(source)
-    elif source.read_bytes() != original.raw:
-        raise ValueError("The WLD changed on disk. Your draft is still saved.")
     backup_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with closing(connect(backup_root / ".world-install.sqlite", timeout=5)) as lock, lock:
+        lock.execute("BEGIN IMMEDIATE")
+        recover_world_draft(source, backup_root)
+        return write_world_draft(source, original, data, new_file, backup_root, draft)
+
+
+def write_world_draft(source, original, data, new_file, backup_root, draft=None):
+    before = None if new_file else original.raw
+    if read_existing(source) != before:
+        raise ValueError("The WLD changed on disk. Your draft is still saved.")
+    previous_files = [(source, before, data.raw, Path(source.name))]
+    destination = mask_directory(source)
+    for name, (digest, raw) in data.terrain_masks.items():
+        if Path(name).name != name or not name.lower().endswith(".dds"):
+            raise ValueError("Invalid terrain mask filename.")
+        target = destination / name
+        found = ModelAssets(destination).resolve(name)
+        if found is not None and found.name != name:
+            raise ValueError(f"{name} changed case on disk. Your draft is still saved.")
+        old = read_existing(target)
+        if (sha256(old).hexdigest() if old is not None else None) != digest:
+            raise ValueError(f"{target.name} changed on disk. Your draft is still saved.")
+        previous_files.append((target, old, raw, Path("terrain") / name))
+
     folder = Path(mkdtemp(prefix=f"WLD-{source.stem}-", dir=backup_root))
-    previous, installed = folder / "previous", folder / "installed"
-    if not new_file:
-        previous.mkdir()
-        create_file(previous / source.name, original.raw)
-    installed.mkdir()
-    create_file(installed / source.name, data.raw)
+    for _, old, new, relative in previous_files:
+        for version, raw in (("previous", old), ("installed", new)):
+            if raw is None:
+                continue
+            path = folder / version / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            create_file(path, raw)
+            if path.read_bytes() != raw:
+                raise ValueError(f"Installation backup could not be verified: {folder}")
     if draft is not None:
         with closing(connect(draft.path)) as history, closing(connect(folder / "history.sqlite")) as copy:
             history.backup(copy)
         with closing(connect(folder / "history.sqlite")) as copy:
             if copy.execute("PRAGMA quick_check").fetchone() != ("ok",):
                 raise ValueError(f"Draft backup could not be verified: {folder}")
-    if (installed / source.name).read_bytes() != data.raw:
-        raise ValueError(f"Installation backup could not be verified: {folder}")
-    if new_file:
-        create_file(source, data.raw)
-    else:
-        if (previous / source.name).read_bytes() != original.raw or source.read_bytes() != original.raw:
-            raise ValueError(f"Original layout changed during backup: {folder}")
-        replace_file(source, data.raw)
-    saved = WorldLayout.open(source)
-    if saved.raw != data.raw:
-        raise ValueError(f"Installed WLD could not be verified: {folder}")
-    return saved, folder
+    if any(read_existing(target) != old for target, old, _, _ in previous_files):
+        raise ValueError(f"World assets changed during backup: {folder}")
+    pending = folder / "world-pending.json"
+    create_file(pending, dumps({"source": str(source.resolve()), "masks": list(data.terrain_masks)}).encode())
+    written = []
+    try:
+        # Install companion masks first. WLD publication is the final write.
+        for target, old, new, _ in previous_files[1:] + previous_files[:1]:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            written.append((target, old, new))
+            if old is None:
+                create_file(target, new)
+            else:
+                replace_file(target, new)
+        if any(read_existing(target) != new for target, _, new in written):
+            raise ValueError("The installed WLD or mask bytes failed verification.")
+        saved = WorldLayout.open(source)
+        pending.rename(folder / "world-install.json")
+        sync_folder(folder)
+        return saved, folder
+    except (OSError, ValueError):
+        rollback_world_files(written)
+        marker = pending if pending.exists() else folder / "world-install.json"
+        if marker.exists():
+            marker.rename(folder / "world-rolled-back.json")
+            sync_folder(folder)
+        raise

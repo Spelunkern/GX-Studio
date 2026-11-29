@@ -27,6 +27,7 @@ def file_choices(assets, folder, extensions):
 
 class RegionTools(QWidget):
     selection_changed = Signal()
+    navigate = Signal(float, float, float)
 
     def __init__(self, document, *, labels=False):
         super().__init__()
@@ -97,6 +98,8 @@ class RegionTools(QWidget):
         apply = QPushButton("Apply", clicked=self.apply)
         form.addRow(apply)
         self.apply_button = apply
+        self.goto = QPushButton("Go to region", clicked=self.go_to_region)
+        form.addRow(self.goto)
         self.add = QPushButton("Add here", clicked=self.add_at_listener)
         self.add.setToolTip("Create a region at the map-audio listener below the viewport camera.")
         if not labels:
@@ -191,6 +194,7 @@ class RegionTools(QWidget):
             return
         index, kind = self.area.currentIndex(), self.kind
         self.apply_button.setEnabled(index >= 0)
+        self.goto.setEnabled(index >= 0)
         self.links = []
         self.reference.clear()
         if index >= 0:
@@ -221,8 +225,21 @@ class RegionTools(QWidget):
                 self.asset.setCurrentText(row[7])
         if self.labels:
             self.show_label_reference()
+        else:
+            self.reference.setVisible(index < 0 and kind == 2)
+            if index < 0 and kind == 2:
+                self.reference.setPlainText("This WLD has no music zones.")
         self.show_links()
         self.selection_changed.emit()
+
+    def go_to_region(self):
+        index, kind = self.area.currentIndex(), self.kind
+        if index < 0:
+            return
+        data = self.document.data
+        row = data.record(data.sections[SECTION[kind]], index)
+        center = row[1:4] if kind == 1 else tuple((row[i]+row[i+3])*.5 for i in range(3))
+        self.navigate.emit(*center)
 
     def show_label_reference(self, *_):
         index = self.area.currentIndex()

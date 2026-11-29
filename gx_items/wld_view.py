@@ -214,7 +214,7 @@ class WorldLayoutView(QWidget):
         self.sections.clear()
 
     def changed(self):
-        return self.data is not None and (self.new_file or self.data.raw != self.original.raw)
+        return self.data is not None and (self.new_file or self.data.raw != self.original.raw or bool(self.data.terrain_masks))
 
     def populate_sections(self, selection=""):
         self.sections.clear()
@@ -236,7 +236,7 @@ class WorldLayoutView(QWidget):
                                not (name.endswith(" assets") or name == "Terrain layers"))
 
     def modify(self, data):
-        if data.raw != self.data.raw:
+        if data.raw != self.data.raw or data.terrain_masks != self.data.terrain_masks:
             if self.draft is not None:
                 try:
                     self.draft.append(data)
