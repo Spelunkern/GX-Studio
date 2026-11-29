@@ -172,6 +172,7 @@ class LiveWorldView(QWidget):
         self.terrain.preview.connect(self.edited)
         self.terrain.brush_changed.connect(self.tools_changed)
         self.module.currentIndexChanged.connect(lambda _: self.terrain.end())
+        self.module.currentIndexChanged.connect(self.terrain.stop_footstep)
         self.module.currentIndexChanged.connect(modules.setCurrentIndex)
         self.module.currentIndexChanged.connect(self.cancel_inactive_placement)
         self.module.currentIndexChanged.connect(self.update_water_reflections)
@@ -450,6 +451,7 @@ class LiveWorldView(QWidget):
         self.container.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def detach(self):
+        self.terrain.stop_footstep()
         if self.container is not None:
             self.container.hide()
             self.container.deleteLater()

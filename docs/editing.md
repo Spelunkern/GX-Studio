@@ -176,7 +176,9 @@ text uses the record number in the map's `.txt` file.
 **Terrain** is available on field maps. Select a layer and choose a
 texture from the installed detail-texture thumbnails. **Add texture
 layer** fills an empty slot or appends one within GX's eight-slot limit.
-Hold the left mouse button over the 3D terrain to paint or sculpt. The
+The selected layer also exposes its native tile size and footstep
+reference. **Play** auditions the installed footstep for that reference
+at low volume. Hold the left mouse button over the 3D terrain to paint or sculpt. The
 ring shows the brush radius. Adjust hardness and strength before
 painting, raising, lowering, smoothing, or flattening to a world Y.
 Drag to apply the brush along the stroke or hold it in place to build up
