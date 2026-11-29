@@ -57,7 +57,6 @@ USER_ROLE = Qt.ItemDataRole.UserRole
 PATH_ROLE = USER_ROLE + 1
 POPULATED_ROLE = USER_ROLE + 2
 QUEST_SERVER_KEY = "npcQuest/serverPath"
-STUDIO_BETA = "GX Studio v0.1 Beta - .wld and some server formats are not covered yet"
 SDATA_EDITORS = {
     "item.sdata": "items", "cash.sdata": "cash", "skill.sdata": "skills",
     "npcskill.sdata": "npc_skills", "npcquest.sdata": "npc_quest", "monster.sdata": "monsters",
@@ -592,11 +591,6 @@ class Window(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         layout.addWidget(self.tree)
-        self.beta_notice = QLabel(STUDIO_BETA)
-        self.beta_notice.setVisible(not legacy)
-        self.beta_notice.setWordWrap(True)
-        self.beta_notice.setContentsMargins(6, 4, 6, 4)
-        layout.addWidget(self.beta_notice)
         self.setCentralWidget(central)
         self.setAcceptDrops(True)
         self.populate_tree()
