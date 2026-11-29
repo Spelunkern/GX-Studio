@@ -70,3 +70,27 @@ class WorldLayoutTest(TestCase):
         self.assertEqual(changed.raw[portal.offset + 540:portal.offset + 544], b"\xff\xf8\xff\x00")
         self.assertEqual(F32.unpack_from(changed.raw, portal.offset + 544)[0], 42.5)
         self.assertEqual(changed.raw[portal.end:], layout.raw[portal.end:])
+
+    def test_draft_reopens_with_undo_and_backs_up_installation(self):
+        from gx_items.wld_draft import WorldDraft, install_world_draft
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "1.wld"
+            original = WorldLayout.new(b"FLD")
+            source.write_bytes(original.raw)
+            draft = WorldDraft(root / "drafts", source, original, False)
+            edited = original.set_sample(0, 0, 12000, 3)
+            draft.append(edited)
+            reopened = WorldDraft(root / "drafts", source, original, False)
+            self.assertEqual(reopened.current().raw, edited.raw)
+            self.assertEqual(reopened.move(-1).raw, original.raw)
+            self.assertEqual(reopened.move(1).raw, edited.raw)
+            self.assertEqual(source.read_bytes(), original.raw)
+            installed, backup = install_world_draft(source, original, edited, False, root / "backups", reopened)
+            self.assertEqual(installed.raw, edited.raw)
+            self.assertEqual((backup / "previous" / source.name).read_bytes(), original.raw)
+            self.assertEqual((backup / "installed" / source.name).read_bytes(), edited.raw)
+            self.assertTrue((backup / "history.sqlite").is_file())
+            with self.assertRaises(ValueError):
+                install_world_draft(source, original, edited, False, root / "backups", reopened)

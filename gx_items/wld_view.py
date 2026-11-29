@@ -1,5 +1,7 @@
 """Client-world property editor."""
 
+from sqlite3 import Error as SQLiteError
+
 
 import numpy as np
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
@@ -10,6 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from .wld import WorldLayout
+from .wld_draft import WorldDraft
 
 
 class RecordModel(QAbstractTableModel):
@@ -53,7 +56,8 @@ class RecordModel(QAbstractTableModel):
         except (ValueError, OverflowError) as error:
             self.view.error(error)
             return False
-        self.view.modify(data)
+        if not self.view.modify(data):
+            return False
         self.dataChanged.emit(index, index)
         return True
 
@@ -116,6 +120,7 @@ class WorldLayoutView(QWidget):
         super().__init__(parent)
         self.data = self.original = None
         self.new_file = False
+        self.draft = None
         self.sections = QComboBox()
         self.sections.setAccessibleName("WLD section")
         self.sections.currentTextChanged.connect(self.show_section)
@@ -177,9 +182,12 @@ class WorldLayoutView(QWidget):
     def section(self):
         return self.data.sections[self.sections.currentText()]
 
-    def load(self, data, new_file=False, minimap=None):
+    def load(self, data, new_file=False, minimap=None, *, drafts=None, source=None):
         self.data = self.original = data
         self.new_file = new_file
+        self.draft = WorldDraft(drafts, source, data, new_file) if drafts is not None else None
+        if self.draft is not None:
+            data = self.data = self.draft.current()
         self.populate_sections()
         self.add_sky.setVisible(data.kind == b"DUN" and "Sky" not in data.sections and data.footer == len(data.raw))
         field = data.kind == b"FLD"
@@ -200,6 +208,7 @@ class WorldLayoutView(QWidget):
             self.image.show_terrain(data)
 
     def clear(self):
+        self.draft = None
         self.data = self.original = None
         self.table.setModel(None)
         self.sections.clear()
@@ -227,8 +236,37 @@ class WorldLayoutView(QWidget):
                                not (name.endswith(" assets") or name == "Terrain layers"))
 
     def modify(self, data):
-        if data is not self.data:
+        if data.raw != self.data.raw:
+            if self.draft is not None:
+                try:
+                    self.draft.append(data)
+                except (OSError, SQLiteError) as error:
+                    self.error(error)
+                    return False
+            previous = self.data
             self.data = data
+            if data.sections.keys() != previous.sections.keys():
+                self.populate_sections(self.sections.currentText())
+                self.add_sky.setVisible(data.kind == b"DUN" and "Sky" not in data.sections and data.footer == len(data.raw))
+            self.edited.emit()
+        return True
+
+    def history(self, direction):
+        if self.draft is None:
+            return
+        try:
+            data = self.draft.move(direction)
+        except (ValueError, SQLiteError) as error:
+            self.error(error)
+            return
+        if data is not None:
+            selection = self.sections.currentText()
+            self.data = data
+            self.populate_sections(selection)
+            self.add_sky.setVisible(data.kind == b"DUN" and "Sky" not in data.sections and data.footer == len(data.raw))
+            if data.kind == b"FLD":
+                self.read_sample()
+                self.image.show_terrain(data)
             self.edited.emit()
 
     def error(self, error):
@@ -247,14 +285,16 @@ class WorldLayoutView(QWidget):
         except ValueError as error:
             self.error(error)
             return
-        self.modify(data)
+        if not self.modify(data):
+            return
         self.show_section(section.name)
         if action != "remove":
             self.table.selectRow(self.section.count - 1)
 
     def enable_sky(self):
         try:
-            self.modify(self.data.add_sky())
+            if not self.modify(self.data.add_sky()):
+                return
         except ValueError as error:
             self.error(error)
             return
@@ -280,10 +320,13 @@ class WorldLayoutView(QWidget):
         self.height.setValue((height - 10000) / 50)
         self.native_height.setText(str(height))
         if values != self.data.sample(*sample):
-            self.modify(self.data.set_sample(*sample, *values))
-            self.image.show_terrain(self.data)
+            if self.modify(self.data.set_sample(*sample, *values)):
+                self.image.show_terrain(self.data)
+            else:
+                self.read_sample()
 
     def mark_saved(self, data: WorldLayout):
         self.data = self.original = data
         self.new_file = False
+        self.draft = None
         self.edited.emit()
