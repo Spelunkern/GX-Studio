@@ -22,6 +22,7 @@ class TerrainTools(QWidget):
         self.masks = None
         self.base = self.previous = None
         self.icons = {}
+        self.layer_names = None
         self.fields = QWidget()
         form = QFormLayout(self.fields)
         form.setContentsMargins(0, 0, 0, 0)
@@ -31,7 +32,8 @@ class TerrainTools(QWidget):
         self.texture = self.combo()
         self.texture.activated.connect(self.replace_texture)
         form.addRow("Texture", self.texture)
-        self.add = QPushButton("Add texture layer", clicked=self.add_layer)
+        self.add = QPushButton("Add texture layer", checkable=True)
+        self.add.toggled.connect(self.select_new_layer)
         form.addRow(self.add)
         self.mode = self.combo()
         self.mode.addItems(("Paint", "Raise", "Lower", "Smooth", "Flatten"))
@@ -74,6 +76,10 @@ class TerrainTools(QWidget):
         self.base = self.previous = None
         self.masks = MaskSource(source, workspace)
         self.icons = {}
+        self.layer_names = None
+        with QSignalBlocker(self.add):
+            self.add.setChecked(False)
+            self.add.setText("Add texture layer")
         self.texture.clear()
         self.texture.addItem("Choose texture…", None)
         if workspace is not None:
@@ -105,12 +111,14 @@ class TerrainTools(QWidget):
         previous = self.layers.currentIndex()
         section = data.sections["Terrain layers"]
         names = tuple(data.record(section, i)[0] for i in range(min(section.count, 8)))
-        with QSignalBlocker(self.layers):
-            self.layers.clear()
-            for slot, name in enumerate(names):
-                key = self.texture_key(name)
-                self.layers.addItem(self.icons.get(key, QIcon()), f"{slot} · {basename(name) or '(empty)'}", slot)
-            self.layers.setCurrentIndex(min(max(0, previous), len(names)-1))
+        if names != self.layer_names:
+            self.layer_names = names
+            with QSignalBlocker(self.layers):
+                self.layers.clear()
+                for slot, name in enumerate(names):
+                    key = self.texture_key(name)
+                    self.layers.addItem(self.icons.get(key, QIcon()), f"{slot} · {basename(name) or '(empty)'}", slot)
+                self.layers.setCurrentIndex(min(max(0, previous), len(names)-1))
         self.add.setEnabled(len(names) < 8 or any(not name for name in names))
         self.show_texture()
 
@@ -119,6 +127,8 @@ class TerrainTools(QWidget):
         return basename(name).casefold().rsplit(".", 1)[0]+".dds" if name else ""
 
     def show_texture(self, *_):
+        if self.add.isChecked():
+            return
         data = self.document.data
         slot = self.layers.currentIndex()
         if data is None or data.kind != b"FLD":
@@ -143,35 +153,26 @@ class TerrainTools(QWidget):
         self.show_texture()
 
     def replace_texture(self, index):
-        slot = self.layers.currentIndex()
         name = self.texture.itemData(index)
-        if name is not None and slot >= 0:
-            self.apply_texture(slot, name)
-        elif name is None:
-            self.show_texture()
-
-    def add_layer(self):
-        if self.texture.count() < 2:
-            return
-        from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout
-
-        picker = QDialog(self)
-        picker.setWindowTitle("Add Terrain Texture")
-        combo = self.combo()
-        for index in range(1, self.texture.count()):
-            combo.addItem(self.texture.itemIcon(index), self.texture.itemText(index), self.texture.itemData(index))
-        layout = QVBoxLayout(picker)
-        layout.addWidget(combo)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        buttons.accepted.connect(picker.accept)
-        buttons.rejected.connect(picker.reject)
-        layout.addWidget(buttons)
-        if picker.exec():
-            data = self.document.data
+        adding = self.add.isChecked()
+        data = self.document.data
+        slot = self.layers.currentIndex()
+        if adding:
             section = data.sections["Terrain layers"]
             slot = next((i for i in range(min(8, section.count)) if not data.record(section, i)[0]), section.count)
-            if slot < 8:
-                self.apply_texture(slot, combo.currentData())
+            self.add.setChecked(False)
+        if name is not None and 0 <= slot < 8:
+            self.apply_texture(slot, name)
+        else:
+            self.show_texture()
+
+    def select_new_layer(self, adding):
+        self.add.setText("Cancel new layer" if adding else "Add texture layer")
+        if adding:
+            self.texture.setCurrentIndex(0)
+            self.texture.showPopup()
+        else:
+            self.show_texture()
 
     def apply_texture(self, slot, name):
         self.end()
@@ -217,11 +218,11 @@ class TerrainTools(QWidget):
             previous, dx, dz, steps = (x,z), 0, 0, 1
         self.previous = x, z
         try:
-            for i in range(1, steps+1):
-                px, pz = previous[0]+dx*i/steps, previous[1]+dz*i/steps
-                if mode == "Paint":
-                    data = self.masks.paint(data, px, pz, radius, strength, hardness, slot)
-                else:
+            points = tuple((previous[0]+dx*i/steps, previous[1]+dz*i/steps) for i in range(1, steps+1))
+            if mode == "Paint":
+                data = self.masks.paint_dabs(data, points, radius, strength, hardness, slot)
+            else:
+                for px, pz in points:
                     data = sculpt(data, px, pz, radius, strength, hardness, mode, self.level.value())
         except (OSError, ValueError) as error:
             self.cancel()

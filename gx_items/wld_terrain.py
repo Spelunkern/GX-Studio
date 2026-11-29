@@ -145,6 +145,9 @@ class MaskSource:
         return WorldLayout(data.raw, masks)
 
     def paint(self, data, x, z, radius, strength, hardness, slot):
+        return self.paint_dabs(data, ((x, z),), radius, strength, hardness, slot)
+
+    def paint_dabs(self, data, points, radius, strength, hardness, slot):
         layers = data.sections["Terrain layers"]
         if not 0 <= slot < min(layers.count, 8) or not data.record(layers, slot)[0]:
             raise ValueError("Choose a terrain layer with a texture.")
@@ -154,21 +157,30 @@ class MaskSource:
         for sz in range(sections):
             for sx in range(sections):
                 ox, oz = sx*extent, sz*extent
-                if x+radius <= ox or z+radius <= oz or x-radius >= ox+extent or z-radius >= oz+extent:
+                dabs = [(x,z) for x,z in points if x+radius > ox and z+radius > oz
+                        and x-radius < ox+extent and z-radius < oz+extent]
+                if not dabs:
                     continue
                 default_size = 256
                 _, _, first = self.read(data, sx, sz, 0)
                 if first:
                     default_size = unpack_from("<I", first, 16)[0]
+                cached_weights = {}
                 for index in range(max(1, slot), min(layers.count, 8)):
                     name, digest, mask = self.read(data, sx, sz, index)
                     if mask is None and index != slot:
                         continue
                     pixels, mips = self.decode(mask, default_size)
                     height, width = pixels.shape[:2]
-                    xx = ox+(np.arange(width)+.5)*extent/width
-                    zz = oz+(np.arange(height)+.5)*extent/height
-                    weights = np.clip(falloff(np.hypot(zz[:, None]-z, xx[None, :]-x), radius, hardness)*strength, 0, 1)
+                    if (width, height) not in cached_weights:
+                        xx = ox+(np.arange(width)+.5)*extent/width
+                        zz = oz+(np.arange(height)+.5)*extent/height
+                        remaining = np.ones((height, width), dtype=np.float32)
+                        for x, z in dabs:
+                            weights = falloff(np.hypot(zz[:, None]-z, xx[None, :]-x), radius, hardness)*strength
+                            remaining *= 1 - weights
+                        cached_weights[width, height] = 1 - remaining
+                    weights = cached_weights[width, height]
                     alpha = pixels[:, :, 3]
                     result = np.rint(alpha + ((255 if index == slot else 0)-alpha.astype(np.float32))*weights).astype(np.uint8)
                     if not np.array_equal(alpha, result):
@@ -179,7 +191,7 @@ class MaskSource:
         raw = bytearray(data.raw)
         controls = np.frombuffer(raw, "u1", data.side ** 2, data.texture_map).reshape(data.side, data.side)
         step = data.size/(data.side-1)
-        bounds, _, _, distances = region(data.side, step, x, z, radius)
-        target = controls[bounds]
-        target[falloff(distances, radius, hardness) >= .18] = slot
+        for x, z in points:
+            bounds, _, _, distances = region(data.side, step, x, z, radius)
+            controls[bounds][falloff(distances, radius, hardness) >= .18] = slot
         return WorldLayout(bytes(raw), masks)

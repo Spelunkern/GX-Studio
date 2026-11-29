@@ -1,12 +1,12 @@
 """Read-only windows for GX meshes, textures, animations and media."""
 
-from io import BytesIO
+from concurrent.futures import ThreadPoolExecutor
 from os import environ
 from pathlib import Path
 from sqlite3 import Error as SQLiteError
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from time import monotonic
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZipFile
 
 from PIL.Image import DecompressionBombError
 
@@ -29,7 +29,7 @@ from .image_assets import read_image
 from .mon_catalog import MonCatalog
 from .monster_data import MonsterCatalog
 from .npcquest_data import NPCQuestCatalog
-from .install import replace_file, save_model_table
+from .install import save_model_table
 from .safe_zones import SafeZones, check_map_config
 from .svmap import ServerMap, read_area_text, read_world_area_names
 from .svmap_view import ServerMapView
@@ -42,6 +42,32 @@ from .wld_view import WorldLayoutView
 
 ASSET_FILTER = ("Client assets (" + " ".join(f"*{ext} *{ext.upper()}" for ext in sorted(ASSET_EXTENSIONS))
                 + f" {EMBLEM_FILTER})")
+
+
+def publish_preview_control(path, raw):
+    staged = None
+    try:
+        with NamedTemporaryFile(dir=path.parent, prefix=".control-", delete=False) as stream:
+            staged = Path(stream.name)
+            stream.write(raw)
+        staged.replace(path)
+    finally:
+        if staged is not None:
+            staged.unlink(missing_ok=True)
+
+
+def publish_preview_draft(path, data, inherited_masks):
+    with NamedTemporaryFile(dir=path.parent, prefix=".draft-", delete=False) as stream:
+        staged = Path(stream.name)
+    try:
+        with ZipFile(staged, "w") as archive:
+            archive.writestr("map.wld", data.raw)
+            masks = inherited_masks | {name.casefold(): value for name, value in data.terrain_masks.items()}
+            for name, (_, raw) in masks.items():
+                archive.writestr(name, raw)
+        staged.replace(path)
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 def server_map_assets(source, workspace):
@@ -392,8 +418,12 @@ class AssetWindow(QMainWindow):
         self.preview_timer = QTimer(self, singleShot=True, interval=65)
         self.preview_timer.timeout.connect(self.write_world_preview)
         self.preview_temp = None
-        self.preview_masks = {}
         self.preview_base_masks = {}
+        self.preview_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="gx-preview")
+        self.preview_write = None
+        self.preview_write_pending = False
+        self.preview_write_timer = QTimer(self, interval=25)
+        self.preview_write_timer.timeout.connect(self.finish_preview_write)
         self.preview_jump = 0
         self.preview_output = b""
         self.preview_partial = b""
@@ -595,10 +625,13 @@ class AssetWindow(QMainWindow):
             self.world_layout.error(error)
             return
         self.preview_temp = TemporaryDirectory(prefix="gx-studio-wld-")
-        self.preview_masks = {}
         self.preview_output = b""
         self.preview_partial = b""
-        if not self.write_world_preview():
+        draft_path = Path(self.preview_temp.name) / "draft.zip"
+        try:
+            publish_preview_draft(draft_path, self.world_layout.data, self.preview_base_masks)
+        except OSError as error:
+            self.statusBar().showMessage(f"Could not open live draft: {error}")
             self.stop_world_preview()
             return
         self.live_world.load(data, self.source)
@@ -608,7 +641,7 @@ class AssetWindow(QMainWindow):
         self.write_preview_view()
         self.write_preview_tools()
         args = ["-data", str(data), "-map-stem", self.source.stem,
-                "-map-preview", str(Path(self.preview_temp.name) / "draft.wld")]
+                "-map-preview", str(draft_path)]
         platform_name = QGuiApplication.platformName()
         if platform_name == "xcb":
             args += ["-map-embed", "-map-parent", str(self.live_world.native_parent())]
@@ -622,7 +655,7 @@ class AssetWindow(QMainWindow):
         if self.preview_temp is not None:
             try:
                 profile = " ".join(map(str, self.live_world.view_settings())).encode()
-                replace_file(Path(self.preview_temp.name) / "view", profile, allow_create=True)
+                publish_preview_control(Path(self.preview_temp.name) / "view", profile)
             except OSError as error:
                 self.statusBar().showMessage(str(error))
 
@@ -632,7 +665,7 @@ class AssetWindow(QMainWindow):
                 profile = " ".join(map(str, self.live_world.tools_settings())).encode()
                 path = Path(self.preview_temp.name) / "tools"
                 if not path.exists() or path.read_bytes() != profile:
-                    replace_file(path, profile, allow_create=True)
+                    publish_preview_control(path, profile)
             except OSError as error:
                 self.statusBar().showMessage(str(error))
 
@@ -641,7 +674,7 @@ class AssetWindow(QMainWindow):
             self.preview_jump += 1
             try:
                 profile = f"{self.preview_jump} {x} {y} {z}".encode()
-                replace_file(Path(self.preview_temp.name) / "jump", profile, allow_create=True)
+                publish_preview_control(Path(self.preview_temp.name) / "jump", profile)
             except OSError as error:
                 self.statusBar().showMessage(str(error))
 
@@ -665,23 +698,28 @@ class AssetWindow(QMainWindow):
 
     def write_world_preview(self):
         if self.preview_temp is None or self.world_layout.data is None:
-            return False
+            return
+        if self.preview_write is not None:
+            self.preview_write_pending = True
+            return
+        path = Path(self.preview_temp.name) / "draft.zip"
+        self.preview_write = self.preview_worker.submit(
+            publish_preview_draft, path, self.world_layout.data, self.preview_base_masks,
+        )
+        self.preview_write_timer.start()
+
+    def finish_preview_write(self):
+        if self.preview_write is None or not self.preview_write.done():
+            return
+        finished, self.preview_write = self.preview_write, None
+        self.preview_write_timer.stop()
         try:
-            draft = Path(self.preview_temp.name)
-            data = self.world_layout.data
-            masks = self.preview_base_masks | {name.casefold(): value for name, value in data.terrain_masks.items()}
-            if self.preview_masks != masks:
-                buffer = BytesIO()
-                with ZipFile(buffer, "w", ZIP_DEFLATED, compresslevel=1) as archive:
-                    for name, (_, raw) in masks.items():
-                        archive.writestr(name, raw)
-                replace_file(draft / "masks.zip", buffer.getvalue(), allow_create=True)
-                self.preview_masks = masks
-            replace_file(draft / "draft.wld", data.raw, allow_create=True)
+            finished.result()
         except OSError as error:
-            self.statusBar().showMessage(f"Could not update the live draft: {error}")
-            return False
-        return True
+            self.statusBar().showMessage(f"Could not update live draft: {error}")
+        if self.preview_write_pending:
+            self.preview_write_pending = False
+            self.write_world_preview()
 
     def read_world_preview(self):
         chunk = bytes(self.preview_process.readAllStandardOutput())
@@ -731,6 +769,14 @@ class AssetWindow(QMainWindow):
     def stop_world_preview(self):
         self.live_world.terrain.end()
         self.preview_timer.stop()
+        self.preview_write_timer.stop()
+        self.preview_write_pending = False
+        if self.preview_write is not None:
+            try:
+                self.preview_write.result()
+            except OSError:
+                pass
+            self.preview_write = None
         draft, self.preview_temp = self.preview_temp, None
         if self.preview_process.state() != QProcess.ProcessState.NotRunning:
             self.preview_process.terminate()

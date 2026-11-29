@@ -147,6 +147,7 @@ class LiveWorldView(QWidget):
         self.module.currentIndexChanged.connect(lambda _: self.terrain.end())
         self.module.currentIndexChanged.connect(modules.setCurrentIndex)
         self.module.currentIndexChanged.connect(self.update_water_reflections)
+        self.module.currentIndexChanged.connect(lambda _: self.refresh())
         self.module.currentIndexChanged.connect(lambda _: self.tools_changed.emit())
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -285,9 +286,11 @@ class LiveWorldView(QWidget):
         data = self.document.data
         if data is None or self.edit_base is not None:
             return
-        for tools in (self.sound_regions, self.label_regions):
-            tools.refresh()
-        self.terrain.refresh()
+        regions = self.active_regions()
+        if regions is not None:
+            regions.refresh()
+        if self.module.currentIndex() == 4:
+            self.terrain.refresh()
         section = data.sections.get("Sky")
         names = data.record(section, 0) if section else ("", "", "")
         sky_editable = section is not None or data.kind == b"DUN" and data.footer == len(data.raw)
