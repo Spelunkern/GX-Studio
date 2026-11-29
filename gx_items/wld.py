@@ -1,0 +1,270 @@
+"""Lossless editing of Shaiya FLD and DUN world layouts."""
+
+from dataclasses import dataclass
+from math import isfinite
+from pathlib import Path
+from struct import Struct
+
+from .catalog import decode_text
+
+I32 = Struct("<i")
+U16 = Struct("<H")
+F32 = Struct("<f")
+BOX = ("Min X", "Min Y", "Min Z", "Max X", "Max Y", "Max Z")
+BASIS = tuple(f"{vector} {axis}" for vector in ("Position", "Forward", "Up") for axis in "XYZ")
+
+
+def fields(kind, *names):
+    return tuple((name, kind) for name in names)
+
+
+NAME = fields("text", "Filename")
+
+
+@dataclass(frozen=True, slots=True)
+class Section:
+    name: str
+    fields: tuple
+    start: int
+    end: int
+    counted: bool
+    offsets: tuple[int, ...] | None = None
+    owners: tuple[int, ...] = ()
+
+    @property
+    def record_size(self):
+        return sum({"text": 256, "i": 4, "f": 4, "opaque": 1}[kind] for _, kind in self.fields)
+
+    @property
+    def offset(self):
+        return self.start + (4 if self.counted else 0)
+
+    @property
+    def count(self):
+        return len(self.offsets) if self.offsets is not None else (self.end - self.offset) // self.record_size
+
+
+class WorldLayout:
+    def __init__(self, raw):
+        self.raw = raw
+        self.sections = {}
+        self.offset = 0
+        self.kind = self.take(4).rstrip(b"\0")
+        self.size = 0
+        if self.kind == b"FLD":
+            self.size = self.word()
+            if not 2 <= self.size <= 8192:
+                raise ValueError("Invalid FLD map size.")
+            self.side = self.size // 2 + 1
+            self.heights = self.offset
+            self.take(self.side ** 2 * 2)
+            self.texture_map = self.offset
+            self.take(self.side ** 2)
+            self.section("Terrain layers", fields("text", "Texture") + fields("f", "Tile size")
+                         + fields("text", "Sound"))
+        elif self.kind != b"DUN":
+            raise ValueError("Expected a FLD or DUN world.")
+        self.section("Layout", NAME, counted=False)
+        for name in ("Buildings", "Shapes", "Trees", "Grass", "VANI A", "VANI B", "Dungeons"):
+            self.group(name)
+        self.section("MANI assets", NAME)
+        self.section("MANI instances", fields("i", "Building", "Animation") + fields("f", *BASIS))
+        self.section("Effect library", NAME, counted=False)
+        self.section("Effects", fields("f", *BASIS) + fields("i", "Effect"))
+        self.take(12)
+        self.group("Objects")
+        self.section("Music assets", NAME)
+        self.section("Music zones", fields("f", *BOX, "Radius") + fields("i", "Asset", "Unknown"))
+        self.section("Sound assets", NAME)
+        sound_zones, sound_links, zone_owners = [], [], []
+        for zone in range(self.count(28)):
+            sound_zones.append(self.offset)
+            self.take(24)
+            for _ in range(self.count(4)):
+                sound_links.append(self.offset)
+                zone_owners.append(zone)
+                self.take(4)
+        self.indexed("Sound zones", fields("f", *BOX), sound_zones)
+        self.indexed("Sound zone links", fields("i", "Sound index"), sound_links, zone_owners)
+        self.section("Sounds", fields("i", "Asset") + fields("f", "X", "Y", "Z", "Radius"))
+        self.section("Blockers", fields("f", *BOX, "Yaw"))
+        self.section("Portals", fields("f", *BOX, "Radius") + fields("text", "Name", "Comment")
+                     + fields("opaque", *("",) * 16))
+        self.take(self.count(40) * 40)
+        self.section("Named areas", fields("f", *BOX, "Radius") + fields("text", "Text", "Comment")
+                     + fields("i", "Mode", "Unknown"))
+        remaining = self.count(12)
+        npcs, points, npc_owners = [], [], []
+        while remaining:
+            index = len(npcs)
+            npcs.append(self.offset)
+            self.take(24)
+            patrol = self.count(12)
+            if patrol >= remaining:
+                raise ValueError("NPC patrol exceeds the remaining WLD records.")
+            for _ in range(patrol):
+                points.append(self.offset)
+                npc_owners.append(index)
+                self.take(12)
+            remaining -= patrol + 1
+        self.indexed("NPC placements", fields("i", "Type", "Type ID")
+                     + fields("f", "X", "Y", "Z", "Orientation"), npcs)
+        self.indexed("NPC patrol", fields("f", "X", "Y", "Z"), points, npc_owners)
+        if self.kind == b"FLD":
+            self.section("Sky", fields("text", "Sky", "Cloud A", "Cloud B"), counted=False)
+        self.take(24)
+        self.section("Fog", fields("f", "Red", "Green", "Blue", "Start", "End"), counted=False)
+        self.footer = self.offset
+        if self.kind == b"DUN" and self.raw[self.offset:self.offset + 4] == b"GXSK":
+            self.take(4)
+            self.section("Sky", fields("text", "Sky", "Cloud A", "Cloud B"), counted=False)
+            if self.offset != len(self.raw):
+                raise ValueError("Invalid GXSK footer length.")
+
+    @classmethod
+    def open(cls, path):
+        return cls(Path(path).read_bytes())
+
+    @classmethod
+    def new(cls, kind, size=256):
+        if kind not in (b"FLD", b"DUN"):
+            raise ValueError("Expected a FLD or DUN world.")
+        if kind == b"FLD" and (not 2 <= size <= 8192 or size % 2):
+            raise ValueError("Field size must be even and between 2 and 8192.")
+        raw = kind + b"\0"
+        if kind == b"FLD":
+            raw += I32.pack(size) + U16.pack(10000) * (size // 2 + 1) ** 2 + bytes((size // 2 + 1) ** 2 + 4)
+        raw += bytes(256 + 7 * 8 + 8 + 256 + 4 + 12 + 8 + 10 * 4)
+        if kind == b"FLD":
+            raw += bytes(3 * 256)
+        return cls(raw + bytes(24) + Struct("<5f").pack(128, 128, 128, 150, 200))
+
+    def take(self, size):
+        end = self.offset + size
+        if size < 0 or end > len(self.raw):
+            raise ValueError(f"Truncated WLD at byte {self.offset}.")
+        start, self.offset = self.offset, end
+        return self.raw[start:end]
+
+    def word(self):
+        return I32.unpack(self.take(4))[0]
+
+    def count(self, minimum_size):
+        count = self.word()
+        if not 0 <= count <= (len(self.raw) - self.offset) // minimum_size:
+            raise ValueError(f"Invalid WLD record count at byte {self.offset - 4}.")
+        return count
+
+    def section(self, name, layout, *, counted=True):
+        start = self.offset
+        section = Section(name, layout, start, start, counted)
+        count = self.count(section.record_size) if counted else 1
+        self.take(count * section.record_size)
+        self.sections[name] = Section(name, layout, start, self.offset, counted)
+
+    def indexed(self, name, layout, offsets, owners=()):
+        self.sections[name] = Section(name, layout, 0, 0, False, tuple(offsets), tuple(owners))
+
+    def group(self, name):
+        self.section(f"{name} assets", NAME)
+        self.section(f"{name} instances", fields("i", "Asset") + fields("f", *BASIS))
+
+    def record(self, section, index):
+        values = []
+        offset = self.record_offset(section, index)
+        for _, kind in section.fields:
+            if kind == "text":
+                values.append(decode_text(self.raw[offset:offset + 256]))
+                offset += 256
+            elif kind in ("i", "f"):
+                values.append((I32 if kind == "i" else F32).unpack_from(self.raw, offset)[0])
+                offset += 4
+            else:
+                offset += 1
+        return tuple(values)
+
+    @staticmethod
+    def record_offset(section, index):
+        if not 0 <= index < section.count:
+            raise IndexError(index)
+        return section.offsets[index] if section.offsets is not None else section.offset + index * section.record_size
+
+    def change(self, section, index, column, value):
+        offset = self.record_offset(section, index)
+        fields = [(name, kind) for name, kind in section.fields if kind != "opaque"]
+        field = fields[column]
+        for name, kind in section.fields:
+            if (name, kind) == field:
+                break
+            offset += {"text": 256, "i": 4, "f": 4, "opaque": 1}[kind]
+        if value == self.record(section, index)[column]:
+            return self
+        kind = field[1]
+        if kind == "text":
+            data = value.encode("utf-8")
+            if b"\0" in data or len(data) >= 256:
+                raise ValueError("Text must fit in 255 UTF-8 bytes.")
+            if section.name == "Sky" and self.kind == b"DUN" and (
+                value in (".", "..") or any(char in value for char in "/\\:")
+            ):
+                raise ValueError("Dungeon sky entries must be filenames.")
+            data = data.ljust(256, b"\0")
+        elif kind == "f":
+            if not isfinite(value) or abs(value) > 3.402823466e38:
+                raise ValueError("Expected a finite single-precision number.")
+            data = F32.pack(value)
+        else:
+            if not -(2 ** 31) <= value < 2 ** 31:
+                raise ValueError("Expected a signed 32-bit integer.")
+            data = I32.pack(value)
+        return self.patch(offset, offset + len(data), data)
+
+    def patch(self, start, end, replacement):
+        return type(self)(self.raw[:start] + replacement + self.raw[end:])
+
+    def sample(self, x, z):
+        index = self.sample_index(x, z)
+        return U16.unpack_from(self.raw, self.heights + index * 2)[0], self.raw[self.texture_map + index]
+
+    def sample_index(self, x, z):
+        if self.kind != b"FLD" or not (0 <= x < self.side and 0 <= z < self.side):
+            raise ValueError("Terrain sample is outside the field.")
+        return z * self.side + x
+
+    def set_sample(self, x, z, height, layer):
+        index = self.sample_index(x, z)
+        if not 0 <= height <= 65535 or not 0 <= layer <= 255:
+            raise ValueError("Terrain height must fit in 16 bits and the texture byte in 8 bits.")
+        raw = bytearray(self.raw)
+        U16.pack_into(raw, self.heights + index * 2, height)
+        raw[self.texture_map + index] = layer
+        return type(self)(bytes(raw))
+
+    def add_sky(self):
+        if self.kind != b"DUN" or "Sky" in self.sections or self.footer != len(self.raw):
+            raise ValueError("This world cannot accept a GXSK footer.")
+        return self.patch(self.footer, self.footer, b"GXSK" + bytes(768))
+
+    def add_record(self, section, *, copy_index=None):
+        if not section.counted:
+            raise ValueError("This section has a fixed record count.")
+        if copy_index is None:
+            record = bytearray(section.record_size)
+            if ("Forward Z", "f") in section.fields:
+                end = section.record_size - (4 if section.name == "Effects" else 0)
+                F32.pack_into(record, end - 16, 1)
+                F32.pack_into(record, end - 8, 1)
+            if section.name == "Terrain layers":
+                F32.pack_into(record, 256, 8)
+        else:
+            offset = self.record_offset(section, copy_index)
+            record = self.raw[offset:offset + section.record_size]
+        return self.patch(section.start, section.end,
+                          I32.pack(section.count + 1) + self.raw[section.offset:section.end] + record)
+
+    def remove_record(self, section, index):
+        if not section.counted:
+            raise ValueError("This section has a fixed record count.")
+        offset = self.record_offset(section, index)
+        return self.patch(section.start, section.end, I32.pack(section.count - 1)
+                          + self.raw[section.offset:offset] + self.raw[offset + section.record_size:section.end])

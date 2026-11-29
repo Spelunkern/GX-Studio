@@ -1,14 +1,16 @@
 """Read-only windows for GX meshes, textures, animations and media."""
 
+from os import environ
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import monotonic
 
 from PIL.Image import DecompressionBombError
 
-from PySide6.QtCore import QSignalBlocker, QSize, Qt, QUrl
+from PySide6.QtCore import QProcess, QSignalBlocker, QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPainter, QPixmap
 from PySide6.QtWidgets import (
-    QComboBox, QHBoxLayout, QLabel, QMainWindow, QPushButton, QScrollArea, QSizePolicy,
+    QComboBox, QFileDialog, QHBoxLayout, QLabel, QMainWindow, QPushButton, QScrollArea, QSizePolicy,
     QMessageBox, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
@@ -24,10 +26,12 @@ from .image_assets import read_image
 from .mon_catalog import MonCatalog
 from .monster_data import MonsterCatalog
 from .npcquest_data import NPCQuestCatalog
-from .install import save_model_table
+from .install import create_file, replace_file, save_model_table
 from .safe_zones import SafeZones, check_map_config
 from .svmap import ServerMap, read_area_text, read_world_area_names
 from .svmap_view import ServerMapView
+from .wld import WorldLayout
+from .wld_view import WorldLayoutView
 
 ASSET_FILTER = ("Client assets (" + " ".join(f"*{ext} *{ext.upper()}" for ext in sorted(ASSET_EXTENSIONS))
                 + f" {EMBLEM_FILTER})")
@@ -98,6 +102,8 @@ def server_safe_zones(source, server_data):
 
 def read_document(source, workspace, server_data=None):
     ext = source.suffix.casefold()
+    if ext == ".wld":
+        return "world_layout", (WorldLayout.open(source), False)
     if ext == ".svmap":
         data = ServerMap.open(source)
         return "server_map", (data, *server_map_assets(source, workspace), server_safe_zones(source, server_data),
@@ -335,6 +341,8 @@ class AssetWindow(QMainWindow):
         self.font_id = -1
         self.audio = None
         menu = self.menuBar().addMenu("&File")
+        self.save_layout = menu.addAction("&Save World Layout", "Ctrl+S", self.save_world_layout)
+        self.save_layout.setVisible(False)
         self.save_map = menu.addAction("&Save Server Map", "Ctrl+S", self.save_server_map)
         self.save_map.setVisible(False)
         self.save_zones = menu.addAction("Save SafeZones.INI", "Ctrl+Shift+S", self.save_safe_zones)
@@ -369,6 +377,22 @@ class AssetWindow(QMainWindow):
         layout.addWidget(self.pages, 1)
         self.model = AssetPreview(self)
         self.images = ImageView()
+        self.preview_process = QProcess(self)
+        self.preview_process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+        self.preview_process.readyReadStandardOutput.connect(self.read_world_preview)
+        self.preview_process.finished.connect(self.world_preview_finished)
+        self.preview_process.errorOccurred.connect(self.world_preview_error)
+        self.preview_timer = QTimer(self, singleShot=True, interval=250)
+        self.preview_timer.timeout.connect(self.write_world_preview)
+        self.preview_temp = None
+        self.preview_output = b""
+        self.preview_partial = b""
+        self.preview_button = QPushButton("Open Live 3D View", clicked=self.open_world_preview)
+        self.preview_button.hide()
+        controls.insertWidget(0, self.preview_button)
+        self.world_layout = WorldLayoutView(self)
+        self.world_layout.edited.connect(self.queue_world_preview)
+        self.world_layout.edited.connect(self.update_map_status)
         self.server_map = ServerMapView(self)
         self.server_map.edited.connect(self.update_map_status)
         self.server_map.save_zones_requested.connect(self.save_safe_zones)
@@ -378,7 +402,7 @@ class AssetWindow(QMainWindow):
         )
         self.font_sample.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.font_sample.setWordWrap(True)
-        for widget in (self.model, self.images, self.font_sample, self.server_map):
+        for widget in (self.model, self.images, self.font_sample, self.server_map, self.world_layout):
             self.pages.addWidget(widget)
         self.setCentralWidget(body)
 
@@ -386,7 +410,7 @@ class AssetWindow(QMainWindow):
         self.clear()
         self.source = source
         self.mode, data = document
-        if self.mode == "server_map" and not self.isMaximized():
+        if self.mode in ("server_map", "world_layout") and not self.isMaximized():
             self.resize(max(self.width(), 995), max(self.height(), 565))
         self.setWindowTitle(source.name + " · Asset Viewer")
         self.zoom.setVisible(self.mode in ("image", "textures", "model"))
@@ -396,6 +420,10 @@ class AssetWindow(QMainWindow):
         if self.mode == "model":
             self.pages.setCurrentWidget(self.model)
             self.model.renderer, self.variants = data.renderer, data.variants
+        elif self.mode == "world_layout":
+            self.pages.setCurrentWidget(self.world_layout)
+            self.world_layout.load(*data)
+            self.update_map_status()
         elif self.mode == "server_map":
             self.pages.setCurrentWidget(self.server_map)
             self.server_map.load(*data)
@@ -442,15 +470,27 @@ class AssetWindow(QMainWindow):
             self.select_variant(index)
 
     def changed(self):
+        if self.mode == "world_layout":
+            return self.world_layout.changed()
         return self.mode == "server_map" and self.server_map.changed()
 
     def confirm_discard(self):
         return not self.changed() or QMessageBox.question(
-            self, "Unsaved Server Map", "Discard unsaved map or safe-zone edits?",
+            self, "Unsaved Map", "Discard unsaved map edits?",
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
         ) == QMessageBox.StandardButton.Discard
 
     def update_map_status(self):
+        layout = self.mode == "world_layout"
+        self.preview_button.setVisible(layout)
+        self.save_layout.setVisible(layout)
+        self.save_layout.setEnabled(layout and self.world_layout.changed() and self.studio.task is None)
+        if layout and self.world_layout.data is not None:
+            data = self.world_layout.data
+            size = f" · {data.size:,} × {data.size:,}" if data.size else ""
+            pending = " · Unsaved changes" if self.changed() else ""
+            self.setWindowTitle(self.source.name + (" *" if self.changed() else "") + " · World Layout")
+            self.statusBar().showMessage(f"{data.kind.decode('ascii')}{size}{pending}")
         visible = self.mode == "server_map"
         self.save_map.setVisible(visible)
         self.save_map.setEnabled(visible and self.server_map.map_changed() and self.studio.task is None)
@@ -462,6 +502,118 @@ class AssetWindow(QMainWindow):
             pending = " · Unsaved changes" if self.changed() else ""
             self.setWindowTitle(self.source.name + (" *" if self.changed() else "") + " · Server Map")
             self.statusBar().showMessage(f"{data.size:,} × {data.size:,} · Cell size {data.cell_size}{pending}")
+
+    def open_world_preview(self):
+        if self.preview_process.state() != QProcess.ProcessState.NotRunning:
+            self.stop_world_preview()
+            return
+        data = self.studio.client_data
+        if data is None:
+            QMessageBox.warning(self, "Live 3D View", "Open a GX workspace with loose client data first.")
+            return
+        executable = self.settings.value("asset/worldPreviewExecutable", "", type=str)
+        if not executable or not Path(executable).is_file():
+            executable = environ.get("GX_STUDIO_WORLD_PREVIEW", "")
+        if not executable or not Path(executable).is_file():
+            directory = str(data.parent)
+            executable, _ = QFileDialog.getOpenFileName(
+                self, "Select Shaiya GX with World Preview Support", directory,
+            )
+            if not executable:
+                return
+            self.settings.setValue("asset/worldPreviewExecutable", executable)
+        self.preview_temp = TemporaryDirectory(prefix="gx-studio-wld-")
+        self.preview_output = b""
+        self.preview_partial = b""
+        if not self.write_world_preview():
+            self.stop_world_preview()
+            return
+        self.preview_button.setText("Close Live 3D View")
+        self.preview_process.start(executable, [
+            "-data", str(data), "-map-stem", self.source.stem,
+            "-map-preview", str(Path(self.preview_temp.name) / "draft.wld"),
+        ])
+
+    def queue_world_preview(self):
+        if self.preview_temp is not None:
+            self.preview_timer.start()
+
+    def write_world_preview(self):
+        if self.preview_temp is None or self.world_layout.data is None:
+            return False
+        try:
+            replace_file(Path(self.preview_temp.name) / "draft.wld", self.world_layout.data.raw, allow_create=True)
+        except OSError as error:
+            self.statusBar().showMessage(f"Could not update the live draft: {error}")
+            return False
+        return True
+
+    def read_world_preview(self):
+        chunk = bytes(self.preview_process.readAllStandardOutput())
+        self.preview_output = (self.preview_output + chunk)[-8192:]
+        *lines, tail = (self.preview_partial + chunk).split(b"\n")
+        self.preview_partial = tail[-8192:]
+        for line in lines:
+            if line.startswith(b"GX_STUDIO_TERRAIN ") and self.mode == "world_layout":
+                _, x, z = line.split()
+                self.world_layout.pick(int(x), int(z))
+            elif b"reload WLD: " in line:
+                self.statusBar().showMessage(line.decode("utf-8", errors="replace"))
+
+    def world_preview_finished(self, code, _status):
+        self.read_world_preview()
+        report = self.preview_output.decode("utf-8", errors="replace").strip()
+        active = self.preview_temp is not None
+        self.stop_world_preview()
+        if active and code != 0:
+            self.statusBar().showMessage(report.splitlines()[-1] if report else f"Live 3D View exited with code {code}.")
+            self.settings.remove("asset/worldPreviewExecutable")
+
+    def world_preview_error(self, error):
+        if error == QProcess.ProcessError.FailedToStart:
+            self.stop_world_preview()
+            self.statusBar().showMessage(self.preview_process.errorString())
+            self.settings.remove("asset/worldPreviewExecutable")
+
+    def stop_world_preview(self):
+        self.preview_timer.stop()
+        draft, self.preview_temp = self.preview_temp, None
+        if self.preview_process.state() != QProcess.ProcessState.NotRunning:
+            self.preview_process.terminate()
+            if not self.preview_process.waitForFinished(500):
+                self.preview_process.kill()
+                self.preview_process.waitForFinished(500)
+        if draft is not None:
+            draft.cleanup()
+        self.preview_button.setText("Open Live 3D View")
+
+    def save_world_layout(self):
+        if not self.save_layout.isEnabled():
+            return
+        source, view = self.source, self.world_layout
+        data, original, new_file = view.data, view.original, view.new_file
+        backups = self.studio.backup_folder()
+        if not new_file and QMessageBox.question(
+            self, "Save World Layout", f"Save edits to {source}?\n\nBackup folder\n{backups}",
+            QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
+        ) != QMessageBox.StandardButton.Save:
+            return
+
+        def write():
+            if new_file:
+                create_file(source, data.raw)
+                saved = WorldLayout.open(source)
+                if saved.raw != data.raw:
+                    raise ValueError("The new WLD failed verification.")
+                return saved, None
+            return save_model_table(source, original, data.raw, backups, format_name="WLD", read=Path.read_bytes)
+
+        def saved(result):
+            catalog, backup = result
+            view.mark_saved(catalog)
+            self.statusBar().showMessage(f"Saved · Backup {backup}" if backup else "Created world layout.")
+
+        self.studio.run_task("Saving world layout…", write, saved)
 
     def save_server_map(self):
         if not self.save_map.isEnabled():
@@ -559,6 +711,9 @@ class AssetWindow(QMainWindow):
             self.images.set_zoom(zoom)
 
     def clear(self):
+        self.stop_world_preview()
+        self.preview_button.hide()
+        self.save_layout.setVisible(False)
         self.source, self.mode, self.variants = None, "", ()
         self.component_choices = ()
         self.components.hide()
@@ -568,6 +723,7 @@ class AssetWindow(QMainWindow):
         self.model.pane.clear()
         self.images.set_image(None)
         self.server_map.clear()
+        self.world_layout.clear()
         self.save_map.setVisible(False)
         self.save_zones.setVisible(False)
         if self.audio is not None:
@@ -579,7 +735,7 @@ class AssetWindow(QMainWindow):
         self.statusBar().clearMessage()
 
     def closeEvent(self, event):
-        if self.mode == "server_map" and (self.studio.task is not None or not self.confirm_discard()):
+        if self.mode in ("server_map", "world_layout") and (self.studio.task is not None or not self.confirm_discard()):
             event.ignore()
             return
         self.settings.setValue("windows/assetSize", self.size())

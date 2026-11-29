@@ -191,6 +191,22 @@ def replace_file(path: Path, raw: bytes, *, allow_create: bool = False):
         staged.unlink(missing_ok=True)
 
 
+def create_file(path: Path, raw: bytes):
+    """Publish a complete new file without replacing an existing destination."""
+    staged = None
+    try:
+        with NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}-", delete=False) as file:
+            staged = Path(file.name)
+            file.write(raw)
+            file.flush()
+            os.fsync(file.fileno())
+        os.link(staged, path)
+        sync_folder(path.parent)
+    finally:
+        if staged is not None:
+            staged.unlink(missing_ok=True)
+
+
 def save_model_table(path, catalog, raw, backups, *, format_name, read):
     if read(path) != catalog.raw:
         raise ValueError(f"The {format_name} file changed on disk. Reload before saving.")

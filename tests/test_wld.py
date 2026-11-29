@@ -1,0 +1,60 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+from gx_items.install import create_file, save_model_table
+from gx_items.wld import F32, WorldLayout
+
+
+class WorldLayoutTest(TestCase):
+    def test_create_and_edit_field(self):
+        layout = WorldLayout.new(b"FLD", 256)
+        self.assertEqual(layout.sample(14, 72), (10000, 0))
+        altered = layout.set_sample(14, 72, 12500, 4)
+        self.assertEqual(altered.sample(14, 72), (12500, 4))
+        self.assertEqual(altered.sample(14, 73), (10000, 0))
+        section = altered.sections["Trees instances"]
+        altered = altered.add_record(section)
+        section = altered.sections[section.name]
+        self.assertEqual(altered.record(section, 0), (0, 0, 0, 0, 0, 0, 1, 0, 1, 0))
+        altered = altered.change(section, 0, 1, 30.5)
+        self.assertEqual(altered.record(section, 0)[1], 30.5)
+        altered = altered.add_record(section, copy_index=0)
+        section = altered.sections[section.name]
+        self.assertEqual(altered.record(section, 0), altered.record(section, 1))
+        altered = altered.remove_record(section, 0)
+        self.assertEqual(altered.sections[section.name].count, 1)
+
+    def test_dungeon_sky_and_opaque_bytes(self):
+        dungeon = WorldLayout.new(b"DUN")
+        sky = dungeon.add_sky()
+        self.assertEqual(sky.raw[:dungeon.footer], dungeon.raw)
+        sky = sky.change(sky.sections["Sky"], 0, 0, "Night")
+        self.assertEqual(WorldLayout(sky.raw).record(sky.sections["Sky"], 0), ("Night", "", ""))
+        with self.assertRaises(ValueError):
+            sky.change(sky.sections["Sky"], 0, 0, "../Night")
+        with self.assertRaises(ValueError):
+            WorldLayout(sky.raw[:-1])
+
+        tail = b"unidentified native footer"
+        source = WorldLayout(dungeon.raw + tail)
+        fog = source.sections["Fog"]
+        changed = source.change(fog, 0, 4, 600)
+        self.assertEqual(changed.raw, source.raw[:fog.end - 4] + F32.pack(600) + tail)
+
+    def test_no_overwrite_and_verified_backup(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "test.wld"
+            original = WorldLayout.new(b"DUN")
+            create_file(path, original.raw)
+            with self.assertRaises(FileExistsError):
+                create_file(path, b"replacement")
+            edited = original.add_sky()
+            saved, backup = save_model_table(
+                path, original, edited.raw, root / "backups", format_name="WLD", read=Path.read_bytes,
+            )
+            self.assertEqual(backup.read_bytes(), original.raw)
+            self.assertEqual(saved.raw, edited.raw)
+            with self.assertRaises(ValueError):
+                save_model_table(path, original, edited.raw, root / "backups", format_name="WLD", read=Path.read_bytes)

@@ -134,3 +134,26 @@ This beta omits full `.wld` editing and viewing, portions of GX
 World’s server-only catalog formats, and the locked Pets, Wings and Costumes
 item sections. A source with an unrecognized layout may be unavailable for
 editing. Keep the original files to compare results during beta testing.
+
+## Client world layouts
+
+In a GX workspace, use **File → Open World Layout** for a loose `.wld`, or
+**New World Layout** to create a flat field or an empty dungeon layout.
+The editor opens field and dungeon layouts, including the GX dungeon sky
+extension. Double-click a property to edit it. The terrain pane edits
+the native height and texture bytes at one sample at a time. A height
+of 10000 represents world Y = 0.
+
+**Open Live 3D View** starts the GX client in its offline map preview
+mode. Select a GX executable that supports `-map-preview`. Use WASD
+to fly, Q/E to move vertically, right-drag to look, and Shift to move
+faster. Click the terrain to select a sample in the editor. The preview
+uses the active workspace's loose data and refreshes after edits.
+It retains the camera and uses a temporary draft, so Save is only
+required to persist changes to the map file.
+
+Existing files get a verified backup when saved. The editor preserves
+opaque bytes and existing records whose structure it cannot edit.
+Models, textures, field masks, lightmaps, water geometry, dungeon geometry
+and server gameplay data are separate assets. A new WLD does not create
+those companion files or register the map with the server.

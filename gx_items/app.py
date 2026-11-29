@@ -536,6 +536,10 @@ class Window(QMainWindow):
         self.open_client_model_source = file.addAction("Open ALT, Cloak or Emblem Table…", self.choose_client_model)
         self.open_monster_source = file.addAction("Open Monster.SData…", self.choose_monsters)
         self.open_asset_source = file.addAction("Open Asset…", self.choose_asset_source)
+        self.open_world_layout = file.addAction("Open World Layout…", self.choose_world_layout)
+        self.open_world_layout.setVisible(not legacy)
+        self.new_world_layout = file.addAction("New World Layout…", self.create_world_layout)
+        self.new_world_layout.setVisible(not legacy)
         self.open_server_map_source = file.addAction("Open Server Map…", self.choose_server_map)
         self.open_server_map_source.setVisible(not legacy)
         self.close_workspace = file.addAction(
@@ -701,7 +705,7 @@ class Window(QMainWindow):
             kind = "ep8_table"
         if kind is None and client_model_type(path) is not None:
             kind = "client_model"
-        if kind is None and not self.legacy and extension == ".svmap":
+        if kind is None and not self.legacy and extension in (".svmap", ".wld"):
             kind = "asset"
         kind = kind or ("asset" if extension in ASSET_EXTENSIONS else "file")
         size, modified = file_metadata(path)
@@ -938,7 +942,7 @@ class Window(QMainWindow):
             self.open_client_model(path)
         elif path.suffix.casefold() in MODEL_EDITORS:
             self.open_model_table(path)
-        elif path.suffix.casefold() in ASSET_EXTENSIONS or (not self.legacy and path.suffix.casefold() == ".svmap"):
+        elif path.suffix.casefold() in ASSET_EXTENSIONS or (not self.legacy and path.suffix.casefold() in (".svmap", ".wld")):
             self.open_asset(path)
         else:
             self.load(path, database)
@@ -984,6 +988,8 @@ class Window(QMainWindow):
         self.open_monster_source.setEnabled(not busy)
         self.open_asset_source.setEnabled(not busy)
         self.open_server_map_source.setEnabled(not busy)
+        self.open_world_layout.setEnabled(not busy)
+        self.new_world_layout.setEnabled(not busy)
         self.open_workspace.setEnabled(not busy)
         self.workspace_settings.setEnabled(not busy)
         self.close_workspace.setEnabled(not busy and (self.workspace is not None or self.cash_window.source is not None
@@ -1594,6 +1600,49 @@ class Window(QMainWindow):
         if path:
             self.open_asset(Path(path))
 
+    def choose_world_layout(self):
+        if self.task is not None or self.legacy:
+            return
+        initial = find_child(self.client_data, "world") if self.client_data else Path.home()
+        path, _ = QFileDialog.getOpenFileName(self, "Open World Layout", str(initial), "World Layout (*.wld *.WLD)")
+        if path:
+            self.open_asset(Path(path))
+
+    def create_world_layout(self):
+        from PySide6.QtWidgets import QInputDialog
+
+        from .wld import WorldLayout
+
+        if self.task is not None or self.legacy or not self.asset_window.confirm_discard():
+            return
+        kind, ok = QInputDialog.getItem(self, "New World Layout", "Map type", ("Field", "Dungeon"), 0, False)
+        if not ok:
+            return
+        size = 256
+        if kind == "Field":
+            size, ok = QInputDialog.getInt(self, "New Field", "Even map size", size, 2, 8192, 2)
+            if not ok:
+                return
+        initial = find_child(self.client_data, "world") if self.client_data else Path.home()
+        path, _ = QFileDialog.getSaveFileName(
+            self, "New World Layout", str(initial), "World Layout (*.wld)", options=QFileDialog.Option.DontConfirmOverwrite,
+        )
+        if not path:
+            return
+        source = Path(path)
+        if source.suffix.casefold() != ".wld":
+            source = source.with_suffix(".wld")
+        if source.exists():
+            QMessageBox.warning(self, "New World Layout", "Choose a filename that does not exist.")
+            return
+        try:
+            data = WorldLayout.new(b"FLD" if kind == "Field" else b"DUN", size)
+        except ValueError as error:
+            QMessageBox.warning(self, "New World Layout", str(error))
+            return
+        self.asset_window.load(source.resolve(), ("world_layout", (data, True)))
+        self.show_editor(self.asset_window)
+
     def choose_server_map(self):
         if self.task is not None or self.legacy:
             return
@@ -1607,7 +1656,7 @@ class Window(QMainWindow):
             return
         source = source.resolve()
         viewer = self.asset_window
-        if viewer.source == source and viewer.mode == "server_map":
+        if viewer.source == source and viewer.mode in ("server_map", "world_layout"):
             self.show_editor(viewer)
             return
         if not viewer.confirm_discard():
