@@ -4,9 +4,11 @@ from math import cos, hypot, radians, sin
 from struct import Struct
 
 from PySide6.QtCore import QSignalBlocker, Signal
-from PySide6.QtWidgets import QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSizePolicy, QWidget
+from PySide6.QtWidgets import QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSizePolicy, QTabWidget, QWidget
 
+from .asset_models import AssetRenderer, Scene
 from .effect_preview import read_eft
+from .equipment_preview import AnimatedPreview
 from .equipment_models import ModelAssets, basename
 from .wld_regions import RegionTools
 
@@ -32,6 +34,42 @@ def rotate_effect_basis(basis, axis, degrees):
     return (*rotate(forward), *rotate(up))
 
 
+class CatalogPreview(AnimatedPreview):
+    kind = "map-effect"
+    frame_interval = 100
+
+    def __init__(self, parent):
+        super().__init__(204, 110, parent)
+        self.key = None
+        self.effect_status.setMaximumWidth(204)
+        self.pane.setToolTip("Drag to rotate the effect preview.")
+
+    def show_effect(self, library, sequence):
+        key = (id(library), sequence) if library is not None and sequence is not None else None
+        if key == self.key:
+            return
+        self.key = key
+        self.choice = Scene(eft=(library, library.sequences[sequence])) if key else None
+        self.model_revision += 1
+        self.turn = 0
+        self.pane.display("Loading preview…" if key else "No matching effect")
+        self.restart_effects()
+
+    def queue(self):
+        if self.choice is None:
+            self.timer.stop()
+            self.generation += 1
+            self.pane.display("No matching effect")
+        else:
+            super().queue()
+
+    def render_size(self):
+        return 160, 86
+
+    def effect_options(self):
+        return True, 0, 1
+
+
 class EffectTools(QWidget):
     kind = 10
     selection_changed = Signal()
@@ -47,40 +85,54 @@ class EffectTools(QWidget):
         self.action = None
         form = QFormLayout(self)
         form.setContentsMargins(0, 0, 0, 0)
+        self.tabs = QTabWidget()
+        self.tabs.setUsesScrollButtons(False)
+        form.addRow(self.tabs)
+        catalog = QWidget()
+        map_tools = QWidget()
+        self.tabs.addTab(catalog, "Catalog")
+        self.tabs.addTab(map_tools, "On map")
+        edit_form = QFormLayout(map_tools)
+        edit_form.setContentsMargins(3, 4, 3, 4)
+        catalog_form = QFormLayout(catalog)
+        catalog_form.setContentsMargins(3, 4, 3, 4)
         self.area = QComboBox()
         RegionTools.limit_combo(self.area)
         self.area.currentIndexChanged.connect(self.selection)
-        form.addRow("On map", self.area)
+        edit_form.addRow("On map", self.area)
         self.move = QPushButton("Move", clicked=lambda: self.start("move"))
         self.go = QPushButton("Go to", clicked=self.go_to)
         self.remove = QPushButton("Delete", clicked=self.delete)
-        form.addRow(self.row(self.move, self.go, self.remove))
+        edit_form.addRow(self.row(self.move, self.go, self.remove))
         self.height = RegionTools.number()
         self.height.editingFinished.connect(self.apply_height)
-        form.addRow("Position Y", self.height)
+        edit_form.addRow("Position Y", self.height)
         self.axis = QComboBox()
         self.axis.addItems(("Yaw", "Pitch", "Roll"))
         self.angle = RegionTools.number()
         self.angle.setRange(1, 180)
         self.angle.setDecimals(1)
         self.angle.setValue(15)
-        form.addRow("Rotate °", self.row(self.axis, self.angle))
+        edit_form.addRow("Rotate °", self.row(self.axis, self.angle))
         self.left = QPushButton("− Rotate", clicked=lambda: self.rotate(-1))
         self.right = QPushButton("+ Rotate", clicked=lambda: self.rotate(1))
-        form.addRow(self.row(self.left, self.right))
+        edit_form.addRow(self.row(self.left, self.right))
         self.search = QLineEdit()
         self.search.setPlaceholderText("Search effect name or ID")
         self.search.textChanged.connect(self.filter_catalog)
-        form.addRow(self.search)
+        catalog_form.addRow(self.search)
         self.catalog = QComboBox()
         RegionTools.limit_combo(self.catalog)
         self.catalog.currentIndexChanged.connect(self.selection)
-        form.addRow(self.catalog)
+        catalog_form.addRow(self.catalog)
+        self.preview = CatalogPreview(self)
+        catalog_form.addRow(self.preview)
         self.add = QPushButton("Preview & place", clicked=self.toggle_add)
         form.addRow(self.add)
         self.hint = QLabel(wordWrap=True)
         self.hint.setMaximumWidth(215)
         form.addRow(self.hint)
+        self.tabs.currentChanged.connect(self.selection)
 
     @staticmethod
     def row(*controls):
@@ -93,6 +145,9 @@ class EffectTools(QWidget):
 
     def load(self, workspace):
         self.assets = ModelAssets(workspace) if workspace is not None else None
+        self.preview.show_effect(None, None)
+        self.preview.set_paused(False)
+        self.preview.renderer = AssetRenderer(self.assets) if self.assets is not None else None
         self.library, self.displayed = None, None
         self.library_name = ""
         self.action = None
@@ -106,7 +161,9 @@ class EffectTools(QWidget):
         if data is None or data is self.displayed:
             return
         self.displayed = data
-        self.action = None
+        if self.action is not None:
+            self.action = None
+            self.preview.set_paused(False)
         section = data.sections["Effects"]
         declared = basename(data.record(data.sections["Effect library"], 0)[0])
         library = declared if section.count and declared else UNIVERSAL_LIBRARY
@@ -152,6 +209,7 @@ class EffectTools(QWidget):
         self.selection()
 
     def selection(self):
+        self.preview.show_effect(self.library, self.catalog.currentData())
         active = self.action is not None
         selected = self.area.currentIndex() >= 0
         for button in (self.move, self.go, self.remove, self.left, self.right):
@@ -162,12 +220,18 @@ class EffectTools(QWidget):
         self.height.setValue(self.record()[1] if selected else 0)
         self.shown_height = self.height.value()
         self.add.setText("Cancel" if active else "Preview & place")
+        self.add.setVisible(active or self.tabs.currentIndex() == 0)
         self.add.setEnabled(active or self.catalog.currentData() is not None)
         self.selection_changed.emit()
 
     def select(self, index):
         if self.action is None and 0 <= index < self.area.count():
             self.area.setCurrentIndex(index)
+
+    def pick(self, index):
+        self.select(index)
+        if self.action is None and 0 <= index < self.area.count():
+            self.tabs.setCurrentIndex(1)
 
     def record(self):
         data = self.document.data
@@ -184,6 +248,7 @@ class EffectTools(QWidget):
 
     def start(self, action):
         self.action = action
+        self.preview.set_paused(True)
         self.token = abs(self.token)+1
         if action == "move":
             self.token = -self.token
@@ -194,6 +259,7 @@ class EffectTools(QWidget):
     def cancel_placement(self):
         if self.action is not None:
             self.action = None
+            self.preview.set_paused(False)
             self.hint.setText(self.problem)
             self.selection()
 

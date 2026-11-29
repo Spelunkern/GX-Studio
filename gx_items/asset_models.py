@@ -539,7 +539,7 @@ class AssetRenderer(EffectPreviewRenderer):
                            (0, radius, 0), (0, -radius, 0)), dtype=np.float32)
         return fit_frame(points, "npc", width, height)
 
-    def draw_particle_scene(self, scene, width, height, turn, elapsed, zoom):
+    def draw_particle_scene(self, scene, width, height, turn, elapsed, zoom, *, include_each=True):
         placements, issues = self.placements(scene)
         frame = self.effect_frame(scene, width, height)
         frame = replace(frame, focal=frame.focal * zoom)
@@ -550,14 +550,15 @@ class AssetRenderer(EffectPreviewRenderer):
             cycle = max(p.delay + p.emitter.duration + (p.emitter.life or 1) for p in placements)
             if any(not p.emitter.loop for p in placements):
                 elapsed %= max(1.5, cycle + .3)
-        pixels = self.compose(canvas, depth, [p.particles(elapsed, axes, frame) for p in placements], include_each=True)
+        pixels = self.compose(canvas, depth, [p.particles(elapsed, axes, frame) for p in placements], include_each=include_each)
         return pixels, issues, bool(placements)
 
     def render_effects(self, scene, kind, width, height, turn, playing, paused_at, zoom, elapsed):
         if not playing:
             elapsed = paused_at
         if scene.eft or scene.seff:
-            pixels, issues, animated = self.draw_particle_scene(scene, width, height, turn, elapsed, zoom)
+            pixels, issues, animated = self.draw_particle_scene(scene, width, height, turn, elapsed, zoom,
+                                                                include_each=kind != "map-effect")
             return pixels, issues, playing and animated
         if not (scene.layers or scene.model or scene.mesh_3de or scene.clip_path or scene.rotor or scene.water):
             return "No 3D model available", (), False

@@ -229,9 +229,10 @@ remove the last waypoint, **Cancel** to discard the drawing, or
 point alone makes the NPC stationary.
 
 **Effects** uses the sequence IDs from the installed map EFT catalog.
-Search by the original name or numeric ID, then choose **Preview &
-place** to audition one effect in the viewport before clicking the
-surface. GX validates the sequence and its assets before placement.
+Search by the original name or numeric ID in **Catalog**. The embedded
+preview animates the selected effect and pauses when hidden. Choose
+**Preview & place** to see it at the pointer over the map before
+clicking the surface. Use **On map** to edit an existing placement. GX validates the sequence and its assets before placement.
 Select an effect on the map to move it, set its height, rotate it by
 yaw, pitch or roll, or delete it. Studio writes the catalog ID and
 orientation to the WLD. Legacy maps with existing effects keep their

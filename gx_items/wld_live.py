@@ -326,7 +326,9 @@ class LiveWorldView(QWidget):
 
     def select_region(self, index):
         tools = self.active_regions()
-        if tools is not None:
+        if tools is self.effects:
+            self.effects.pick(index)
+        elif tools is not None:
             tools.select(index)
 
     def refresh(self):

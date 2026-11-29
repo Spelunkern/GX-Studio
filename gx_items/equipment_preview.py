@@ -123,6 +123,8 @@ class AnimatedRenderJob(RenderJob):
 
 
 class AnimatedPreview(QWidget):
+    frame_interval = 65
+
     def __init__(self, width, height, parent):
         super().__init__(parent)
         self.timer = QTimer(self, singleShot=True)
@@ -214,7 +216,7 @@ class AnimatedPreview(QWidget):
         if not latest:
             self.timer.start(0)
         elif animated:
-            self.timer.start(65)
+            self.timer.start(self.frame_interval)
 
     def stop(self):
         self.timer.stop()
