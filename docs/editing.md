@@ -159,15 +159,25 @@ The map window opens maximized on its display. With the pointer over the
 starting point. Click the terrain to select a sample in the editor.
 The workspace browser sorts numbered WLD and SVMAP files by map ID.
 
-The left panel has two editing modules. **Sky,Clouds,Fog** provides
+The left panel groups controls into editing modules. **Sky,Clouds,Fog** provides
 thumbnail selectors, an inline RGB fog picker and start/end sliders.
 **Water** selects a WTR from the workspace and updates the animated
 surface on the map. It is available for fields.
+**Sounds / Music** displays sound spheres, linked sound boxes and music
+boxes in the viewport. Select an outline or a record, adjust its
+coordinates, radius and audio resources, then apply. Use **Add at camera**
+with an audio file selected to create a volume at the current position.
+**Labels** displays named-area boxes and edits their bounds and banner
+image. Localized text uses the record number in the map's `.txt` file,
+which Studio displays alongside the text.
+
 
 View range (Low, Medium, High), Glow, Brightness, and Water reflections
 are general preview controls at the bottom of the panel. They use the
 canonical client settings. Reflections are temporarily disabled while
-Water is open and the selected preference returns when leaving it.
+Water is open and the selected preference returns when leaving it. Map
+sounds and music follow the camera at low volume across every module
+and can be muted independently.
 
 Studio automatically keeps each completed edit and its undo history
 in a local draft. Ctrl+Z undoes an edit and Ctrl+Shift+Z or Ctrl+Y redoes

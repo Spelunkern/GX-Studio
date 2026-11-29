@@ -12,6 +12,7 @@ U16 = Struct("<H")
 F32 = Struct("<f")
 NUMBERS = {"i": I32, "f": F32, "byte": Struct("<B"), "short": Struct("<h")}
 FIELD_SIZES = {"text": 256, **{kind: field.size for kind, field in NUMBERS.items()}}
+BOX_DATA = Struct("<6f")
 BOX = ("Min X", "Min Y", "Min Z", "Max X", "Max Y", "Max Z")
 BASIS = tuple(f"{vector} {axis}" for vector in ("Position", "Forward", "Up") for axis in "XYZ")
 
@@ -78,6 +79,7 @@ class WorldLayout:
         self.section("Music assets", NAME)
         self.section("Music zones", fields("f", *BOX, "Radius") + fields("i", "Asset", "Unknown"))
         self.section("Sound assets", NAME)
+        self.sound_zone_start = self.offset
         sound_zones, sound_links, zone_owners = [], [], []
         for zone in range(self.count(28)):
             sound_zones.append(self.offset)
@@ -86,6 +88,7 @@ class WorldLayout:
                 sound_links.append(self.offset)
                 zone_owners.append(zone)
                 self.take(4)
+        self.sound_zone_end = self.offset
         self.indexed("Sound zones", fields("f", *BOX), sound_zones)
         self.indexed("Sound zone links", fields("i", "Sound index"), sound_links, zone_owners)
         self.section("Sounds", fields("i", "Asset") + fields("f", "X", "Y", "Z", "Radius"))
@@ -222,6 +225,20 @@ class WorldLayout:
 
     def patch(self, start, end, replacement):
         return type(self)(self.raw[:start] + replacement + self.raw[end:])
+
+    def sound_links(self, index):
+        section = self.sections["Sound zone links"]
+        return tuple(self.record(section, row)[0] for row, owner in enumerate(section.owners) if owner == index)
+
+    def set_sound_zone(self, index, bounds, links):
+        section = self.sections["Sound zones"]
+        payload = BOX_DATA.pack(*bounds) + I32.pack(len(links)) + b"".join(I32.pack(link) for link in links)
+        if index == section.count:
+            raw = I32.pack(index + 1) + self.raw[self.sound_zone_start + 4:self.sound_zone_end] + payload
+            return self.patch(self.sound_zone_start, self.sound_zone_end, raw)
+        start = self.record_offset(section, index)
+        end = section.offsets[index + 1] if index + 1 < section.count else self.sound_zone_end
+        return self.patch(start, end, payload)
 
     def sample(self, x, z):
         index = self.sample_index(x, z)

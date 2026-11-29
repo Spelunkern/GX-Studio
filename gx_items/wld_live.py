@@ -5,13 +5,14 @@ from pathlib import Path
 from PySide6.QtCore import QSize, Qt, QSignalBlocker, Signal
 from PySide6.QtGui import QColor, QIcon, QPixmap, QWindow
 from PySide6.QtWidgets import (
-    QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QPushButton,
-    QSlider, QStackedWidget, QVBoxLayout, QWidget,
+    QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QPushButton,
+    QScrollArea, QSizePolicy, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from .equipment_models import ModelAssets, basename, dds_name
 from .image_assets import read_image
 from .world_assets import read_wtr
+from .wld_regions import RegionTools
 
 IMAGE_TYPES = {".png", ".dds", ".tga", ".bmp"}
 
@@ -60,6 +61,7 @@ class FogDistance(QWidget):
 class LiveWorldView(QWidget):
     edited = Signal()
     view_changed = Signal()
+    tools_changed = Signal()
     finish = Signal()
     undo = Signal()
     redo = Signal()
@@ -75,7 +77,7 @@ class LiveWorldView(QWidget):
         panel.setFixedWidth(252)
         sidebar = QVBoxLayout(panel)
         self.module = QComboBox()
-        self.module.addItems(("Sky,Clouds,Fog", "Water"))
+        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels"))
         self.module.setAccessibleName("Editing module")
         sidebar.addWidget(self.module)
         modules = QStackedWidget()
@@ -116,10 +118,20 @@ class LiveWorldView(QWidget):
         self.water.activated.connect(self.choose_water)
         water_form.addRow("Water", self.water)
         modules.addWidget(water)
+        self.sound_regions = RegionTools(document)
+        self.label_regions = RegionTools(document, labels=True)
+        for tools in (self.sound_regions, self.label_regions):
+            modules.addWidget(tools)
+            tools.selection_changed.connect(self.tools_changed)
         self.module.currentIndexChanged.connect(modules.setCurrentIndex)
         self.module.currentIndexChanged.connect(self.update_water_reflections)
-        sidebar.addWidget(modules)
-        sidebar.addStretch()
+        self.module.currentIndexChanged.connect(lambda _: self.tools_changed.emit())
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setWidget(modules)
+        sidebar.addWidget(scroll, 1)
         general = QFormLayout()
         self.distance, self.glow, self.brightness, self.reflections = (QComboBox() for _ in range(4))
         self.water_reflections = 1
@@ -134,6 +146,11 @@ class LiveWorldView(QWidget):
             combo.currentIndexChanged.connect(lambda _: self.view_changed.emit())
             general.addRow(label, combo)
         general.addRow("Water reflections", self.reflections)
+        self.sound_on = QCheckBox(checked=True)
+        self.music_on = QCheckBox(checked=True)
+        for title, check in (("Map sounds", self.sound_on), ("Map music", self.music_on)):
+            check.toggled.connect(lambda _: self.tools_changed.emit())
+            general.addRow(title, check)
         sidebar.addLayout(general)
         actions = QHBoxLayout()
         actions.addWidget(QPushButton("Undo", clicked=self.undo))
@@ -142,13 +159,17 @@ class LiveWorldView(QWidget):
         sidebar.addWidget(QPushButton("Finish editing…", clicked=self.finish))
         self.message = QLabel("Opening GX viewport…")
         self.message.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.viewport = QVBoxLayout()
+        viewport_host = QWidget()
+        viewport_host.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.viewport = QVBoxLayout(viewport_host)
+        self.viewport.setContentsMargins(0, 0, 0, 0)
         self.viewport.addWidget(self.message, 1)
         row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(panel)
-        row.addLayout(self.viewport, 1)
+        row.addWidget(viewport_host, 1)
 
-    def load(self, workspace):
+    def load(self, workspace, source):
         self.assets = {}
         if workspace is not None:
             directory = ModelAssets(workspace).directory_names(workspace).get("sky")
@@ -171,6 +192,8 @@ class LiveWorldView(QWidget):
             for key, file in sorted(self.assets.items()):
                 combo.addItem(icons.get(key, QIcon()), file.name, file.name)
         self.load_water(workspace)
+        for tools in (self.sound_regions, self.label_regions):
+            tools.load(workspace, source)
         self.refresh()
 
     def load_water(self, workspace):
@@ -216,10 +239,29 @@ class LiveWorldView(QWidget):
     def view_settings(self):
         return tuple(item.currentIndex() for item in (self.distance, self.glow, self.brightness, self.reflections))
 
+    def active_regions(self):
+        module = self.module.currentIndex()
+        return self.sound_regions if module == 2 else self.label_regions if module == 3 else None
+
+    def tools_settings(self):
+        tools = self.active_regions()
+        return (int(self.sound_on.isChecked()), int(self.music_on.isChecked()),
+                tools.kind if tools else 0, tools.area.currentIndex() if tools else -1)
+
+    def set_camera(self, x, y, z):
+        self.sound_regions.set_camera(x, y, z)
+
+    def select_region(self, index):
+        tools = self.active_regions()
+        if tools is not None:
+            tools.select(index)
+
     def refresh(self):
         data = self.document.data
         if data is None or self.edit_base is not None:
             return
+        for tools in (self.sound_regions, self.label_regions):
+            tools.refresh()
         section = data.sections.get("Sky")
         names = data.record(section, 0) if section else ("", "", "")
         sky_editable = section is not None or data.kind == b"DUN" and data.footer == len(data.raw)
@@ -312,11 +354,24 @@ class LiveWorldView(QWidget):
             self.edited.emit()
         self.refresh()
 
+    def native_parent(self):
+        self.container = QWidget()
+        self.container.setAttribute(Qt.WidgetAttribute.WA_NativeWindow)
+        self.container.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.message.hide()
+        self.viewport.addWidget(self.container, 1)
+        self.container.show()
+        return int(self.container.winId())
+
     def embed(self, window_id):
+        if self.container is not None:
+            return
         self.foreign = QWindow.fromWinId(window_id)
         if self.foreign is None:
             return
         self.container = QWidget.createWindowContainer(self.foreign)
+        self.container.setAttribute(Qt.WidgetAttribute.WA_NativeWindow)
+        self.container.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.container.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.container.setToolTip("WASD to fly · Q/E to move vertically · Home to reset the camera")
         self.message.hide()

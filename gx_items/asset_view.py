@@ -400,6 +400,7 @@ class AssetWindow(QMainWindow):
         self.live_world = LiveWorldView(self.world_layout)
         self.live_world.edited.connect(self.queue_world_preview)
         self.live_world.view_changed.connect(self.write_preview_view)
+        self.live_world.tools_changed.connect(self.write_preview_tools)
         self.live_world.finish.connect(self.finish_world_preview)
         self.live_world.undo.connect(lambda: self.world_history(-1))
         self.live_world.redo.connect(lambda: self.world_history(1))
@@ -587,14 +588,18 @@ class AssetWindow(QMainWindow):
         if not self.write_world_preview():
             self.stop_world_preview()
             return
-        self.live_world.load(data)
+        self.live_world.load(data, self.source)
         self.pages.setCurrentWidget(self.live_world)
         self.preview_button.setText("Finish Live Editing…")
         self.showMaximized()
         self.write_preview_view()
+        self.write_preview_tools()
         args = ["-data", str(data), "-map-stem", self.source.stem,
                 "-map-preview", str(Path(self.preview_temp.name) / "draft.wld")]
-        if QGuiApplication.platformName() in ("xcb", "windows"):
+        platform_name = QGuiApplication.platformName()
+        if platform_name == "xcb":
+            args += ["-map-embed", "-map-parent", str(self.live_world.native_parent())]
+        elif platform_name == "windows":
             args.append("-map-embed")
         else:
             self.live_world.message.setText("GX is rendering in its own window.")
@@ -605,6 +610,16 @@ class AssetWindow(QMainWindow):
             try:
                 profile = " ".join(map(str, self.live_world.view_settings())).encode()
                 replace_file(Path(self.preview_temp.name) / "view", profile, allow_create=True)
+            except OSError as error:
+                self.statusBar().showMessage(str(error))
+
+    def write_preview_tools(self):
+        if self.preview_temp is not None:
+            try:
+                profile = " ".join(map(str, self.live_world.tools_settings())).encode()
+                path = Path(self.preview_temp.name) / "tools"
+                if not path.exists() or path.read_bytes() != profile:
+                    replace_file(path, profile, allow_create=True)
             except OSError as error:
                 self.statusBar().showMessage(str(error))
 
@@ -644,6 +659,10 @@ class AssetWindow(QMainWindow):
         for line in lines:
             if line.startswith(b"GX_STUDIO_WINDOW ") and self.preview_temp is not None:
                 self.live_world.embed(int(line.split()[1]))
+            elif line.startswith(b"GX_STUDIO_CAMERA "):
+                self.live_world.set_camera(*map(float, line.split()[1:]))
+            elif line.startswith(b"GX_STUDIO_REGION "):
+                self.live_world.select_region(int(line.split()[1]))
             elif line == b"GX_STUDIO_UNDO":
                 self.world_history(-1)
             elif line == b"GX_STUDIO_REDO":
@@ -673,15 +692,15 @@ class AssetWindow(QMainWindow):
 
     def stop_world_preview(self):
         self.preview_timer.stop()
-        self.live_world.detach()
-        if self.pages.currentWidget() is self.live_world:
-            self.pages.setCurrentWidget(self.world_layout)
         draft, self.preview_temp = self.preview_temp, None
         if self.preview_process.state() != QProcess.ProcessState.NotRunning:
             self.preview_process.terminate()
             if not self.preview_process.waitForFinished(500):
                 self.preview_process.kill()
                 self.preview_process.waitForFinished(500)
+        self.live_world.detach()
+        if self.pages.currentWidget() is self.live_world:
+            self.pages.setCurrentWidget(self.world_layout)
         if draft is not None:
             draft.cleanup()
         self.preview_button.setText("Open Live 3D View")

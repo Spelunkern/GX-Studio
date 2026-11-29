@@ -114,3 +114,15 @@ class WorldLayoutTest(TestCase):
             replacement = WorldLayout.new(b"FLD", 1024)
             self.assertEqual(WorldDraft(root / "drafts", source, replacement, True).current().size, 1024)
             self.assertFalse(source.exists())
+
+    def test_audio_box_links_can_change_size_without_touching_following_records(self):
+        original = WorldLayout.new(b"FLD")
+        added = original.set_sound_zone(0, (1, 2, 3, 10, 20, 30), (5, 16))
+        edited = added.set_sound_zone(0, (0, 2, 3, 12, 20, 30), (16,))
+        result = edited.set_sound_zone(1, (30, 30, 30, 40, 40, 40), (7, 8))
+        section = result.sections["Sound zones"]
+        self.assertEqual(section.count, 2)
+        self.assertEqual(result.record(section, 0), (0, 2, 3, 12, 20, 30))
+        self.assertEqual(result.sound_links(0), (16,))
+        self.assertEqual(result.sound_links(1), (7, 8))
+        self.assertEqual(result.raw[result.sound_zone_end:], original.raw[original.sound_zone_end:])
