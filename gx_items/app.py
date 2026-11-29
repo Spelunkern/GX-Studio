@@ -1903,6 +1903,8 @@ class Window(QMainWindow):
                 editor.move(self.frameGeometry().topLeft() + QPoint(60, 50))
         if editor is self.asset_window and editor.mode == "world_layout":
             editor.showMaximized()
+            if editor.preview_temp is None:
+                editor.open_world_preview()
         elif has_geometry and not editor.isMinimized():
             editor.show()
         else:

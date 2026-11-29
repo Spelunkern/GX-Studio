@@ -150,8 +150,10 @@ box of its referenced DG geometry for its extent. The **Minimap** tab
 displays the authored image when available. Clicking it in a field
 selects a terrain sample using GX's north-up projection.
 
-**Open Live 3D View** starts the GX world renderer in an offline viewport.
-Select a GX executable that supports `-map-preview` and `-map-embed`.
+Opening or creating a WLD starts the GX world renderer directly in an
+offline Live 3D View. If Studio cannot locate a compatible renderer, it
+asks for a GX executable that supports `-map-preview` and `-map-embed`.
+The properties view remains available when the renderer cannot start.
 The viewport is embedded on Windows and X11 (including XWayland through
 Qt's xcb platform). Other platforms use a separate GX window.
 The map window opens maximized on its display. With the pointer over the
