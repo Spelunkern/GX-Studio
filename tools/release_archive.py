@@ -23,7 +23,7 @@ def main():
         run([str(relocated / launcher), "--check-startup"], cwd=temporary, timeout=45, check=True,
             env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     basename = directory / f"gx-studio-{args.version}-{args.target}"
-    shutil.make_archive(str(basename), "zip" if sys.platform == "win32" else "gztar",
+    shutil.make_archive(str(basename), "gztar",
                         root_dir=directory, base_dir=portable.name)
 
 

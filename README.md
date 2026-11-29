@@ -41,7 +41,7 @@ knowledge to get started.
 
 | Platform | Archive suffix | Launcher |
 | --- | --- | --- |
-| Windows x86-64 | `windows-x64.zip` | `GX Studio.exe` |
+| Windows x86-64 | `windows-x64.tar.gz` | `GX Studio.exe` |
 | Linux x86-64 | `linux-x64.tar.gz` | `GX Studio` |
 | macOS Apple silicon | `macos-arm64.tar.gz` | `GX Studio.app` |
 | macOS Intel | `macos-x64.tar.gz` | `GX Studio.app` |
