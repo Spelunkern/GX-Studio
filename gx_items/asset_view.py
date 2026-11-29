@@ -672,8 +672,10 @@ class AssetWindow(QMainWindow):
             try:
                 tools = self.live_world.active_regions()
                 if tools in self.live_world.actor_tools:
-                    source = (tools, tools.server)
-                    if self.preview_actor_source is None or any(a is not b for a, b in zip(source, self.preview_actor_source)):
+                    selection = tools.area.currentIndex() if tools is self.live_world.npcs else -1
+                    source = (tools.server, tools.kind, selection, tools.preview_revision)
+                    cached = self.preview_actor_source
+                    if cached is None or cached[0] is not source[0] or cached[1:] != source[1:]:
                         actors = {"kind": tools.kind, **tools.preview_data()}
                         publish_preview_control(Path(self.preview_temp.name) / "actors", dumps(actors).encode())
                         self.preview_actor_source = source

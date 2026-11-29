@@ -1,0 +1,92 @@
+"""Point-centered editing of native SVMAP rebirth boxes."""
+
+from dataclasses import replace
+from math import isfinite
+from struct import Struct
+
+from PySide6.QtWidgets import QDialog, QPushButton
+
+from .svmap import SpawnArea
+from .svmap_edit import MapRecordDialog
+from .wld_actors import ActorTools
+
+MARKER_HALF = 1
+
+
+def center(box):
+    return (box[0]+box[3])/2, box[1], (box[2]+box[5])/2
+
+
+def marker(point):
+    return (*(value-MARKER_HALF for value in point), *(value+MARKER_HALF for value in point))
+
+
+class RespawnTools(ActorTools):
+    def __init__(self, document):
+        super().__init__(document)
+        self.kind = 9
+        self.edit.setText("XYZ")
+        self.add.setToolTip("Pick a new respawn on the map.")
+        self.add_manual = QPushButton("New XYZ", clicked=lambda: self.update("add"))
+        self.layout().addRow(self.add_manual)
+
+    def selection(self):
+        super().selection()
+        self.add_manual.setEnabled(self.server is not None and not self.placing)
+
+    def entries(self):
+        return [(group_index, box_index, box) for group_index, group in enumerate(self.server.spawns)
+                for box_index, box in enumerate(group.boxes)] if self.server is not None else ()
+
+    def entry_label(self, index, entry):
+        return f"Respawn {index} · Faction {self.server.spawns[entry[0]].faction}"
+
+    def go_to(self):
+        self.navigate.emit(*center(self.entries()[self.area.currentIndex()][2]))
+
+    def preview_settings(self):
+        return (2, self.token, -1, 0, -1, 1, 2, 1) if self.placing else ()
+
+    def preview_data(self):
+        return {"areas": [{"index": i, "box": marker(center(box))}
+                          for i, (_, _, box) in enumerate(self.entries()) if all(isfinite(v) for v in box)]}
+
+    def update(self, operation, drawn=None):
+        index = self.area.currentIndex()
+        groups = list(self.server.spawns)
+        if operation != "add":
+            gi, bi, box = self.entries()[index]
+            group = groups[gi]
+        if operation == "remove":
+            boxes = group.boxes[:bi] + group.boxes[bi+1:]
+            if boxes:
+                groups[gi] = replace(group, boxes=boxes)
+            else:
+                groups.pop(gi)
+        else:
+            if operation == "add":
+                point = drawn if drawn is not None else (0, 0, 0)
+                dialog = MapRecordDialog("New respawn", ("X", "Y", "Z", "Faction"), Struct("<3fi"),
+                                         (*point, 0), self)
+            elif drawn is None:
+                dialog = MapRecordDialog("Respawn center", ("X", "Y", "Z"), Struct("<3f"), center(box), self)
+            if operation == "add" or drawn is None:
+                if dialog.exec() != QDialog.DialogCode.Accepted:
+                    return
+                point = dialog.values[:3]
+            else:
+                point = drawn
+            if operation == "add":
+                faction = dialog.values[3]
+                if faction not in (0, 1, 2, 3):
+                    self.document.error("Use 0 or 3 for both factions, 1 for Light, or 2 for Fury.")
+                    return
+                groups.append(SpawnArea(faction, 0, ((*point, *point),)))
+            else:
+                shift = tuple(new-old for new, old in zip(point, center(box)))
+                moved = tuple(value+delta for value, delta in zip(box, shift*2))
+                if not all(isfinite(v) and abs(v) <= 3.402823466e38 for v in moved):
+                    self.document.error("Respawn box exceeds the coordinate range.")
+                    return
+                groups[gi] = replace(group, boxes=group.boxes[:bi] + (moved,) + group.boxes[bi+1:])
+        self.commit_server(replace(self.server, spawns=tuple(groups)), operation, index)

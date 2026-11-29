@@ -222,6 +222,19 @@ Use **Reposition** on an existing entry to use the same viewport tool.
 Redrawing a monster area keeps its IDs and counts. Moving an NPC
 translates all of its patrol points and keeps their orientations.
 
+In **NPC**, select **Draw patrol** to start a new route at the selected
+NPC's position. Click the map to add waypoints. Use **Undo point** to
+remove the last waypoint, **Cancel** to discard the drawing, or
+**Apply patrol** to save it to the paired draft. Applying the starting
+point alone makes the NPC stationary.
+
+**Respawns** shows fixed-size markers for the server's SVMAP rebirth
+entries. Use **Pick spawn** to create a point on the WLD surface,
+**Reposition** to move an existing one, or **XYZ** / **New XYZ** for
+manual coordinates. Existing server boxes keep their dimensions when
+moved. GX Server uses their floor height and applies its usual spawn
+offset.
+
 Both modules use the same map draft, undo history, and backed-up
 installation as Portals. Only the active module shows models. GX limits
 the preview to its standard nearby visibility cells. The viewport

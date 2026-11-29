@@ -1,6 +1,7 @@
 """Share the server map record editor with the live actor modules."""
 
-from math import dist, floor, isfinite
+from dataclasses import replace
+from math import atan2, dist, floor, isfinite
 from struct import pack
 
 from PySide6.QtCore import QSignalBlocker, Signal
@@ -38,6 +39,12 @@ def sync_npc(layout, old, new):
                         + layout.raw[layout.npc_start+4:start] + entry)
 
 
+def patrol_from_points(points, initial_orientation):
+    headings = [atan2(end[0]-start[0], end[2]-start[2]) for start, end in zip(points, points[1:])]
+    headings.append(headings[-1] if headings else initial_orientation)
+    return tuple((*point, heading) for point, heading in zip(points, headings))
+
+
 class ActorTools(QWidget):
     selection_changed = Signal()
     navigate = Signal(float, float, float)
@@ -53,6 +60,8 @@ class ActorTools(QWidget):
         self.token = 0
         self.placing = False
         self.corner = None
+        self.route = None
+        self.preview_revision = 0
         form = QFormLayout(self)
         form.setContentsMargins(0, 0, 0, 0)
         self.help = QLabel(wordWrap=True)
@@ -76,10 +85,23 @@ class ActorTools(QWidget):
         actions.addWidget(self.reposition)
         actions.addWidget(self.goto)
         form.addRow(actions)
+        if npc:
+            self.patrol = QPushButton("Draw patrol", clicked=self.start_patrol)
+            form.addRow(self.patrol)
+            self.route_actions = QWidget()
+            route = QHBoxLayout(self.route_actions)
+            route.setContentsMargins(0, 0, 0, 0)
+            self.remove_point = QPushButton("Undo point", clicked=self.undo_patrol_point)
+            self.apply_route = QPushButton("Apply patrol", clicked=self.save_patrol)
+            route.addWidget(self.remove_point)
+            route.addWidget(self.apply_route)
+            form.addRow(self.route_actions)
+            self.route_actions.hide()
 
     def load(self, source, server_data, mob_context):
         self.pair = self.displayed = None
         self.placing = False
+        self.route = None
         self.mob_context = mob_context
         self.problem = "Matching server .svmap missing."
         try:
@@ -96,13 +118,16 @@ class ActorTools(QWidget):
             return
         self.displayed = data
         self.placing = False
+        if self.route is not None:
+            self.preview_revision += 1
+            self.route = None
         self.server = None
         message = self.problem
         if self.pair is not None:
             try:
                 self.server = self.pair.server(data)
-                message = ("NPC placements · WLD + SVMAP" if self.kind == 8
-                           else "WLD terrain · SVMAP spawn areas")
+                message = {7: "WLD terrain · SVMAP spawn areas", 8: "NPC placements · WLD + SVMAP",
+                           9: "Server respawns · SVMAP"}[self.kind]
             except ValueError as error:
                 message = str(error)
         self.help.setText(message)
@@ -111,11 +136,13 @@ class ActorTools(QWidget):
         with QSignalBlocker(self.area):
             self.area.clear()
             for index, entry in enumerate(self.entries()):
-                label = f"NPC {entry.kind}/{entry.identifier}" if self.kind == 8 else f"Area {index}"
-                self.area.addItem(f"{label} · #{index}" if self.kind == 8 else label)
+                self.area.addItem(self.entry_label(index, entry))
             if self.area.count():
                 self.area.setCurrentIndex(max(0, min(previous, self.area.count()-1)))
         self.selection()
+
+    def entry_label(self, index, entry):
+        return f"NPC {entry.kind}/{entry.identifier} · #{index}" if self.kind == 8 else f"Area {index}"
 
     def entries(self):
         return getattr(self.server, self.attribute) if self.server is not None else ()
@@ -126,7 +153,11 @@ class ActorTools(QWidget):
         for button in (self.edit, self.delete, self.goto, self.reposition):
             button.setEnabled(selected and not self.placing)
         self.add.setEnabled(self.server is not None)
-        self.add.setText("Cancel" if self.placing else "Place")
+        self.add.setText("Cancel" if self.placing else "Pick spawn" if self.kind == 9 else "Place")
+        if self.kind == 8:
+            self.patrol.setEnabled(selected and not self.placing and bool(self.entries()[self.area.currentIndex()].patrol))
+            self.route_actions.setVisible(self.route is not None)
+            self.remove_point.setEnabled(self.route is not None and len(self.route) > 1)
         self.selection_changed.emit()
 
     def select(self, index):
@@ -142,18 +173,23 @@ class ActorTools(QWidget):
         self.placing = True
         self.corner = None
         self.idle_message = self.help.text()
-        self.help.setText("Click the spawn point." if self.kind == 8 else "Click the first corner.")
+        self.help.setText("Click the first corner." if self.kind == 7 else "Click the spawn point.")
         self.selection()
 
     def cancel_placement(self):
         if self.placing:
             self.placing = False
+            if self.route is not None:
+                self.route = None
+                self.preview_revision += 1
             self.help.setText(self.idle_message)
             self.selection()
 
     def preview_settings(self):
         if not self.placing:
             return ()
+        if self.route is not None:
+            return (4, self.token, -1, 0, -1, 1, 2, 1)
         if self.corner is not None:
             return (3, self.token, *self.corner, *(axis+2 for axis in self.corner))
         return (2, self.token, -1, 0, -1, 1, 2, 1)
@@ -162,6 +198,11 @@ class ActorTools(QWidget):
         if not self.placing or token != self.token:
             return
         point = (x, y, z)
+        if self.route is not None:
+            if dist(point, self.route[-1]) >= .01:
+                self.route.append(point)
+                self.route_changed()
+            return
         if self.kind == 7 and self.corner is None:
             self.corner = point
             self.help.setText("Click the opposite corner.")
@@ -173,6 +214,30 @@ class ActorTools(QWidget):
             high = tuple(max(a, b) for a, b in zip(point, self.corner))
             point = (*low, high[0], max(low[1]+2, high[1]), high[2])
         self.update(self.placement_operation, point)
+
+    def start_patrol(self):
+        entry = self.entries()[self.area.currentIndex()]
+        self.place("edit")
+        self.route = [entry.patrol[0][:3]]
+        self.route_changed()
+
+    def route_changed(self):
+        self.preview_revision += 1
+        self.help.setText(f"{len(self.route)} points · Click to extend")
+        self.selection()
+
+    def undo_patrol_point(self):
+        if self.route is not None and len(self.route) > 1:
+            self.route.pop()
+            self.route_changed()
+
+    def save_patrol(self):
+        index = self.area.currentIndex()
+        entries = list(self.server.npcs)
+        original = entries[index]
+        entries[index] = replace(original, patrol=patrol_from_points(self.route, original.patrol[0][3]))
+        self.cancel_placement()
+        self.commit_server(replace(self.server, npcs=tuple(entries)), "edit", index)
 
     def go_to(self):
         entry = self.entries()[self.area.currentIndex()]
@@ -187,15 +252,17 @@ class ActorTools(QWidget):
             self.update("remove")
 
     def update(self, operation, drawn=None):
-        original = self.document.data
         index = self.area.currentIndex()
         if self.kind == 7 and operation != "remove" and callable(self.mob_context):
             self.mob_context = self.mob_context()
         edited = edit_map_record(self.server, self.title, index, operation, self, drawn=drawn,
                                  mob_context=self.mob_context if self.kind == 7 else None)
+        self.commit_server(edited, operation, index)
+
+    def commit_server(self, edited, operation, index):
         if edited == self.server:
             return
-        layout = original
+        layout = self.document.data
         try:
             if self.kind == 8:
                 old = self.server.npcs[index] if operation != "add" else None
@@ -211,9 +278,14 @@ class ActorTools(QWidget):
 
     def preview_data(self):
         if self.kind == 8:
+            index = self.area.currentIndex()
+            route = self.route if self.route is not None else (
+                [point[:3] for point in self.entries()[index].patrol] if index >= 0 else [])
             return {"actors": [{"index": i, "type": e.kind, "id": e.identifier, "pos": e.patrol[0]}
                                for i, e in enumerate(self.entries()) if e.patrol and 0 <= e.kind <= 255
-                               and 0 <= e.identifier <= 65535 and all(isfinite(v) for v in e.patrol[0])]}
+                               and 0 <= e.identifier <= 65535 and all(isfinite(v) for v in e.patrol[0])],
+                    "drawing": self.route is not None,
+                    "route": route if all(isfinite(v) for point in route for v in point) else []}
         areas, actors = [], []
         for index, area in enumerate(self.entries()):
             if not all(isfinite(v) for v in area.bounds):

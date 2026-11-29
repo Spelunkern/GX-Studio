@@ -13,6 +13,7 @@ from .equipment_models import ModelAssets, basename, dds_name
 from .image_assets import read_image
 from .world_assets import read_wtr
 from .wld_actors import ActorTools
+from .wld_respawns import RespawnTools
 from .wld_portal_view import PortalTools
 from .wld_regions import RegionTools
 from .wld_terrain_view import TerrainTools
@@ -111,7 +112,7 @@ class LiveWorldView(QWidget):
         sidebar = QVBoxLayout(panel)
         self.module = ModuleSelector()
         self.module.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain", "Portals", "Monsters", "NPC"))
+        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain", "Portals", "Monsters", "NPC", "Respawns"))
         self.module.setAccessibleName("Editing module")
         sidebar.addWidget(self.module)
         modules = ModuleStack()
@@ -163,7 +164,8 @@ class LiveWorldView(QWidget):
         modules.addWidget(self.terrain)
         self.portals = PortalTools(document)
         self.monsters, self.npcs = ActorTools(document), ActorTools(document, npc=True)
-        self.actor_tools = (self.monsters, self.npcs)
+        self.respawns = RespawnTools(document)
+        self.actor_tools = (self.monsters, self.npcs, self.respawns)
         for tools in (self.portals, *self.actor_tools):
             modules.addWidget(tools)
             tools.selection_changed.connect(self.tools_changed)
@@ -303,7 +305,7 @@ class LiveWorldView(QWidget):
 
     def active_regions(self):
         module = self.module.currentIndex()
-        return {2: self.sound_regions, 3: self.label_regions, 5: self.portals, 6: self.monsters, 7: self.npcs}.get(module)
+        return {2: self.sound_regions, 3: self.label_regions, 5: self.portals, 6: self.monsters, 7: self.npcs, 8: self.respawns}.get(module)
 
     def tools_settings(self):
         tools = self.active_regions()
