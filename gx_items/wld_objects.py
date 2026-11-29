@@ -5,13 +5,13 @@ from math import isfinite
 from struct import Struct
 
 from PySide6.QtCore import QSignalBlocker, Signal
-from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSpinBox, QTabWidget, QWidget
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSpinBox, QTabWidget, QWidget
 
 from .asset_models import open_model
 from .equipment_models import ModelAssets
 from .equipment_preview import AnimatedPreview
 from .wld import I32
-from .wld_effects import EffectTools, UPRIGHT, rotate_effect_basis
+from .wld_effects import EffectTools, PLACEMENT_SHORTCUTS, UPRIGHT, rotate_effect_basis
 from .wld_regions import RegionTools, file_choices
 
 PLACEMENT = Struct("<i9f")
@@ -20,7 +20,7 @@ GROUPS = ((11, "Shape", "Shapes", 3), (12, "Building", "Buildings", 10),
 MAX_GROUP = 128
 
 
-def add_objects(layout, group, name, points):
+def add_objects(layout, group, name, points, yaws=None):
     assets = layout.sections[f"{group} assets"]
     index = next((i for i in range(assets.count)
                   if layout.record(assets, i)[0].casefold() == name.casefold()), assets.count)
@@ -28,7 +28,10 @@ def add_objects(layout, group, name, points):
         layout = layout.add_record(assets)
         layout = layout.change(layout.sections[assets.name], index, 0, name)
     instances = layout.sections[f"{group} instances"]
-    payload = b"".join(PLACEMENT.pack(index, *point, *UPRIGHT) for point in points)
+    if yaws is None:
+        yaws = (0,)*len(points)
+    payload = b"".join(PLACEMENT.pack(index, *point, *rotate_effect_basis(UPRIGHT, 0, yaw))
+                       for point, yaw in zip(points, yaws, strict=True))
     return layout.patch(instances.start, instances.end,
                         I32.pack(instances.count+len(points)) + layout.raw[instances.offset:instances.end] + payload)
 
@@ -92,7 +95,7 @@ class ObjectTools(QWidget):
     def __init__(self, document, spec):
         super().__init__()
         self.document = document
-        self.kind, self.folder, self.group, spacing = spec
+        self.kind, self.folder, self.group, radius = spec
         self.assets = self.displayed = self.list_key = None
         self.names = None
         self.action = None
@@ -138,11 +141,13 @@ class ObjectTools(QWidget):
         self.quantity = QSpinBox()
         self.quantity.setRange(1, MAX_GROUP)
         self.quantity.setValue(3)
-        self.spacing = RegionTools.number()
-        self.spacing.setDecimals(1)
-        self.spacing.setRange(.5, 100)
-        self.spacing.setValue(spacing)
-        catalog.addRow("Count / spacing", EffectTools.row(self.quantity, self.spacing))
+        self.radius = RegionTools.number()
+        self.radius.setDecimals(1)
+        self.radius.setRange(.5, 100)
+        self.radius.setValue(radius)
+        catalog.addRow("Count / radius", EffectTools.row(self.quantity, self.radius))
+        self.stagger = QCheckBox("Vary group yaw")
+        catalog.addRow(self.stagger)
         self.add = QPushButton("Place one", clicked=lambda: self.start("add"))
         self.many = QPushButton("Place group", clicked=lambda: self.start("group"))
         catalog.addRow(EffectTools.row(self.add, self.many))
@@ -152,6 +157,9 @@ class ObjectTools(QWidget):
         self.hint = QLabel(wordWrap=True)
         self.hint.setMaximumWidth(216)
         outer.addRow(self.hint)
+        keys = QLabel(PLACEMENT_SHORTCUTS, wordWrap=True)
+        keys.setMaximumWidth(216)
+        outer.insertRow(0, keys)
 
     def page(self, title):
         widget = QWidget()
@@ -217,7 +225,7 @@ class ObjectTools(QWidget):
         selected = self.area.currentIndex() >= 0 and not active
         for widget in (self.move, self.go, self.remove, self.left, self.right, self.height, self.axis, self.angle):
             widget.setEnabled(selected)
-        for widget in (self.area, self.search, self.catalog, self.quantity, self.spacing):
+        for widget in (self.area, self.search, self.catalog, self.quantity, self.radius, self.stagger):
             widget.setEnabled(not active)
         self.height.setValue(self.record()[2] if self.area.currentIndex() >= 0 else 0)
         self.shown_height = self.height.value()
@@ -230,6 +238,11 @@ class ObjectTools(QWidget):
         if self.action is None and 0 <= index < self.area.count():
             self.area.setCurrentIndex(index)
             self.tabs.setCurrentIndex(1)
+
+    def pick(self, index):
+        self.select(index)
+        if self.action is None and 0 <= index < self.area.count():
+            self.start("move")
 
     def record(self):
         data = self.document.data
@@ -253,31 +266,40 @@ class ObjectTools(QWidget):
         if self.action is None:
             return ()
         if self.action == "move":
-            return (2, self.token, -.6, 0, -.6, .6, 1.2, .6)
+            values = self.record()
+            names = self.list_key[0]
+            name = names[values[0]] if 0 <= values[0] < len(names) else ""
+            basis = values[4:]
+        else:
+            name, basis = self.catalog.currentData(), UPRIGHT
         count = self.quantity.value() if self.action == "group" else 1
-        return (5, self.token, 0, 0, 0, 1, 1, 1, self.spacing.value(), count)
+        token = name.encode("utf-8").hex() if name else "-"
+        return (5, self.token, 0, 0, 0, 1, 1, 1, self.radius.value(), count, *basis, token,
+                int(self.stagger.isChecked()))
 
     def placement_edge(self, token):
         if self.action == "group" and token == self.token:
             self.hint.setText("Aim where the whole group fits on the surface.")
 
-    def place_point(self, token, x, y, z):
-        if self.action != "move" or token != self.token:
-            return
-        values = self.record()
-        self.cancel_placement()
-        self.write((values[0], x, y, z, *values[4:]))
-
-    def place_group(self, token, points):
-        if self.action not in ("add", "group") or token != self.token:
+    def place_group(self, token, placements):
+        if self.action is None or token != self.token:
             return
         count = self.quantity.value() if self.action == "group" else 1
-        if len(points) != count or not all(isfinite(value) for point in points for value in point):
+        if len(placements) != count or not all(isfinite(v) for position in placements for v in position):
             return
+        moving = self.action == "move"
         name = self.catalog.currentData()
         self.cancel_placement()
         try:
-            self.document.modify(add_objects(self.document.data, self.group, name, points))
+            if moving:
+                values = self.record()
+                x, y, z, yaw = placements[0]
+                basis = rotate_effect_basis(values[4:], 0, yaw) if yaw else values[4:]
+                self.write((values[0], x, y, z, *basis))
+            else:
+                self.document.modify(add_objects(self.document.data, self.group, name,
+                                                 tuple(row[:3] for row in placements),
+                                                 tuple(row[3] for row in placements)))
         except (ValueError, OverflowError) as error:
             self.document.error(error)
 

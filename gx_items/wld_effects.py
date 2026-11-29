@@ -15,6 +15,7 @@ from .wld_regions import RegionTools
 UNIVERSAL_LIBRARY = "world.eft"
 PLACEMENT = Struct("<9fi")
 UPRIGHT = (0, 0, 1, 0, 1, 0)
+PLACEMENT_SHORTCUTS = "Click to confirm · Esc cancels\n1 / 2: height ±0.1 · 3 / 4: yaw −/+5°\nHold a key to keep adjusting."
 
 
 def rotate_effect_basis(basis, axis, degrees):
@@ -277,7 +278,7 @@ class EffectTools(QWidget):
         if self.action == "add" and self.token == token:
             self.hint.setText(f"Cannot place this effect: {message}")
 
-    def place_point(self, token, x, y, z):
+    def place_point(self, token, x, y, z, yaw=0):
         if self.action is None or token != self.token:
             return
         adding = self.action == "add"
@@ -290,6 +291,8 @@ class EffectTools(QWidget):
             values = (x, y, z, *UPRIGHT, self.catalog.currentData())
         else:
             values = (x, y, z, *self.record()[3:])
+        if yaw:
+            values = (*values[:3], *rotate_effect_basis(values[3:9], 0, yaw), values[9])
         self.cancel_placement()
         self.write(data, index, values)
 

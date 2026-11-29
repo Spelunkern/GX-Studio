@@ -768,8 +768,18 @@ class AssetWindow(QMainWindow):
                 tools = self.live_world.active_regions()
                 if tools in self.live_world.object_tools and tools.kind == int(kind):
                     values = iter(map(float, coords))
-                    points = tuple(zip(values, values, values, strict=True))
+                    points = tuple(zip(values, values, values, values, strict=True))
                     tools.place_group(int(token), points)
+            elif line.startswith(b"GX_STUDIO_EFFECT_POINT "):
+                _, token, *placement = line.split()
+                if self.live_world.active_regions() is self.live_world.effects:
+                    self.live_world.effects.place_point(int(token), *map(float, placement))
+            elif line.startswith(b"GX_STUDIO_ASSET_CANCEL "):
+                _, kind, token = line.split()
+                tools = self.live_world.active_regions()
+                if tools in (self.live_world.effects, *self.live_world.object_tools) and (
+                        tools.kind, tools.token) == (int(kind), int(token)):
+                    tools.cancel_placement()
             elif line.startswith(b"GX_STUDIO_OBJECT_EDGE "):
                 _, kind, token = line.split()
                 tools = self.live_world.active_regions()

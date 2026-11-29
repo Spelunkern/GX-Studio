@@ -242,9 +242,13 @@ declared library and its local IDs.
 installed SMOD models for that WLD group. Search and rotate the model
 in the **Catalog** preview. Use **Place one** or **Place group** to
 preview positions around the pointer, then click to add them. A group
-starts with three objects and has adjustable count and spacing. The
-whole group is one undo step. **On map** provides selection, movement,
-height, rotation and deletion. Studio reuses or adds the correct local
+starts with three objects and has adjustable count, radius and optional
+yaw variation. The whole group is one undo step. Click an existing
+object in the viewport to pick it up, then click again to confirm its
+new position. **On map** also provides manual height, rotation and deletion.
+While placing or moving objects or effects, use **1** and **2** for
+height (+0.1 and −0.1), **3** and **4** for yaw (−5° and +5°), and
+**Esc** to cancel. Hold a key for continuous adjustment. Studio reuses or adds the correct local
 asset reference and keeps asset indices stable.
 
 **Respawns** shows fixed-size markers for the server's SVMAP rebirth

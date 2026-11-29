@@ -22,3 +22,12 @@ class WorldObjectPlacementTest(TestCase):
                 for _, _, other, _ in GROUPS:
                     if other != group:
                         self.assertEqual(result.sections[f"{other} instances"].count, 0)
+
+    def test_group_stores_individual_preview_yaw(self):
+        layout = WorldLayout.new(b"FLD", 64)
+        layout = add_objects(layout, "Trees", "tree.smod", ((2, 3, 4), (5, 6, 7)), (0, 90))
+        section = layout.sections["Trees instances"]
+        self.assertEqual(layout.record(section, 0)[4:7], (0, 0, 1))
+        forward = layout.record(section, 1)[4:7]
+        self.assertAlmostEqual(forward[0], 1)
+        self.assertAlmostEqual(forward[2], 0)
