@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtWidgets import (
-    QComboBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QSpinBox, QWidget,
+    QAbstractSpinBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QSizePolicy, QSpinBox, QTabWidget, QWidget,
 )
 
 from .wld_portals import PortalPair, matching_svmap
@@ -17,76 +17,112 @@ class PortalTools(QWidget):
     def __init__(self, document):
         super().__init__()
         self.document = document
-        self.pair = self.listener = None
+        self.pair = None
         self.reason = ""
         self.displayed = None
         self.server = None
         form = QFormLayout(self)
         form.setContentsMargins(0, 0, 0, 0)
+        form.setSpacing(3)
+        self.adding = self.placing = self.previewing = False
+        self.token = 0
         self.help = QLabel(wordWrap=True)
-        self.help.setMaximumWidth(226)
+        self.help.setMaximumWidth(210)
         form.addRow(self.help)
         self.area = QComboBox()
         RegionTools.limit_combo(self.area)
         self.area.currentIndexChanged.connect(self.show_record)
-        form.addRow("Portal", self.area)
-        self.fields = QWidget()
-        fields = QFormLayout(self.fields)
-        fields.setContentsMargins(0, 0, 0, 0)
-        fields.addRow(QLabel("Client .wld · Activation box"))
-        bounds = []
-        for axis in "XYZ":
-            row = QHBoxLayout()
-            pair = [RegionTools.number(), RegionTools.number()]
-            for field, suffix in zip(pair, ("minimum", "maximum")):
-                field.setAccessibleName(f"Client {axis} {suffix}")
-                row.addWidget(field)
-            bounds.append(pair)
-            fields.addRow(f"{axis} min/max", row)
-        self.bounds = [pair[i] for i in range(2) for pair in bounds]
-        fields.addRow(QLabel("Server .svmap"))
-        self.position = self.vector(fields, "Trigger XYZ")
+        form.addRow(self.area)
+        self.add = QPushButton("New", clicked=self.prepare_add)
+        self.place = QPushButton("Reposition", clicked=self.toggle_place)
+        self.goto = QPushButton("Go to", clicked=self.go_to)
+        form.addRow(self.row(self.add, self.place, self.goto))
+        self.fields = QTabWidget()
+        self.fields.setUsesScrollButtons(False)
+        geometry = self.tab("Box")
+        self.size = self.vector(geometry, "Width X / Height Y / Depth Z")
+        for field in self.size:
+            field.setRange(.01, 2000000)
+            field.setSingleStep(1)
+            field.valueChanged.connect(self.resize_box)
+        self.hint = QLabel(wordWrap=True)
+        geometry.addRow(self.hint)
+        exact = self.tab("XYZ")
+        low = self.vector(exact, "Client minimum XYZ", arrows=False)
+        high = self.vector(exact, "Client maximum XYZ", arrows=False)
+        self.bounds = [*low, *high]
+        for field in self.bounds:
+            field.valueChanged.connect(self.bounds_changed)
+
+        settings = self.tab("Server")
+        self.position = self.vector(settings, "Trigger", inline=True, arrows=False)
+        self.destination = self.vector(settings, "Arrival", inline=True, arrows=False)
+        self.target = QSpinBox()
+        self.target.setRange(-1, 65535)
+        self.target.setSpecialValueText("Choose…")
+        settings.addRow("Target map", self.target)
         self.access = QSpinBox()
         self.access.setRange(-2147483648, 2147483647)
         self.access.setToolTip("0 = unrestricted, 1/2 = faction, other IDs may be event-controlled.")
-        fields.addRow("Faction / ID", self.access)
-        self.minimum, self.maximum, self.target = (QSpinBox() for _ in range(3))
-        for label, field in (("Min level", self.minimum), ("Max level", self.maximum), ("Target map", self.target)):
+        settings.addRow("Faction / ID", self.access)
+        self.minimum, self.maximum = QSpinBox(), QSpinBox()
+        for field in (self.minimum, self.maximum):
             field.setRange(0, 65535)
-            fields.addRow(label, field)
-        self.target.setMinimum(-1)
-        self.target.setSpecialValueText("Choose…")
-        self.destination = self.vector(fields, "Arrival XYZ")
-        self.apply = QPushButton("Apply to map pair", clicked=lambda: self.update("apply"))
-        fields.addRow(self.apply)
-        self.cancel_add = QPushButton("Cancel new portal", clicked=self.show_record)
-        fields.addRow(self.cancel_add)
+        settings.addRow("Level range", self.row(self.minimum, self.maximum))
+        # Use each page's own preferred height. Hidden pages must not size the small sidebar.
+        self.fields.currentChanged.connect(self.fit_tab)
         form.addRow(self.fields)
-        actions = QHBoxLayout()
+        self.apply = QPushButton("Apply", clicked=lambda: self.update("apply"))
+        self.cancel = QPushButton("Cancel edit", clicked=self.show_record)
+        form.addRow(self.row(self.apply, self.cancel))
         self.up = QPushButton("↑", clicked=lambda: self.update("up"))
         self.down = QPushButton("↓", clicked=lambda: self.update("down"))
         self.remove = QPushButton("Delete", clicked=self.delete)
-        for button in (self.up, self.down, self.remove):
-            actions.addWidget(button)
-        form.addRow(actions)
-        self.goto = QPushButton("Go to portal", clicked=self.go_to)
-        self.add = QPushButton("Add here…", clicked=self.prepare_add)
-        form.addRow(self.goto)
-        form.addRow(self.add)
-        self.adding = False
+        form.addRow(self.row(self.up, self.down, self.remove))
+        self.fit_tab(0)
+
+    def tab(self, title):
+        page = QWidget()
+        form = QFormLayout(page)
+        form.setContentsMargins(4, 3, 4, 3)
+        form.setSpacing(3)
+        self.fields.addTab(page, title)
+        return form
+
+    def fit_tab(self, index):
+        page = self.fields.widget(index)
+        if page is None:
+            return
+        page.layout().activate()
+        height = self.fields.tabBar().sizeHint().height() + page.layout().sizeHint().height() + 8
+        self.fields.setFixedHeight(height)
 
     @staticmethod
-    def vector(form, caption):
-        form.addRow(QLabel(caption))
+    def row(*widgets):
         row = QHBoxLayout()
+        row.setSpacing(4)
+        for widget in widgets:
+            if isinstance(widget, QPushButton):
+                widget.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+            row.addWidget(widget, 1)
+        return row
+
+    def vector(self, form, caption, *, inline=False, arrows=True):
+        if not inline:
+            form.addRow(QLabel(caption))
         fields = []
         for axis in "XYZ":
             field = RegionTools.number()
-            field.setMinimumWidth(64)
+            field.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+            field.setMinimumWidth(50 if inline else 52)
+            if not arrows:
+                field.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
             field.setAccessibleName(f"{caption} {axis}")
             field.setToolTip(axis)
-            row.addWidget(field)
             fields.append(field)
+        row = self.row(*fields)
+        if inline:
+            row.insertWidget(0, QLabel(caption))
         form.addRow(row)
         return fields
 
@@ -95,9 +131,9 @@ class PortalTools(QWidget):
         return (*self.position, self.access, self.minimum, self.maximum, self.target, *self.destination)
 
     def load(self, source, server_data):
-        self.pair = self.listener = self.displayed = None
+        self.pair = self.displayed = None
         self.adding = False
-        self.reason = "Matching .svmap unavailable. Select the GX Server workspace or place it beside the .wld."
+        self.reason = "Matching server .svmap missing."
         try:
             edit = self.document.data.server_edit
             path = edit[0] if edit is not None else matching_svmap(source, server_data)
@@ -113,7 +149,6 @@ class PortalTools(QWidget):
         if data is None or data is self.displayed:
             return
         self.displayed = data
-        self.adding = False
         previous = self.area.currentIndex()
         message = self.reason
         self.server = None
@@ -121,13 +156,18 @@ class PortalTools(QWidget):
         if self.pair is not None:
             try:
                 self.server, _ = self.pair.records(data)
-                message = ("Edits both files together. The client .wld defines the activation box. "
-                           "The server .svmap defines the trigger point, access and arrival. "
-                           "GX Server can override trigger bounds and arrival Y through its portal bounds configuration.")
+                message = "Client .wld + Server .svmap"
             except ValueError as error:
-                message = str(error)
+                message = "Read-only · Portal pair unavailable"
+                self.reason = str(error)
         self.help.setText(message)
-        self.help.setToolTip(str(self.pair.path) if self.pair else message)
+        details = ("Changes are saved together. The WLD holds the activation box. The SVMAP holds the "
+                   "server trigger, access and arrival. GX Server can override trigger bounds and arrival Y.")
+        if self.pair is not None:
+            details = f"{details if self.server is not None else self.reason}\n{self.pair.path}"
+        else:
+            details = message + "\nSelect a GX Server workspace or place the SVMAP beside the WLD."
+        self.help.setToolTip(details)
         with QSignalBlocker(self.area):
             self.area.clear()
             for i in range(section.count):
@@ -137,49 +177,120 @@ class PortalTools(QWidget):
                 self.area.setCurrentIndex(max(0, min(previous, section.count-1)))
         self.show_record()
 
-    def set_listener(self, x, y, z):
-        self.listener = (x, y, z)
-        self.add.setEnabled(self.server is not None and not self.adding and self.area.count() < 256)
+    def preview_settings(self):
+        if not (self.previewing or self.placing):
+            return ()
+        return (2 if self.placing else 1, self.token, *(field.value() for field in self.bounds))
 
     def select(self, index):
-        if 0 <= index < self.area.count():
+        if not self.placing and 0 <= index < self.area.count():
             self.area.setCurrentIndex(index)
 
     def show_record(self):
         index = self.area.currentIndex()
-        self.adding = False
+        self.adding = self.placing = self.previewing = False
+        self.area.setEnabled(True)
         enabled = self.server is not None and index >= 0
         self.fields.setVisible(enabled)
-        self.cancel_add.hide()
+        self.apply.setVisible(enabled)
+        self.apply.setEnabled(enabled)
+        self.cancel.hide()
+        self.place.setEnabled(enabled)
+        self.place.setText("Reposition")
         self.up.setEnabled(enabled and index > 0)
         self.down.setEnabled(enabled and index + 1 < self.area.count())
         self.remove.setEnabled(enabled)
         self.goto.setEnabled(index >= 0)
-        self.add.setEnabled(self.server is not None and self.listener is not None and self.area.count() < 256)
+        self.add.setEnabled(self.server is not None and self.area.count() < 256)
+        self.hint.clear()
+        self.hint.hide()
+        self.fit_tab(self.fields.currentIndex())
         if enabled:
             data = self.document.data
-            self.original_values = (*data.record(data.sections["Portals"], index)[:6], *self.server.portals[index])
-            fields = (*self.bounds, *self.server_fields)
-            for field, value in zip(fields, self.original_values):
+            bounds = data.record(data.sections["Portals"], index)[:6]
+            self.original_values = (*bounds, *self.server.portals[index])
+            self.set_bounds(bounds)
+            for field, value in zip(self.server_fields, self.server.portals[index]):
                 field.setValue(value)
-            self.displayed_values = tuple(field.value() for field in fields)
+            self.displayed_values = tuple(field.value() for field in (*self.bounds, *self.server_fields))
+        self.selection_changed.emit()
+
+    def set_bounds(self, values):
+        for field, value in zip(self.bounds, values):
+            with QSignalBlocker(field):
+                field.setValue(value)
+        for field, low, high in zip(self.size, values[:3], values[3:]):
+            with QSignalBlocker(field):
+                field.setValue(high-low)
+
+    def bounds_changed(self):
+        self.set_bounds(tuple(field.value() for field in self.bounds))
+        self.preview_changed()
+
+    def resize_box(self):
+        x0, y0, z0, x1, _, z1 = (field.value() for field in self.bounds)
+        width, height, depth = (field.value() for field in self.size)
+        x, z = (x0+x1)/2, (z0+z1)/2
+        self.set_bounds((x-width/2, y0, z-depth/2, x+width/2, y0+height, z+depth/2))
+        self.preview_changed()
+
+    def preview_changed(self):
+        self.previewing = True
+        self.cancel.show()
         self.selection_changed.emit()
 
     def prepare_add(self):
-        if self.listener is None:
-            return
         self.adding = True
+        self.area.setEnabled(False)
         self.fields.show()
-        self.cancel_add.show()
+        self.apply.show()
         self.add.setEnabled(False)
-        self.up.setEnabled(False)
-        self.down.setEnabled(False)
-        self.remove.setEnabled(False)
-        self.goto.setEnabled(False)
-        for field, value in zip(self.bounds, (*(v-2 for v in self.listener), *(v+2 for v in self.listener))):
+        self.place.setEnabled(True)
+        for button in (self.up, self.down, self.remove, self.goto):
+            button.setEnabled(False)
+        self.set_bounds((-2, 0, -2, 2, 4, 2))
+        for field, value in zip(self.server_fields, (0, 0, 0, 0, 1, 65535, -1, 0, 0, 0)):
             field.setValue(value)
-        for field, value in zip(self.server_fields, (*self.listener, 0, 1, 65535, -1, *self.listener)):
-            field.setValue(value)
+        self.start_placement()
+
+    def toggle_place(self):
+        if self.placing:
+            self.show_record()
+        else:
+            self.start_placement()
+
+    def start_placement(self):
+        self.token += 1
+        self.placing = True
+        self.apply.setEnabled(False)
+        self.fields.setCurrentIndex(0)
+        self.place.setText("Picking…")
+        self.hint.setText("Click a surface to place the box.")
+        self.hint.show()
+        self.fit_tab(0)
+        self.cancel.show()
+        self.selection_changed.emit()
+
+    def place_point(self, token, x, y, z):
+        if not self.placing or token != self.token:
+            return
+        x0, y0, z0, x1, y1, z1 = (field.value() for field in self.bounds)
+        shift = (x-(x0+x1)/2, y-y0, z-(z0+z1)/2)
+        self.set_bounds(tuple(value+delta for value, delta in
+                              zip((x0, y0, z0, x1, y1, z1), shift*2)))
+        for field, delta in zip(self.position, shift):
+            field.setValue(field.value()+delta)
+        self.placing = False
+        self.apply.setEnabled(True)
+        self.place.setText("Reposition")
+        self.hint.clear()
+        self.hint.hide()
+        self.fit_tab(0)
+        self.preview_changed()
+
+    def cancel_placement(self):
+        if self.placing:
+            self.show_record()
 
     def go_to(self):
         data = self.document.data
@@ -206,3 +317,4 @@ class PortalTools(QWidget):
         if self.document.modify(data):
             self.refresh()
             self.select(min(index, self.area.count()-1))
+            self.show_record()

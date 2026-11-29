@@ -32,6 +32,22 @@ class ModuleSelector(QComboBox):
             event.ignore()
 
 
+class ModuleStack(QStackedWidget):
+    def fit_current_page(self, index):
+        for i in range(self.count()):
+            policy = QSizePolicy.Policy.Preferred if i == index else QSizePolicy.Policy.Ignored
+            self.widget(i).setSizePolicy(policy, policy)
+        self.updateGeometry()
+
+    def sizeHint(self):
+        widget = self.currentWidget()
+        return widget.sizeHint() if widget is not None else QSize()
+
+    def minimumSizeHint(self):
+        widget = self.currentWidget()
+        return widget.minimumSizeHint() if widget is not None else QSize()
+
+
 class FogDistance(QWidget):
     preview = Signal()
     commit = Signal()
@@ -97,7 +113,8 @@ class LiveWorldView(QWidget):
         self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain", "Portals"))
         self.module.setAccessibleName("Editing module")
         sidebar.addWidget(self.module)
-        modules = QStackedWidget()
+        modules = ModuleStack()
+        modules.currentChanged.connect(modules.fit_current_page)
         sky = QWidget()
         form = QFormLayout(sky)
         form.setContentsMargins(0, 0, 0, 0)
@@ -145,12 +162,14 @@ class LiveWorldView(QWidget):
         modules.addWidget(self.terrain)
         self.portals = PortalTools(document)
         modules.addWidget(self.portals)
+        modules.fit_current_page(0)
         self.portals.selection_changed.connect(self.tools_changed)
         self.portals.navigate.connect(self.navigate)
         self.terrain.preview.connect(self.edited)
         self.terrain.brush_changed.connect(self.tools_changed)
         self.module.currentIndexChanged.connect(lambda _: self.terrain.end())
         self.module.currentIndexChanged.connect(modules.setCurrentIndex)
+        self.module.currentIndexChanged.connect(lambda index: self.portals.cancel_placement() if index != 5 else None)
         self.module.currentIndexChanged.connect(self.update_water_reflections)
         self.module.currentIndexChanged.connect(lambda _: self.refresh())
         self.module.currentIndexChanged.connect(lambda _: self.tools_changed.emit())
@@ -276,13 +295,15 @@ class LiveWorldView(QWidget):
     def tools_settings(self):
         tools = self.active_regions()
         terrain = self.module.currentIndex() == 4 and self.document.data is not None and self.document.data.kind == b"FLD"
+        placement = self.portals.preview_settings() if tools is self.portals else ()
+        index = tools.area.currentIndex() if tools else -1
+        if tools is self.portals and self.portals.adding:
+            index = -1
         return (int(self.sound_on.isChecked()), int(self.music_on.isChecked()),
-                5 if terrain else tools.kind if tools else 0, tools.area.currentIndex() if tools else -1,
-                self.terrain.radius.value())
+                5 if terrain else tools.kind if tools else 0, index, self.terrain.radius.value(), *placement)
 
     def set_listener(self, x, y, z):
         self.sound_regions.set_listener(x, y, z)
-        self.portals.set_listener(x, y, z)
 
     def select_region(self, index):
         tools = self.active_regions()

@@ -194,8 +194,11 @@ The SVMAP supplies the server trigger point, access rules, destination map
 and arrival position. GX Server can override the trigger bounds and
 arrival Y through its portal bounds configuration. The viewport shows the client activation boxes and indices.
 
-Use **Add here…** to start at the current listener position, or use the
-list to edit, move, or delete an existing entry. Reordering and deletion
+Use **New** or **Reposition**, then click the field or dungeon surface.
+The viewport previews the box at the pointer. Adjust width, height, and
+depth in **Box**, fine-tune its bounds in **XYZ**, or edit access and
+destination in **Server**. **Apply** records the change in the draft.
+Reordering and deletion
 update both lists by index. Files with different portal counts can be
 inspected in the viewport. A matching pair is required to apply edits.
 Undo and redo restore both files together. The install confirmation lists

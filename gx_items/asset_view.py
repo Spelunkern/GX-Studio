@@ -737,6 +737,10 @@ class AssetWindow(QMainWindow):
                 self.live_world.terrain.end()
             elif line.startswith(b"GX_STUDIO_BRUSH "):
                 self.live_world.terrain.dab(*map(float, line.split()[1:]))
+            elif line.startswith(b"GX_STUDIO_PORTAL_POINT "):
+                _, token, *point = line.split()
+                if self.live_world.active_regions() is self.live_world.portals:
+                    self.live_world.portals.place_point(int(token), *map(float, point))
             elif line.startswith(b"GX_STUDIO_REGION "):
                 self.live_world.select_region(int(line.split()[1]))
             elif line == b"GX_STUDIO_UNDO":
