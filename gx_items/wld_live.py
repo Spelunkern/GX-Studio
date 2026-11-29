@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 from .equipment_models import ModelAssets, basename, dds_name
 from .image_assets import read_image
 from .world_assets import read_wtr
+from .wld_effects import EffectTools
 from .wld_actors import ActorTools
 from .wld_respawns import RespawnTools
 from .wld_portal_view import PortalTools
@@ -112,7 +113,7 @@ class LiveWorldView(QWidget):
         sidebar = QVBoxLayout(panel)
         self.module = ModuleSelector()
         self.module.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain", "Portals", "Monsters", "NPC", "Respawns"))
+        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain", "Portals", "Monsters", "NPC", "Respawns", "Effects"))
         self.module.setAccessibleName("Editing module")
         sidebar.addWidget(self.module)
         modules = ModuleStack()
@@ -166,7 +167,9 @@ class LiveWorldView(QWidget):
         self.monsters, self.npcs = ActorTools(document), ActorTools(document, npc=True)
         self.respawns = RespawnTools(document)
         self.actor_tools = (self.monsters, self.npcs, self.respawns)
-        for tools in (self.portals, *self.actor_tools):
+        self.effects = EffectTools(document)
+        self.placement_tools = (self.portals, *self.actor_tools, self.effects)
+        for tools in self.placement_tools:
             modules.addWidget(tools)
             tools.selection_changed.connect(self.tools_changed)
             tools.navigate.connect(self.navigate)
@@ -248,6 +251,7 @@ class LiveWorldView(QWidget):
         self.load_water(workspace)
         self.terrain.load(workspace, source)
         self.portals.load(source, server_data)
+        self.effects.load(workspace)
         for tools in self.actor_tools:
             tools.load(source, server_data, mob_context)
         for tools in (self.sound_regions, self.label_regions):
@@ -299,18 +303,18 @@ class LiveWorldView(QWidget):
 
     def cancel_inactive_placement(self):
         active = self.active_regions()
-        for tools in (self.portals, *self.actor_tools):
+        for tools in self.placement_tools:
             if tools is not active:
                 tools.cancel_placement()
 
     def active_regions(self):
         module = self.module.currentIndex()
-        return {2: self.sound_regions, 3: self.label_regions, 5: self.portals, 6: self.monsters, 7: self.npcs, 8: self.respawns}.get(module)
+        return {2: self.sound_regions, 3: self.label_regions, 5: self.portals, 6: self.monsters, 7: self.npcs, 8: self.respawns, 9: self.effects}.get(module)
 
     def tools_settings(self):
         tools = self.active_regions()
         terrain = self.module.currentIndex() == 4 and self.document.data is not None and self.document.data.kind == b"FLD"
-        placement = tools.preview_settings() if tools in (self.portals, *self.actor_tools) else ()
+        placement = tools.preview_settings() if tools in self.placement_tools else ()
         index = tools.area.currentIndex() if tools else -1
         if tools is self.portals and self.portals.adding:
             index = -1

@@ -761,8 +761,11 @@ class AssetWindow(QMainWindow):
             elif line.startswith(b"GX_STUDIO_SURFACE_POINT "):
                 _, kind, token, *point = line.split()
                 tools = self.live_world.active_regions()
-                if tools in (self.live_world.portals, *self.live_world.actor_tools) and tools.kind == int(kind):
+                if tools in self.live_world.placement_tools and tools.kind == int(kind):
                     tools.place_point(int(token), *map(float, point))
+            elif line.startswith(b"GX_STUDIO_EFFECT_ERROR "):
+                _, token, error = line.split(maxsplit=2)
+                self.live_world.effects.preview_error(int(token), error.decode("utf-8", errors="replace"))
             elif line.startswith(b"GX_STUDIO_REGION "):
                 self.live_world.select_region(int(line.split()[1]))
             elif line == b"GX_STUDIO_UNDO":

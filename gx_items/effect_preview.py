@@ -112,7 +112,15 @@ def read_eft(data):
         ))
     sequences, sequence_names = [], []
     for _ in range(reader.count(8)):
-        sequence_names.append(reader.name())
+        raw_name = reader.take(reader.count(1)).split(b"\0", 1)[0]
+        name = raw_name.decode("latin-1")
+        for encoding in ("utf-8", "cp949", "cp1252"):
+            try:
+                name = raw_name.decode(encoding)
+                break
+            except UnicodeDecodeError:
+                continue
+        sequence_names.append(name)
         entries = tuple(reader.unpack(SEQUENCE_ENTRY) for _ in range(reader.count(SEQUENCE_ENTRY.size)))
         if not all(isfinite(delay) for _, delay in entries):
             raise ModelFormatError("Invalid EFT sequence delay")

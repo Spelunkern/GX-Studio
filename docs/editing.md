@@ -228,6 +228,15 @@ remove the last waypoint, **Cancel** to discard the drawing, or
 **Apply patrol** to save it to the paired draft. Applying the starting
 point alone makes the NPC stationary.
 
+**Effects** uses the sequence IDs from the installed map EFT catalog.
+Search by the original name or numeric ID, then choose **Preview &
+place** to audition one effect in the viewport before clicking the
+surface. GX validates the sequence and its assets before placement.
+Select an effect on the map to move it, set its height, rotate it by
+yaw, pitch or roll, or delete it. Studio writes the catalog ID and
+orientation to the WLD. Legacy maps with existing effects keep their
+declared library and its local IDs.
+
 **Respawns** shows fixed-size markers for the server's SVMAP rebirth
 entries. Use **Pick spawn** to create a point on the WLD surface,
 **Reposition** to move an existing one, or **XYZ** / **New XYZ** for
