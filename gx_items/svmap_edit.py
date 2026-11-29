@@ -226,7 +226,12 @@ def edit_map_record(data, title, index, operation, parent, *, drawn=None, mob_co
             values, nested = entry, ()
         if drawn is not None:
             if spec.record_type is NPC:
-                nested = ((*drawn, 0),)
+                if nested:
+                    shift = tuple(target-origin for target, origin in zip(drawn, nested[0][:3]))
+                    nested = tuple((*tuple(value+delta for value, delta in zip(point[:3], shift)), point[3])
+                                   for point in nested)
+                else:
+                    nested = ((*drawn, 0),)
             elif len(drawn) == 6:
                 values = drawn
             else:

@@ -216,6 +216,10 @@ an NPC is matched by type, ID and nearby starting position. A new NPC
 adds both records. Studio leaves unrelated WLD placements intact and
 asks you to resolve ambiguous duplicates before editing.
 
+Use **Reposition** on an existing entry to use the same viewport tool.
+Redrawing a monster area keeps its IDs and counts. Moving an NPC
+translates all of its patrol points and keeps their orientations.
+
 Both modules use the same map draft, undo history, and backed-up
 installation as Portals. Only the active module shows models. GX limits
 the preview to its standard nearby visibility cells. The viewport

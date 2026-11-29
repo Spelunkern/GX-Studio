@@ -63,7 +63,7 @@ class ActorTools(QWidget):
         self.area.currentIndexChanged.connect(self.selection)
         form.addRow(self.area)
         row = QHBoxLayout()
-        self.add = QPushButton("Place", clicked=self.place)
+        self.add = QPushButton("Place", clicked=lambda: self.place())
         self.edit = QPushButton("Edit", clicked=lambda: self.update("edit"))
         self.delete = QPushButton("Delete", clicked=self.remove)
         for button in (self.add, self.edit, self.delete):
@@ -71,7 +71,11 @@ class ActorTools(QWidget):
             row.addWidget(button, 1)
         form.addRow(row)
         self.goto = QPushButton("Go to", clicked=self.go_to)
-        form.addRow(self.goto)
+        self.reposition = QPushButton("Reposition", clicked=lambda: self.place("edit"))
+        actions = QHBoxLayout()
+        actions.addWidget(self.reposition)
+        actions.addWidget(self.goto)
+        form.addRow(actions)
 
     def load(self, source, server_data, mob_context):
         self.pair = self.displayed = None
@@ -118,7 +122,8 @@ class ActorTools(QWidget):
 
     def selection(self):
         selected = self.area.currentIndex() >= 0
-        for button in (self.edit, self.delete, self.goto):
+        self.area.setEnabled(not self.placing)
+        for button in (self.edit, self.delete, self.goto, self.reposition):
             button.setEnabled(selected and not self.placing)
         self.add.setEnabled(self.server is not None)
         self.add.setText("Cancel" if self.placing else "Place")
@@ -128,11 +133,12 @@ class ActorTools(QWidget):
         if not self.placing and 0 <= index < self.area.count():
             self.area.setCurrentIndex(index)
 
-    def place(self):
+    def place(self, operation="add"):
         if self.placing:
             self.cancel_placement()
             return
         self.token += 1
+        self.placement_operation = operation
         self.placing = True
         self.corner = None
         self.idle_message = self.help.text()
@@ -166,7 +172,7 @@ class ActorTools(QWidget):
             low = tuple(min(a, b) for a, b in zip(point, self.corner))
             high = tuple(max(a, b) for a, b in zip(point, self.corner))
             point = (*low, high[0], max(low[1]+2, high[1]), high[2])
-        self.update("add", point)
+        self.update(self.placement_operation, point)
 
     def go_to(self):
         entry = self.entries()[self.area.currentIndex()]
