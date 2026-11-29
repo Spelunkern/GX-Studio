@@ -161,6 +161,33 @@ The map window opens maximized on its display. With the pointer over the
 starting point. Click the terrain to select a sample in the editor.
 The workspace browser sorts numbered WLD and SVMAP files by map ID.
 
+### Export server geometry
+
+Use **Export server geometry…** in Live 3D or **File → Export Server
+Geometry…** on a numbered WLD. Studio uses the current WLD and SVMAP draft
+snapshots, including pending edits. If the SVMAP has no draft changes,
+Studio reads its matching installed copy or the file beside the WLD.
+
+Choose a parent directory for the new `GX-geometry-<map ID>-<timestamp>` folder.
+GX's native map builder produces collision, navigation and player physics
+files plus their manifest and catalog. Dungeon exports also include the
+structure-only `mob-dungeons/` generation. Studio verifies artifact and
+input hashes before publishing the folder. A failed build leaves the
+current map and deployment files in place.
+
+Studio looks for `gx_mapbuild` in the server's `tools/` or `build/`
+directory, on PATH, or in the GX development checkout. Place
+`gx_recast_baker` beside the binary or set `GX_RECAST_BAKER`. For source
+builds, Studio can use GX's `server/tools/mapbuild/generate.py`. Select one
+of these builders in the file picker if it cannot be found automatically.
+
+Deploy the WLD and SVMAP matching the export. With GX Server stopped
+and the old files backed up, merge the exported files into
+`data/geometry/`, including the optional `mob-dungeons/` tree. Keep the
+other maps' files. The exported catalog retains the selected server
+workspace's entries as of export time. If the destination catalog
+changed after export, merge the map ID into its current catalog.
+
 The left panel groups controls into editing modules. **Sky,Clouds,Fog** provides
 thumbnail selectors, an inline RGB fog picker and start/end sliders.
 **Water** selects a WTR from the workspace and updates the animated

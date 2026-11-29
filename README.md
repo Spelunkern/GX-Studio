@@ -27,6 +27,7 @@ knowledge to get started.
 - **Edit linked client and server maps.** Work with portals, monsters,
   NPC patrols, and respawn points through the visual editor. The shared
   draft keeps related WLD and SVMAP changes together when you undo or install.
+  Export fresh GX Server collision, physics and navigation for the current draft.
 - **Browse and edit game data.** Use model previews, texture and icon
   pickers, and dedicated editors for items, skills, quests, NPCs, monsters,
   and the Item Mall. Draft history and verified backups help you recover

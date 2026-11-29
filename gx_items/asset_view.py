@@ -1,6 +1,7 @@
 """Read-only windows for GX meshes, textures, animations and media."""
 
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from os import environ
 from json import dumps
 from pathlib import Path
@@ -38,6 +39,7 @@ from .wld import WorldLayout
 from .wld_draft import WorldDraft, install_world_draft
 from .wld_live import LiveWorldView
 from .wld_terrain import local_mask_overrides
+from .wld_geometry import export_geometry, geometry_builder, geometry_inputs, geometry_map_id
 from .wld_info import dungeon_bounds, dungeon_summary, field_summary, world_minimap
 from .wld_view import WorldLayoutView
 
@@ -383,6 +385,8 @@ class AssetWindow(QMainWindow):
         menu = self.menuBar().addMenu("&File")
         self.save_layout = menu.addAction("&Install World Layout", "Ctrl+S", self.save_world_layout)
         self.save_layout.setVisible(False)
+        self.export_geometry = menu.addAction("Export Server Geometry…", self.export_world_geometry)
+        self.export_geometry.setVisible(False)
         self.save_map = menu.addAction("&Save Server Map", "Ctrl+S", self.save_server_map)
         self.save_map.setVisible(False)
         self.save_zones = menu.addAction("Save SafeZones.INI", "Ctrl+Shift+S", self.save_safe_zones)
@@ -446,6 +450,7 @@ class AssetWindow(QMainWindow):
         self.live_world.tools_changed.connect(self.write_preview_tools)
         self.live_world.navigate.connect(self.jump_to_region)
         self.live_world.finish.connect(self.finish_world_preview)
+        self.live_world.export_geometry.connect(self.export_world_geometry)
         self.live_world.undo.connect(lambda: self.world_history(-1))
         self.live_world.redo.connect(lambda: self.world_history(1))
         self.world_layout.edited.connect(self.live_world.refresh)
@@ -581,6 +586,10 @@ class AssetWindow(QMainWindow):
         self.world_undo.setEnabled(layout)
         self.world_redo.setEnabled(layout)
         self.save_layout.setVisible(layout)
+        self.export_geometry.setVisible(layout)
+        can_export = layout and self.studio.task is None and self.world_layout.data is not None
+        self.export_geometry.setEnabled(can_export)
+        self.live_world.geometry_button.setEnabled(can_export)
         self.save_layout.setEnabled(layout and self.world_layout.changed() and self.studio.task is None)
         if layout and self.world_layout.data is not None:
             data = self.world_layout.data
@@ -845,6 +854,53 @@ class AssetWindow(QMainWindow):
             draft.cleanup()
         self.preview_button.setText("Open Live 3D View")
 
+    def export_world_geometry(self):
+        if self.mode != "world_layout" or self.studio.task is not None:
+            return
+        data, server_data = self.studio.client_data, self.studio.server_data
+        if data is None:
+            QMessageBox.warning(self, "Server Geometry", "Select a workspace with loose GX client data.")
+            return
+        key = "asset/mapBuildExecutable"
+        builder = geometry_builder(self.studio.server_folder, self.settings.value(key, "", type=str))
+        if builder is None:
+            filename, _ = QFileDialog.getOpenFileName(self, "Select gx_mapbuild or server/tools/mapbuild/generate.py")
+            if not filename:
+                return
+            builder = Path(filename).resolve()
+            self.settings.setValue(key, str(builder))
+        directory = QFileDialog.getExistingDirectory(self, "Select a destination for the server geometry export")
+        if not directory:
+            return
+        self.live_world.commit_edit()
+        layout = self.world_layout.data
+        source = self.source
+        try:
+            map_id = geometry_map_id(source)
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            destination = (Path(directory) / f"GX-geometry-{map_id}-{stamp}").resolve()
+            if destination.exists():
+                raise ValueError(f"The export destination already exists: {destination}")
+        except ValueError as error:
+            QMessageBox.warning(self, "Server Geometry", str(error))
+            return
+
+        def write():
+            inputs = geometry_inputs(source, layout, server_data)
+            return export_geometry(builder, data, destination, inputs, layout.kind == b"DUN", server_data)
+
+        def exported(path):
+            self.statusBar().showMessage(f"Server geometry exported · {path}")
+            QMessageBox.information(self, "Server Geometry",
+                                    f"Exported map {map_id} to:\n{path}\n\n"
+                                    "Install the matching WLD and SVMAP draft first. "
+                                    "With GX Server stopped, merge the exported files into data/geometry. "
+                                    "Preserve the other maps and catalog entries.")
+
+        message = f"Building server geometry for map {map_id}…"
+        self.studio.run_task(message, write, exported)
+        self.statusBar().showMessage(message)
+
     def save_world_layout(self, *, finish=False, close_after=False):
         if not self.save_layout.isEnabled() and not (finish and self.world_has_draft()):
             return
@@ -1004,6 +1060,7 @@ class AssetWindow(QMainWindow):
         self.stop_world_preview()
         self.preview_button.hide()
         self.save_layout.setVisible(False)
+        self.export_geometry.setVisible(False)
         self.world_undo.setEnabled(False)
         self.world_redo.setEnabled(False)
         self.source, self.mode, self.variants = None, "", ()
