@@ -29,7 +29,7 @@ class PairedPortalsTest(TestCase):
         self.pair = PortalPair(self.svmap.resolve())
 
     def test_pair_edits_undo_redo_and_verified_install(self):
-        self.assertEqual(matching_svmap(self.wld, None), self.svmap)
+        self.assertTrue(matching_svmap(self.wld, None).samefile(self.svmap))
         draft = WorldDraft(self.root / "draft", self.wld, self.original, False)
         first, index = self.pair.update(self.original, "add", -1, BOX, PORTAL_A)
         self.assertEqual(index, 0)

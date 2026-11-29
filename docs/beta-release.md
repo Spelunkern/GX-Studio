@@ -1,4 +1,4 @@
-# GX Studio v0.1.0-beta.5
+# GX Studio v0.1.0-beta.6
 
 - Open numbered WLD maps directly in the GX Live 3D editor. Edit terrain,
   lightmaps, water, weather, effects and native object placements.
@@ -12,4 +12,4 @@
   menu. The startup window no longer briefly displays detached quest controls.
 
 All platform archives use `.tar.gz`. Live 3D and server geometry export use
-compatible Shaiya GX tools. See the [editing guide](https://github.com/Spelunkern/GX-Studio/blob/v0.1.0-beta.5/docs/editing.md).
+compatible Shaiya GX tools. See the [editing guide](https://github.com/Spelunkern/GX-Studio/blob/v0.1.0-beta.6/docs/editing.md).

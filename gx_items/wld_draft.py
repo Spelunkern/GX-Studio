@@ -98,7 +98,7 @@ def recover_world_draft(source, backup_root):
     """Roll back an interrupted install before writing another revision."""
     for marker in backup_root.glob("WLD-*/world-pending.json"):
         transaction = loads(marker.read_bytes())
-        if transaction["source"] != str(source.resolve()):
+        if Path(transaction["source"]).resolve() != source.resolve():
             continue
         folder = marker.parent
         files = []
