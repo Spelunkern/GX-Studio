@@ -415,14 +415,14 @@ class AssetWindow(QMainWindow):
         self.preview_process.readyReadStandardOutput.connect(self.read_world_preview)
         self.preview_process.finished.connect(self.world_preview_finished)
         self.preview_process.errorOccurred.connect(self.world_preview_error)
-        self.preview_timer = QTimer(self, singleShot=True, interval=65)
+        self.preview_timer = QTimer(self, singleShot=True, interval=16, timerType=Qt.TimerType.PreciseTimer)
         self.preview_timer.timeout.connect(self.write_world_preview)
         self.preview_temp = None
         self.preview_base_masks = {}
         self.preview_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="gx-preview")
         self.preview_write = None
         self.preview_write_pending = False
-        self.preview_write_timer = QTimer(self, interval=25)
+        self.preview_write_timer = QTimer(self, interval=8, timerType=Qt.TimerType.PreciseTimer)
         self.preview_write_timer.timeout.connect(self.finish_preview_write)
         self.preview_jump = 0
         self.preview_output = b""

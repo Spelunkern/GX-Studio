@@ -179,7 +179,8 @@ layer** fills an empty slot or appends one within GX's eight-slot limit.
 Hold the left mouse button over the 3D terrain to paint or sculpt. The
 ring shows the brush radius. Adjust hardness and strength before
 painting, raising, lowering, smoothing, or flattening to a world Y.
-Each drag is one undo step. Texture painting edits the WLD material
+Drag to apply the brush along the stroke or hold it in place to build up
+the effect. Each drag is one undo step. Texture painting edits the WLD material
 indices and its companion section alpha DDS files together. The layer
 picker opens in the sidebar. Preview edits update the affected terrain
 materials and mesh batches while the camera and the rest of the map

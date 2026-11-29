@@ -1,14 +1,15 @@
 from io import BytesIO
 from pathlib import Path
-from struct import unpack_from
+from struct import pack_into, unpack_from
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
+import numpy as np
 from PIL import Image
 
 from gx_items.wld import WorldLayout
 from gx_items.wld_draft import WorldDraft, install_world_draft
-from gx_items.wld_terrain import MaskSource, mask_directory, sculpt
+from gx_items.wld_terrain import MaskSource, encode_mask, mask_directory, sculpt
 
 
 class TerrainBrushTest(TestCase):
@@ -57,6 +58,39 @@ class TerrainBrushTest(TestCase):
                 self.assertEqual((mask_directory(source)/name).read_bytes(), raw)
                 self.assertEqual((backup/"installed"/"terrain"/name).read_bytes(), raw)
             self.assertTrue((backup/"history.sqlite").is_file())
+
+    def test_uncompressed_mask_channels_match_dds_layout(self):
+        rgba = np.array([[[10, 20, 30, 40], [50, 60, 70, 80]]], dtype=np.uint8)
+        raw = encode_mask(rgba, 2)
+        bgra = bytearray(encode_mask(rgba[:, :, [2, 1, 0, 3]], 2))
+        pack_into("<3I", bgra, 92, 0xff0000, 0xff00, 0xff)
+        for mask in (raw, bytes(bgra)):
+            pixels, mips = MaskSource.decode(mask, 256)
+            np.testing.assert_array_equal(pixels, rgba)
+            self.assertEqual(mips, 2)
+            self.assertTrue(pixels.flags.writeable)
+
+    def test_fast_samples_preserve_low_strength_brush_progress(self):
+        base = WorldLayout.new(b"FLD", 64)
+        for i in range(2):
+            base = base.add_record(base.sections["Terrain layers"])
+            base = base.change(base.sections["Terrain layers"], i, 0, f"layer{i}.dds")
+        fractions = np.zeros((base.side, base.side), dtype=np.float32)
+        raised = base
+        for _ in range(20):
+            raised = sculpt(raised, 16, 16, 8, .01, .5, "Raise",
+                            exposure=.25, fractions=fractions)
+        self.assertEqual(raised.sample(8, 8)[0], 10002)
+
+        with TemporaryDirectory() as temporary:
+            masks = MaskSource(Path(temporary)/"90.wld", None)
+            reference = masks.paint(base, 16, 16, 8, .01, .5, 1)
+            edited, fractions = base, {}
+            for _ in range(4):
+                edited = masks.paint_dabs(edited, ((16, 16),), 8, .01, .5, 1, .25, fractions)
+            with Image.open(BytesIO(reference.terrain_masks["90_00_A1.dds"][1])) as expected:
+                with Image.open(BytesIO(edited.terrain_masks["90_00_A1.dds"][1])) as actual:
+                    self.assertEqual(actual.getchannel("A").tobytes(), expected.getchannel("A").tobytes())
 
     def test_interrupted_mask_install_is_rolled_back_before_retry(self):
         from json import dumps

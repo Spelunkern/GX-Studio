@@ -51,41 +51,59 @@ def falloff(distance, radius, hardness):
     return weight * weight * (3 - 2*weight)
 
 
-def sculpt(data, x, z, radius, strength, hardness, mode, target=0):
+def sculpt(data, x, z, radius, strength, hardness, mode, target=0, exposure=1, fractions=None):
+    return sculpt_dabs(data, ((x, z),), radius, strength, hardness, mode, target, exposure, fractions)
+
+
+def sculpt_dabs(data, points, radius, strength, hardness, mode, target, exposure, fractions):
     step = data.size / (data.side - 1)
     raw = bytearray(data.raw)
     samples = np.frombuffer(raw, "<u2", data.side ** 2, data.heights).reshape(data.side, data.side)
-    bounds, ix, iz, distances = region(data.side, step, x, z, radius)
+    changed = False
+    for x, z in points:
+        changed |= sculpt_patch(samples, step, x, z, radius, strength, hardness, mode, target, exposure, fractions)
+    return WorldLayout(bytes(raw), data.terrain_masks) if changed else data
+
+
+def sculpt_patch(samples, step, x, z, radius, strength, hardness, mode, target, exposure, fractions):
+    side = samples.shape[0]
+    bounds, ix, iz, distances = region(side, step, x, z, radius)
     if not ix.size or not iz.size:
-        return data
+        return False
     weight = falloff(distances, radius, hardness)
-    fan = (data.side - 1) % 4 == 0
+    fan = (side - 1) % 4 == 0
     anchors = ((iz[:, None] % 4) == (ix[None, :] % 4)) & ((iz[:, None] % 2) == 0)
     if fan:
         weight *= anchors
     patch = samples[bounds]
     current = patch.astype(np.float32)
+    pending = fractions[bounds] if fractions is not None else None
+    if pending is not None:
+        current += pending
     if mode == "Smooth":
         total, count = current.copy(), np.ones_like(current)
         spacing = 2 if fan else 1
         for dx, dz in ((-1, 0),(1, 0),(0, -1),(0, 1),(-1,-1),(1,1),(-1,1),(1,-1)):
             nx, nz = ix + dx*spacing, iz + dz*spacing
-            valid = ((nz[:, None] >= 0) & (nz[:, None] < data.side)
-                     & (nx[None, :] >= 0) & (nx[None, :] < data.side))
+            valid = ((nz[:, None] >= 0) & (nz[:, None] < side)
+                     & (nx[None, :] >= 0) & (nx[None, :] < side))
             if fan:
                 valid &= ((nz[:, None] % 4) == (nx[None, :] % 4))
-            total += samples[np.ix_(nz.clip(0, data.side-1), nx.clip(0, data.side-1))] * valid
+            total += samples[np.ix_(nz.clip(0, side-1), nx.clip(0, side-1))] * valid
             count += valid
-        result = current + (total/count-current)*np.clip(weight*strength, 0, 1)
+        result = current + (total/count-current)*(1 - (1 - np.clip(weight*strength, 0, 1))**exposure)
     elif mode == "Flatten":
-        result = current + (10000+50*target-current)*np.clip(weight*strength, 0, 1)
+        result = current + (10000+50*target-current)*(1 - (1 - np.clip(weight*strength, 0, 1))**exposure)
     else:
-        result = current + weight*strength*50*(1 if mode == "Raise" else -1)
-    result = np.rint(np.clip(result, 0, 65535)).astype("<u2")
-    if np.array_equal(patch, result):
-        return data
-    patch[:] = result
-    return WorldLayout(bytes(raw), data.terrain_masks)
+        result = current + weight*strength*exposure*50*(1 if mode == "Raise" else -1)
+    result = np.clip(result, 0, 65535)
+    rounded = np.rint(result).astype("<u2")
+    if pending is not None:
+        pending[:] = result - rounded
+    if np.array_equal(patch, rounded):
+        return False
+    patch[:] = rounded
+    return True
 
 
 def encode_mask(pixels, mip_count):
@@ -129,6 +147,20 @@ class MaskSource:
             if not base:
                 pixels[:, :, 3] = 0
             return pixels, size.bit_length()
+        if len(raw) >= 128 and raw.startswith(b"DDS "):
+            header_size, flags, height, width, pitch = unpack_from("<5I", raw, 4)
+            pixel_format = unpack_from("<8I", raw, 76)
+            rgba = (0xff, 0xff00, 0xff0000)
+            bgra = (0xff0000, 0xff00, 0xff)
+            channels = pixel_format[4:7]
+            if (header_size == 124 and flags & 8 and pitch == width*4
+                    and pixel_format[:4] == (32, 0x41, 0, 32)
+                    and channels in (rgba, bgra) and pixel_format[7] == 0xff000000
+                    and width and height and len(raw) >= 128+pitch*height):
+                pixels = np.frombuffer(raw, np.uint8, pitch*height, 128).reshape(height, width, 4).copy()
+                if channels == bgra:
+                    pixels[:, :, [0, 2]] = pixels[:, :, [2, 0]]
+                return pixels, max(1, unpack_from("<I", raw, 28)[0])
         with Image.open(BytesIO(raw)) as image:
             pixels = np.array(image.convert("RGBA"))
         return pixels, max(1, unpack_from("<I", raw, 28)[0])
@@ -147,7 +179,7 @@ class MaskSource:
     def paint(self, data, x, z, radius, strength, hardness, slot):
         return self.paint_dabs(data, ((x, z),), radius, strength, hardness, slot)
 
-    def paint_dabs(self, data, points, radius, strength, hardness, slot):
+    def paint_dabs(self, data, points, radius, strength, hardness, slot, exposure=1, fractions=None):
         layers = data.sections["Terrain layers"]
         if not 0 <= slot < min(layers.count, 8) or not data.record(layers, slot)[0]:
             raise ValueError("Choose a terrain layer with a texture.")
@@ -173,18 +205,34 @@ class MaskSource:
                     pixels, mips = self.decode(mask, default_size)
                     height, width = pixels.shape[:2]
                     if (width, height) not in cached_weights:
-                        xx = ox+(np.arange(width)+.5)*extent/width
-                        zz = oz+(np.arange(height)+.5)*extent/height
-                        remaining = np.ones((height, width), dtype=np.float32)
+                        min_x, min_z = np.min(dabs, axis=0)
+                        max_x, max_z = np.max(dabs, axis=0)
+                        x0 = max(0, floor((min_x-radius-ox)*width/extent))
+                        x1 = min(width, ceil((max_x+radius-ox)*width/extent))
+                        z0 = max(0, floor((min_z-radius-oz)*height/extent))
+                        z1 = min(height, ceil((max_z+radius-oz)*height/extent))
+                        xx = ox+(np.arange(x0, x1)+.5)*extent/width
+                        zz = oz+(np.arange(z0, z1)+.5)*extent/height
+                        remaining = np.ones((len(zz), len(xx)), dtype=np.float32)
                         for x, z in dabs:
                             weights = falloff(np.hypot(zz[:, None]-z, xx[None, :]-x), radius, hardness)*strength
-                            remaining *= 1 - weights
-                        cached_weights[width, height] = 1 - remaining
-                    weights = cached_weights[width, height]
-                    alpha = pixels[:, :, 3]
-                    result = np.rint(alpha + ((255 if index == slot else 0)-alpha.astype(np.float32))*weights).astype(np.uint8)
-                    if not np.array_equal(alpha, result):
-                        alpha[:] = result
+                            remaining *= (1 - weights)**exposure
+                        cached_weights[width, height] = (slice(z0, z1), slice(x0, x1)), 1 - remaining
+                    bounds, weights = cached_weights[width, height]
+                    alpha = pixels[:, :, 3][bounds]
+                    current = alpha.astype(np.float32)
+                    pending = None
+                    if fractions is not None:
+                        if name not in fractions:
+                            fractions[name] = np.zeros((height, width), dtype=np.float32)
+                        pending = fractions[name][bounds]
+                        current += pending
+                    result = current + ((255 if index == slot else 0)-current)*weights
+                    rounded = np.rint(result).astype(np.uint8)
+                    if pending is not None:
+                        pending[:] = result - rounded
+                    if not np.array_equal(alpha, rounded):
+                        alpha[:] = rounded
                         masks[name] = (digest, encode_mask(pixels, mips))
         if masks == data.terrain_masks:
             return data

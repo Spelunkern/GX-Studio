@@ -2,6 +2,8 @@
 
 from math import ceil, hypot
 
+import numpy as np
+
 from PySide6.QtCore import QSize, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QComboBox, QDoubleSpinBox, QFormLayout, QLabel, QPushButton, QWidget
@@ -9,7 +11,7 @@ from PySide6.QtWidgets import QComboBox, QDoubleSpinBox, QFormLayout, QLabel, QP
 from .equipment_models import ModelAssets, basename
 from .image_assets import read_image
 from .wld_regions import file_choices
-from .wld_terrain import MaskSource, sculpt
+from .wld_terrain import MaskSource, sculpt_dabs
 
 
 class TerrainTools(QWidget):
@@ -21,6 +23,8 @@ class TerrainTools(QWidget):
         self.document = document
         self.masks = None
         self.base = self.previous = None
+        self.height_fractions = None
+        self.mask_fractions = {}
         self.icons = {}
         self.layer_names = None
         self.fields = QWidget()
@@ -74,6 +78,8 @@ class TerrainTools(QWidget):
 
     def load(self, workspace, source):
         self.base = self.previous = None
+        self.height_fractions = None
+        self.mask_fractions.clear()
         self.masks = MaskSource(source, workspace)
         self.icons = {}
         self.layer_names = None
@@ -198,8 +204,10 @@ class TerrainTools(QWidget):
         if self.document.data is not None and self.document.data.kind == b"FLD":
             self.previous = None
             self.base = self.document.data
+            self.height_fractions = None
+            self.mask_fractions.clear()
 
-    def dab(self, x, z):
+    def dab(self, x, z, elapsed=.1):
         if self.base is None:
             return
         data = self.document.data
@@ -212,18 +220,21 @@ class TerrainTools(QWidget):
         previous = self.previous or (x, z)
         dx, dz = x-previous[0], z-previous[1]
         length = hypot(dx, dz)
-        steps = min(16, max(1, ceil(length / max(2, radius*.42))))
+        steps = max(1, ceil(length / max(.5, radius*.25)))
         # A cursor jump across the viewport should not draw a bridge.
         if length > radius*8:
             previous, dx, dz, steps = (x,z), 0, 0, 1
         self.previous = x, z
         try:
             points = tuple((previous[0]+dx*i/steps, previous[1]+dz*i/steps) for i in range(1, steps+1))
+            exposure = max(0, elapsed) / (.1 * steps)
             if mode == "Paint":
-                data = self.masks.paint_dabs(data, points, radius, strength, hardness, slot)
+                data = self.masks.paint_dabs(data, points, radius, strength, hardness, slot, exposure, self.mask_fractions)
             else:
-                for px, pz in points:
-                    data = sculpt(data, px, pz, radius, strength, hardness, mode, self.level.value())
+                if self.height_fractions is None:
+                    self.height_fractions = np.zeros((data.side, data.side), dtype=np.float32)
+                data = sculpt_dabs(data, points, radius, strength, hardness, mode,
+                                   self.level.value(), exposure, self.height_fractions)
         except (OSError, ValueError) as error:
             self.cancel()
             self.document.error(error)
@@ -234,6 +245,8 @@ class TerrainTools(QWidget):
 
     def end(self):
         if self.base is not None:
+            self.height_fractions = None
+            self.mask_fractions.clear()
             data = self.document.data
             self.document.data, self.base = self.base, None
             if not self.document.modify(data):
@@ -241,5 +254,7 @@ class TerrainTools(QWidget):
 
     def cancel(self):
         if self.base is not None:
+            self.height_fractions = None
+            self.mask_fractions.clear()
             self.document.data, self.base = self.base, None
             self.preview.emit()
