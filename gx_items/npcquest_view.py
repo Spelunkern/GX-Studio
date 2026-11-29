@@ -1251,10 +1251,10 @@ class NPCQuestWindow(QMainWindow):
         sources.addWidget(self.server_info)
         sources.addStretch()
         sources.addWidget(self.choose_server)
-        self.choose_server.setVisible(not studio.legacy)
-        self.server_info.setVisible(not studio.legacy)
         layout.addLayout(sources)
         self.setCentralWidget(central)
+        self.choose_server.setVisible(not studio.legacy)
+        self.server_info.setVisible(not studio.legacy)
         self.refresh()
 
     def load(self, source, client, server_path, server, server_error=""):

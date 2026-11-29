@@ -13,6 +13,37 @@ from gx_items.npcquest_save import save_quest_catalog
 
 
 class NPCQuestTests(unittest.TestCase):
+    def test_gx_startup_does_not_show_unparented_quest_controls(self):
+        from PySide6.QtCore import QEvent, QObject, QSettings
+        from PySide6.QtWidgets import QApplication, QWidget
+
+        from gx_items.app import Window
+
+        shown = []
+
+        class ShowProbe(QObject):
+            def eventFilter(self, widget, event):
+                if event.type() == QEvent.Type.Show and isinstance(widget, QWidget) and widget.isWindow():
+                    shown.append(widget)
+                return False
+
+        app = QApplication.instance() or QApplication([])
+        probe = ShowProbe()
+        app.installEventFilter(probe)
+        studio = None
+        try:
+            settings = QSettings(str(self.client_path.parent / "studio.ini"), QSettings.Format.IniFormat)
+            with patch("gx_items.app.studio_directory", return_value=self.client_path.parent):
+                studio = Window(settings=settings)
+            studio.show()
+            self.assertEqual(shown, [studio])
+            self.assertFalse(studio.quest_window.choose_server.isWindow())
+            self.assertFalse(studio.quest_window.server_info.isWindow())
+        finally:
+            app.removeEventFilter(probe)
+            if studio is not None:
+                studio.close()
+
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
