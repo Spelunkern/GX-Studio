@@ -763,6 +763,18 @@ class AssetWindow(QMainWindow):
                 tools = self.live_world.active_regions()
                 if tools in self.live_world.placement_tools and tools.kind == int(kind):
                     tools.place_point(int(token), *map(float, point))
+            elif line.startswith(b"GX_STUDIO_OBJECT_POINTS "):
+                _, kind, token, *coords = line.split()
+                tools = self.live_world.active_regions()
+                if tools in self.live_world.object_tools and tools.kind == int(kind):
+                    values = iter(map(float, coords))
+                    points = tuple(zip(values, values, values, strict=True))
+                    tools.place_group(int(token), points)
+            elif line.startswith(b"GX_STUDIO_OBJECT_EDGE "):
+                _, kind, token = line.split()
+                tools = self.live_world.active_regions()
+                if tools in self.live_world.object_tools and tools.kind == int(kind):
+                    tools.placement_edge(int(token))
             elif line.startswith(b"GX_STUDIO_EFFECT_ERROR "):
                 _, token, error = line.split(maxsplit=2)
                 self.live_world.effects.preview_error(int(token), error.decode("utf-8", errors="replace"))

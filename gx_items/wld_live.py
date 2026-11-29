@@ -13,6 +13,7 @@ from .equipment_models import ModelAssets, basename, dds_name
 from .image_assets import read_image
 from .world_assets import read_wtr
 from .wld_effects import EffectTools
+from .wld_objects import GROUPS, ObjectTools
 from .wld_actors import ActorTools
 from .wld_respawns import RespawnTools
 from .wld_portal_view import PortalTools
@@ -113,7 +114,7 @@ class LiveWorldView(QWidget):
         sidebar = QVBoxLayout(panel)
         self.module = ModuleSelector()
         self.module.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain", "Portals", "Monsters", "NPC", "Respawns", "Effects"))
+        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain", "Portals", "Monsters", "NPC", "Respawns", "Effects", "Shape", "Building", "Tree", "Grass"))
         self.module.setAccessibleName("Editing module")
         sidebar.addWidget(self.module)
         modules = ModuleStack()
@@ -168,7 +169,8 @@ class LiveWorldView(QWidget):
         self.respawns = RespawnTools(document)
         self.actor_tools = (self.monsters, self.npcs, self.respawns)
         self.effects = EffectTools(document)
-        self.placement_tools = (self.portals, *self.actor_tools, self.effects)
+        self.object_tools = tuple(ObjectTools(document, specification) for specification in GROUPS)
+        self.placement_tools = (self.portals, *self.actor_tools, self.effects, *self.object_tools)
         for tools in self.placement_tools:
             modules.addWidget(tools)
             tools.selection_changed.connect(self.tools_changed)
@@ -252,6 +254,8 @@ class LiveWorldView(QWidget):
         self.terrain.load(workspace, source)
         self.portals.load(source, server_data)
         self.effects.load(workspace)
+        for tools in self.object_tools:
+            tools.load(workspace)
         for tools in self.actor_tools:
             tools.load(source, server_data, mob_context)
         for tools in (self.sound_regions, self.label_regions):
@@ -309,6 +313,8 @@ class LiveWorldView(QWidget):
 
     def active_regions(self):
         module = self.module.currentIndex()
+        if 10 <= module < 10 + len(self.object_tools):
+            return self.object_tools[module-10]
         return {2: self.sound_regions, 3: self.label_regions, 5: self.portals, 6: self.monsters, 7: self.npcs, 8: self.respawns, 9: self.effects}.get(module)
 
     def tools_settings(self):

@@ -1,0 +1,311 @@
+"""Live placement tools for the four native WLD static object groups."""
+
+from functools import lru_cache
+from math import isfinite
+from struct import Struct
+
+from PySide6.QtCore import QSignalBlocker, Signal
+from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSpinBox, QTabWidget, QWidget
+
+from .asset_models import open_model
+from .equipment_models import ModelAssets
+from .equipment_preview import AnimatedPreview
+from .wld import I32
+from .wld_effects import EffectTools, UPRIGHT, rotate_effect_basis
+from .wld_regions import RegionTools, file_choices
+
+PLACEMENT = Struct("<i9f")
+GROUPS = ((11, "Shape", "Shapes", 3), (12, "Building", "Buildings", 10),
+          (13, "Tree", "Trees", 4), (14, "Grass", "Grass", 2))
+MAX_GROUP = 128
+
+
+def add_objects(layout, group, name, points):
+    assets = layout.sections[f"{group} assets"]
+    index = next((i for i in range(assets.count)
+                  if layout.record(assets, i)[0].casefold() == name.casefold()), assets.count)
+    if index == assets.count:
+        layout = layout.add_record(assets)
+        layout = layout.change(layout.sections[assets.name], index, 0, name)
+    instances = layout.sections[f"{group} instances"]
+    payload = b"".join(PLACEMENT.pack(index, *point, *UPRIGHT) for point in points)
+    return layout.patch(instances.start, instances.end,
+                        I32.pack(instances.count+len(points)) + layout.raw[instances.offset:instances.end] + payload)
+
+
+class ObjectRenderer:
+    def __init__(self, workspace):
+        self.workspace = workspace
+        self.model = lru_cache(maxsize=4)(self.model)
+
+    def model(self, path):
+        doc = open_model(path, self.workspace)
+        return doc.renderer, doc.variants[0][1]
+
+    def render_effects(self, path, kind, width, height, turn, elapsed):
+        renderer, scene = self.model(path)
+        return renderer.render_effects(scene, kind, width, height, turn, False, 0, 1, elapsed)
+
+
+class ObjectPreview(AnimatedPreview):
+    kind = "building"
+    ready = Signal(bool)
+
+    def __init__(self, parent):
+        super().__init__(204, 106, parent)
+        self.effect_status.setMaximumWidth(204)
+        self.valid = False
+        self.pane.setToolTip("Drag to rotate the model preview.")
+
+    def select(self, path):
+        if self.choice == path:
+            return
+        self.choice = path
+        self.model_revision += 1
+        self.valid = False
+        self.turn = 0
+        self.queue()
+        self.pane.display("Loading model…" if path else "No matching model")
+
+    def render_size(self):
+        return 176, 92
+
+    def effect_options(self):
+        return ()
+
+    def rendered(self, generation, results):
+        current = (self.job is not None and self.job.generation == generation
+                   and self.job_revision == self.model_revision and generation == self.generation)
+        super().rendered(generation, results)
+        if current:
+            result = results[0][0] if isinstance(results[0], tuple) else results[0]
+            valid = isinstance(result, bytes)
+            if valid != self.valid:
+                self.valid = valid
+                self.ready.emit(valid)
+
+
+class ObjectTools(QWidget):
+    selection_changed = Signal()
+    navigate = Signal(float, float, float)
+
+    def __init__(self, document, spec):
+        super().__init__()
+        self.document = document
+        self.kind, self.folder, self.group, spacing = spec
+        self.assets = self.displayed = self.list_key = None
+        self.names = None
+        self.action = None
+        self.token = 0
+        self.tabs = QTabWidget()
+        self.tabs.setUsesScrollButtons(False)
+        outer = QFormLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addRow(self.tabs)
+        catalog = self.page("Catalog")
+        placed = self.page("On map")
+        self.area = QComboBox()
+        RegionTools.limit_combo(self.area)
+        self.area.currentIndexChanged.connect(self.selection)
+        placed.addRow(self.area)
+        self.move = QPushButton("Move", clicked=lambda: self.start("move"))
+        self.go = QPushButton("Go to", clicked=self.go_to)
+        self.remove = QPushButton("Delete", clicked=self.delete)
+        placed.addRow(EffectTools.row(self.move, self.go, self.remove))
+        self.height = RegionTools.number()
+        self.height.editingFinished.connect(self.apply_height)
+        placed.addRow("Position Y", self.height)
+        self.axis = QComboBox()
+        self.axis.addItems(("Yaw", "Pitch", "Roll"))
+        self.angle = RegionTools.number()
+        self.angle.setRange(1, 180)
+        self.angle.setDecimals(1)
+        self.angle.setValue(15)
+        placed.addRow("Rotate °", EffectTools.row(self.axis, self.angle))
+        self.left = QPushButton("− Rotate", clicked=lambda: self.rotate(-1))
+        self.right = QPushButton("+ Rotate", clicked=lambda: self.rotate(1))
+        placed.addRow(EffectTools.row(self.left, self.right))
+        self.search = QLineEdit(placeholderText=f"Search {self.folder.lower()} models")
+        self.search.textChanged.connect(self.filter_catalog)
+        catalog.addRow(self.search)
+        self.catalog = QComboBox()
+        RegionTools.limit_combo(self.catalog)
+        self.catalog.currentIndexChanged.connect(self.selection)
+        catalog.addRow(self.catalog)
+        self.preview = ObjectPreview(self)
+        self.preview.ready.connect(self.selection)
+        catalog.addRow(self.preview)
+        self.quantity = QSpinBox()
+        self.quantity.setRange(1, MAX_GROUP)
+        self.quantity.setValue(3)
+        self.spacing = RegionTools.number()
+        self.spacing.setDecimals(1)
+        self.spacing.setRange(.5, 100)
+        self.spacing.setValue(spacing)
+        catalog.addRow("Count / spacing", EffectTools.row(self.quantity, self.spacing))
+        self.add = QPushButton("Place one", clicked=lambda: self.start("add"))
+        self.many = QPushButton("Place group", clicked=lambda: self.start("group"))
+        catalog.addRow(EffectTools.row(self.add, self.many))
+        self.cancel = QPushButton("Cancel", clicked=self.cancel_placement)
+        outer.addRow(self.cancel)
+        self.cancel.hide()
+        self.hint = QLabel(wordWrap=True)
+        self.hint.setMaximumWidth(216)
+        outer.addRow(self.hint)
+
+    def page(self, title):
+        widget = QWidget()
+        self.tabs.addTab(widget, title)
+        form = QFormLayout(widget)
+        form.setContentsMargins(3, 4, 3, 4)
+        return form
+
+    def load(self, workspace):
+        self.assets = ModelAssets(workspace) if workspace is not None else None
+        self.names = self.displayed = self.list_key = None
+        self.action = None
+        self.preview.select(None)
+        self.preview.renderer = ObjectRenderer(workspace) if workspace is not None else None
+        self.preview.set_paused(False)
+        with QSignalBlocker(self.search), QSignalBlocker(self.area), QSignalBlocker(self.catalog):
+            self.search.clear()
+            self.area.clear()
+            self.catalog.clear()
+
+    def refresh(self):
+        data = self.document.data
+        if data is None or data is self.displayed:
+            return
+        self.cancel_placement()
+        self.displayed = data
+        assets, instances = data.sections[f"{self.group} assets"], data.sections[f"{self.group} instances"]
+        labels = tuple(data.record(assets, i)[0] for i in range(assets.count))
+        ids = tuple(values[0] for values in PLACEMENT.iter_unpack(memoryview(data.raw)[instances.offset:instances.end]))
+        key = (labels, ids)
+        if key != self.list_key:
+            self.list_key = key
+            index = self.area.currentIndex()
+            with QSignalBlocker(self.area):
+                self.area.clear()
+                self.area.addItems([f"{i} · {labels[id] if 0 <= id < len(labels) else f'Model #{id}'}"
+                                    for i, id in enumerate(ids)])
+                if ids:
+                    self.area.setCurrentIndex(max(0, min(index, len(ids)-1)))
+        if self.names is None:
+            self.names = (sorted(file_choices(self.assets, f"Entity/{self.folder}", {".smod"}), key=str.casefold)
+                          if self.assets is not None else [])
+            self.filter_catalog()
+        else:
+            self.selection()
+
+    def filter_catalog(self):
+        previous = self.catalog.currentData()
+        query = self.search.text().strip().casefold()
+        with QSignalBlocker(self.catalog):
+            self.catalog.clear()
+            for name in self.names or ():
+                if query in name.casefold():
+                    self.catalog.addItem(name, name)
+            if (match := self.catalog.findData(previous)) >= 0:
+                self.catalog.setCurrentIndex(match)
+        self.selection()
+
+    def selection(self):
+        name = self.catalog.currentData()
+        self.preview.select(self.assets.resolve(f"Entity/{self.folder}/{name}") if name else None)
+        active = self.action is not None
+        selected = self.area.currentIndex() >= 0 and not active
+        for widget in (self.move, self.go, self.remove, self.left, self.right, self.height, self.axis, self.angle):
+            widget.setEnabled(selected)
+        for widget in (self.area, self.search, self.catalog, self.quantity, self.spacing):
+            widget.setEnabled(not active)
+        self.height.setValue(self.record()[2] if self.area.currentIndex() >= 0 else 0)
+        self.shown_height = self.height.value()
+        self.cancel.setVisible(active)
+        self.add.setEnabled(self.preview.valid and not active)
+        self.many.setEnabled(self.preview.valid and not active)
+        self.selection_changed.emit()
+
+    def select(self, index):
+        if self.action is None and 0 <= index < self.area.count():
+            self.area.setCurrentIndex(index)
+            self.tabs.setCurrentIndex(1)
+
+    def record(self):
+        data = self.document.data
+        return data.record(data.sections[f"{self.group} instances"], self.area.currentIndex())
+
+    def start(self, action):
+        self.token += 1
+        self.action = action
+        self.preview.set_paused(True)
+        self.hint.setText("Click a surface to move." if action == "move" else "Click to place the previewed positions.")
+        self.selection()
+
+    def cancel_placement(self):
+        if self.action is not None:
+            self.action = None
+            self.preview.set_paused(False)
+            self.hint.clear()
+            self.selection()
+
+    def preview_settings(self):
+        if self.action is None:
+            return ()
+        if self.action == "move":
+            return (2, self.token, -.6, 0, -.6, .6, 1.2, .6)
+        count = self.quantity.value() if self.action == "group" else 1
+        return (5, self.token, 0, 0, 0, 1, 1, 1, self.spacing.value(), count)
+
+    def placement_edge(self, token):
+        if self.action == "group" and token == self.token:
+            self.hint.setText("Aim where the whole group fits on the surface.")
+
+    def place_point(self, token, x, y, z):
+        if self.action != "move" or token != self.token:
+            return
+        values = self.record()
+        self.cancel_placement()
+        self.write((values[0], x, y, z, *values[4:]))
+
+    def place_group(self, token, points):
+        if self.action not in ("add", "group") or token != self.token:
+            return
+        count = self.quantity.value() if self.action == "group" else 1
+        if len(points) != count or not all(isfinite(value) for point in points for value in point):
+            return
+        name = self.catalog.currentData()
+        self.cancel_placement()
+        try:
+            self.document.modify(add_objects(self.document.data, self.group, name, points))
+        except (ValueError, OverflowError) as error:
+            self.document.error(error)
+
+    def write(self, values):
+        data = self.document.data
+        offset = data.record_offset(data.sections[f"{self.group} instances"], self.area.currentIndex())
+        try:
+            self.document.modify(data.patch(offset, offset+PLACEMENT.size, PLACEMENT.pack(*values)))
+        except (ValueError, OverflowError) as error:
+            self.document.error(error)
+
+    def apply_height(self):
+        if self.height.isEnabled() and self.height.value() != self.shown_height:
+            values = self.record()
+            self.write((values[0], values[1], self.height.value(), *values[3:]))
+
+    def rotate(self, direction):
+        values = self.record()
+        try:
+            basis = rotate_effect_basis(values[4:], self.axis.currentIndex(), self.angle.value()*direction)
+            self.write((*values[:4], *basis))
+        except ValueError as error:
+            self.document.error(error)
+
+    def go_to(self):
+        self.navigate.emit(*self.record()[1:4])
+
+    def delete(self):
+        if QMessageBox.question(self, "Delete object", "Delete the selected object from this map?") == QMessageBox.StandardButton.Yes:
+            data = self.document.data
+            self.document.modify(data.remove_record(data.sections[f"{self.group} instances"], self.area.currentIndex()))

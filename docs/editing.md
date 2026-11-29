@@ -238,6 +238,15 @@ yaw, pitch or roll, or delete it. Studio writes the catalog ID and
 orientation to the WLD. Legacy maps with existing effects keep their
 declared library and its local IDs.
 
+**Shape**, **Building**, **Tree**, and **Grass** each show only the
+installed SMOD models for that WLD group. Search and rotate the model
+in the **Catalog** preview. Use **Place one** or **Place group** to
+preview positions around the pointer, then click to add them. A group
+starts with three objects and has adjustable count and spacing. The
+whole group is one undo step. **On map** provides selection, movement,
+height, rotation and deletion. Studio reuses or adds the correct local
+asset reference and keeps asset indices stable.
+
 **Respawns** shows fixed-size markers for the server's SVMAP rebirth
 entries. Use **Pick spawn** to create a point on the WLD surface,
 **Reposition** to move an existing one, or **XYZ** / **New XYZ** for
