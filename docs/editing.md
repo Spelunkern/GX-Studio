@@ -255,6 +255,17 @@ VANI 2 uses the game's blended rendering pass. **MANI** pairs a
 Building SMOD with a MANI animation. Studio writes both native indices
 and previews the animated pair while placing it.
 
+**Dungeons** places native DG geometry inside a field. The catalog
+previews the model and the editor saves it in the WLD's Dungeons group.
+Use the same move, height, yaw and delete controls as other assets.
+Changing a dungeon placement updates the field geometry and collision.
+
+**Lightmaps** edits the field sector DDS files. Select a sector, adjust
+brightness and contrast or import an image, and apply it to preview the
+result in the map. Install writes the DDS to `world/Field/<map>/` with
+the original saved in the draft backup. Dungeon layouts hide Lightmaps,
+Terrain, Water and Dungeons.
+
 **Respawns** shows fixed-size markers for the server's SVMAP rebirth
 entries. Use **Pick spawn** to create a point on the WLD surface,
 **Reposition** to move an existing one, or **XYZ** / **New XYZ** for

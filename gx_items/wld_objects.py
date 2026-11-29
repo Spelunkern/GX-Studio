@@ -19,7 +19,8 @@ PLACEMENT = Struct("<i9f")
 MANI_PLACEMENT = Struct("<ii9f")
 GROUPS = ((11, "Shape", "Shapes", 3), (12, "Building", "Buildings", 10),
           (13, "Tree", "Trees", 4), (14, "Grass", "Grass", 2),
-          (15, "VANI 1", "VANI A", 3), (16, "VANI 2", "VANI B", 3), (17, "MANI", "MANI", 8))
+          (15, "VANI 1", "VANI A", 3), (16, "VANI 2", "VANI B", 3), (17, "MANI", "MANI", 8),
+          (18, "Dungeons", "Dungeons", 8))
 MAX_GROUP = 128
 
 
@@ -114,8 +115,10 @@ class ObjectTools(QWidget):
         self.document = document
         self.kind, self.module_name, self.group, radius = spec
         self.is_mani = self.kind == 17
+        self.is_dungeon = self.kind == 18
         self.folder = "VAni" if self.kind in (15, 16) else "Mani" if self.is_mani else self.module_name
-        self.suffix = ".vani" if self.kind in (15, 16) else ".mani" if self.is_mani else ".smod"
+        self.catalog_folder = "world/dungeon" if self.is_dungeon else f"Entity/{self.folder}"
+        self.suffix = {15: ".vani", 16: ".vani", 17: ".mani", 18: ".dg"}.get(self.kind, ".smod")
         self.codec = MANI_PLACEMENT if self.is_mani else PLACEMENT
         self.assets = self.displayed = self.list_key = None
         self.names = None
@@ -172,12 +175,17 @@ class ObjectTools(QWidget):
         self.radius.setDecimals(1)
         self.radius.setRange(.5, 100)
         self.radius.setValue(radius)
-        catalog.addRow("Count / radius", EffectTools.row(self.quantity, self.radius))
+        if not self.is_dungeon:
+            catalog.addRow("Count / radius", EffectTools.row(self.quantity, self.radius))
         self.stagger = QCheckBox("Vary group yaw")
-        catalog.addRow(self.stagger)
+        if not self.is_dungeon:
+            catalog.addRow(self.stagger)
         self.add = QPushButton("Place one", clicked=lambda: self.start("add"))
         self.many = QPushButton("Place group", clicked=lambda: self.start("group"))
-        catalog.addRow(EffectTools.row(self.add, self.many))
+        if self.is_dungeon:
+            catalog.addRow(self.add)
+        else:
+            catalog.addRow(EffectTools.row(self.add, self.many))
         self.cancel = QPushButton("Cancel", clicked=self.cancel_placement)
         outer.addRow(self.cancel)
         self.cancel.hide()
@@ -234,7 +242,7 @@ class ObjectTools(QWidget):
                 if rows:
                     self.area.setCurrentIndex(max(0, min(index, len(rows)-1)))
         if self.names is None:
-            self.names = (sorted(file_choices(self.assets, f"Entity/{self.folder}", {self.suffix}), key=str.casefold)
+            self.names = (sorted(file_choices(self.assets, self.catalog_folder, {self.suffix}), key=str.casefold)
                           if self.assets is not None else [])
             self.filter_catalog()
         else:
@@ -264,7 +272,7 @@ class ObjectTools(QWidget):
 
     def selection(self):
         name = self.catalog.currentData()
-        path = self.assets.resolve(f"Entity/{self.folder}/{name}") if name else None
+        path = self.assets.resolve(f"{self.catalog_folder}/{name}") if name else None
         if self.is_mani and path is not None:
             model = self.assets.resolve(f"Entity/Building/{self.building.currentText()}")
             path = (model, path) if model is not None else None

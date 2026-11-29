@@ -13,6 +13,7 @@ from .equipment_models import ModelAssets, basename, dds_name
 from .image_assets import read_image
 from .world_assets import read_wtr
 from .wld_effects import EffectTools
+from .wld_lightmaps import LightmapTools
 from .wld_objects import GROUPS, ObjectTools
 from .wld_actors import ActorTools
 from .wld_respawns import RespawnTools
@@ -114,7 +115,7 @@ class LiveWorldView(QWidget):
         sidebar = QVBoxLayout(panel)
         self.module = ModuleSelector()
         self.module.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain", "Portals", "Monsters", "NPC", "Respawns", "Effects", "Shape", "Building", "Tree", "Grass", "VANI 1", "VANI 2", "MANI"))
+        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain", "Portals", "Monsters", "NPC", "Respawns", "Effects", "Shape", "Building", "Tree", "Grass", "VANI 1", "VANI 2", "MANI", "Dungeons", "Lightmaps"))
         self.module.setAccessibleName("Editing module")
         sidebar.addWidget(self.module)
         modules = ModuleStack()
@@ -175,6 +176,8 @@ class LiveWorldView(QWidget):
             modules.addWidget(tools)
             tools.selection_changed.connect(self.tools_changed)
             tools.navigate.connect(self.navigate)
+        self.lightmaps = LightmapTools(document)
+        modules.addWidget(self.lightmaps)
         modules.fit_current_page(0)
         self.terrain.preview.connect(self.edited)
         self.terrain.brush_changed.connect(self.tools_changed)
@@ -205,6 +208,7 @@ class LiveWorldView(QWidget):
             combo.currentIndexChanged.connect(lambda _: self.view_changed.emit())
             general.addRow(label, combo)
         general.addRow("Water reflections", self.reflections)
+        self.reflections_label = general.labelForField(self.reflections)
         self.sound_on = QCheckBox(checked=True)
         self.music_on = QCheckBox(checked=True)
         for title, check in (("Map sounds", self.sound_on), ("Map music", self.music_on)):
@@ -230,6 +234,14 @@ class LiveWorldView(QWidget):
 
     def load(self, workspace, source, server_data=None, mob_context=None):
         self.assets = {}
+        field = self.document.data is not None and self.document.data.kind == b"FLD"
+        for index in (1, 4, self.module.findText("Dungeons"), self.module.findText("Lightmaps")):
+            self.module.view().setRowHidden(index, not field)
+            self.module.model().item(index).setEnabled(field)
+            if not field and self.module.currentIndex() == index:
+                self.module.setCurrentIndex(0)
+        self.reflections.setVisible(field)
+        self.reflections_label.setVisible(field)
         if workspace is not None:
             directory = ModelAssets(workspace).directory_names(workspace).get("sky")
             if directory is not None and directory.is_dir():
@@ -252,6 +264,7 @@ class LiveWorldView(QWidget):
                 combo.addItem(icons.get(key, QIcon()), file.name, file.name)
         self.load_water(workspace)
         self.terrain.load(workspace, source)
+        self.lightmaps.load(workspace, source)
         self.portals.load(source, server_data)
         self.effects.load(workspace)
         for tools in self.object_tools:
@@ -346,6 +359,8 @@ class LiveWorldView(QWidget):
             regions.refresh()
         if self.module.currentIndex() == 4:
             self.terrain.refresh()
+        if self.module.currentText() == "Lightmaps":
+            self.lightmaps.refresh()
         section = data.sections.get("Sky")
         names = data.record(section, 0) if section else ("", "", "")
         sky_editable = section is not None or data.kind == b"DUN" and data.footer == len(data.raw)

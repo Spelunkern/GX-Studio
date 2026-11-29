@@ -33,6 +33,7 @@ def local_mask_overrides(source, workspace):
         return {}
     names = {f"{source.stem}_{z}{x}_a{slot}.dds".casefold()
              for z in range(2) for x in range(2) for slot in range(8)}
+    names.update(f"{source.stem}_{z}{x}_l.dds".casefold() for z in range(2) for x in range(2))
     return {path.name.casefold(): (None, path.read_bytes()) for path in destination.iterdir()
             if path.is_file() and path.name.casefold() in names}
 
@@ -129,6 +130,9 @@ class MaskSource:
 
     def read(self, data, section_x, section_z, slot):
         name = f"{self.source.stem}_{section_z}{section_x}_A{slot}.dds"
+        return self.read_field_file(data, name)
+
+    def read_field_file(self, data, name):
         for filename, (digest, raw) in data.terrain_masks.items():
             if filename.casefold() == name.casefold():
                 return filename, digest, raw
