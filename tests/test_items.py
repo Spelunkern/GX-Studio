@@ -85,6 +85,46 @@ class ItemCatalogTest(unittest.TestCase):
         icon = 8 + 4 + 4 + 4 + 3
         self.assertEqual(output, original[:icon] + bytes((23,)) + original[icon + 1:])
 
+    def test_all_items_includes_identified_empty_records_and_uncategorized_families(self):
+        from types import SimpleNamespace
+
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QApplication, QWidget
+        from gx_items.item_view import ItemIcons, ItemModel, ItemsFilter, PAGES
+
+        app = QApplication.instance() or QApplication([])
+        parent = QWidget()
+
+        def record(family, type_id, name=b"", level=0):
+            body = bytearray(81)
+            body[:2] = bytes((family, type_id))
+            pack_into("<H", body, 4, level)
+            body[6] = 2 if level else 0
+            return string(name) + string(b"") + body
+
+        padding = string(b"") * 2 + bytes(81)
+        raw = (pack("<II", 26, 3) + record(1, 2) + record(1, 1, b"Sword", 1) + padding
+               + pack("<I", 0) * 24 + pack("<I", 1) + record(26, 1, b"???"))
+        model = ItemModel(SimpleNamespace(catalog=Catalog(raw)), {}, ItemIcons(Path(".")), parent)
+        proxy = ItemsFilter(model, parent)
+        proxy.page = next(i for i, page in enumerate(PAGES) if page[0] == "All Items")
+        model.set_columns(PAGES[proxy.page][2])
+
+        def ids():
+            return [model.items[proxy.mapToSource(proxy.index(row, 0)).row()].item_id
+                    for row in range(proxy.rowCount())]
+
+        proxy.sort(0, Qt.SortOrder.AscendingOrder)
+        self.assertEqual(ids(), [1001, 1002, 26001])
+        proxy.search = "1/2"
+        proxy.invalidate()
+        self.assertEqual(ids(), [1002])
+        proxy.search = ""
+        proxy.page = next(i for i, page in enumerate(PAGES) if page[0] == "Light Weapons")
+        proxy.invalidate()
+        self.assertEqual(ids(), [1001])
+        app.processEvents()
+
     def test_utf8_edit_preserves_untouched_legacy_text(self):
         legacy_name = b"Espada \xf1\0"
         original = pack("<II", 1, 1) + string(legacy_name) + string(b"") + fixture()[-81:]

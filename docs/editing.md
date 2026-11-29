@@ -44,7 +44,9 @@ including any associated WAL files.
 
 ## Items and the Item Mall
 
-Open Item.SData, choose a family and double-click a row. **Ctrl+F** searches
+Open Item.SData and double-click a row to edit it. **All Items** lists
+every recorded item ID, including placeholders and items with no gameplay
+properties. Individual tabs focus on their own families. **Ctrl+F** searches
 by name or ID. **Grades** groups definitions by their loot grade. The icon
 picker uses client icon atlases. **Enchant ID → Browse…** searches valid
 consumable materials by name or ID. Quest items show related quests, drop

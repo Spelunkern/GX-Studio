@@ -40,7 +40,9 @@ GEAR = BASE + ("MinLevel", "Faction", "Slot", "Model", "Icon")
 WEAPONS = BASE + ("Model", "Icon", "MinLevel", "Faction", "Slot")
 LAPIS_COLUMNS = BASE + ("Icon", "LapisLevel", "Str", "Dex", "Rec", "Int", "Wis", "Luc",
                         "RecoveryHP", "RecoverySP", "RecoveryMP", "LapisCost", "Grade")
+ALL_ITEMS = "All Items"
 LOCKED_PAGES = frozenset(("Pets", "Wings", "Costumes"))
+HIDE_PLACEHOLDERS = frozenset(("Accessories", "Lapis", "Capes", "Consumables"))
 HEADINGS = {
     "MinLevel": "Level", "Slot": "Slots", "BuyPrice": "Buy", "SellPrice": "Sell",
     "AttackAdd": "Atk Add", "Attribute": "Attrib", "RecoveryHP": "HP", "RecoverySP": "SP",
@@ -59,6 +61,7 @@ SPECIAL_ICON_SHEETS = {
     **dict.fromkeys(LAPIS_FAMILIES, ("icon_rapis_dds.png", 8)),
 }
 PAGES = (
+    (ALL_ITEMS, frozenset(), BASE + ("Icon", "Model", "MinLevel", "Faction", "Slot"), ()),
     ("Light Gears", LIGHT_GEAR, GEAR, (0, 1, 2, 6)),
     ("Dark Gears", DARK_GEAR, GEAR, (3, 4, 5, 6)),
     ("Light Weapons", LIGHT_WEAPONS, WEAPONS, (2, 6)),
@@ -225,19 +228,26 @@ class ItemsFilter(QSortFilterProxyModel):
 
     def filterAcceptsRow(self, row, parent):
         item = self.model.items[row]
-        _, types, _, factions = PAGES[self.page]
+        title, types, _, factions = PAGES[self.page]
+        if title == ALL_ITEMS:
+            return self.matches_search(item)
         if types and item.family not in types:
             return False
         if not self.show_empty:
             if factions and (int(self.model.value(item, "Country")) not in factions
                              or int(self.model.value(item, "MinLevel")) == 0):
                 return False
-            if self.page in (4, 5, 6, 8) and str(self.model.value(item, "Name")).startswith("?"):
+            if title in HIDE_PLACEHOLDERS and str(self.model.value(item, "Name")).startswith("?"):
                 return False
-            if self.page in (9, 10, 11) and int(self.model.value(item, "Model")) == 0:
+            if title in LOCKED_PAGES and int(self.model.value(item, "Model")) == 0:
                 return False
         return self.matches_search(item)
 
+
+    def lessThan(self, left, right):
+        if PAGES[self.page][0] == ALL_ITEMS and left.column() == 0:
+            return self.model.items[left.row()].item_id < self.model.items[right.row()].item_id
+        return super().lessThan(left, right)
 
 PRIMARY_ROWS = (
     (("Level", "MinLevel"), ("Slots", "Slot"), ("Faction", "Country")),

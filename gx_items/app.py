@@ -24,7 +24,7 @@ from .equipment_models import ModelAssets, is_vehicle_mon
 from .fields import FIELDS_BY_NAME
 from .grade_view import GradeModel
 from .gx_connection import DatabaseStatus, connect_gx, detect_server_data, read_catalog, server_data_folder, update_item
-from .item_view import LOCKED_PAGES, PAGES, ItemDialog, ItemIcons, ItemModel, ItemsFilter, find_child
+from .item_view import ALL_ITEMS, LOCKED_PAGES, PAGES, ItemDialog, ItemIcons, ItemModel, ItemsFilter, find_child
 from .install import ITEMS, NPC_SKILLS, PRODUCTS, SKILLS, install_catalog, item_rows, product_rows, replace_file
 from .itm_catalog import ItmCatalog
 from .itm_view import ItmWindow
@@ -313,7 +313,8 @@ class ItemWindow(QMainWindow):
     def change_page(self, page: int):
         if self.proxy is None or self.model is None or not self.tabs.isTabEnabled(page):
             return
-        _, _, columns, _ = PAGES[page]
+        title, _, columns, _ = PAGES[page]
+        self.show_empty.setEnabled(title != ALL_ITEMS)
         self.views.setCurrentIndex(0 if columns else 1)
         if columns:
             self.proxy.page = page
