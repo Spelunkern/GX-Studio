@@ -10,6 +10,8 @@ from .catalog import decode_text
 I32 = Struct("<i")
 U16 = Struct("<H")
 F32 = Struct("<f")
+NUMBERS = {"i": I32, "f": F32, "byte": Struct("<B"), "short": Struct("<h")}
+FIELD_SIZES = {"text": 256, **{kind: field.size for kind, field in NUMBERS.items()}}
 BOX = ("Min X", "Min Y", "Min Z", "Max X", "Max Y", "Max Z")
 BASIS = tuple(f"{vector} {axis}" for vector in ("Position", "Forward", "Up") for axis in "XYZ")
 
@@ -33,7 +35,7 @@ class Section:
 
     @property
     def record_size(self):
-        return sum({"text": 256, "i": 4, "f": 4, "opaque": 1}[kind] for _, kind in self.fields)
+        return sum(FIELD_SIZES[kind] for _, kind in self.fields)
 
     @property
     def offset(self):
@@ -60,7 +62,7 @@ class WorldLayout:
             self.take(self.side ** 2 * 2)
             self.texture_map = self.offset
             self.take(self.side ** 2)
-            self.section("Terrain layers", fields("text", "Texture") + fields("f", "Tile size")
+            self.section("Terrain layers", fields("text", "Texture") + fields("f", "Tile size (GX)")
                          + fields("text", "Sound"))
         elif self.kind != b"DUN":
             raise ValueError("Expected a FLD or DUN world.")
@@ -88,9 +90,12 @@ class WorldLayout:
         self.indexed("Sound zone links", fields("i", "Sound index"), sound_links, zone_owners)
         self.section("Sounds", fields("i", "Asset") + fields("f", "X", "Y", "Z", "Radius"))
         self.section("Blockers", fields("f", *BOX, "Yaw"))
-        self.section("Portals", fields("f", *BOX, "Radius") + fields("text", "Name", "Comment")
-                     + fields("opaque", *("",) * 16))
-        self.take(self.count(40) * 40)
+        self.section("Portals", fields("f", *BOX) + fields("i", "Parameter")
+                     + fields("text", "Name", "Comment") + fields("byte", "Flag 1")
+                     + fields("short", "Parameter 2") + fields("byte", "Flag 2")
+                     + fields("f", "Target X", "Target Y", "Target Z"))
+        self.section("Spawn areas", fields("i", "Parameter 1") + fields("f", *BOX)
+                     + fields("i", "Parameter 2", "Parameter 3", "Parameter 4"))
         self.section("Named areas", fields("f", *BOX, "Radius") + fields("text", "Text", "Comment")
                      + fields("i", "Mode", "Unknown"))
         remaining = self.count(12)
@@ -176,11 +181,10 @@ class WorldLayout:
             if kind == "text":
                 values.append(decode_text(self.raw[offset:offset + 256]))
                 offset += 256
-            elif kind in ("i", "f"):
-                values.append((I32 if kind == "i" else F32).unpack_from(self.raw, offset)[0])
-                offset += 4
             else:
-                offset += 1
+                number = NUMBERS[kind]
+                values.append(number.unpack_from(self.raw, offset)[0])
+                offset += number.size
         return tuple(values)
 
     @staticmethod
@@ -191,12 +195,8 @@ class WorldLayout:
 
     def change(self, section, index, column, value):
         offset = self.record_offset(section, index)
-        fields = [(name, kind) for name, kind in section.fields if kind != "opaque"]
-        field = fields[column]
-        for name, kind in section.fields:
-            if (name, kind) == field:
-                break
-            offset += {"text": 256, "i": 4, "f": 4, "opaque": 1}[kind]
+        field = section.fields[column]
+        offset += sum(FIELD_SIZES[kind] for _, kind in section.fields[:column])
         if value == self.record(section, index)[column]:
             return self
         kind = field[1]
@@ -214,9 +214,10 @@ class WorldLayout:
                 raise ValueError("Expected a finite single-precision number.")
             data = F32.pack(value)
         else:
-            if not -(2 ** 31) <= value < 2 ** 31:
-                raise ValueError("Expected a signed 32-bit integer.")
-            data = I32.pack(value)
+            low, high = {"i": (-2 ** 31, 2 ** 31 - 1), "short": (-32768, 32767), "byte": (0, 255)}[kind]
+            if not low <= value <= high:
+                raise ValueError(f"Expected an integer from {low} to {high}.")
+            data = NUMBERS[kind].pack(value)
         return self.patch(offset, offset + len(data), data)
 
     def patch(self, start, end, replacement):

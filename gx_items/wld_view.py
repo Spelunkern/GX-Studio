@@ -6,7 +6,7 @@ from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
 from PySide6.QtGui import QImage, QMouseEvent, QPixmap
 from PySide6.QtWidgets import (
     QComboBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton,
-    QSpinBox, QSplitter, QTableView, QVBoxLayout, QWidget,
+    QSpinBox, QSplitter, QTabWidget, QTableView, QVBoxLayout, QWidget,
 )
 
 from .wld import WorldLayout
@@ -48,7 +48,7 @@ class RecordModel(QAbstractTableModel):
             return False
         kind = self.columns[index.column()][1]
         try:
-            value = int(value) if kind == "i" else float(value) if kind == "f" else value
+            value = value if kind == "text" else float(value) if kind == "f" else int(value)
             data = self.view.data.change(self.section, index.row(), index.column(), value)
         except (ValueError, OverflowError) as error:
             self.view.error(error)
@@ -66,6 +66,13 @@ class TerrainImage(QLabel):
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.source = None
         self.side = 0
+        self.flip_z = False
+
+    def show_minimap(self, image, side):
+        self.side = side
+        self.flip_z = True
+        self.source = image.pixmap()
+        self.fit()
 
     def show_terrain(self, data):
         self.side = data.side
@@ -88,12 +95,17 @@ class TerrainImage(QLabel):
 
     def mousePressEvent(self, event: QMouseEvent):
         img = self.pixmap()
-        if not img.isNull() and event.button() == Qt.MouseButton.LeftButton:
+        if self.side and not img.isNull() and event.button() == Qt.MouseButton.LeftButton:
             rect = self.contentsRect()
             left, top = rect.center().x() - img.width() // 2, rect.center().y() - img.height() // 2
             x, z = event.position().x() - left, event.position().y() - top
             if 0 <= x < img.width() and 0 <= z < img.height():
-                self.picked.emit(int(x * self.side / img.width()), int(z * self.side / img.height()))
+                if self.flip_z:
+                    # GX displays increasing world Z toward the top of the image.
+                    self.picked.emit(round(x * (self.side - 1) / img.width()),
+                                     round((1 - z / img.height()) * (self.side - 1)))
+                else:
+                    self.picked.emit(int(x * self.side / img.width()), int(z * self.side / img.height()))
         super().mousePressEvent(event)
 
 
@@ -127,7 +139,13 @@ class WorldLayoutView(QWidget):
         self.image = TerrainImage()
         self.image.setMinimumSize(250, 250)
         self.image.picked.connect(self.pick)
-        pane.addWidget(self.image, 1)
+        self.maps = QTabWidget()
+        self.minimap = TerrainImage()
+        self.minimap.setMinimumSize(250, 250)
+        self.minimap.picked.connect(self.pick)
+        self.minimap_tab = self.maps.addTab(self.minimap, "Minimap")
+        self.height_tab = self.maps.addTab(self.image, "Height grid")
+        pane.addWidget(self.maps, 1)
         form = QFormLayout()
         self.x, self.z, self.height, self.layer = (QSpinBox() for _ in range(4))
         self.height.setMaximum(65535)
@@ -137,8 +155,12 @@ class WorldLayoutView(QWidget):
             form.addRow(label, widget)
         self.x.valueChanged.connect(self.read_sample)
         self.z.valueChanged.connect(self.read_sample)
-        pane.addLayout(form)
-        pane.addWidget(QPushButton("Apply terrain sample", clicked=self.apply_sample))
+        self.sample_form = QWidget()
+        sample_layout = QVBoxLayout(self.sample_form)
+        sample_layout.setContentsMargins(0, 0, 0, 0)
+        sample_layout.addLayout(form)
+        sample_layout.addWidget(QPushButton("Apply terrain sample", clicked=self.apply_sample))
+        pane.addWidget(self.sample_form)
 
         splitter = QSplitter()
         splitter.addWidget(self.terrain)
@@ -150,12 +172,22 @@ class WorldLayoutView(QWidget):
     def section(self):
         return self.data.sections[self.sections.currentText()]
 
-    def load(self, data, new_file=False):
+    def load(self, data, new_file=False, minimap=None):
         self.data = self.original = data
         self.new_file = new_file
         self.populate_sections()
         self.add_sky.setVisible(data.kind == b"DUN" and "Sky" not in data.sections and data.footer == len(data.raw))
-        self.terrain.setVisible(data.kind == b"FLD")
+        field = data.kind == b"FLD"
+        self.terrain.setVisible(field or minimap is not None)
+        self.sample_form.setVisible(field)
+        self.maps.setTabVisible(self.height_tab, field)
+        self.maps.setTabVisible(self.minimap_tab, minimap is not None)
+        self.maps.setCurrentIndex(self.minimap_tab if minimap is not None else self.height_tab)
+        if minimap is not None:
+            self.minimap.show_minimap(minimap, data.side if field else 0)
+        else:
+            self.minimap.clear()
+            self.minimap.source = None
         if data.kind == b"FLD":
             self.x.setMaximum(data.side - 1)
             self.z.setMaximum(data.side - 1)

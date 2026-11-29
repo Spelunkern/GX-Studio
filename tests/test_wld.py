@@ -58,3 +58,15 @@ class WorldLayoutTest(TestCase):
             self.assertEqual(saved.raw, edited.raw)
             with self.assertRaises(ValueError):
                 save_model_table(path, original, edited.raw, root / "backups", format_name="WLD", read=Path.read_bytes)
+
+    def test_portal_target_and_packed_parameters_keep_native_offsets(self):
+        layout = WorldLayout.new(b"DUN")
+        layout = layout.add_record(layout.sections["Portals"])
+        portal = layout.sections["Portals"]
+        self.assertEqual(portal.record_size, 556)
+        changed = layout.change(portal, 0, 9, 255)
+        changed = changed.change(portal, 0, 10, -8)
+        changed = changed.change(portal, 0, 12, 42.5)
+        self.assertEqual(changed.raw[portal.offset + 540:portal.offset + 544], b"\xff\xf8\xff\x00")
+        self.assertEqual(F32.unpack_from(changed.raw, portal.offset + 544)[0], 42.5)
+        self.assertEqual(changed.raw[portal.end:], layout.raw[portal.end:])

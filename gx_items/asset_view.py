@@ -31,6 +31,7 @@ from .safe_zones import SafeZones, check_map_config
 from .svmap import ServerMap, read_area_text, read_world_area_names
 from .svmap_view import ServerMapView
 from .wld import WorldLayout
+from .wld_info import dungeon_bounds, dungeon_summary, field_summary, world_minimap
 from .wld_view import WorldLayoutView
 
 ASSET_FILTER = ("Client assets (" + " ".join(f"*{ext} *{ext.upper()}" for ext in sorted(ASSET_EXTENSIONS))
@@ -422,7 +423,9 @@ class AssetWindow(QMainWindow):
             self.model.renderer, self.variants = data.renderer, data.variants
         elif self.mode == "world_layout":
             self.pages.setCurrentWidget(self.world_layout)
-            self.world_layout.load(*data)
+            self.world_layout.load(*data, minimap=world_minimap(source, self.studio.client_data))
+            self.wld_bounds_key = None
+            self.wld_bounds = None
             self.update_map_status()
         elif self.mode == "server_map":
             self.pages.setCurrentWidget(self.server_map)
@@ -487,10 +490,17 @@ class AssetWindow(QMainWindow):
         self.save_layout.setEnabled(layout and self.world_layout.changed() and self.studio.task is None)
         if layout and self.world_layout.data is not None:
             data = self.world_layout.data
-            size = f" · {data.size:,} × {data.size:,}" if data.size else ""
+            if data.kind == b"FLD":
+                summary = field_summary(data.size, data.side)
+            else:
+                layout_name = data.record(data.sections["Layout"], 0)[0]
+                if layout_name != self.wld_bounds_key:
+                    self.wld_bounds_key = layout_name
+                    self.wld_bounds = dungeon_bounds(self.studio.client_data, layout_name)
+                summary = dungeon_summary(self.wld_bounds)
             pending = " · Unsaved changes" if self.changed() else ""
             self.setWindowTitle(self.source.name + (" *" if self.changed() else "") + " · World Layout")
-            self.statusBar().showMessage(f"{data.kind.decode('ascii')}{size}{pending}")
+            self.statusBar().showMessage(summary + pending)
         visible = self.mode == "server_map"
         self.save_map.setVisible(visible)
         self.save_map.setEnabled(visible and self.server_map.map_changed() and self.studio.task is None)

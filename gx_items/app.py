@@ -1618,7 +1618,7 @@ class Window(QMainWindow):
         kind, ok = QInputDialog.getItem(self, "New World Layout", "Map type", ("Field", "Dungeon"), 0, False)
         if not ok:
             return
-        size = 256
+        size = 1024
         if kind == "Field":
             size, ok = QInputDialog.getInt(self, "New Field", "Even map size", size, 2, 8192, 2)
             if not ok:
