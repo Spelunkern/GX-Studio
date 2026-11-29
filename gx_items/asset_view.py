@@ -749,11 +749,14 @@ class AssetWindow(QMainWindow):
             elif line.startswith(b"GX_STUDIO_LISTENER "):
                 self.live_world.set_listener(*map(float, line.split()[1:]))
             elif line == b"GX_STUDIO_BRUSH_START":
-                self.live_world.terrain.start()
+                if brush := self.live_world.active_brush():
+                    brush.start()
             elif line == b"GX_STUDIO_BRUSH_END":
                 self.live_world.terrain.end()
+                self.live_world.lightmaps.end()
             elif line.startswith(b"GX_STUDIO_BRUSH "):
-                self.live_world.terrain.dab(*map(float, line.split()[1:]))
+                if brush := self.live_world.active_brush():
+                    brush.dab(*map(float, line.split()[1:]))
             elif line.startswith(b"GX_STUDIO_PORTAL_POINT "):
                 _, token, *point = line.split()
                 if self.live_world.active_regions() is self.live_world.portals:
@@ -819,6 +822,7 @@ class AssetWindow(QMainWindow):
 
     def stop_world_preview(self):
         self.live_world.terrain.end()
+        self.live_world.lightmaps.end()
         self.preview_timer.stop()
         self.preview_write_timer.stop()
         self.preview_write_pending = False

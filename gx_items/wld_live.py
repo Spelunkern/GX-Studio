@@ -178,10 +178,13 @@ class LiveWorldView(QWidget):
             tools.navigate.connect(self.navigate)
         self.lightmaps = LightmapTools(document)
         modules.addWidget(self.lightmaps)
+        self.lightmaps.preview_changed.connect(self.edited)
+        self.lightmaps.brush_changed.connect(self.tools_changed)
         modules.fit_current_page(0)
         self.terrain.preview.connect(self.edited)
         self.terrain.brush_changed.connect(self.tools_changed)
         self.module.currentIndexChanged.connect(lambda _: self.terrain.end())
+        self.module.currentIndexChanged.connect(self.lightmaps.end)
         self.module.currentIndexChanged.connect(self.terrain.stop_footstep)
         self.module.currentIndexChanged.connect(modules.setCurrentIndex)
         self.module.currentIndexChanged.connect(self.cancel_inactive_placement)
@@ -330,15 +333,20 @@ class LiveWorldView(QWidget):
             return self.object_tools[module-10]
         return {2: self.sound_regions, 3: self.label_regions, 5: self.portals, 6: self.monsters, 7: self.npcs, 8: self.respawns, 9: self.effects}.get(module)
 
+    def active_brush(self):
+        module = self.module.currentText()
+        return self.lightmaps if module == "Lightmaps" else self.terrain if module == "Terrain" else None
+
     def tools_settings(self):
         tools = self.active_regions()
-        terrain = self.module.currentIndex() == 4 and self.document.data is not None and self.document.data.kind == b"FLD"
+        brush = self.active_brush() if self.document.data is not None and self.document.data.kind == b"FLD" else None
         placement = tools.preview_settings() if tools in self.placement_tools else ()
         index = tools.area.currentIndex() if tools else -1
         if tools is self.portals and self.portals.adding:
             index = -1
         return (int(self.sound_on.isChecked()), int(self.music_on.isChecked()),
-                5 if terrain else tools.kind if tools else 0, index, self.terrain.radius.value(), *placement)
+                19 if brush is self.lightmaps else 5 if brush else tools.kind if tools else 0,
+                index, brush.radius.value() if brush else self.terrain.radius.value(), *placement)
 
     def set_listener(self, x, y, z):
         self.sound_regions.set_listener(x, y, z)
@@ -442,6 +450,7 @@ class LiveWorldView(QWidget):
 
     def commit_edit(self):
         self.terrain.end()
+        self.lightmaps.end()
         if self.edit_base is not None:
             changed = self.document.data
             self.document.data, self.edit_base = self.edit_base, None
@@ -450,6 +459,7 @@ class LiveWorldView(QWidget):
 
     def cancel_edit(self):
         self.terrain.cancel()
+        self.lightmaps.cancel()
         if self.edit_base is not None:
             self.document.data, self.edit_base = self.edit_base, None
             self.edited.emit()

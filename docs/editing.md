@@ -260,9 +260,11 @@ previews the model and the editor saves it in the WLD's Dungeons group.
 Use the same move, height, yaw and delete controls as other assets.
 Changing a dungeon placement updates the field geometry and collision.
 
-**Lightmaps** edits the field sector DDS files. Select a sector, adjust
-brightness and contrast or import an image, and apply it to preview the
-result in the map. Install writes the DDS to `world/Field/<map>/` with
+**Lightmaps** paints RGB directly onto the field. Pick the brush color,
+radius and opacity, then drag on the terrain. White leaves the underlying
+terrain unchanged. Gray darkens it and RGB colors tint it. A stroke can
+cross sector boundaries and is one undo step. The sector controls also
+support adjusting brightness and contrast or importing a replacement. Install writes the DDS to `world/Field/<map>/` with
 the original saved in the draft backup. Dungeon layouts hide Lightmaps,
 Terrain, Water and Dungeons.
 
