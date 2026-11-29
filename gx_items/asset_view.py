@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from os import environ
+from json import dumps
 from pathlib import Path
 from sqlite3 import Error as SQLiteError
 from tempfile import NamedTemporaryFile, TemporaryDirectory
@@ -70,6 +71,25 @@ def publish_preview_draft(path, data, inherited_masks):
         staged.unlink(missing_ok=True)
 
 
+def load_mob_context(assets):
+    monsters = {}
+    try:
+        if (path := assets.resolve("monster/Monster.SData")) is not None:
+            catalog = MonsterCatalog.open(path)
+            monsters = {number: catalog.row(number) for number in range(len(catalog.records))}
+    except (OSError, ValueError):
+        pass
+    models = ()
+    model_assets = None
+    try:
+        if (path := assets.resolve("monster/Monster.MON")) is not None:
+            models = MonCatalog.open(path).records
+            model_assets = ModelAssets(path.parent)
+    except (OSError, ValueError):
+        pass
+    return monsters, (model_assets, models)
+
+
 def server_map_assets(source, workspace):
     if workspace is None or not (source.stem.isascii() and source.stem.isdecimal()):
         return None, {}, {}, (), (None, ())
@@ -83,24 +103,11 @@ def server_map_assets(source, workspace):
             except (OSError, ValueError, DecompressionBombError):
                 continue
             break
-    monsters, npcs = {}, {}
-    try:
-        if (path := assets.resolve("monster/Monster.SData")) is not None:
-            catalog = MonsterCatalog.open(path)
-            monsters = {number: catalog.row(number) for number in range(len(catalog.records))}
-    except (OSError, ValueError):
-        pass
+    monsters, mob_assets = load_mob_context(assets)
+    npcs = {}
     try:
         if (path := assets.resolve("npc/NpcQuest.SData")) is not None:
             npcs = NPCQuestCatalog.open(path).data.npcs
-    except (OSError, ValueError):
-        pass
-    models = ()
-    model_assets = None
-    try:
-        if (path := assets.resolve("monster/Monster.MON")) is not None:
-            models = MonCatalog.open(path).records
-            model_assets = ModelAssets(path.parent)
     except (OSError, ValueError):
         pass
     areas = ()
@@ -116,7 +123,7 @@ def server_map_assets(source, workspace):
             areas = read_world_area_names(assets.read(f"world/{map_id}.wld"), localized, map_id, banner_file)
     except (OSError, ValueError):
         pass
-    return minimap, monsters, npcs, areas, (model_assets, models)
+    return minimap, monsters, npcs, areas, mob_assets
 
 
 def server_safe_zones(source, server_data):
@@ -634,7 +641,8 @@ class AssetWindow(QMainWindow):
             self.statusBar().showMessage(f"Could not open live draft: {error}")
             self.stop_world_preview()
             return
-        self.live_world.load(data, self.source, self.studio.server_data)
+        self.preview_actor_source = None
+        self.live_world.load(data, self.source, self.studio.server_data, lambda: load_mob_context(ModelAssets(data)))
         self.pages.setCurrentWidget(self.live_world)
         self.preview_button.setText("Finish Live Editing…")
         self.showMaximized()
@@ -662,6 +670,13 @@ class AssetWindow(QMainWindow):
     def write_preview_tools(self):
         if self.preview_temp is not None:
             try:
+                tools = self.live_world.active_regions()
+                if tools in self.live_world.actor_tools:
+                    source = (tools, tools.server)
+                    if self.preview_actor_source is None or any(a is not b for a, b in zip(source, self.preview_actor_source)):
+                        actors = {"kind": tools.kind, **tools.preview_data()}
+                        publish_preview_control(Path(self.preview_temp.name) / "actors", dumps(actors).encode())
+                        self.preview_actor_source = source
                 profile = " ".join(map(str, self.live_world.tools_settings())).encode()
                 path = Path(self.preview_temp.name) / "tools"
                 if not path.exists() or path.read_bytes() != profile:
@@ -741,6 +756,11 @@ class AssetWindow(QMainWindow):
                 _, token, *point = line.split()
                 if self.live_world.active_regions() is self.live_world.portals:
                     self.live_world.portals.place_point(int(token), *map(float, point))
+            elif line.startswith(b"GX_STUDIO_SURFACE_POINT "):
+                _, kind, token, *point = line.split()
+                tools = self.live_world.active_regions()
+                if tools in (self.live_world.portals, *self.live_world.actor_tools) and tools.kind == int(kind):
+                    tools.place_point(int(token), *map(float, point))
             elif line.startswith(b"GX_STUDIO_REGION "):
                 self.live_world.select_region(int(line.split()[1]))
             elif line == b"GX_STUDIO_UNDO":

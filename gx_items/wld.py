@@ -103,6 +103,7 @@ class WorldLayout:
                      + fields("i", "Parameter 2", "Parameter 3", "Parameter 4"))
         self.section("Named areas", fields("f", *BOX, "Radius") + fields("text", "Text", "Comment")
                      + fields("i", "Mode", "Unknown"))
+        self.npc_start = self.offset
         remaining = self.count(12)
         npcs, points, npc_owners = [], [], []
         while remaining:
@@ -117,6 +118,7 @@ class WorldLayout:
                 npc_owners.append(index)
                 self.take(12)
             remaining -= patrol + 1
+        self.npc_end = self.offset
         self.indexed("NPC placements", fields("i", "Type", "Type ID")
                      + fields("f", "X", "Y", "Z", "Orientation"), npcs)
         self.indexed("NPC patrol", fields("f", "X", "Y", "Z"), points, npc_owners)

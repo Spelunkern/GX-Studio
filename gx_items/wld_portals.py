@@ -20,7 +20,7 @@ def matching_svmap(source, server_data):
     return match.resolve() if match is not None else None
 
 
-class PortalPair:
+class ServerLayoutPair:
     def __init__(self, path):
         self.path = path
         self.original = ServerMap.open(path)
@@ -38,6 +38,8 @@ class PortalPair:
             self.current = ServerMap.read(raw, self.path.name)
         return self.current
 
+
+class PortalPair(ServerLayoutPair):
     def records(self, layout):
         server = self.server(layout)
         section = layout.sections["Portals"]

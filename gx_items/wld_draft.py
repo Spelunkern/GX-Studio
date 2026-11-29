@@ -165,7 +165,10 @@ def write_world_draft(source, original, data, new_file, backup_root, draft=None)
         old = read_existing(server)
         if old is None or sha256(old).hexdigest() != digest:
             raise ValueError("The SVMAP changed on disk. Your draft is still saved.")
-        if len(ServerMap.read(raw).portals) != data.sections["Portals"].count:
+        old_portals, new_portals = ServerMap.read(old).portals, ServerMap.read(raw).portals
+        old_section, new_section = original.sections["Portals"], data.sections["Portals"]
+        client_changed = original.raw[old_section.start:old_section.end] != data.raw[new_section.start:new_section.end]
+        if (client_changed or old_portals != new_portals) and len(new_portals) != new_section.count:
             raise ValueError("The WLD and SVMAP portal counts must match.")
         previous_files.append((server, old, raw, relative))
     destination = mask_directory(source)

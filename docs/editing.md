@@ -205,6 +205,24 @@ Undo and redo restore both files together. The install confirmation lists
 both paths, and the backup contains both originals and the draft history.
 GX Server loads the updated SVMAP when restarted.
 
+**Monsters** reuses the SVMAP spawn-area editor. Select **Place** and
+click two opposite corners on the WLD surface, then choose the monster
+IDs and counts. Spawn areas belong to the SVMAP. The WLD provides the
+terrain or dungeon for placement.
+
+**NPC** reuses the SVMAP NPC editor. Click the starting position, then
+choose the type and ID and configure any patrol points. The WLD copy of
+an NPC is matched by type, ID and nearby starting position. A new NPC
+adds both records. Studio leaves unrelated WLD placements intact and
+asks you to resolve ambiguous duplicates before editing.
+
+Both modules use the same map draft, undo history, and backed-up
+installation as Portals. Only the active module shows models. GX limits
+the preview to its standard nearby visibility cells. The viewport
+shows authored spawns and starting positions. The live server runs patrols
+and monster AI after loading the installed map.
+
+
 
 
 The viewport shows its measured FPS in the top-right corner.

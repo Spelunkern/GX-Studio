@@ -225,8 +225,13 @@ def edit_map_record(data, title, index, operation, parent, *, drawn=None, mob_co
         else:
             values, nested = entry, ()
         if drawn is not None:
-            x1, z1, x2, z2 = drawn
-            values = (x1, values[1], z1, x2, values[4], z2)
+            if spec.record_type is NPC:
+                nested = ((*drawn, 0),)
+            elif len(drawn) == 6:
+                values = drawn
+            else:
+                x1, z1, x2, z2 = drawn
+                values = (x1, values[1], z1, x2, values[4], z2)
         dialog = MapRecordDialog(title, spec.columns, spec.codec, values, parent, spec=spec, nested=nested,
                                  mob_context=mob_context)
         if dialog.exec() != QDialog.DialogCode.Accepted:
