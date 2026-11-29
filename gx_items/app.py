@@ -453,6 +453,7 @@ class Window(QMainWindow):
     def __init__(self, database: Path | None = None, *, settings: QSettings | None = None, legacy=False):
         super().__init__()
         self.legacy = legacy
+        self.legacy_window: Window | None = None
         self.legacy_source = self.legacy_temp = self.legacy_episode = None
         self.legacy_layouts = {}
         self.setWindowTitle("GX Studio — Legacy Data" if legacy else "GX Studio")
@@ -525,6 +526,8 @@ class Window(QMainWindow):
             "Open Client &Folder…" if legacy else "&Open Workspace…", "Ctrl+O", self.choose_workspace,
         )
         self.workspace_settings = file.addAction("Workspace &Settings…", lambda: self.configure_workspace())
+        if not legacy:
+            file.addAction("Open &Legacy Data…", self.open_legacy_workspace)
         self.open_source = file.addAction("Open Item.SData…", "Ctrl+Shift+O", self.choose_source)
         self.open_cash_source = file.addAction("Open Cash.SData…", self.choose_cash_source)
         self.open_skill_source = file.addAction("Open Skill.SData…", self.choose_skill_source)
@@ -2470,6 +2473,19 @@ class Window(QMainWindow):
         self.load(destination / "data" / "Item" / "Item.SData",
                   database if database.is_file() else None, keep_data=True)
 
+    def open_legacy_workspace(self):
+        if self.legacy_window is None:
+            window = Window(settings=self.settings, legacy=True)
+            window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            window.destroyed.connect(self.legacy_workspace_closed)
+            self.legacy_window = window
+        self.legacy_window.show()
+        self.legacy_window.raise_()
+        self.legacy_window.activateWindow()
+
+    def legacy_workspace_closed(self):
+        self.legacy_window = None
+
     def close_current_workspace(self):
         if self.task is not None or not self.confirm_discard():
             return
@@ -2509,23 +2525,11 @@ class Window(QMainWindow):
             event.accept()
 
 
-def choose_work_mode():
-    dialog = QMessageBox()
-    dialog.setWindowTitle("GX Studio")
-    dialog.setText("Which data do you want to work with?")
-    gx = dialog.addButton("GX", QMessageBox.ButtonRole.AcceptRole)
-    legacy = dialog.addButton("Legacy Data", QMessageBox.ButtonRole.ActionRole)
-    dialog.addButton(QMessageBox.StandardButton.Cancel)
-    dialog.setDefaultButton(gx)
-    dialog.exec()
-    return {gx: "gx", legacy: "legacy"}.get(dialog.clickedButton())
-
-
 def main() -> int:
     parser = ArgumentParser(description="GX Studio data editor and asset viewer")
     parser.add_argument("catalog", type=Path, nargs="?")
     parser.add_argument("--sqlite", type=Path)
-    parser.add_argument("--mode", choices=("gx", "legacy"))
+    parser.add_argument("--mode", choices=("gx", "legacy"), default="gx")
     parser.add_argument("--check-startup", action="store_true", help="Open the workspace briefly to verify a build.")
     arguments = parser.parse_args()
     app = QApplication([])
@@ -2534,10 +2538,7 @@ def main() -> int:
     app.setDesktopFileName("gx-data-editor")
     app.setWindowIcon(QIcon(str(APP_ICON)))
     set_light_theme(app)
-    mode = arguments.mode or ("gx" if arguments.check_startup else choose_work_mode())
-    if mode is None:
-        return 0
-    window = Window(arguments.sqlite, legacy=mode == "legacy")
+    window = Window(arguments.sqlite, legacy=arguments.mode == "legacy")
     window.show()
     if arguments.check_startup:
         QTimer.singleShot(300, app.exit)

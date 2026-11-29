@@ -32,7 +32,8 @@ knowledge to get started.
   pickers, and dedicated editors for items, skills, quests, NPCs, monsters,
   and the Item Mall. Draft history and verified backups help you recover
   from mistakes.
-- **Explore older Shaiya data.** The separate Legacy Data mode lets you
+- **Explore older Shaiya data.** GX Studio starts in the GX workspace. Choose
+  **File → Open Legacy Data…** to
   inspect supported older client files and browse or extract legacy
   archives. Editing and installation target [Shaiya GX](https://github.com/Spelunkern/Shaiya-GX).
 
