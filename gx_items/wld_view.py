@@ -5,7 +5,7 @@ import numpy as np
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
 from PySide6.QtGui import QImage, QMouseEvent, QPixmap
 from PySide6.QtWidgets import (
-    QComboBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton,
+    QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton,
     QSpinBox, QSplitter, QTabWidget, QTableView, QVBoxLayout, QWidget,
 )
 
@@ -147,11 +147,16 @@ class WorldLayoutView(QWidget):
         self.height_tab = self.maps.addTab(self.image, "Height grid")
         pane.addWidget(self.maps, 1)
         form = QFormLayout()
-        self.x, self.z, self.height, self.layer = (QSpinBox() for _ in range(4))
-        self.height.setMaximum(65535)
+        self.x, self.z, self.layer = (QSpinBox() for _ in range(3))
+        self.height = QDoubleSpinBox()
+        self.height.setDecimals(2)
+        self.height.setRange(-200, (65535 - 10000) / 50)
+        self.height.setSingleStep(0.02)
+        self.native_height = QLabel()
         self.layer.setMaximum(255)
         for label, widget in (("Sample X", self.x), ("Sample Z", self.z),
-                              ("Native height", self.height), ("Texture byte", self.layer)):
+                              ("Height Y", self.height), ("Stored height", self.native_height),
+                              ("Texture byte", self.layer)):
             form.addRow(label, widget)
         self.x.valueChanged.connect(self.read_sample)
         self.z.valueChanged.connect(self.read_sample)
@@ -264,12 +269,16 @@ class WorldLayoutView(QWidget):
     def read_sample(self):
         if self.data is not None and self.data.kind == b"FLD":
             height, layer = self.data.sample(self.x.value(), self.z.value())
-            self.height.setValue(height)
+            self.height.setValue((height - 10000) / 50)
+            self.native_height.setText(str(height))
             self.layer.setValue(layer)
 
     def apply_sample(self):
         sample = self.x.value(), self.z.value()
-        values = self.height.value(), self.layer.value()
+        height = round(self.height.value() * 50 + 10000)
+        values = height, self.layer.value()
+        self.height.setValue((height - 10000) / 50)
+        self.native_height.setText(str(height))
         if values != self.data.sample(*sample):
             self.modify(self.data.set_sample(*sample, *values))
             self.image.show_terrain(self.data)

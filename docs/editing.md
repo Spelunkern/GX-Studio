@@ -141,8 +141,9 @@ In a GX workspace, use **File → Open World Layout** for a loose `.wld`, or
 **New World Layout** to create a flat field or an empty dungeon layout.
 The editor opens field and dungeon layouts, including the GX dungeon sky
 extension. Double-click a property to edit it. The terrain pane edits
-the native height and texture bytes at one sample at a time. A height
-of 10000 represents world Y = 0. The status bar distinguishes the FLD
+world height Y and the texture byte at one sample at a time. Studio
+converts Y to the nearest representable WLD height at 0.02-unit
+intervals. The stored height is read-only; 10000 represents world Y = 0. The status bar distinguishes the FLD
 world extent from the number of height samples. A DUN uses the bounding
 box of its referenced DG geometry for its extent. The **Minimap** tab
 displays the authored image when available. Clicking it in a field
