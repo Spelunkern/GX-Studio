@@ -8,11 +8,11 @@ from time import monotonic
 
 from PIL.Image import DecompressionBombError
 
-from PySide6.QtCore import QEvent, QProcess, QSignalBlocker, QSize, Qt, QTimer, QUrl
+from PySide6.QtCore import QProcess, QSignalBlocker, QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QKeySequence, QPainter, QPixmap, QShortcut
 from PySide6.QtWidgets import (
-    QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QFileDialog, QHBoxLayout, QLabel, QMainWindow, QPushButton, QScrollArea, QSizePolicy,
-    QLineEdit, QMessageBox, QSlider, QStackedWidget, QVBoxLayout, QWidget,
+    QComboBox, QFileDialog, QHBoxLayout, QLabel, QMainWindow, QPushButton, QScrollArea, QSizePolicy,
+    QMessageBox, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from .asset_models import (
@@ -389,7 +389,6 @@ class AssetWindow(QMainWindow):
         self.preview_timer = QTimer(self, singleShot=True, interval=65)
         self.preview_timer.timeout.connect(self.write_world_preview)
         self.preview_temp = None
-        self.preview_keys = 0
         self.preview_output = b""
         self.preview_partial = b""
         self.preview_button = QPushButton("Open Live 3D View", clicked=self.open_world_preview)
@@ -597,44 +596,9 @@ class AssetWindow(QMainWindow):
                 "-map-preview", str(Path(self.preview_temp.name) / "draft.wld")]
         if QGuiApplication.platformName() in ("xcb", "windows"):
             args.append("-map-embed")
-            QApplication.instance().installEventFilter(self)
         else:
             self.live_world.message.setText("GX is rendering in its own window.")
         self.preview_process.start(executable, args)
-
-    def eventFilter(self, target, event):
-        kind = event.type()
-        if self.preview_temp is None:
-            return False
-        losing_window = kind == QEvent.Type.WindowDeactivate and target is self
-        losing_viewport = kind == QEvent.Type.FocusOut and target in (self.live_world, self.live_world.container)
-        if losing_window or losing_viewport:
-            self.set_preview_keys(0)
-        if kind not in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease):
-            return False
-        keymap = (Qt.Key.Key_W, Qt.Key.Key_S, Qt.Key.Key_D, Qt.Key.Key_A, Qt.Key.Key_E, Qt.Key.Key_Q, Qt.Key.Key_Home)
-        if event.key() not in keymap:
-            return False
-        key = 1 << keymap.index(event.key())
-        if kind == QEvent.Type.KeyRelease:
-            if not event.isAutoRepeat() and self.preview_keys & key:
-                self.set_preview_keys(self.preview_keys & ~key)
-                return True
-            return False
-        if not isinstance(target, QWidget) or target.window() is not self:
-            return False
-        if event.modifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier |
-                                Qt.KeyboardModifier.MetaModifier):
-            return False
-        if isinstance(QApplication.focusWidget(), (QAbstractButton, QAbstractSpinBox, QComboBox, QLineEdit, QSlider)):
-            return False
-        self.set_preview_keys(self.preview_keys | key)
-        return True
-
-    def set_preview_keys(self, keys):
-        if self.preview_keys != keys:
-            self.preview_keys = keys
-            self.preview_process.write(f"{keys}\n".encode())
 
     def write_preview_view(self):
         if self.preview_temp is not None:
@@ -709,8 +673,6 @@ class AssetWindow(QMainWindow):
 
     def stop_world_preview(self):
         self.preview_timer.stop()
-        QApplication.instance().removeEventFilter(self)
-        self.set_preview_keys(0)
         self.live_world.detach()
         if self.pages.currentWidget() is self.live_world:
             self.pages.setCurrentWidget(self.world_layout)

@@ -154,8 +154,8 @@ selects a terrain sample using GX's north-up projection.
 Select a GX executable that supports `-map-preview` and `-map-embed`.
 The viewport is embedded on Windows and X11 (including XWayland through
 Qt's xcb platform). Other platforms use a separate GX window.
-The map window opens maximized on its display. Use WASD to fly, Q/E to
-move vertically, and right-drag to look. Press Home to return to the
+The map window opens maximized on its display. With the pointer over the
+3D viewport, use WASD to fly, Q/E to move vertically, and right-drag to look. Press Home to return to the
 starting point. Click the terrain to select a sample in the editor.
 The workspace browser sorts numbered WLD and SVMAP files by map ID.
 
