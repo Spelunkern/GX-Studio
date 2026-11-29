@@ -634,7 +634,7 @@ class AssetWindow(QMainWindow):
             self.statusBar().showMessage(f"Could not open live draft: {error}")
             self.stop_world_preview()
             return
-        self.live_world.load(data, self.source)
+        self.live_world.load(data, self.source, self.studio.server_data)
         self.pages.setCurrentWidget(self.live_world)
         self.preview_button.setText("Finish Live Editing…")
         self.showMaximized()
@@ -796,10 +796,15 @@ class AssetWindow(QMainWindow):
         source, view = self.source, self.world_layout
         data, original, new_file, draft = view.data, view.original, view.new_file, view.draft
         backups = self.studio.backup_folder()
+        destination = f"Client .wld · {source}"
+        if data.server_edit is not None:
+            destination += f"\nServer .svmap · {data.server_edit[0]}"
         box = QMessageBox(QMessageBox.Icon.Question, "Finish World Layout" if finish else "Install World Layout",
-                          f"Install the draft to {source}?", parent=self)
+                          f"Install the draft?\n\n{destination}", parent=self)
         box.setTextFormat(Qt.TextFormat.PlainText)
         box.setInformativeText(f"Verified backups and the draft history will be saved under:\n{backups}")
+        if data.server_edit is not None:
+            box.setInformativeText(box.informativeText() + "\nRestart GX Server to load the updated SVMAP.")
         install = box.addButton("Install", QMessageBox.ButtonRole.AcceptRole)
         install.setEnabled(view.changed())
         keep = discard = None
@@ -836,7 +841,7 @@ class AssetWindow(QMainWindow):
                 view.error(error)
                 self.clear()
                 return
-            if finish or data.terrain_masks:
+            if finish or data.terrain_masks or data.server_edit is not None:
                 self.stop_world_preview()
             if close_after:
                 self.close()

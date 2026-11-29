@@ -38,7 +38,7 @@ class RecordModel(QAbstractTableModel):
         return super().headerData(column, orientation, role)
 
     def flags(self, index):
-        return super().flags(index) | Qt.ItemFlag.ItemIsEditable if index.isValid() else super().flags(index)
+        return super().flags(index) | Qt.ItemFlag.ItemIsEditable if index.isValid() and self.section.name != "Portals" else super().flags(index)
 
     def data(self, index, role):
         if index.isValid() and role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole):
@@ -47,7 +47,7 @@ class RecordModel(QAbstractTableModel):
         return None
 
     def setData(self, index, value, role):
-        if not index.isValid() or role != Qt.ItemDataRole.EditRole:
+        if not index.isValid() or role != Qt.ItemDataRole.EditRole or self.section.name == "Portals":
             return False
         kind = self.columns[index.column()][1]
         try:
@@ -214,7 +214,7 @@ class WorldLayoutView(QWidget):
         self.sections.clear()
 
     def changed(self):
-        return self.data is not None and (self.new_file or self.data.raw != self.original.raw or bool(self.data.terrain_masks))
+        return self.data is not None and (self.new_file or self.data.raw != self.original.raw or bool(self.data.terrain_masks) or self.data.server_edit is not None)
 
     def populate_sections(self, selection=""):
         self.sections.clear()
@@ -227,16 +227,18 @@ class WorldLayoutView(QWidget):
             return
         previous = self.table.model()
         self.table.setModel(RecordModel(self))
+        self.table.setToolTip("Use Portals in Live 3D View to edit the paired WLD and SVMAP."
+                              if name == "Portals" else "")
         if previous is not None:
             previous.deleteLater()
-        self.add.setEnabled(self.section.counted)
-        self.duplicate.setEnabled(self.section.counted and self.section.count > 0)
+        self.add.setEnabled(self.section.counted and name != "Portals")
+        self.duplicate.setEnabled(self.section.counted and self.section.count > 0 and name != "Portals")
         # Deleting assets can silently shift all following native asset indices.
         self.remove.setEnabled(self.section.counted and self.section.count > 0 and
-                               not (name.endswith(" assets") or name == "Terrain layers"))
+                               not (name.endswith(" assets") or name in ("Terrain layers", "Portals")))
 
     def modify(self, data):
-        if data.raw != self.data.raw or data.terrain_masks != self.data.terrain_masks:
+        if data.raw != self.data.raw or data.terrain_masks != self.data.terrain_masks or data.server_edit != self.data.server_edit:
             if self.draft is not None:
                 try:
                     self.draft.append(data)
@@ -273,6 +275,8 @@ class WorldLayoutView(QWidget):
         QMessageBox.warning(self, "World Layout", str(error))
 
     def edit_rows(self, action):
+        if self.section.name == "Portals":
+            return
         index = self.table.currentIndex().row()
         if action != "add" and index < 0:
             return

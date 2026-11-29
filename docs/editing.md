@@ -186,6 +186,22 @@ picker opens in the sidebar. Preview edits update the affected terrain
 materials and mesh batches while the camera and the rest of the map
 stay loaded.
 
+**Portals** edits a client WLD and its matching server SVMAP in one draft.
+Configure the GX Server workspace or place a same-numbered SVMAP beside
+the WLD. Select a portal by clicking its activation box or using the
+sidebar list. The client uses the box in the WLD to send the portal index.
+The SVMAP supplies the server trigger point, access rules, destination map
+and arrival position. GX Server can override the trigger bounds and
+arrival Y through its portal bounds configuration. The viewport shows the client activation boxes and indices.
+
+Use **Add here…** to start at the current listener position, or use the
+list to edit, move, or delete an existing entry. Reordering and deletion
+update both lists by index. Files with different portal counts can be
+inspected in the viewport. A matching pair is required to apply edits.
+Undo and redo restore both files together. The install confirmation lists
+both paths, and the backup contains both originals and the draft history.
+GX Server loads the updated SVMAP when restarted.
+
 
 
 The viewport shows its measured FPS in the top-right corner.

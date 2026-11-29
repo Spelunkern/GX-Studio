@@ -11,19 +11,21 @@ from zlib import compress, decompress
 
 from .equipment_models import ModelAssets
 from .install import create_file, replace_file, sync_folder
+from .svmap import ServerMap
 from .wld import WorldLayout
 from .wld_terrain import mask_directory
 
 
 def decode_revision(row):
-    raw, encoded = row
+    raw, encoded, path, digest, packed = row
     masks = {} if encoded is None else {
         name: (digest, b64decode(payload)) for name, (digest, payload) in loads(decompress(encoded)).items()
     }
-    return WorldLayout(decompress(raw), masks)
+    return WorldLayout(decompress(raw), masks, (Path(path), digest, decompress(packed)) if packed is not None else None)
 
 
-CURRENT = "SELECT layout, payload FROM revision JOIN cursor USING (id) LEFT JOIN terrain USING (id)"
+CURRENT = "SELECT layout, terrain.payload, server.path, server.digest, server.payload FROM revision " \
+          "JOIN cursor USING (id) LEFT JOIN terrain USING (id) LEFT JOIN server USING (id)"
 
 
 class WorldDraft:
@@ -34,6 +36,7 @@ class WorldDraft:
         with closing(connect(self.path)) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS revision (id INTEGER PRIMARY KEY, layout BLOB NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS terrain (id INTEGER PRIMARY KEY, payload BLOB NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS server (id INTEGER PRIMARY KEY, path TEXT, digest TEXT, payload BLOB)")
             db.execute("CREATE TABLE IF NOT EXISTS cursor (singleton INTEGER PRIMARY KEY CHECK(singleton = 1), id INTEGER)")
             payload = compress(original.raw, 1)
             db.execute("INSERT OR IGNORE INTO revision VALUES (0, ?)", (payload,))
@@ -52,8 +55,12 @@ class WorldDraft:
         with closing(connect(self.path, isolation_level="IMMEDIATE")) as db, db:
             db.execute("DELETE FROM revision WHERE id > (SELECT id FROM cursor)")
             db.execute("DELETE FROM terrain WHERE id > (SELECT id FROM cursor)")
+            db.execute("DELETE FROM server WHERE id > (SELECT id FROM cursor)")
             db.execute("INSERT INTO revision SELECT id + 1, ? FROM cursor", (payload,))
             db.execute("UPDATE cursor SET id = id + 1")
+            if data.server_edit is not None:
+                path, digest, raw = data.server_edit
+                db.execute("INSERT INTO server SELECT id, ?, ?, ? FROM cursor", (str(path), digest, compress(raw, 1)))
             if data.terrain_masks:
                 encoded = {name: (digest, b64encode(raw).decode()) for name, (digest, raw) in data.terrain_masks.items()}
                 db.execute("INSERT INTO terrain SELECT id, ? FROM cursor", (compress(dumps(encoded).encode(), 1),))
@@ -67,6 +74,7 @@ class WorldDraft:
             db.execute("UPDATE cursor SET id = 0")
             db.execute("DELETE FROM revision WHERE id > 0")
             db.execute("DELETE FROM terrain WHERE id > 0")
+            db.execute("DELETE FROM server WHERE id > 0")
 
     def move(self, direction):
         with closing(connect(self.path, isolation_level="IMMEDIATE")) as db, db:
@@ -107,6 +115,14 @@ def recover_world_draft(source, backup_root):
             if current not in (before, after):
                 raise ValueError(f"{target.name} changed during an interrupted install. Backups: {folder}")
             files.append((target, before, after))
+        if transaction.get("server"):
+            target = Path(transaction["server"])
+            relative = server_map_backup(source, target)
+            before = (folder / "previous" / relative).read_bytes()
+            after = (folder / "installed" / relative).read_bytes()
+            if read_existing(target) not in (before, after):
+                raise ValueError(f"{target.name} changed during an interrupted install. Backups: {folder}")
+            files.insert(0, (target, before, after))
         rollback_world_files(files)
         marker.rename(folder / "world-rolled-back.json")
         sync_folder(folder)
@@ -131,11 +147,27 @@ def install_world_draft(source, original, data, new_file, backup_root, draft=Non
         return write_world_draft(source, original, data, new_file, backup_root, draft)
 
 
+def server_map_backup(source, target):
+    if not target.is_absolute() or target.name.casefold() != f"{source.stem}.svmap".casefold():
+        raise ValueError("The server map filename must match the WLD map.")
+    return Path("server") / target.name
+
+
 def write_world_draft(source, original, data, new_file, backup_root, draft=None):
     before = None if new_file else original.raw
     if read_existing(source) != before:
         raise ValueError("The WLD changed on disk. Your draft is still saved.")
     previous_files = [(source, before, data.raw, Path(source.name))]
+    server = None
+    if data.server_edit is not None:
+        server, digest, raw = data.server_edit
+        relative = server_map_backup(source, server)
+        old = read_existing(server)
+        if old is None or sha256(old).hexdigest() != digest:
+            raise ValueError("The SVMAP changed on disk. Your draft is still saved.")
+        if len(ServerMap.read(raw).portals) != data.sections["Portals"].count:
+            raise ValueError("The WLD and SVMAP portal counts must match.")
+        previous_files.append((server, old, raw, relative))
     destination = mask_directory(source)
     for name, (digest, raw) in data.terrain_masks.items():
         if Path(name).name != name or not name.lower().endswith(".dds"):
@@ -168,10 +200,11 @@ def write_world_draft(source, original, data, new_file, backup_root, draft=None)
     if any(read_existing(target) != old for target, old, _, _ in previous_files):
         raise ValueError(f"World assets changed during backup: {folder}")
     pending = folder / "world-pending.json"
-    create_file(pending, dumps({"source": str(source.resolve()), "masks": list(data.terrain_masks)}).encode())
+    create_file(pending, dumps({"source": str(source.resolve()), "masks": list(data.terrain_masks),
+                                "server": str(server) if server else None}).encode())
     written = []
     try:
-        # Install companion masks first. WLD publication is the final write.
+        # Install server and terrain companions first. WLD publication is the final write.
         for target, old, new, _ in previous_files[1:] + previous_files[:1]:
             target.parent.mkdir(parents=True, exist_ok=True)
             written.append((target, old, new))
@@ -180,7 +213,7 @@ def write_world_draft(source, original, data, new_file, backup_root, draft=None)
             else:
                 replace_file(target, new)
         if any(read_existing(target) != new for target, _, new in written):
-            raise ValueError("The installed WLD or mask bytes failed verification.")
+            raise ValueError("The installed map files failed verification.")
         saved = WorldLayout.open(source)
         pending.rename(folder / "world-install.json")
         sync_folder(folder)

@@ -62,7 +62,7 @@ def sculpt_dabs(data, points, radius, strength, hardness, mode, target, exposure
     changed = False
     for x, z in points:
         changed |= sculpt_patch(samples, step, x, z, radius, strength, hardness, mode, target, exposure, fractions)
-    return WorldLayout(bytes(raw), data.terrain_masks) if changed else data
+    return WorldLayout(bytes(raw), data.terrain_masks, data.server_edit) if changed else data
 
 
 def sculpt_patch(samples, step, x, z, radius, strength, hardness, mode, target, exposure, fractions):
@@ -174,7 +174,7 @@ class MaskSource:
                 if raw is None:
                     pixels, mips = self.decode(None, 256, base=True)
                     masks[name] = (digest, encode_mask(pixels, mips))
-        return WorldLayout(data.raw, masks)
+        return WorldLayout(data.raw, masks, data.server_edit)
 
     def paint(self, data, x, z, radius, strength, hardness, slot):
         return self.paint_dabs(data, ((x, z),), radius, strength, hardness, slot)
@@ -242,4 +242,4 @@ class MaskSource:
         for x, z in points:
             bounds, _, _, distances = region(data.side, step, x, z, radius)
             controls[bounds][falloff(distances, radius, hardness) >= .18] = slot
-        return WorldLayout(bytes(raw), masks)
+        return WorldLayout(bytes(raw), masks, data.server_edit)

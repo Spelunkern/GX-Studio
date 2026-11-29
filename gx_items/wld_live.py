@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 from .equipment_models import ModelAssets, basename, dds_name
 from .image_assets import read_image
 from .world_assets import read_wtr
+from .wld_portal_view import PortalTools
 from .wld_regions import RegionTools
 from .wld_terrain_view import TerrainTools
 
@@ -93,7 +94,7 @@ class LiveWorldView(QWidget):
         sidebar = QVBoxLayout(panel)
         self.module = ModuleSelector()
         self.module.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain"))
+        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain", "Portals"))
         self.module.setAccessibleName("Editing module")
         sidebar.addWidget(self.module)
         modules = QStackedWidget()
@@ -142,6 +143,10 @@ class LiveWorldView(QWidget):
             tools.navigate.connect(self.navigate)
         self.terrain = TerrainTools(document)
         modules.addWidget(self.terrain)
+        self.portals = PortalTools(document)
+        modules.addWidget(self.portals)
+        self.portals.selection_changed.connect(self.tools_changed)
+        self.portals.navigate.connect(self.navigate)
         self.terrain.preview.connect(self.edited)
         self.terrain.brush_changed.connect(self.tools_changed)
         self.module.currentIndexChanged.connect(lambda _: self.terrain.end())
@@ -192,7 +197,7 @@ class LiveWorldView(QWidget):
         row.addWidget(panel)
         row.addWidget(viewport_host, 1)
 
-    def load(self, workspace, source):
+    def load(self, workspace, source, server_data=None):
         self.assets = {}
         if workspace is not None:
             directory = ModelAssets(workspace).directory_names(workspace).get("sky")
@@ -216,6 +221,7 @@ class LiveWorldView(QWidget):
                 combo.addItem(icons.get(key, QIcon()), file.name, file.name)
         self.load_water(workspace)
         self.terrain.load(workspace, source)
+        self.portals.load(source, server_data)
         for tools in (self.sound_regions, self.label_regions):
             tools.load(workspace, source)
         self.refresh()
@@ -265,7 +271,7 @@ class LiveWorldView(QWidget):
 
     def active_regions(self):
         module = self.module.currentIndex()
-        return self.sound_regions if module == 2 else self.label_regions if module == 3 else None
+        return {2: self.sound_regions, 3: self.label_regions, 5: self.portals}.get(module)
 
     def tools_settings(self):
         tools = self.active_regions()
@@ -276,6 +282,7 @@ class LiveWorldView(QWidget):
 
     def set_listener(self, x, y, z):
         self.sound_regions.set_listener(x, y, z)
+        self.portals.set_listener(x, y, z)
 
     def select_region(self, index):
         tools = self.active_regions()

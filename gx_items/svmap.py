@@ -51,6 +51,7 @@ class ServerMap:
     named: tuple
     tail: bytes
     raw: bytes
+    portal_offset: int
 
     @property
     def trailing_bytes(self):
@@ -91,6 +92,12 @@ class ServerMap:
             raise ValueError("The server map exceeds 32 MiB.")
         return bytes(output)
 
+    def replace_portals(self, entries):
+        start = self.portal_offset
+        end = start + I32.size + len(self.portals)*PORTAL.size
+        records = b"".join(PORTAL.pack(*entry) for entry in entries)
+        return self.raw[:start] + I32.pack(len(entries)) + records + self.raw[end:]
+
     def blocked(self, x, z):
         if not (0 <= x < self.size and 0 <= z < self.size):
             return True
@@ -129,6 +136,7 @@ class ServerMap:
         for _ in range(count("NPC", 3 * I32.size)):
             kind, identifier = read(I32)[0], read(I32)[0]
             npcs.append(NPC(kind, identifier, rows(PATROL, count("NPC patrol point", PATROL.size))))
+        portal_offset = cursor.position
         portals = rows(PORTAL, count("portal", PORTAL.size))
         spawns = []
         for _ in range(count("spawn area", SPAWN.size)):
@@ -137,7 +145,7 @@ class ServerMap:
             spawns.append(SpawnArea(faction, auxiliary, rows(BOUNDS, boxes)))
         named = rows(NAMED, count("named area", NAMED.size))
         return cls(size, mask, cell_size, ladders, tuple(monsters), tuple(npcs), portals,
-                   tuple(spawns), named, raw[cursor.position:], raw)
+                   tuple(spawns), named, raw[cursor.position:], raw, portal_offset)
 
     @classmethod
     def open(cls, path: Path):
