@@ -61,7 +61,6 @@ SPECIAL_ICON_SHEETS = {
     **dict.fromkeys(LAPIS_FAMILIES, ("icon_rapis_dds.png", 8)),
 }
 PAGES = (
-    (ALL_ITEMS, frozenset(), BASE + ("Icon", "Model", "MinLevel", "Faction", "Slot"), ()),
     ("Light Gears", LIGHT_GEAR, GEAR, (0, 1, 2, 6)),
     ("Dark Gears", DARK_GEAR, GEAR, (3, 4, 5, 6)),
     ("Light Weapons", LIGHT_WEAPONS, WEAPONS, (2, 6)),
@@ -76,6 +75,7 @@ PAGES = (
     ("Wings", frozenset((121,)), WEAPONS[:-1], ()),
     ("Costumes", frozenset((150,)), WEAPONS[:-1], ()),
     ("Grades", frozenset(), (), ()),
+    (ALL_ITEMS, frozenset(), BASE + ("Icon", "Model", "MinLevel", "Faction", "Slot"), ()),
 )
 
 

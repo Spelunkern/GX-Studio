@@ -292,7 +292,7 @@ class ItemWindow(QMainWindow):
     def next_match(self):
         if self.search_timer.isActive():
             self.refilter()
-        if self.proxy is None or self.tabs.currentIndex() == len(PAGES) - 1:
+        if self.proxy is None or self.views.currentWidget() is self.grades:
             return
         count = self.proxy.rowCount()
         if count:
@@ -347,7 +347,7 @@ class ItemWindow(QMainWindow):
         self.finish_filter()
 
     def finish_filter(self):
-        if self.tabs.currentIndex() == len(PAGES) - 1:
+        if self.views.currentWidget() is self.grades:
             self.fill_grades()
         elif self.proxy.rowCount() and not self.table.currentIndex().isValid():
             self.table.selectRow(0)

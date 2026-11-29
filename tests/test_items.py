@@ -107,7 +107,8 @@ class ItemCatalogTest(unittest.TestCase):
                + pack("<I", 0) * 24 + pack("<I", 1) + record(26, 1, b"???"))
         model = ItemModel(SimpleNamespace(catalog=Catalog(raw)), {}, ItemIcons(Path(".")), parent)
         proxy = ItemsFilter(model, parent)
-        proxy.page = next(i for i, page in enumerate(PAGES) if page[0] == "All Items")
+        self.assertEqual(PAGES[-1][0], "All Items")
+        proxy.page = len(PAGES) - 1
         model.set_columns(PAGES[proxy.page][2])
 
         def ids():
