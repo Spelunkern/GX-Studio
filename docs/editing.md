@@ -143,8 +143,9 @@ The editor opens field and dungeon layouts, including the GX dungeon sky
 extension. Double-click a property to edit it. The terrain pane edits
 world height Y and the texture byte at one sample at a time. Studio
 converts Y to the nearest representable WLD height at 0.02-unit
-intervals. The stored height is read-only; 10000 represents world Y = 0. The status bar distinguishes the FLD
-world extent from the number of height samples. A DUN uses the bounding
+intervals. The stored height is read-only. A value of 10000 represents
+world Y = 0. The status bar distinguishes the FLD world extent from the
+number of height samples. A DUN uses the bounding
 box of its referenced DG geometry for its extent. The **Minimap** tab
 displays the authored image when available. Clicking it in a field
 selects a terrain sample using GX's north-up projection.
@@ -153,18 +154,26 @@ selects a terrain sample using GX's north-up projection.
 Select a GX executable that supports `-map-preview` and `-map-embed`.
 The viewport is embedded on Windows and X11 (including XWayland through
 Qt's xcb platform). Other platforms use a separate GX window.
-Use WASD to fly, Q/E to move vertically, right-drag to look, and Shift
-to move faster. Click the terrain to select a sample in the editor.
+The map window opens maximized on its display. Use WASD to fly, Q/E to
+move vertically, and right-drag to look. Press Home to return to the
+starting point. Click the terrain to select a sample in the editor.
+The workspace browser sorts numbered WLD and SVMAP files by map ID.
 
-The left panel shows thumbnails for the sky and both cloud layers, an
-RGB fog picker, and draggable fog start/end controls. The view-range
-selector uses the same three distance settings as the game and is
-preview-only. Changes appear live while the camera stays in place.
+The left panel has two editing modules. **Sky,Clouds,Fog** provides
+thumbnail selectors, an inline RGB fog picker and start/end sliders.
+**Water** selects a WTR from the workspace and updates the animated
+surface on the map. It is available for fields.
+
+View range (Low, Medium, High), Glow, Brightness, and Water reflections
+are general preview controls at the bottom of the panel. They use the
+canonical client settings. Reflections are temporarily disabled while
+Water is open and the selected preference returns when leaving it.
 
 Studio automatically keeps each completed edit and its undo history
 in a local draft. Ctrl+Z undoes an edit and Ctrl+Shift+Z or Ctrl+Y redoes
 it. Reopening the source resumes its draft. **Finish editing** offers
-installation, keeping the draft for later, or returning to editing.
+installation, keeping the draft for later, discarding it and its undo
+history, or returning to editing.
 Installation requires confirmation and verifies a backup of the previous
 WLD when present, the new WLD, and the draft history.
 Models, textures, field masks, lightmaps, water geometry, dungeon geometry

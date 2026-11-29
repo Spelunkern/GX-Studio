@@ -8,11 +8,11 @@ from time import monotonic
 
 from PIL.Image import DecompressionBombError
 
-from PySide6.QtCore import QProcess, QSignalBlocker, QSize, Qt, QTimer, QUrl
+from PySide6.QtCore import QEvent, QProcess, QSignalBlocker, QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QKeySequence, QPainter, QPixmap, QShortcut
 from PySide6.QtWidgets import (
-    QComboBox, QFileDialog, QHBoxLayout, QLabel, QMainWindow, QPushButton, QScrollArea, QSizePolicy,
-    QMessageBox, QSlider, QStackedWidget, QVBoxLayout, QWidget,
+    QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QFileDialog, QHBoxLayout, QLabel, QMainWindow, QPushButton, QScrollArea, QSizePolicy,
+    QLineEdit, QMessageBox, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from .asset_models import (
@@ -389,6 +389,7 @@ class AssetWindow(QMainWindow):
         self.preview_timer = QTimer(self, singleShot=True, interval=65)
         self.preview_timer.timeout.connect(self.write_world_preview)
         self.preview_temp = None
+        self.preview_keys = 0
         self.preview_output = b""
         self.preview_partial = b""
         self.preview_button = QPushButton("Open Live 3D View", clicked=self.open_world_preview)
@@ -399,7 +400,7 @@ class AssetWindow(QMainWindow):
         self.world_layout.edited.connect(self.update_map_status)
         self.live_world = LiveWorldView(self.world_layout)
         self.live_world.edited.connect(self.queue_world_preview)
-        self.live_world.distance_changed.connect(self.write_preview_distance)
+        self.live_world.view_changed.connect(self.write_preview_view)
         self.live_world.finish.connect(self.finish_world_preview)
         self.live_world.undo.connect(lambda: self.world_history(-1))
         self.live_world.redo.connect(lambda: self.world_history(1))
@@ -497,13 +498,34 @@ class AssetWindow(QMainWindow):
             return self.world_layout.changed()
         return self.mode == "server_map" and self.server_map.changed()
 
+    def world_has_draft(self):
+        draft = self.world_layout.draft
+        return self.changed() or (draft is not None and draft.has_edits())
+
+    def discard_world_draft(self):
+        draft = self.world_layout.draft
+        try:
+            if draft is not None:
+                draft.discard()
+        except SQLiteError as error:
+            self.world_layout.error(error)
+            return False
+        self.clear()
+        return True
+
     def confirm_discard(self):
         if self.mode == "world_layout":
-            return not self.changed() or QMessageBox.question(
-                self, "Keep World Draft", "Close the world layout and keep the saved draft for next time?",
-                QMessageBox.StandardButton.Close | QMessageBox.StandardButton.Cancel,
-                QMessageBox.StandardButton.Cancel,
-            ) == QMessageBox.StandardButton.Close
+            if not self.world_has_draft():
+                return True
+            box = QMessageBox(QMessageBox.Icon.Question, "Close World Layout",
+                              "Keep the draft for next time or discard all its edits?", parent=self)
+            keep = box.addButton("Keep Draft", QMessageBox.ButtonRole.AcceptRole)
+            discard = box.addButton("Discard Draft", QMessageBox.ButtonRole.DestructiveRole)
+            cancel = box.addButton(QMessageBox.StandardButton.Cancel)
+            box.setDefaultButton(cancel)
+            box.exec()
+            choice = box.clickedButton()
+            return choice == keep or (choice == discard and self.discard_world_draft())
         return not self.changed() or QMessageBox.question(
             self, "Unsaved Map", "Discard unsaved map edits?",
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
@@ -569,19 +591,56 @@ class AssetWindow(QMainWindow):
         self.live_world.load(data)
         self.pages.setCurrentWidget(self.live_world)
         self.preview_button.setText("Finish Live Editing…")
-        self.write_preview_distance(self.live_world.distance.currentIndex())
+        self.showMaximized()
+        self.write_preview_view()
         args = ["-data", str(data), "-map-stem", self.source.stem,
                 "-map-preview", str(Path(self.preview_temp.name) / "draft.wld")]
         if QGuiApplication.platformName() in ("xcb", "windows"):
             args.append("-map-embed")
+            QApplication.instance().installEventFilter(self)
         else:
             self.live_world.message.setText("GX is rendering in its own window.")
         self.preview_process.start(executable, args)
 
-    def write_preview_distance(self, distance):
+    def eventFilter(self, target, event):
+        kind = event.type()
+        if self.preview_temp is None:
+            return False
+        losing_window = kind == QEvent.Type.WindowDeactivate and target is self
+        losing_viewport = kind == QEvent.Type.FocusOut and target in (self.live_world, self.live_world.container)
+        if losing_window or losing_viewport:
+            self.set_preview_keys(0)
+        if kind not in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease):
+            return False
+        keymap = (Qt.Key.Key_W, Qt.Key.Key_S, Qt.Key.Key_D, Qt.Key.Key_A, Qt.Key.Key_E, Qt.Key.Key_Q, Qt.Key.Key_Home)
+        if event.key() not in keymap:
+            return False
+        key = 1 << keymap.index(event.key())
+        if kind == QEvent.Type.KeyRelease:
+            if not event.isAutoRepeat() and self.preview_keys & key:
+                self.set_preview_keys(self.preview_keys & ~key)
+                return True
+            return False
+        if not isinstance(target, QWidget) or target.window() is not self:
+            return False
+        if event.modifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier |
+                                Qt.KeyboardModifier.MetaModifier):
+            return False
+        if isinstance(QApplication.focusWidget(), (QAbstractButton, QAbstractSpinBox, QComboBox, QLineEdit, QSlider)):
+            return False
+        self.set_preview_keys(self.preview_keys | key)
+        return True
+
+    def set_preview_keys(self, keys):
+        if self.preview_keys != keys:
+            self.preview_keys = keys
+            self.preview_process.write(f"{keys}\n".encode())
+
+    def write_preview_view(self):
         if self.preview_temp is not None:
             try:
-                replace_file(Path(self.preview_temp.name) / "distance", str(distance).encode(), allow_create=True)
+                profile = " ".join(map(str, self.live_world.view_settings())).encode()
+                replace_file(Path(self.preview_temp.name) / "view", profile, allow_create=True)
             except OSError as error:
                 self.statusBar().showMessage(str(error))
 
@@ -594,7 +653,7 @@ class AssetWindow(QMainWindow):
         if self.studio.task is not None:
             return
         self.live_world.commit_edit()
-        if not self.changed():
+        if not self.world_has_draft():
             self.stop_world_preview()
             return
         self.save_world_layout(finish=True)
@@ -650,6 +709,8 @@ class AssetWindow(QMainWindow):
 
     def stop_world_preview(self):
         self.preview_timer.stop()
+        QApplication.instance().removeEventFilter(self)
+        self.set_preview_keys(0)
         self.live_world.detach()
         if self.pages.currentWidget() is self.live_world:
             self.pages.setCurrentWidget(self.world_layout)
@@ -664,17 +725,22 @@ class AssetWindow(QMainWindow):
         self.preview_button.setText("Open Live 3D View")
 
     def save_world_layout(self, *, finish=False, close_after=False):
-        if not self.save_layout.isEnabled():
+        if not self.save_layout.isEnabled() and not (finish and self.world_has_draft()):
             return
         source, view = self.source, self.world_layout
         data, original, new_file, draft = view.data, view.original, view.new_file, view.draft
         backups = self.studio.backup_folder()
-        box = QMessageBox(QMessageBox.Icon.Question, "Install World Layout",
+        box = QMessageBox(QMessageBox.Icon.Question, "Finish World Layout" if finish else "Install World Layout",
                           f"Install the draft to {source}?", parent=self)
         box.setTextFormat(Qt.TextFormat.PlainText)
         box.setInformativeText(f"Verified backups and the draft history will be saved under:\n{backups}")
         install = box.addButton("Install", QMessageBox.ButtonRole.AcceptRole)
-        keep = box.addButton("Keep Draft", QMessageBox.ButtonRole.ActionRole) if finish else None
+        install.setEnabled(view.changed())
+        keep = discard = None
+        if finish:
+            keep = box.addButton("Keep Draft", QMessageBox.ButtonRole.ActionRole)
+            discard = box.addButton("Discard Draft", QMessageBox.ButtonRole.DestructiveRole)
+            box.setInformativeText(box.informativeText() + "\nDiscard Draft removes the draft and its undo history.")
         cancel = box.addButton(QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(cancel)
         box.exec()
@@ -683,6 +749,10 @@ class AssetWindow(QMainWindow):
             self.stop_world_preview()
             if close_after:
                 self.clear()
+                self.close()
+            return
+        if discard is not None and choice == discard:
+            if self.discard_world_draft():
                 self.close()
             return
         if choice != install:
@@ -833,13 +903,14 @@ class AssetWindow(QMainWindow):
     def closeEvent(self, event):
         if self.mode == "world_layout" and self.preview_temp is not None and self.studio.task is None:
             self.live_world.commit_edit()
-            if self.changed():
+            if self.world_has_draft():
                 event.ignore()
                 self.save_world_layout(finish=True, close_after=True)
                 return
         if self.mode in ("server_map", "world_layout") and (self.studio.task is not None or not self.confirm_discard()):
             event.ignore()
             return
-        self.settings.setValue("windows/assetSize", self.size())
+        if not self.isMaximized():
+            self.settings.setValue("windows/assetSize", self.size())
         self.clear()
         super().closeEvent(event)

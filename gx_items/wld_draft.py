@@ -19,8 +19,12 @@ class WorldDraft:
         with closing(connect(self.path)) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS revision (id INTEGER PRIMARY KEY, layout BLOB NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS cursor (singleton INTEGER PRIMARY KEY CHECK(singleton = 1), id INTEGER)")
-            db.execute("INSERT OR IGNORE INTO revision VALUES (0, ?)", (compress(original.raw, 1),))
+            payload = compress(original.raw, 1)
+            db.execute("INSERT OR IGNORE INTO revision VALUES (0, ?)", (payload,))
             db.execute("INSERT OR IGNORE INTO cursor VALUES (1, 0)")
+            if new_file:
+                db.execute("UPDATE revision SET layout = ? WHERE id = 0 AND NOT EXISTS "
+                           "(SELECT 1 FROM revision WHERE id > 0)", (payload,))
 
     def current(self):
         with closing(connect(self.path)) as db:
@@ -33,6 +37,15 @@ class WorldDraft:
             db.execute("DELETE FROM revision WHERE id > (SELECT id FROM cursor)")
             db.execute("INSERT INTO revision SELECT id + 1, ? FROM cursor", (payload,))
             db.execute("UPDATE cursor SET id = id + 1")
+
+    def has_edits(self):
+        with closing(connect(self.path)) as db:
+            return bool(db.execute("SELECT EXISTS(SELECT 1 FROM revision WHERE id > 0)").fetchone()[0])
+
+    def discard(self):
+        with closing(connect(self.path, isolation_level="IMMEDIATE")) as db, db:
+            db.execute("UPDATE cursor SET id = 0")
+            db.execute("DELETE FROM revision WHERE id > 0")
 
     def move(self, direction):
         with closing(connect(self.path, isolation_level="IMMEDIATE")) as db, db:

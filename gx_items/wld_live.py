@@ -3,14 +3,15 @@
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, QSignalBlocker, Signal
-from PySide6.QtGui import QColor, QIcon, QWindow
+from PySide6.QtGui import QColor, QIcon, QPixmap, QWindow
 from PySide6.QtWidgets import (
-    QColorDialog, QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QPushButton,
-    QSlider, QVBoxLayout, QWidget,
+    QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QPushButton,
+    QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from .equipment_models import ModelAssets
+from .equipment_models import ModelAssets, basename, dds_name
 from .image_assets import read_image
+from .world_assets import read_wtr
 
 IMAGE_TYPES = {".png", ".dds", ".tga", ".bmp"}
 
@@ -19,15 +20,15 @@ class FogDistance(QWidget):
     preview = Signal()
     commit = Signal()
 
-    def __init__(self):
+    def __init__(self, *, rgb=False):
         super().__init__()
         self.value = QDoubleSpinBox()
-        self.value.setDecimals(2)
-        self.value.setRange(0, 100000)
+        self.value.setDecimals(0 if rgb else 2)
+        self.value.setRange(0, 255 if rgb else 100000)
         self.value.setKeyboardTracking(False)
-        self.value.setFixedWidth(76)
+        self.value.setFixedWidth(55 if rgb else 76)
         self.slider = QSlider(Qt.Orientation.Horizontal)
-        self.slider.setRange(0, 2000)
+        self.slider.setRange(0, 255 if rgb else 2000)
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(self.slider)
@@ -58,7 +59,7 @@ class FogDistance(QWidget):
 
 class LiveWorldView(QWidget):
     edited = Signal()
-    distance_changed = Signal(int)
+    view_changed = Signal()
     finish = Signal()
     undo = Signal()
     redo = Signal()
@@ -72,31 +73,73 @@ class LiveWorldView(QWidget):
         self.selected = QColor()
         panel = QWidget()
         panel.setFixedWidth(252)
-        form = QFormLayout(panel)
+        sidebar = QVBoxLayout(panel)
+        self.module = QComboBox()
+        self.module.addItems(("Sky,Clouds,Fog", "Water"))
+        self.module.setAccessibleName("Editing module")
+        sidebar.addWidget(self.module)
+        modules = QStackedWidget()
+        sky = QWidget()
+        form = QFormLayout(sky)
+        form.setContentsMargins(0, 0, 0, 0)
         self.choices = [QComboBox() for _ in range(3)]
         for column, (label, combo) in enumerate(zip(("Sky", "Cloud A", "Cloud B"), self.choices)):
             combo.setIconSize(QSize(60, 32))
             combo.setMaximumWidth(162)
             combo.activated.connect(lambda _, index=column: self.choose_sky(index))
             form.addRow(label, combo)
-        self.color = QPushButton(clicked=self.choose_color)
+        self.color = QPushButton(checkable=True)
+        self.rgb_panel = QWidget()
+        rgb = QFormLayout(self.rgb_panel)
+        rgb.setContentsMargins(0, 0, 0, 0)
+        self.rgb = [FogDistance(rgb=True) for _ in range(3)]
+        for channel, control in zip("RGB", self.rgb):
+            rgb.addRow(channel, control)
+            control.preview.connect(self.preview_rgb)
+            control.commit.connect(self.commit_edit)
+        self.rgb_panel.hide()
+        self.color.toggled.connect(self.rgb_panel.setVisible)
         self.near, self.far = FogDistance(), FogDistance()
         for control in (self.near, self.far):
             control.preview.connect(self.preview_fog)
             control.commit.connect(self.commit_edit)
         form.addRow("Fog RGB", self.color)
+        form.addRow(self.rgb_panel)
         form.addRow("Fog min", self.near)
         form.addRow("Fog max", self.far)
-        self.distance = QComboBox()
-        self.distance.addItems(("Near", "Medium", "Far"))
-        self.distance.setCurrentIndex(2)
-        self.distance.currentIndexChanged.connect(self.distance_changed)
-        form.addRow("View range", self.distance)
+        modules.addWidget(sky)
+        water = QWidget()
+        water_form = QFormLayout(water)
+        water_form.setContentsMargins(0, 0, 0, 0)
+        self.water = QComboBox()
+        self.water.setIconSize(QSize(60, 32))
+        self.water.activated.connect(self.choose_water)
+        water_form.addRow("Water", self.water)
+        modules.addWidget(water)
+        self.module.currentIndexChanged.connect(modules.setCurrentIndex)
+        self.module.currentIndexChanged.connect(self.update_water_reflections)
+        sidebar.addWidget(modules)
+        sidebar.addStretch()
+        general = QFormLayout()
+        self.distance, self.glow, self.brightness, self.reflections = (QComboBox() for _ in range(4))
+        self.water_reflections = 1
+        self.reflections.addItems(("Off", "On"))
+        self.reflections.setCurrentIndex(self.water_reflections)
+        self.reflections.currentIndexChanged.connect(self.remember_water_reflections)
+        self.distance.addItems(("Low", "Medium", "High"))
+        self.glow.addItems(("0", "1", "2"))
+        self.brightness.addItems(("0", "1", "2", "3", "4"))
+        for label, combo in zip(("View range", "Glow", "Brightness"), (self.distance, self.glow, self.brightness)):
+            combo.setCurrentIndex(2)
+            combo.currentIndexChanged.connect(lambda _: self.view_changed.emit())
+            general.addRow(label, combo)
+        general.addRow("Water reflections", self.reflections)
+        sidebar.addLayout(general)
         actions = QHBoxLayout()
         actions.addWidget(QPushButton("Undo", clicked=self.undo))
         actions.addWidget(QPushButton("Redo", clicked=self.redo))
-        form.addRow(actions)
-        form.addRow(QPushButton("Finish editing…", clicked=self.finish))
+        sidebar.addLayout(actions)
+        sidebar.addWidget(QPushButton("Finish editing…", clicked=self.finish))
         self.message = QLabel("Opening GX viewport…")
         self.message.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.viewport = QVBoxLayout()
@@ -127,7 +170,51 @@ class LiveWorldView(QWidget):
             combo.addItem("None", "")
             for key, file in sorted(self.assets.items()):
                 combo.addItem(icons.get(key, QIcon()), file.name, file.name)
+        self.load_water(workspace)
         self.refresh()
+
+    def load_water(self, workspace):
+        self.water.clear()
+        self.water.addItem("None", "")
+        if workspace is None:
+            return
+        assets = ModelAssets(workspace)
+        entity = assets.directory_names(workspace).get("entity")
+        if entity is None:
+            return
+        directory = assets.directory_names(entity).get("water")
+        if directory is None:
+            return
+        for file in sorted(assets.directory_names(directory).values()):
+            if not file.is_file() or file.suffix.casefold() != ".wtr":
+                continue
+            try:
+                _, tint, _, frames = read_wtr(file.read_bytes())
+            except (OSError, ValueError):
+                continue
+            thumbnail = QPixmap(60, 32)
+            thumbnail.fill(QColor.fromRgb(tint & 0xffffff))
+            if frames and (frame := assets.resolve(f"Entity/Water/{dds_name(frames[0])}")) is not None:
+                try:
+                    thumbnail = read_image(frame).pixmap().scaled(
+                        thumbnail.size(), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation,
+                    )
+                except (OSError, ValueError):
+                    pass
+            self.water.addItem(QIcon(thumbnail), file.name, file.name)
+
+    def remember_water_reflections(self, index):
+        self.water_reflections = index
+        self.view_changed.emit()
+
+    def update_water_reflections(self, module):
+        with QSignalBlocker(self.reflections):
+            self.reflections.setCurrentIndex(0 if module == 1 else self.water_reflections)
+            self.reflections.setEnabled(module != 1)
+        self.view_changed.emit()
+
+    def view_settings(self):
+        return tuple(item.currentIndex() for item in (self.distance, self.glow, self.brightness, self.reflections))
 
     def refresh(self):
         data = self.document.data
@@ -150,6 +237,17 @@ class LiveWorldView(QWidget):
         red, green, blue, near, far = data.record(data.sections["Fog"], 0)
         self.selected = QColor(*(round(min(255, max(0, channel))) for channel in (red, green, blue)))
         self.swatch()
+        for control, value in zip(self.rgb, (self.selected.red(), self.selected.green(), self.selected.blue())):
+            control.set_value(value)
+        self.water.setEnabled(data.kind == b"FLD")
+        layout = data.record(data.sections["Layout"], 0)[0] if data.kind == b"FLD" else ""
+        name = basename(layout)
+        match = next((index for index in range(self.water.count())
+                      if self.water.itemData(index).casefold() == name.casefold()), -1)
+        if match < 0 and name.casefold().endswith(".wtr"):
+            self.water.addItem(name, name)
+            match = self.water.count() - 1
+        self.water.setCurrentIndex(max(0, match))
         self.near.set_value(near)
         self.far.set_value(far)
 
@@ -173,18 +271,20 @@ class LiveWorldView(QWidget):
             self.document.error(error)
             self.refresh()
 
-    def choose_color(self):
-        picker = QColorDialog(self.selected, self)
-        picker.setOption(QColorDialog.ColorDialogOption.DontUseNativeDialog)
-        def changed(color):
-            self.selected = color
-            self.swatch()
-            self.preview_fog(color_only=True)
-        picker.currentColorChanged.connect(changed)
-        if picker.exec():
-            self.commit_edit()
-        else:
-            self.cancel_edit()
+    def choose_water(self, _):
+        selection = self.water.currentData()
+        self.commit_edit()
+        data = self.document.data
+        if data.kind == b"FLD":
+            section = data.sections["Layout"]
+            old = data.record(section, 0)[0]
+            if selection or old.casefold().endswith(".wtr"):
+                self.document.modify(data.change(section, 0, 0, selection))
+
+    def preview_rgb(self):
+        self.selected = QColor(*(int(control.value.value()) for control in self.rgb))
+        self.swatch()
+        self.preview_fog(color_only=True)
 
     def preview_fog(self, *, color_only=False):
         data = self.document.data
@@ -218,8 +318,10 @@ class LiveWorldView(QWidget):
             return
         self.container = QWidget.createWindowContainer(self.foreign)
         self.container.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.container.setToolTip("WASD to fly · Q/E to move vertically · Home to reset the camera")
         self.message.hide()
         self.viewport.addWidget(self.container, 1)
+        self.container.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def detach(self):
         if self.container is not None:

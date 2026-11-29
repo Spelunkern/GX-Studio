@@ -678,7 +678,7 @@ class Window(QMainWindow):
         def file_order(item):
             is_dir, entry = item
             stem = entry.stem
-            number = (int(stem) if entry.suffix.casefold() == ".svmap" and stem.isascii()
+            number = (int(stem) if entry.suffix.casefold() in (".svmap", ".wld") and stem.isascii()
                       and stem.isdecimal() else -1)
             return not is_dir, number < 0, number, entry.name.casefold()
 
@@ -1901,7 +1901,9 @@ class Window(QMainWindow):
         if not editor.isVisible():
             if not has_geometry or not editor.restore_window():
                 editor.move(self.frameGeometry().topLeft() + QPoint(60, 50))
-        if has_geometry and not editor.isMinimized():
+        if editor is self.asset_window and editor.mode == "world_layout":
+            editor.showMaximized()
+        elif has_geometry and not editor.isMinimized():
             editor.show()
         else:
             editor.showNormal()

@@ -94,3 +94,23 @@ class WorldLayoutTest(TestCase):
             self.assertTrue((backup / "history.sqlite").is_file())
             with self.assertRaises(ValueError):
                 install_world_draft(source, original, edited, False, root / "backups", reopened)
+
+    def test_discard_draft_clears_redo_without_touching_source(self):
+        from gx_items.wld_draft import WorldDraft
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "new.wld"
+            original = WorldLayout.new(b"FLD")
+            draft = WorldDraft(root / "drafts", source, original, True)
+            draft.append(original.set_sample(0, 0, 12000, 3))
+            draft.move(-1)
+            self.assertTrue(draft.has_edits())
+            draft.discard()
+            reopened = WorldDraft(root / "drafts", source, original, True)
+            self.assertFalse(reopened.has_edits())
+            self.assertEqual(reopened.current().raw, original.raw)
+            self.assertIsNone(reopened.move(1))
+            replacement = WorldLayout.new(b"FLD", 1024)
+            self.assertEqual(WorldDraft(root / "drafts", source, replacement, True).current().size, 1024)
+            self.assertFalse(source.exists())
