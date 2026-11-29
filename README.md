@@ -1,16 +1,39 @@
 # GX Studio
 
-**GX Studio v0.1 Beta** is the standalone desktop data editor for
-[Shaiya GX](https://github.com/Spelunkern/Shaiya-GX). It opens loose EP5
-client data, edits supported GX Server definitions in SQLite and synchronizes
-NpcQuest rules with GX World. It also previews models, textures, effects and
-audio in the workspace. The editor has its own build, issues and releases.
+GX Studio is the spiritual successor to **Shaiya Studio (shStudio)**, the
+editor that Castor introduced in 2011 and that the Shaiya community has
+relied on for over a decade. Thank you, Castor, for giving the community
+a practical way to work with Shaiya's files.
+[Read Castor's original release post](https://www.elitepvpers.com/forum/shaiya-pserver-guides-releases/1063024-release-shstudio-multi-purposes-editor.html).
+
+GX Studio is a modern, lightweight, open-source desktop editor built with
+Python and Qt for **Shaiya GX**, with portable builds for Windows, Linux,
+and macOS. Browse assets, edit game data, and see map changes in 3D from
+one workspace. Everyday editing uses visual controls
+and guided save dialogs, so you don't need programming or file-format
+knowledge to get started.
 
 [Download the beta](https://github.com/Spelunkern/GX-Studio/releases) ·
-[Gallery](gallery/README.md) · [Editing guide](docs/editing.md) ·
+[Screenshot gallery](gallery/README.md) · [Editing guide](docs/editing.md) ·
 [Build and release guide](docs/building.md)
 
-![GX Studio workspace with sample client files, SQLite and GX World data](gallery/workspace.png)
+[![GX Studio Live 3D map editor showing the terrain, water, and editing sidebar](gallery/studio-live-map.png)](gallery/README.md)
+
+## What you can do
+
+- **Edit maps in Live 3D.** Open a WLD directly in the GX renderer, paint
+  terrain and RGB lightmaps, sculpt heights, adjust water and weather,
+  and place objects, effects, and dungeon geometry.
+- **Edit linked client and server maps.** Work with portals, monsters,
+  NPC patrols, and respawn points through the visual editor. The shared
+  draft keeps related WLD and SVMAP changes together when you undo or install.
+- **Browse and edit game data.** Use model previews, texture and icon
+  pickers, and dedicated editors for items, skills, quests, NPCs, monsters,
+  and the Item Mall. Draft history and verified backups help you recover
+  from mistakes.
+- **Explore older Shaiya data.** The separate Legacy Data mode lets you
+  inspect supported older client files and browse or extract legacy
+  archives. Editing and installation target [Shaiya GX](https://github.com/Spelunkern/Shaiya-GX).
 
 ## Download and start
 
@@ -69,13 +92,14 @@ move with it. External paths keep their absolute locations.
 | `Monster.SData` and SQLite | Monster appearance, model preview, movement, attacks, resistances, experience, gold and drop grades. Separate client and SQLite saves. |
 | `.MON`, `.ITM`, `.IT2`, `.MLT`, `.ALT` | Model tables, equipment, animation references and supported effect bindings. |
 | Cloak `.PC` and `.CTL`, emblem `.DAT` | Cloak geometry and textures, emblem placement and texture catalogs. |
+| Client `.wld` | Live map creation and editing. Terrain, lightmaps, water, sky and fog, audio, labels, objects, animations, effects and placed dungeons. |
 | Server `.svmap` | Client minimap and editing for ladders, NPC patrols, monster areas, portals, spawn boxes, and named areas. |
 | Asset viewers | `.3DC`, `.3DO`, `.3DE`, `.ANI`, `.MANI`, `.VANI`, `.WTR`, `.SMOD`, `.DG`, `.EFT`, `.SEFF`, images, fonts and `.ogg`. |
 
-**Beta limits.** Client world maps (`.wld`), several GX World catalogs
-and the Pets, Wings and Costumes item categories remain outside editing
-coverage. Some historical encrypted SData variants open read-only. The
-viewer renders models and authored effects for inspection. See the
+**Beta limits.** Several GX World catalogs and the Pets, Wings and
+Costumes item categories remain outside editing coverage. Some historical
+encrypted SData variants open read-only. Live 3D requires a compatible
+Shaiya GX renderer and loose client data. See the
 [editing guide](docs/editing.md) for field ownership, save behavior, recovery,
 supported textures and preview limits.
 
