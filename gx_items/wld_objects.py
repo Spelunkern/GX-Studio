@@ -5,32 +5,46 @@ from math import isfinite
 from struct import Struct
 
 from PySide6.QtCore import QSignalBlocker, Signal
-from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSpinBox, QTabWidget, QWidget
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSizePolicy, QSpinBox, QTabWidget, QWidget
 
 from .asset_models import open_model
 from .equipment_models import ModelAssets
 from .equipment_preview import AnimatedPreview
 from .wld import I32
+from .world_assets import read_mani
 from .wld_effects import EffectTools, PLACEMENT_SHORTCUTS, UPRIGHT, rotate_effect_basis
 from .wld_regions import RegionTools, file_choices
 
 PLACEMENT = Struct("<i9f")
+MANI_PLACEMENT = Struct("<ii9f")
 GROUPS = ((11, "Shape", "Shapes", 3), (12, "Building", "Buildings", 10),
-          (13, "Tree", "Trees", 4), (14, "Grass", "Grass", 2))
+          (13, "Tree", "Trees", 4), (14, "Grass", "Grass", 2),
+          (15, "VANI 1", "VANI A", 3), (16, "VANI 2", "VANI B", 3), (17, "MANI", "MANI", 8))
 MAX_GROUP = 128
 
 
-def add_objects(layout, group, name, points, yaws=None):
+def ensure_asset(layout, group, name):
     assets = layout.sections[f"{group} assets"]
     index = next((i for i in range(assets.count)
                   if layout.record(assets, i)[0].casefold() == name.casefold()), assets.count)
     if index == assets.count:
         layout = layout.add_record(assets)
         layout = layout.change(layout.sections[assets.name], index, 0, name)
+    return layout, index
+
+
+def add_objects(layout, group, name, points, yaws=None, animation=None):
+    if group == "MANI":
+        layout, model = ensure_asset(layout, "Buildings", name)
+        layout, clip = ensure_asset(layout, group, animation)
+        codec, refs = MANI_PLACEMENT, (model, clip)
+    else:
+        layout, model = ensure_asset(layout, group, name)
+        codec, refs = PLACEMENT, (model,)
     instances = layout.sections[f"{group} instances"]
     if yaws is None:
         yaws = (0,)*len(points)
-    payload = b"".join(PLACEMENT.pack(index, *point, *rotate_effect_basis(UPRIGHT, 0, yaw))
+    payload = b"".join(codec.pack(*refs, *point, *rotate_effect_basis(UPRIGHT, 0, yaw))
                        for point, yaw in zip(points, yaws, strict=True))
     return layout.patch(instances.start, instances.end,
                         I32.pack(instances.count+len(points)) + layout.raw[instances.offset:instances.end] + payload)
@@ -42,12 +56,15 @@ class ObjectRenderer:
         self.model = lru_cache(maxsize=4)(self.model)
 
     def model(self, path):
+        if isinstance(path, tuple):
+            path, clip = path
+            read_mani(clip.read_bytes())
         doc = open_model(path, self.workspace)
         return doc.renderer, doc.variants[0][1]
 
     def render_effects(self, path, kind, width, height, turn, elapsed):
         renderer, scene = self.model(path)
-        return renderer.render_effects(scene, kind, width, height, turn, False, 0, 1, elapsed)
+        return renderer.render_effects(scene, kind, width, height, turn, scene.animated, 0, 1, elapsed)
 
 
 class ObjectPreview(AnimatedPreview):
@@ -95,7 +112,11 @@ class ObjectTools(QWidget):
     def __init__(self, document, spec):
         super().__init__()
         self.document = document
-        self.kind, self.folder, self.group, radius = spec
+        self.kind, self.module_name, self.group, radius = spec
+        self.is_mani = self.kind == 17
+        self.folder = "VAni" if self.kind in (15, 16) else "Mani" if self.is_mani else self.module_name
+        self.suffix = ".vani" if self.kind in (15, 16) else ".mani" if self.is_mani else ".smod"
+        self.codec = MANI_PLACEMENT if self.is_mani else PLACEMENT
         self.assets = self.displayed = self.list_key = None
         self.names = None
         self.action = None
@@ -135,6 +156,12 @@ class ObjectTools(QWidget):
         RegionTools.limit_combo(self.catalog)
         self.catalog.currentIndexChanged.connect(self.selection)
         catalog.addRow(self.catalog)
+        self.building = QComboBox()
+        RegionTools.limit_combo(self.building)
+        self.building.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.building.currentIndexChanged.connect(self.selection)
+        if self.is_mani:
+            catalog.addRow("Building", self.building)
         self.preview = ObjectPreview(self)
         self.preview.ready.connect(self.selection)
         catalog.addRow(self.preview)
@@ -179,6 +206,11 @@ class ObjectTools(QWidget):
             self.search.clear()
             self.area.clear()
             self.catalog.clear()
+        if self.is_mani:
+            with QSignalBlocker(self.building):
+                self.building.clear()
+                if self.assets is not None:
+                    self.building.addItems(sorted(file_choices(self.assets, "Entity/Building", {".smod"}), key=str.casefold))
 
     def refresh(self):
         data = self.document.data
@@ -188,23 +220,35 @@ class ObjectTools(QWidget):
         self.displayed = data
         assets, instances = data.sections[f"{self.group} assets"], data.sections[f"{self.group} instances"]
         labels = tuple(data.record(assets, i)[0] for i in range(assets.count))
-        ids = tuple(values[0] for values in PLACEMENT.iter_unpack(memoryview(data.raw)[instances.offset:instances.end]))
-        key = (labels, ids)
+        buildings = data.sections["Buildings assets"]
+        building_names = tuple(data.record(buildings, i)[0] for i in range(buildings.count)) if self.is_mani else ()
+        rows = tuple(values[:2] if self.is_mani else values[:1]
+                     for values in self.codec.iter_unpack(memoryview(data.raw)[instances.offset:instances.end]))
+        key = (labels, rows, building_names)
         if key != self.list_key:
             self.list_key = key
             index = self.area.currentIndex()
             with QSignalBlocker(self.area):
                 self.area.clear()
-                self.area.addItems([f"{i} · {labels[id] if 0 <= id < len(labels) else f'Model #{id}'}"
-                                    for i, id in enumerate(ids)])
-                if ids:
-                    self.area.setCurrentIndex(max(0, min(index, len(ids)-1)))
+                self.area.addItems([f"{i} · {self.entry_name(refs)}" for i, refs in enumerate(rows)])
+                if rows:
+                    self.area.setCurrentIndex(max(0, min(index, len(rows)-1)))
         if self.names is None:
-            self.names = (sorted(file_choices(self.assets, f"Entity/{self.folder}", {".smod"}), key=str.casefold)
+            self.names = (sorted(file_choices(self.assets, f"Entity/{self.folder}", {self.suffix}), key=str.casefold)
                           if self.assets is not None else [])
             self.filter_catalog()
         else:
             self.selection()
+
+    def entry_name(self, refs):
+        catalog, _, buildings = self.list_key
+        if self.is_mani:
+            return f"{self.asset_name(buildings, refs[0])} · {self.asset_name(catalog, refs[1])}"
+        return self.asset_name(catalog, refs[0])
+
+    @staticmethod
+    def asset_name(names, index):
+        return names[index] if 0 <= index < len(names) else f"#{index}"
 
     def filter_catalog(self):
         previous = self.catalog.currentData()
@@ -220,12 +264,16 @@ class ObjectTools(QWidget):
 
     def selection(self):
         name = self.catalog.currentData()
-        self.preview.select(self.assets.resolve(f"Entity/{self.folder}/{name}") if name else None)
+        path = self.assets.resolve(f"Entity/{self.folder}/{name}") if name else None
+        if self.is_mani and path is not None:
+            model = self.assets.resolve(f"Entity/Building/{self.building.currentText()}")
+            path = (model, path) if model is not None else None
+        self.preview.select(path)
         active = self.action is not None
         selected = self.area.currentIndex() >= 0 and not active
         for widget in (self.move, self.go, self.remove, self.left, self.right, self.height, self.axis, self.angle):
             widget.setEnabled(selected)
-        for widget in (self.area, self.search, self.catalog, self.quantity, self.radius, self.stagger):
+        for widget in (self.area, self.search, self.catalog, self.quantity, self.radius, self.stagger, self.building):
             widget.setEnabled(not active)
         self.height.setValue(self.record()[2] if self.area.currentIndex() >= 0 else 0)
         self.shown_height = self.height.value()
@@ -246,7 +294,8 @@ class ObjectTools(QWidget):
 
     def record(self):
         data = self.document.data
-        return data.record(data.sections[f"{self.group} instances"], self.area.currentIndex())
+        record = data.record(data.sections[f"{self.group} instances"], self.area.currentIndex())
+        return (record[0], *record[2:]) if self.is_mani else record
 
     def start(self, action):
         self.token += 1
@@ -265,17 +314,25 @@ class ObjectTools(QWidget):
     def preview_settings(self):
         if self.action is None:
             return ()
+        animation = ""
         if self.action == "move":
             values = self.record()
-            names = self.list_key[0]
-            name = names[values[0]] if 0 <= values[0] < len(names) else ""
+            names, rows, buildings = self.list_key
+            refs = rows[self.area.currentIndex()]
+            if self.is_mani:
+                animation = self.asset_name(names, refs[1])
+                names = buildings
+            name = self.asset_name(names, refs[0])
             basis = values[4:]
+        elif self.is_mani:
+            name, animation, basis = self.building.currentText(), self.catalog.currentData(), UPRIGHT
         else:
             name, basis = self.catalog.currentData(), UPRIGHT
         count = self.quantity.value() if self.action == "group" else 1
         token = name.encode("utf-8").hex() if name else "-"
-        return (5, self.token, 0, 0, 0, 1, 1, 1, self.radius.value(), count, *basis, token,
-                int(self.stagger.isChecked()))
+        settings = (5, self.token, 0, 0, 0, 1, 1, 1, self.radius.value(), count, *basis, token,
+                    int(self.stagger.isChecked()))
+        return (*settings, animation.encode("utf-8").hex() if animation else "-") if self.is_mani else settings
 
     def placement_edge(self, token):
         if self.action == "group" and token == self.token:
@@ -297,9 +354,11 @@ class ObjectTools(QWidget):
                 basis = rotate_effect_basis(values[4:], 0, yaw) if yaw else values[4:]
                 self.write((values[0], x, y, z, *basis))
             else:
-                self.document.modify(add_objects(self.document.data, self.group, name,
+                animation = name if self.is_mani else None
+                model = self.building.currentText() if self.is_mani else name
+                self.document.modify(add_objects(self.document.data, self.group, model,
                                                  tuple(row[:3] for row in placements),
-                                                 tuple(row[3] for row in placements)))
+                                                 tuple(row[3] for row in placements), animation))
         except (ValueError, OverflowError) as error:
             self.document.error(error)
 
@@ -307,7 +366,10 @@ class ObjectTools(QWidget):
         data = self.document.data
         offset = data.record_offset(data.sections[f"{self.group} instances"], self.area.currentIndex())
         try:
-            self.document.modify(data.patch(offset, offset+PLACEMENT.size, PLACEMENT.pack(*values)))
+            if self.is_mani:
+                clip = self.list_key[1][self.area.currentIndex()][1]
+                values = (values[0], clip, *values[1:])
+            self.document.modify(data.patch(offset, offset+self.codec.size, self.codec.pack(*values)))
         except (ValueError, OverflowError) as error:
             self.document.error(error)
 

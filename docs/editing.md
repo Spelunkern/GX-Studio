@@ -249,7 +249,11 @@ new position. **On map** also provides manual height, rotation and deletion.
 While placing or moving objects or effects, use **1** and **2** for
 height (+0.1 and −0.1), **3** and **4** for yaw (−5° and +5°), and
 **Esc** to cancel. Hold a key for continuous adjustment. Studio reuses or adds the correct local
-asset reference and keeps asset indices stable.
+asset reference and keeps asset indices stable. **VANI 1** and **VANI 2**
+share the installed VANI catalog and keep separate placement lists.
+VANI 2 uses the game's blended rendering pass. **MANI** pairs a
+Building SMOD with a MANI animation. Studio writes both native indices
+and previews the animated pair while placing it.
 
 **Respawns** shows fixed-size markers for the server's SVMAP rebirth
 entries. Use **Pick spawn** to create a point on the WLD surface,

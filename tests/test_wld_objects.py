@@ -9,6 +9,8 @@ class WorldObjectPlacementTest(TestCase):
         base = WorldLayout.new(b"FLD", 64)
         points = ((10, 2, 15), (12, 2.5, 16), (8, 3, 14))
         for _, _, group, _ in GROUPS:
+            if group == "MANI":
+                continue
             with self.subTest(group=group):
                 first = add_objects(base, group, "Model.SMOD", points)
                 result = add_objects(first, group, "model.smod", (points[0],))
@@ -31,3 +33,14 @@ class WorldObjectPlacementTest(TestCase):
         forward = layout.record(section, 1)[4:7]
         self.assertAlmostEqual(forward[0], 1)
         self.assertAlmostEqual(forward[2], 0)
+
+    def test_mani_uses_separate_native_building_and_animation_indices(self):
+        layout = WorldLayout.new(b"FLD", 64)
+        layout = add_objects(layout, "Buildings", "Mill.SMOD", ((0, 0, 0),))
+        layout = add_objects(layout, "MANI", "mill.smod", ((3, 4, 5),), animation="Turn.MANI")
+        layout = add_objects(layout, "MANI", "Gate.SMOD", ((6, 7, 8),), animation="turn.mani")
+        self.assertEqual(layout.sections["Buildings instances"].count, 1)
+        self.assertEqual(layout.sections["MANI assets"].count, 1)
+        section = layout.sections["MANI instances"]
+        self.assertEqual(layout.record(section, 0)[:5], (0, 0, 3, 4, 5))
+        self.assertEqual(layout.record(section, 1)[:5], (1, 0, 6, 7, 8))
