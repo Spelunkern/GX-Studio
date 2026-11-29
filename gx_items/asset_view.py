@@ -659,8 +659,8 @@ class AssetWindow(QMainWindow):
         for line in lines:
             if line.startswith(b"GX_STUDIO_WINDOW ") and self.preview_temp is not None:
                 self.live_world.embed(int(line.split()[1]))
-            elif line.startswith(b"GX_STUDIO_CAMERA "):
-                self.live_world.set_camera(*map(float, line.split()[1:]))
+            elif line.startswith(b"GX_STUDIO_LISTENER "):
+                self.live_world.set_listener(*map(float, line.split()[1:]))
             elif line.startswith(b"GX_STUDIO_REGION "):
                 self.live_world.select_region(int(line.split()[1]))
             elif line == b"GX_STUDIO_UNDO":

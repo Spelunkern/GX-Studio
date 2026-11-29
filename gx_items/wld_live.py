@@ -17,6 +17,19 @@ from .wld_regions import RegionTools
 IMAGE_TYPES = {".png", ".dds", ".tga", ".bmp"}
 
 
+class ModuleSelector(QComboBox):
+    """Keep movement keys and the mouse wheel from switching modules."""
+
+    def wheelEvent(self, event):
+        event.ignore()
+
+    def keyPressEvent(self, event):
+        if self.view().isVisible():
+            super().keyPressEvent(event)
+        else:
+            event.ignore()
+
+
 class FogDistance(QWidget):
     preview = Signal()
     commit = Signal()
@@ -76,7 +89,8 @@ class LiveWorldView(QWidget):
         panel = QWidget()
         panel.setFixedWidth(252)
         sidebar = QVBoxLayout(panel)
-        self.module = QComboBox()
+        self.module = ModuleSelector()
+        self.module.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels"))
         self.module.setAccessibleName("Editing module")
         sidebar.addWidget(self.module)
@@ -248,8 +262,8 @@ class LiveWorldView(QWidget):
         return (int(self.sound_on.isChecked()), int(self.music_on.isChecked()),
                 tools.kind if tools else 0, tools.area.currentIndex() if tools else -1)
 
-    def set_camera(self, x, y, z):
-        self.sound_regions.set_camera(x, y, z)
+    def set_listener(self, x, y, z):
+        self.sound_regions.set_listener(x, y, z)
 
     def select_region(self, index):
         tools = self.active_regions()

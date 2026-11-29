@@ -2,9 +2,10 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QSignalBlocker, Signal
+from PySide6.QtCore import Qt, QSignalBlocker, Signal
+from PySide6.QtGui import QTextOption
 from PySide6.QtWidgets import (
-    QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QPushButton,
+    QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
     QSizePolicy, QWidget,
 )
 
@@ -31,7 +32,7 @@ class RegionTools(QWidget):
         super().__init__()
         self.document = document
         self.labels = labels
-        self.camera = None
+        self.listener = None
         self.source = None
         self.tracks = self.sounds = self.images = ()
         self.localized = {}
@@ -75,9 +76,12 @@ class RegionTools(QWidget):
         if labels:
             self.asset.currentTextChanged.connect(self.show_label_reference)
         self.limit_combo(self.asset)
-        self.reference = QLabel()
-        self.reference.setWordWrap(True)
-        self.reference.setMaximumWidth(175)
+        self.reference = QPlainTextEdit(readOnly=True)
+        self.reference.setWordWrapMode(QTextOption.WrapMode.WrapAnywhere)
+        self.reference.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.reference.setFixedHeight(62)
+        self.reference.setMaximumWidth(226)
+        self.reference.hide()
         self.asset_label = QLabel("File")
         form.addRow(self.asset_label, self.asset)
         form.addRow(self.reference)
@@ -93,7 +97,8 @@ class RegionTools(QWidget):
         apply = QPushButton("Apply", clicked=self.apply)
         form.addRow(apply)
         self.apply_button = apply
-        self.add = QPushButton("Add at camera", clicked=self.add_at_camera)
+        self.add = QPushButton("Add here", clicked=self.add_at_listener)
+        self.add.setToolTip("Create a region at the map-audio listener below the viewport camera.")
         if not labels:
             form.addRow(self.add)
         self.add.setEnabled(False)
@@ -118,7 +123,7 @@ class RegionTools(QWidget):
         return 4 if self.labels else self.category.currentIndex() + 1
 
     def load(self, workspace, source):
-        self.camera = None
+        self.listener = None
         self.source = source
         self.add.setEnabled(False)
         self.tracks = self.sounds = self.images = ()
@@ -136,9 +141,9 @@ class RegionTools(QWidget):
                     pass
         self.refresh()
 
-    def set_camera(self, x, y, z):
-        self.camera = (x, y, z)
-        self.add.setEnabled(all(abs(value) < 1000000 for value in self.camera))
+    def set_listener(self, x, y, z):
+        self.listener = (x, y, z)
+        self.add.setEnabled(all(abs(value) < 1000000 for value in self.listener))
 
     def refresh(self, *_):
         data = self.document.data
@@ -224,12 +229,13 @@ class RegionTools(QWidget):
         banner = self.mode.currentData() == 2
         self.asset.setVisible(banner)
         self.asset_label.setVisible(banner)
+        reference = ""
         if index >= 0 and self.mode.currentData() == 0 and self.source is not None:
-            self.reference.setText(f"world/{self.source.stem}.txt · #{index}\n{self.localized.get(index, '')}")
+            reference = f"world/{self.source.stem}.txt · #{index}\n{self.localized.get(index, '')}"
         elif index >= 0 and banner and self.asset.currentText():
-            self.reference.setText("interface/worldname/" + self.asset.currentText())
-        else:
-            self.reference.clear()
+            reference = "interface/worldname/\n" + self.asset.currentText()
+        self.reference.setPlainText(reference)
+        self.reference.setVisible(bool(reference))
 
     def show_links(self):
         if self.kind != 3 or self.document.data is None:
@@ -268,16 +274,16 @@ class RegionTools(QWidget):
     def apply(self):
         self.write(add=False)
 
-    def add_at_camera(self):
+    def add_at_listener(self):
         self.write(add=True)
 
     def write(self, *, add):
         data, kind = self.document.data, self.kind
         index = data.sections[SECTION[kind]].count if add else self.area.currentIndex()
-        if index < 0 or (add and self.camera is None):
+        if index < 0 or (add and self.listener is None):
             return
         coords = tuple(control.value() for control in self.coordinates)
-        center = self.camera if add else coords[::2]
+        center = self.listener if add else coords[::2]
         low = tuple(a - b for a, b in zip(center, (12, 6, 12))) if add else coords[::2]
         high = tuple(a + b for a, b in zip(center, (12, 6, 12))) if add else coords[1::2]
         if kind != 1 and any(a > b for a, b in zip(low, high)):

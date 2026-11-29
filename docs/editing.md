@@ -165,19 +165,23 @@ thumbnail selectors, an inline RGB fog picker and start/end sliders.
 surface on the map. It is available for fields.
 **Sounds / Music** displays sound spheres, linked sound boxes and music
 boxes in the viewport. Select an outline or a record, adjust its
-coordinates, radius and audio resources, then apply. Use **Add at camera**
-with an audio file selected to create a volume at the current position.
+coordinates, radius and audio resources, then apply. Use **Add here**
+with an audio file selected to create a volume at the current listener
+position below the camera.
 **Labels** displays named-area boxes and edits their bounds and banner
-image. Localized text uses the record number in the map's `.txt` file,
-which Studio displays alongside the text.
+image. The outline captions show the selected sound filename, localized
+label text, or banner filename at the center of the region. Localized
+text uses the record number in the map's `.txt` file.
 
+
+The viewport shows its measured FPS in the top-right corner.
 
 View range (Low, Medium, High), Glow, Brightness, and Water reflections
 are general preview controls at the bottom of the panel. They use the
 canonical client settings. Reflections are temporarily disabled while
 Water is open and the selected preference returns when leaving it. Map
-sounds and music follow the camera at low volume across every module
-and can be muted independently.
+sounds and music follow the player-height position beneath the camera at
+low volume across every module and can be muted independently.
 
 Studio automatically keeps each completed edit and its undo history
 in a local draft. Ctrl+Z undoes an edit and Ctrl+Shift+Z or Ctrl+Y redoes
