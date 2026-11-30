@@ -291,6 +291,11 @@ previews the model and the editor saves it in the WLD's Dungeons group.
 Use the same move, height, yaw and delete controls as other assets.
 Changing a dungeon placement updates the field geometry and collision.
 
+**Object (ladders)** places models from `Entity/Object` in the map's
+native Objects section. During placement or movement, the 3D preview marks
+the climbable face in green. The arrow points toward the approach side and
+turns with the model when you adjust yaw.
+
 **Lightmaps** paints RGB directly onto the field. Pick the brush color,
 radius and opacity, then drag on the terrain. White leaves the underlying
 terrain unchanged. Gray darkens it and RGB colors tint it. A stroke can

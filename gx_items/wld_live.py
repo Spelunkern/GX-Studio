@@ -116,7 +116,7 @@ class LiveWorldView(QWidget):
         sidebar = QVBoxLayout(panel)
         self.module = ModuleSelector()
         self.module.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain", "Portals", "Monsters", "NPC", "Respawns", "Effects", "Shape", "Building", "Tree", "Grass", "VANI 1", "VANI 2", "MANI", "Dungeons", "Lightmaps"))
+        self.module.addItems(("Sky,Clouds,Fog", "Water", "Sounds / Music", "Labels", "Terrain", "Portals", "Monsters", "NPC", "Respawns", "Effects", "Shape", "Building", "Tree", "Grass", "VANI 1", "VANI 2", "MANI", "Dungeons", "Object (ladders)", "Lightmaps"))
         self.module.setAccessibleName("Editing module")
         sidebar.addWidget(self.module)
         modules = ModuleStack()

@@ -1,4 +1,4 @@
-"""Live placement tools for the four native WLD static object groups."""
+"""Live placement tools for native WLD object groups."""
 
 from functools import lru_cache
 from math import isfinite
@@ -20,7 +20,7 @@ MANI_PLACEMENT = Struct("<ii9f")
 GROUPS = ((11, "Shape", "Shapes", 3), (12, "Building", "Buildings", 10),
           (13, "Tree", "Trees", 4), (14, "Grass", "Grass", 2),
           (15, "VANI 1", "VANI A", 3), (16, "VANI 2", "VANI B", 3), (17, "MANI", "MANI", 8),
-          (18, "Dungeons", "Dungeons", 8))
+          (18, "Dungeons", "Dungeons", 8), (20, "Object (ladders)", "Objects", 3))
 MAX_GROUP = 128
 
 
@@ -116,7 +116,7 @@ class ObjectTools(QWidget):
         self.kind, self.module_name, self.group, radius = spec
         self.is_mani = self.kind == 17
         self.is_dungeon = self.kind == 18
-        self.folder = "VAni" if self.kind in (15, 16) else "Mani" if self.is_mani else self.module_name
+        self.folder = {15: "VAni", 16: "VAni", 17: "Mani", 20: "Object"}.get(self.kind, self.module_name)
         self.catalog_folder = "world/dungeon" if self.is_dungeon else f"Entity/{self.folder}"
         self.suffix = {15: ".vani", 16: ".vani", 17: ".mani", 18: ".dg"}.get(self.kind, ".smod")
         self.codec = MANI_PLACEMENT if self.is_mani else PLACEMENT
