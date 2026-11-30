@@ -16,7 +16,7 @@ import trimesh
 
 from .asset_models import Layer, ModelDocument, ViewerAssets
 from .conversion_preview import ConversionRenderer, ConversionScene
-from .world_assets import WORLD_VERTEX, WorldPart, read_smod
+from .world_assets import WORLD_VERTEX, WorldPart, read_smod_with_collision
 
 SOURCE_FILTER = "3D Models (*.glb *.gltf *.obj)"
 SUFFIXES = {".glb", ".gltf", ".obj"}
@@ -36,10 +36,10 @@ class Model:
         return preview(self.source, self.parts, self.textures)
 
 
-def preview(source, parts, textures):
+def preview(source, parts, textures, colliders=()):
     layers = tuple(Layer(part, str(textures.get(part.texture, ""))) for part in parts)
     return ModelDocument(ConversionRenderer(ViewerAssets(source, source.parent)),
-                         ((source.name, ConversionScene(layers=layers)),))
+                         ((source.name, ConversionScene(layers=layers, colliders=colliders)),))
 
 
 def color_byte(value):
@@ -153,6 +153,38 @@ def bounds(points):
     return low, high
 
 
+def default_collision_box(parts):
+    low, high = bounds([part.vertices["position"][0] for part in parts])
+    return (low + high) / 2, np.maximum(high - low, .001)
+
+
+def collision_meshes(model, mode, box=None):
+    if mode == "authored":
+        return model.colliders
+    if mode == "visual":
+        return tuple((part.vertices["position"][0], part.faces) for part in model.parts)
+    if mode == "box":
+        center, size = box if box is not None else default_collision_box(model.parts)
+        if not np.isfinite(center).all() or not np.isfinite(size).all() or min(size) <= 0:
+            raise ValueError("The collision box needs finite coordinates and positive dimensions.")
+        mesh = trimesh.creation.box(extents=size)
+        return ((np.asarray(mesh.vertices + center, dtype="<f4"), np.asarray(mesh.faces, dtype="<u2")),)
+    return ()
+
+
+def reopen_smod(path, workspace=None):
+    parts, colliders = read_smod_with_collision(path.read_bytes())
+    parts = tuple(part for part in parts if part.vertices.shape[1] and len(part.faces))
+    if not parts:
+        raise ValueError("The SMOD contains no visible triangles.")
+    assets = ViewerAssets(path, workspace)
+    textures = {}
+    for name in dict.fromkeys(part.texture for part in parts if part.texture):
+        nearby = assets.local.resolve(f"Entity/Texture/{Path(name).name}")
+        textures[name] = str(nearby) if nearby else assets.texture_path(name, "Entity/Texture")
+    return parts, textures, colliders
+
+
 def write_smod(parts, colliders):
     points = [part.vertices["position"][0] for part in parts]
     low, high = bounds(points)
@@ -178,7 +210,7 @@ def write_smod(parts, colliders):
     return output.getvalue()
 
 
-def convert(model, workspace, scale, collision):
+def convert(model, workspace, scale, collision, box=None):
     if not isfinite(scale) or not .0001 <= scale <= 10000:
         raise ValueError("Scale must be between 0.0001 and 10000.")
     stem = re.sub(r"[^a-zA-Z0-9_-]+", "_", model.source.stem).strip("_")[:64] or "model"
@@ -199,29 +231,25 @@ def convert(model, workspace, scale, collision):
             vertices = part.vertices.copy()
             vertices["position"] *= scale
             parts.append(WorldPart(names[part.texture], vertices, part.faces))
-        if collision == "visual":
-            colliders = tuple((part.vertices["position"][0].copy(), part.faces) for part in parts)
-        elif collision == "authored":
-            colliders = tuple((points * np.float32(scale), faces) for points, faces in model.colliders)
-        else:
-            colliders = ()
+        colliders = tuple((points * np.float32(scale), faces)
+                          for points, faces in collision_meshes(model, collision, box))
         if any(not np.isfinite(part.vertices["position"]).all() for part in parts) or any(
                 not np.isfinite(points).all() for points, _ in colliders):
             raise ValueError("Scaled coordinates exceed the SMOD numeric range.")
         path = folder / f"{stem}.smod"
         path.write_bytes(write_smod(parts, colliders))
-        parsed = read_smod(path.read_bytes())
+        parsed, parsed_colliders = read_smod_with_collision(path.read_bytes())
         total = path.stat().st_size + sum(texture.stat().st_size for texture in textures.values())
         low, high = bounds([part.vertices["position"][0] for part in parsed])
         report = dict(source=model.source.name, source_bytes=model.source.stat().st_size,
                       scale=scale, collision=collision, meshes=len(parsed), textures=len(textures),
                       vertices=sum(part.vertices.shape[1] for part in parsed),
                       dimensions_xyz=(high - low).tolist(),
-                      collision_triangles=sum(len(faces) for _, faces in colliders),
+                      collision_triangles=sum(len(faces) for _, faces in parsed_colliders),
                       triangles=sum(len(part.faces) for part in parsed),
                       smod_bytes=path.stat().st_size, total_bytes=total, issues=model.issues)
         (folder / "conversion.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-        return path, parsed, textures, report
+        return path, parsed, textures, report, parsed_colliders
     except BaseException:
         shutil.rmtree(folder)
         raise

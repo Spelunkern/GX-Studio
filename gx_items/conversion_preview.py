@@ -4,16 +4,19 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 
 import numpy as np
+from PIL import ImageDraw
 
 from .asset_models import AssetRenderer, Scene
 from .equipment_models import HUMAN, ModelAssets, armor_choice, armor_pose, table_rows
-from .model_render import PreviewRenderer, fit_frame, render_surfaces
+from .model_render import PreviewRenderer, camera_axes, fit_frame, render_surfaces
 
 
 @dataclass(eq=False, frozen=True, slots=True)
 class ConversionScene(Scene):
     scale: float = 1
     client_data: object = None
+    colliders: tuple = ()
+    collision_view: str = "model"
 
 
 @lru_cache(maxsize=2)
@@ -38,7 +41,11 @@ def reference_character(client_data):
 class ConversionRenderer(AssetRenderer):
     def render_effects(self, scene, kind, width, height, turn, playing, paused_at, zoom, elapsed):
         surfaces, frame = self.composition(scene, kind, width, height)
+        if scene.collision_view == "only":
+            surfaces = surfaces[len(scene.layers):]
         image = render_surfaces(surfaces, frame, kind, width, height, turn)
+        if scene.collision_view != "model":
+            draw_collision(image, scene.colliders, scene.scale, frame, kind, turn)
         return image.tobytes(), (), False
 
     @lru_cache(maxsize=2)
@@ -59,5 +66,22 @@ class ConversionRenderer(AssetRenderer):
                               dtype=np.float32)
             surfaces += tuple(replace(surface, positions=surface.positions + offset) for surface in human)
             coordinates = np.concatenate((coordinates, human_points + offset))
+        if scene.collision_view != "model" and scene.colliders:
+            coordinates = np.concatenate((coordinates, *(points * scene.scale for points, _ in scene.colliders)))
         frame = fit_frame(coordinates, kind, width, height)
         return surfaces, frame
+
+
+def draw_collision(image, colliders, scale, frame, kind, turn):
+    axes = camera_axes(kind, turn, frame.extent)
+    draw = ImageDraw.Draw(image)
+    half = np.array(image.size, dtype=np.float32) / 2
+    for positions, faces in colliders:
+        points = (positions * scale - frame.center) @ axes
+        depth = np.maximum(.01, frame.distance - points[:, 2])
+        pixel = points[:, :2] * (frame.focal / depth[:, None])
+        pixel = np.clip(pixel * (1, -1) + half, -32768, 32768).astype(np.int32)
+        edges = faces[:, ((0, 1), (1, 2), (2, 0))].reshape(-1, 2)
+        edges = np.unique(np.sort(edges, axis=1), axis=0)
+        for first, second in pixel[edges].reshape(-1, 2, 2).tolist():
+            draw.line((first[0], first[1], second[0], second[1]), fill=(243, 132, 21), width=1)

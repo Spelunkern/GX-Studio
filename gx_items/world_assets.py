@@ -34,8 +34,7 @@ def vertices(reader, dtype=WORLD_VERTEX, frames=1):
     return np.frombuffer(reader.take(count * frames * dtype.itemsize), dtype=dtype).reshape(frames, count)
 
 
-def read_smod(raw):
-    reader = Cursor(raw)
+def smod_parts(reader):
     reader.take(40)
     parts = []
     for _ in range(reader.count(12)):
@@ -43,6 +42,24 @@ def read_smod(raw):
         points = vertices(reader)
         parts.append(WorldPart(texture, points, faces(reader)))
     return tuple(parts)
+
+
+def read_smod(raw):
+    return smod_parts(Cursor(raw))
+
+
+def read_smod_with_collision(raw):
+    reader = Cursor(raw)
+    parts = smod_parts(reader)
+    reader.take(24)
+    colliders = []
+    for _ in range(reader.count(8)):
+        points = np.frombuffer(reader.take(reader.count(12) * 12), dtype="<f4").reshape(-1, 3)
+        triangles = faces(reader)
+        if not np.isfinite(points).all() or np.any(triangles >= len(points)):
+            raise ModelFormatError("Invalid SMOD collision geometry.")
+        colliders.append((points, triangles))
+    return parts, tuple(colliders)
 
 
 def read_vani(raw):

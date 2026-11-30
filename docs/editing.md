@@ -366,12 +366,19 @@ texture alpha are supported. Material effects such as normal maps,
 metallic/roughness, and skeletal animation are outside the static SMOD
 format.
 
-Choose **No collision** for decorative objects, **Use visible geometry**
-for a simple solid prop, or **Use COLLISION_ meshes** for an authored
-collision mesh. Name those collision objects with a `COLLISION_` prefix
-in the source scene. For a tree, use a simple solid around the trunk and
-leave the foliage out of the collision mesh. The generated SMOD includes
-the selected collision triangles at the same scale as the visual mesh.
+Under **Preview**, choose **Model + collision** to overlay the collision
+wireframe in orange or **Collision only** to inspect the mesh by itself.
+The left pane shows the planned export collision and the right pane shows
+the collision read back from the SMOD. Use **Open SMOD…** to inspect an
+existing result.
+
+For **Export collision**, choose **No collision** for decorative objects,
+**Use visible geometry** for a simple solid prop, or **Use COLLISION_
+meshes** for authored collision. **Generate box** fits a 12-triangle box
+around the model. Edit **Center XYZ** and **Size XYZ** to narrow it to the
+solid part, such as a tree trunk. The controls use the source coordinates
+before **Scale**. Both the visual and collision geometry are scaled when
+written to SMOD.
 
 Each conversion creates a fresh folder under `conversions/` beside Studio,
 or under the directory selected with **Work folder…**. It contains the

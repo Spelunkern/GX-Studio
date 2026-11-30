@@ -4,13 +4,14 @@ from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, QUrl, Signal
+from PySide6.QtCore import QObject, QRunnable, Qt, QSignalBlocker, QThreadPool, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QGroupBox, QHBoxLayout,
                                QLabel, QPushButton, QVBoxLayout, QWidget)
 
 from .asset_view import AssetPreview
-from .smod_converter import SOURCE_FILTER, SUFFIXES, bounds, convert, load_import, preview
+from .smod_converter import (SOURCE_FILTER, SUFFIXES, bounds, collision_meshes, convert,
+                             default_collision_box, load_import, preview, reopen_smod)
 from .studio_settings import remember_path, workspace_path
 
 
@@ -59,13 +60,15 @@ class ConversionWindow(QWidget):
         self.directory = parent.studio_dir
         self.workspace = workspace_path(self.settings, "converter/workspace", self.directory) or self.directory / "conversions"
         self.source = self.model = self.output = self.temporary = self.job = None
+        self.planned_collision = ()
         outer = QVBoxLayout(self)
         controls = QHBoxLayout()
         outer.addLayout(controls)
         self.pick = QPushButton("Open model…", clicked=self.choose_source)
+        self.open_smod = QPushButton("Open SMOD…", clicked=self.choose_smod)
         self.folder = QPushButton("Work folder…", clicked=self.choose_workspace)
         self.reveal = QPushButton("Open output", clicked=self.show_output)
-        for button in (self.pick, self.folder, self.reveal):
+        for button in (self.pick, self.open_smod, self.folder, self.reveal):
             controls.addWidget(button)
         controls.addStretch()
         controls.addWidget(QLabel("Scale"))
@@ -77,13 +80,36 @@ class ConversionWindow(QWidget):
         self.reference = QCheckBox("GX character")
         self.reference.setToolTip("Show a Human Fighter at the default GX height beside the model.")
         controls.addWidget(self.reference)
+        self.export = QPushButton("Convert to SMOD", clicked=self.convert)
+        controls.addWidget(self.export)
+        collision_controls = QHBoxLayout()
+        outer.addLayout(collision_controls)
+        collision_controls.addWidget(QLabel("Export collision"))
         self.collision = QComboBox()
         self.collision.addItem("No collision", "none")
         self.collision.addItem("Use visible geometry", "visual")
         self.collision.addItem("Use COLLISION_ meshes", "authored")
-        controls.addWidget(self.collision)
-        self.export = QPushButton("Convert to SMOD", clicked=self.convert)
-        controls.addWidget(self.export)
+        self.collision.addItem("Generate box", "box")
+        collision_controls.addWidget(self.collision)
+        collision_controls.addWidget(QLabel("Preview"))
+        self.collision_view = QComboBox()
+        self.collision_view.addItem("Model", "model")
+        self.collision_view.addItem("Model + collision", "overlay")
+        self.collision_view.addItem("Collision only", "only")
+        self.collision_view.setCurrentIndex(1)
+        collision_controls.addWidget(self.collision_view)
+        self.collision_stats = QLabel()
+        collision_controls.addWidget(self.collision_stats)
+        collision_controls.addStretch()
+        self.box_panel = QWidget()
+        box_layout = QHBoxLayout(self.box_panel)
+        box_layout.setContentsMargins(0, 0, 0, 0)
+        self.center = self.box_controls(box_layout, "Center XYZ", -1000000)
+        self.dimensions = self.box_controls(box_layout, "Size XYZ", .001)
+        box_layout.addWidget(QPushButton("Fit to model", clicked=self.fit_box))
+        box_layout.addStretch()
+        self.box_panel.setToolTip("Box coordinates are in model units before Scale is applied.")
+        outer.addWidget(self.box_panel)
         self.workspace_label = QLabel()
         self.workspace_label.setTextFormat(Qt.TextFormat.PlainText)
         self.workspace_label.setWordWrap(True)
@@ -99,7 +125,27 @@ class ConversionWindow(QWidget):
         outer.addWidget(self.status)
         self.scale.valueChanged.connect(self.refresh_preview)
         self.reference.toggled.connect(self.refresh_preview)
+        self.collision.currentIndexChanged.connect(self.update_collision)
+        self.collision_view.currentIndexChanged.connect(self.refresh_preview)
+        for field in (*self.center, *self.dimensions):
+            field.valueChanged.connect(self.update_collision)
         self.update_controls()
+        self.update_collision()
+
+    @staticmethod
+    def box_controls(layout, label, minimum):
+        layout.addWidget(QLabel(label))
+        fields = []
+        for axis in "XYZ":
+            field = QDoubleSpinBox()
+            field.setAccessibleName(f"{label} {axis}")
+            field.setDecimals(3)
+            field.setRange(minimum, 1000000)
+            field.setSingleStep(.05)
+            field.setKeyboardTracking(False)
+            layout.addWidget(field)
+            fields.append(field)
+        return tuple(fields)
 
     def panel(self, title, views):
         group = QGroupBox(title)
@@ -118,6 +164,10 @@ class ConversionWindow(QWidget):
     def update_controls(self):
         busy = self.job is not None
         self.pick.setEnabled(not busy)
+        self.open_smod.setEnabled(not busy)
+        self.collision.setEnabled(self.model is not None)
+        authored = self.collision.model().item(self.collision.findData("authored"))
+        authored.setEnabled(self.model is not None and bool(self.model.colliders))
         self.export.setEnabled(not busy and self.model is not None)
         self.reveal.setEnabled(self.output is not None)
         self.workspace_label.setText(str(self.workspace))
@@ -137,6 +187,25 @@ class ConversionWindow(QWidget):
         file, _ = QFileDialog.getOpenFileName(self, "Open source model", str(self.source.parent if self.source else ""), SOURCE_FILTER)
         if file:
             self.open_source(Path(file))
+
+    def choose_smod(self):
+        start = self.output.parent if self.output else self.workspace
+        file, _ = QFileDialog.getOpenFileName(self, "Open converted SMOD", str(start), "GX static models (*.smod)")
+        if file:
+            self.open_converted(Path(file))
+
+    def open_converted(self, path):
+        try:
+            path = path.resolve()
+            parts, textures, colliders = reopen_smod(path, self.parentWidget().client_data)
+            smod_bytes = path.stat().st_size
+            files = {Path(texture) for texture in textures.values() if texture}
+            total = smod_bytes + sum(texture.stat().st_size for texture in files)
+            self.show_result(path, parts, textures, colliders, smod_bytes, total)
+            self.status.setText(str(path))
+        except (OSError, ValueError) as error:
+            self.status.setText(str(error))
+        self.update_controls()
 
     def open_source(self, source):
         if source.suffix.casefold() not in SUFFIXES:
@@ -164,7 +233,10 @@ class ConversionWindow(QWidget):
             return
         self.model, self.temporary = result, temporary
         try:
-            self.show_document(self.before, self.model.document(), self.scale.value())
+            self.fit_box()
+            self.collision.setCurrentIndex(self.collision.findData("authored" if self.model.colliders else "none"))
+            self.update_collision()
+            self.show_document(self.before, self.model.document(), self.scale.value(), self.planned_collision)
             self.source_stats.setText(
                 f"{self.source.name} · {size_text(self.source.stat().st_size)} source file\n"
                 f"{geometry_text(self.model.parts)}\n"
@@ -177,13 +249,34 @@ class ConversionWindow(QWidget):
             self.status.setText(str(error))
         self.update_controls()
 
-    def show_document(self, view, document, scale=1):
+    def show_document(self, view, document, scale=1, colliders=()):
         view.renderer = document.renderer
-        scene = replace(document.variants[0][1], scale=scale, client_data=self.reference_data())
+        scene = replace(document.variants[0][1], scale=scale, client_data=self.reference_data(),
+                        colliders=colliders, collision_view=self.collision_view.currentData())
         view.show_scene(scene, "building")
 
     def reference_data(self):
         return self.parentWidget().client_data if self.reference.isChecked() else None
+
+    def box_values(self):
+        return tuple(field.value() for field in self.center), tuple(field.value() for field in self.dimensions)
+
+    def fit_box(self):
+        if self.model is None:
+            return
+        center, size = default_collision_box(self.model.parts)
+        for field, value in zip((*self.center, *self.dimensions), (*center, *size), strict=True):
+            with QSignalBlocker(field):
+                field.setValue(float(value))
+        self.update_collision()
+
+    def update_collision(self, *_):
+        mode = self.collision.currentData()
+        self.box_panel.setVisible(self.model is not None and mode == "box")
+        self.planned_collision = collision_meshes(self.model, mode, self.box_values()) if self.model is not None else ()
+        count = sum(len(faces) for _, faces in self.planned_collision)
+        self.collision_stats.setText(f"Source export: {count:,} collision triangles" if self.model is not None else "")
+        self.refresh_preview()
 
     def refresh_preview(self, *_):
         for view, scale in ((self.before, self.scale.value()), (self.after, 1)):
@@ -191,9 +284,12 @@ class ConversionWindow(QWidget):
             if scene is None:
                 continue
             client_data = self.reference_data()
-            if scene.scale == scale and scene.client_data == client_data:
+            colliders = self.planned_collision if view is self.before else scene.colliders
+            mode = self.collision_view.currentData()
+            if (scene.scale == scale and scene.client_data == client_data and scene.colliders is colliders
+                    and scene.collision_view == mode):
                 continue
-            view.choice = replace(scene, scale=scale, client_data=client_data)
+            view.choice = replace(scene, scale=scale, client_data=client_data, colliders=colliders, collision_view=mode)
             view.model_revision += 1
             view.queue()
 
@@ -205,19 +301,25 @@ class ConversionWindow(QWidget):
             self.status.setText("No meshes named COLLISION_… were found.")
             return
         try:
-            path, parts, textures, report = convert(self.model, self.workspace, self.scale.value(), collision)
-            self.show_document(self.after, preview(path, parts, textures))
-            self.output = path
-            self.output_stats.setText(
-                f"{path.name} · {size_text(report['smod_bytes'])} SMOD\n"
-                f"{geometry_text(parts)}\n"
-                f"{report['collision_triangles']:,} collision triangles · "
-                f"{len(textures)} textures · {size_text(report['total_bytes'])} total"
+            path, parts, textures, report, colliders = convert(
+                self.model, self.workspace, self.scale.value(), collision, self.box_values(),
             )
+            self.show_result(path, parts, textures, colliders, report["smod_bytes"], report["total_bytes"])
             self.status.setText("\n".join((str(path.parent), *self.model.issues)))
         except (OSError, ValueError, ArithmeticError) as error:
             self.status.setText(str(error))
         self.update_controls()
+
+    def show_result(self, path, parts, textures, colliders, smod_bytes, total):
+        self.show_document(self.after, preview(path, parts, textures), colliders=colliders)
+        self.output = path
+        count = sum(len(faces) for _, faces in colliders)
+        self.output_stats.setText(
+            f"{path.name} · {size_text(smod_bytes)} SMOD\n"
+            f"{geometry_text(parts)}\n"
+            f"{count:,} collision triangles · {sum(bool(texture) for texture in textures.values())} textures · "
+            f"{size_text(total)} total"
+        )
 
     def show_output(self):
         if self.output is not None:
@@ -232,6 +334,7 @@ class ConversionWindow(QWidget):
             view.queue()
         self.source_stats.clear()
         self.output_stats.clear()
+        self.update_collision()
         if self.temporary is not None:
             self.temporary.cleanup()
             self.temporary = None
