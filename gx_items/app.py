@@ -453,7 +453,6 @@ class Window(QMainWindow):
     def __init__(self, database: Path | None = None, *, settings: QSettings | None = None, legacy=False):
         super().__init__()
         self.legacy = legacy
-        self.converter_window = None
         self.legacy_window: Window | None = None
         self.legacy_source = self.legacy_temp = self.legacy_episode = None
         self.legacy_layouts = {}
@@ -561,9 +560,6 @@ class Window(QMainWindow):
         self.open_database = views.addAction("Select SQLite…", self.choose_database)
         self.detect_database = views.addAction("Detect GX Database", "F5", self.detect_automatically)
         self.edit_database = views.addAction("Open SQLite Items", self.show_sqlite)
-        if not legacy:
-            tools = self.menuBar().addMenu("&Tools")
-            tools.addAction("Model Converter…", self.open_converter)
         if legacy:
             self.workspace_settings.setVisible(False)
             self.reopen_legacy_action = self.make_legacy_action("Open Last Client Data", self.reopen_legacy)
@@ -2500,15 +2496,6 @@ class Window(QMainWindow):
             self.legacy_temp.cleanup()
             self.legacy_temp = None
 
-    def open_converter(self):
-        from .conversion_window import ConversionWindow
-
-        if self.converter_window is None:
-            self.converter_window = ConversionWindow(self)
-        self.converter_window.show()
-        self.converter_window.raise_()
-        self.converter_window.activateWindow()
-
     def closeEvent(self, event: QCloseEvent):
         if self.task is not None or not self.confirm_discard():
             event.ignore()
@@ -2519,8 +2506,6 @@ class Window(QMainWindow):
                     self.settings.setValue(key, size)
             self.settings.sync()
             self.connection_timer.stop()
-            if self.converter_window is not None:
-                self.converter_window.close()
             self.item_window.close()
             self.cash_window.close()
             self.skill_window.close()

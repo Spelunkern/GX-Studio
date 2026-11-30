@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "BSD-3-Clause"
 license-files = ["LICENSE", "licenses/*.txt"]
-dependencies = ["PySide6>=6.8,<7", "psutil>=5.9,<8", "numpy>=1.26,<3", "Pillow>=10,<14", "trimesh>=5.2.2,<6"]
+dependencies = ["PySide6>=6.8,<7", "psutil>=5.9,<8", "numpy>=1.26,<3", "Pillow>=10,<14"]
 
 [project.gui-scripts]
 gx-studio = "gx_items.app:main"
