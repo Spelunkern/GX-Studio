@@ -346,9 +346,8 @@ those companion files or register the map with the server.
 
 ## Convert a static model to SMOD
 
-Open **Tools → Model Converter** and select a GLB, glTF, OBJ, or binary FBX
-model. The converter uses Blender 4.1 or newer in the background. It finds
-Blender on the system path or uses the executable selected with **Blender…**.
+Open **Tools → Model Converter** and select a GLB, glTF, or OBJ model.
+Studio reads these files directly. For OBJ, use Y-up coordinates.
 Keep external glTF buffers, OBJ material files, and textures in their
 original relative locations.
 

@@ -1,18 +1,15 @@
 """Independent model conversion window."""
 
 from pathlib import Path
-import shutil
-import sys
 from tempfile import TemporaryDirectory
 
-from PySide6.QtCore import QProcess, QProcessEnvironment, Qt, QUrl
+from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QFileDialog, QGroupBox, QHBoxLayout,
                                QLabel, QPushButton, QVBoxLayout, QWidget)
 
 from .asset_view import AssetPreview
-from .smod_converter import (BLENDER_SCRIPT, SOURCE_FILTER, SUFFIXES, bounds, convert,
-                             load_import, preview)
+from .smod_converter import SOURCE_FILTER, SUFFIXES, bounds, convert, load_import, preview
 from .studio_settings import remember_path, workspace_path
 
 
@@ -28,6 +25,30 @@ def geometry_text(parts):
             f"{width:.3g} × {height:.3g} × {depth:.3g} GX units (X × Y × Z)")
 
 
+class ImportSignals(QObject):
+    finished = Signal(object, object, object)
+
+
+class ImportJob(QRunnable):
+    def __init__(self, source):
+        super().__init__()
+        self.source = source
+        self.token = object()
+        self.signals = ImportSignals()
+
+    def run(self):
+        temporary = None
+        try:
+            temporary = TemporaryDirectory(prefix="gx-studio-model-")
+            model = load_import(self.source, Path(temporary.name))
+        except Exception as error:
+            if temporary is not None:
+                temporary.cleanup()
+            self.signals.finished.emit(self.token, str(error) or "Could not read the model.", None)
+        else:
+            self.signals.finished.emit(self.token, model, temporary)
+
+
 class ConversionWindow(QWidget):
     def __init__(self, parent):
         super().__init__(parent, Qt.WindowType.Window)
@@ -36,23 +57,14 @@ class ConversionWindow(QWidget):
         self.settings = parent.settings
         self.directory = parent.studio_dir
         self.workspace = workspace_path(self.settings, "converter/workspace", self.directory) or self.directory / "conversions"
-        self.blender = workspace_path(self.settings, "converter/blender", self.directory)
-        self.source = self.model = self.output = self.temporary = None
-        self.process = QProcess(self)
-        self.process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
-        self.process.stateChanged.connect(self.update_controls)
-        self.process.readyReadStandardOutput.connect(self.read_import_log)
-        self.process.finished.connect(self.import_finished)
-        self.process.errorOccurred.connect(self.import_error)
-        self.import_log = b""
+        self.source = self.model = self.output = self.temporary = self.job = None
         outer = QVBoxLayout(self)
         controls = QHBoxLayout()
         outer.addLayout(controls)
         self.pick = QPushButton("Open model…", clicked=self.choose_source)
-        self.set_blender = QPushButton("Blender…", clicked=self.choose_blender)
         self.folder = QPushButton("Work folder…", clicked=self.choose_workspace)
         self.reveal = QPushButton("Open output", clicked=self.show_output)
-        for button in (self.pick, self.set_blender, self.folder, self.reveal):
+        for button in (self.pick, self.folder, self.reveal):
             controls.addWidget(button)
         controls.addStretch()
         controls.addWidget(QLabel("Scale"))
@@ -76,7 +88,7 @@ class ConversionWindow(QWidget):
         outer.addLayout(views, 1)
         self.before, self.source_stats = self.panel("Source", views)
         self.after, self.output_stats = self.panel("Converted SMOD", views)
-        self.status = QLabel("Open a GLB, glTF, OBJ or FBX file.")
+        self.status = QLabel("Open a GLB, glTF or OBJ file.")
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
         self.status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -98,9 +110,8 @@ class ConversionWindow(QWidget):
         return view, stats
 
     def update_controls(self):
-        busy = self.process.state() != QProcess.ProcessState.NotRunning
+        busy = self.job is not None
         self.pick.setEnabled(not busy)
-        self.set_blender.setEnabled(not busy)
         self.export.setEnabled(not busy and self.model is not None)
         self.reveal.setEnabled(self.output is not None)
         self.workspace_label.setText(str(self.workspace))
@@ -112,12 +123,6 @@ class ConversionWindow(QWidget):
             remember_path(self.settings, "converter/workspace", self.workspace, self.directory)
             self.update_controls()
 
-    def choose_blender(self):
-        selected, _ = QFileDialog.getOpenFileName(self, "Select Blender executable", str(self.blender or ""))
-        if selected:
-            self.blender = Path(selected)
-            remember_path(self.settings, "converter/blender", self.blender, self.directory)
-
     def choose_source(self):
         file, _ = QFileDialog.getOpenFileName(self, "Open source model", str(self.source.parent if self.source else ""), SOURCE_FILTER)
         if file:
@@ -125,49 +130,30 @@ class ConversionWindow(QWidget):
 
     def open_source(self, source):
         if source.suffix.casefold() not in SUFFIXES:
-            self.status.setText("Choose a GLB, glTF, OBJ or FBX file.")
+            self.status.setText("Choose a GLB, glTF or OBJ file.")
             return
-        blender = self.blender or shutil.which("blender")
-        if not blender:
-            self.status.setText("Blender 4.1 or newer is required. Select its executable using Blender…")
+        if self.job is not None:
             return
         self.clear_import()
         self.source = source.resolve()
-        try:
-            self.temporary = TemporaryDirectory(prefix="gx-studio-model-")
-        except OSError as error:
-            self.status.setText(str(error))
-            self.update_controls()
-            return
-        self.import_log = b""
         self.status.setText(f"Importing {source.name}…")
-        environment = QProcessEnvironment.systemEnvironment()
-        if environment.contains("LD_LIBRARY_PATH_ORIG"):
-            environment.insert("LD_LIBRARY_PATH", environment.value("LD_LIBRARY_PATH_ORIG"))
-        elif getattr(sys, "frozen", False):
-            environment.remove("LD_LIBRARY_PATH")
-        self.process.setProcessEnvironment(environment)
-        self.process.start(str(blender), [
-            "--background", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
-            "--python", str(BLENDER_SCRIPT), "--", str(self.source), self.temporary.name,
-        ])
+        self.job = ImportJob(self.source)
+        self.job.signals.finished.connect(self.import_finished)
+        QThreadPool.globalInstance().start(self.job)
         self.update_controls()
 
-    def read_import_log(self):
-        self.import_log = (self.import_log + bytes(self.process.readAllStandardOutput()))[-16384:]
-
-    def import_error(self, error):
-        if error == QProcess.ProcessError.FailedToStart:
-            self.status.setText(f"Could not start Blender. {self.process.errorString()}")
+    def import_finished(self, token, result, temporary):
+        if self.job is None or self.job.token is not token:
+            if temporary is not None:
+                temporary.cleanup()
+            return
+        self.job = None
+        if temporary is None:
+            self.status.setText(result)
             self.update_controls()
-
-    def import_finished(self, code, status):
-        self.read_import_log()
+            return
+        self.model, self.temporary = result, temporary
         try:
-            if code or status != QProcess.ExitStatus.NormalExit:
-                lines = self.import_log.decode(errors="replace").splitlines()
-                raise ValueError("Blender could not import the model.\n" + "\n".join(lines[-6:]))
-            self.model = load_import(self.source, Path(self.temporary.name))
             self.show_document(self.before, self.model.document())
             self.source_stats.setText(
                 f"{self.source.name} · {size_text(self.source.stat().st_size)} source file\n"
@@ -226,11 +212,8 @@ class ConversionWindow(QWidget):
             self.temporary = None
 
     def closeEvent(self, event):
-        if self.process.state() != QProcess.ProcessState.NotRunning:
-            self.process.blockSignals(True)
-            self.process.kill()
-            self.process.waitForFinished(1500)
-            self.process.blockSignals(False)
+        # The import worker owns its temporary directory until it reports back.
+        self.job = None
         self.clear_import()
         self.update_controls()
         super().closeEvent(event)

@@ -11,14 +11,14 @@ from struct import pack
 from tempfile import mkdtemp
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageChops
+import trimesh
 
 from .asset_models import AssetRenderer, Layer, ModelDocument, Scene, ViewerAssets
 from .world_assets import WORLD_VERTEX, WorldPart, read_smod
 
-SOURCE_FILTER = "3D Models (*.glb *.gltf *.obj *.fbx)"
-SUFFIXES = {".glb", ".gltf", ".obj", ".fbx"}
-BLENDER_SCRIPT = Path(__file__).with_name("resources") / "converter_blender.py"
+SOURCE_FILTER = "3D Models (*.glb *.gltf *.obj)"
+SUFFIXES = {".glb", ".gltf", ".obj"}
 MAX_TRIANGLES = 1_000_000
 MAX_PART_VERTICES = 65535
 
@@ -46,49 +46,100 @@ def color_byte(value):
 
 
 def load_import(source, directory):
-    metadata = json.loads((directory / "model.json").read_text(encoding="utf-8"))
+    obj = source.suffix.casefold() == ".obj"
+    scene = trimesh.load_scene(source, process=False, **({"group_material": False} if obj else {}))
     parts, colliders, materials, textures = [], [], {}, {}
-    issues = list(metadata["issues"])
+    issues = set()
     triangles = 0
-    for item in metadata["parts"]:
-        data = np.load(directory / item["file"], allow_pickle=False, mmap_mode="r")
-        if data.ndim != 2 or data.shape[1] != 8 or len(data) % 3 or not np.isfinite(data).all():
-            raise ValueError("Invalid mesh coordinates.")
-        triangles += len(data) // 3
+    for node in scene.graph.nodes_geometry:
+        matrix, geometry = scene.graph[node]
+        mesh = scene.geometry[geometry]
+        if not isinstance(mesh, trimesh.Trimesh) or not len(mesh.faces):
+            continue
+        faces = np.asarray(mesh.faces)
+        triangles += len(faces)
         if triangles > MAX_TRIANGLES:
             raise ValueError(f"Models are limited to {MAX_TRIANGLES:,} triangles.")
-        if item["collision"]:
-            colliders.extend(split_mesh(data[:, :3]))
+        # Exchange formats are treated as Y-up. Reflect Z for the GX coordinate system.
+        linear = matrix[:3, :3].copy()
+        translation = matrix[:3, 3].copy()
+        linear[2] *= -1
+        translation[2] *= -1
+        points = np.asarray(mesh.vertices) @ linear.T + translation
+        if not np.isfinite(points.astype("<f4")).all():
+            raise ValueError("Invalid mesh coordinates.")
+        if np.linalg.det(linear) < 0:
+            faces = faces[:, (0, 2, 1)]
+        if any(str(name).upper().startswith("COLLISION_") for name in (node, geometry)):
+            colliders.extend(split_mesh(points[faces.ravel()]))
             continue
-        material = item["material"]
-        key = json.dumps(material, sort_keys=True)
-        if key not in materials:
+        material = getattr(mesh.visual, "material", None)
+        material_key = id(material)
+        if material_key not in materials:
             name = f"material-{len(materials)+1:02}.dds"
             path = directory / Path(name).with_suffix(".png")
-            color = material["color"]
-            try:
-                if "image" in material:
-                    with Image.open(directory / material["image"]) as original:
-                        image = original.convert("RGBA")
-                else:
-                    image = Image.new("RGBA", (4, 4), (*map(color_byte, color[:3]), round(255 * max(0, min(1, color[3])))))
-            except (OSError, ValueError, Image.DecompressionBombError) as error:
-                issues.append(f"{name}: {error}")
-                image = Image.new("RGBA", (4, 4), (220, 220, 220, 255))
-            image.save(path)
-            materials[key] = name
+            material_image(material, obj).save(path)
+            materials[material_key] = name
             textures[name] = path
-        name = materials[key]
-        for points, faces in split_mesh(data):
+        normals = vertex_normals(mesh) @ np.linalg.pinv(linear)
+        lengths = np.linalg.norm(normals, axis=1, keepdims=True)
+        np.divide(normals, lengths, out=normals, where=lengths > 0)
+        uv = getattr(mesh.visual, "uv", None)
+        texcoords = np.zeros((len(points), 2), np.float32) if uv is None else np.asarray(uv, dtype=np.float32).copy()
+        texcoords[:, 1] = 1 - texcoords[:, 1]
+        data = np.column_stack((points, normals, texcoords))
+        if not np.isfinite(data).all():
+            raise ValueError("Invalid mesh normals or texture coordinates.")
+        if getattr(mesh.visual, "kind", None) in ("vertex", "face") or getattr(mesh.visual, "vertex_attributes", {}).get("color") is not None:
+            issues.add("Vertex and face colors are outside the SMOD material format.")
+        for points, indices in split_mesh(data[faces.ravel()]):
             vertices = np.zeros(len(points), dtype=WORLD_VERTEX)
             vertices["position"], vertices["normal"], vertices["uv"] = points[:, :3], points[:, 3:6], points[:, 6:]
-            parts.append(WorldPart(name, vertices.reshape(1, -1), faces))
+            parts.append(WorldPart(materials[material_key], vertices.reshape(1, -1), indices))
     if not parts:
         raise ValueError("The source contains no visible triangles.")
-    return Model(source, tuple(parts), tuple(colliders), textures, tuple(issues))
+    return Model(source, tuple(parts), tuple(colliders), textures, tuple(sorted(issues)))
+
+
+def vertex_normals(mesh):
+    # Trimesh keeps imported normals in its cache. Calculate missing normals
+    # with NumPy so large OBJ files do not require SciPy's sparse matrices.
+    cached = mesh._cache["vertex_normals"]
+    if cached is not None:
+        return cached
+    faces = np.asarray(mesh.faces)
+    triangles = np.asarray(mesh.vertices)[faces]
+    normals = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    result = np.zeros_like(mesh.vertices, dtype=np.float64)
+    np.add.at(result, faces.ravel(), np.repeat(normals, 3, axis=0))
+    return result
+
+
+def material_image(material, obj):
+    if obj:
+        image = getattr(material, "image", None)
+        color = getattr(material, "diffuse", None)
+    else:
+        image = getattr(material, "baseColorTexture", None)
+        color = getattr(material, "baseColorFactor", None)
+    if color is None:
+        color = (220, 220, 220, 255) if image is None and material is None else (255, 255, 255, 255)
+    if not obj:
+        color = (*[color_byte(value / 255) for value in color[:3]], color[3])
+    if image is None:
+        return Image.new("RGBA", (4, 4), tuple(color))
+    image = image.convert("RGBA")
+    if max(image.size) > 8192:
+        image.thumbnail((8192, 8192))
+    if not obj and getattr(material, "alphaMode", None) == "OPAQUE":
+        image.putalpha(255)
+    if not obj and tuple(color) != (255, 255, 255, 255):
+        image = ImageChops.multiply(image, Image.new("RGBA", image.size, tuple(color)))
+    return image
 
 
 def split_mesh(data):
+    data = data.astype("<f4", copy=False)
     for start in range(0, len(data), MAX_PART_VERTICES):
         points, indices = np.unique(data[start:start + MAX_PART_VERTICES], axis=0, return_inverse=True)
         yield points.astype("<f4", copy=False), indices.reshape(-1, 3).astype("<u2")

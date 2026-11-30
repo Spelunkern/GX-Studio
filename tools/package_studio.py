@@ -32,7 +32,7 @@ def main():
     portable = destination.parent if mac else destination
     notices = portable / "licenses"
     shutil.copytree(source / "licenses", notices, dirs_exist_ok=True)
-    for library in ("numpy", "Pillow", "psutil", "pyinstaller"):
+    for library in ("numpy", "Pillow", "psutil", "pyinstaller", "trimesh"):
         package = distribution(library)
         for entry in package.files or ():
             if ".dist-info" in entry.parts[0] and entry.name.upper().startswith(("LICENSE", "COPYING")):

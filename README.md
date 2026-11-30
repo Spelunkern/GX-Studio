@@ -97,7 +97,7 @@ move with it. External paths keep their absolute locations.
 | Client `.wld` | Live map creation and editing. Terrain, lightmaps, water, sky and fog, audio, labels, objects, animations, effects and placed dungeons. |
 | Server `.svmap` | Client minimap and editing for ladders, NPC patrols, monster areas, portals, spawn boxes, and named areas. |
 | Asset viewers | `.3DC`, `.3DO`, `.3DE`, `.ANI`, `.MANI`, `.VANI`, `.WTR`, `.SMOD`, `.DG`, `.EFT`, `.SEFF`, images, fonts and `.ogg`. |
-| Model Converter | GLB, glTF, OBJ and binary FBX to SMOD, with source and result previews and collision options. |
+| Model Converter | GLB, glTF and OBJ to SMOD, with source and result previews and collision options. |
 
 **Beta limits.** Several GX World catalogs and the Pets, Wings and
 Costumes item categories remain outside editing coverage. Some historical
