@@ -342,3 +342,34 @@ WLD and modified alpha masks when present, the new versions, and the
 draft history. Models, detail textures, lightmaps, water geometry,
 dungeon geometry and server gameplay data are separate assets. A new WLD does not create
 those companion files or register the map with the server.
+
+
+## Convert a static model to SMOD
+
+Open **Tools → Model Converter** and select a GLB, glTF, OBJ, or binary FBX
+model. The converter uses Blender 4.1 or newer in the background. It finds
+Blender on the system path or uses the executable selected with **Blender…**.
+Keep external glTF buffers, OBJ material files, and textures in their
+original relative locations.
+
+Drag either preview to rotate it. The source panel shows the imported static
+mesh and the size of the selected source file. The result panel reopens the
+generated SMOD and reports triangles, vertices, mesh count, dimensions,
+collision triangles, and the total size of the SMOD and its textures.
+
+Use **Scale** to set the size in GX units. The converter applies object
+transforms and maps the scene to GX's Y-up coordinates. Base color and
+texture alpha are supported. Material effects such as normal maps,
+metallic/roughness, and skeletal animation are outside the static SMOD
+format.
+
+Choose **No collision** for decorative objects, **Use visible geometry**
+for a simple solid prop, or **Use COLLISION_ meshes** for an authored
+collision mesh. Name those collision objects with a `COLLISION_` prefix
+in the source scene.
+
+Each conversion creates a fresh folder under `conversions/` beside Studio,
+or under the directory selected with **Work folder…**. It contains the
+SMOD, its DDS textures under `Entity/Texture/`, and a JSON conversion report.
+To install an asset, place the SMOD in the appropriate GX entity category
+and copy the textures into the client's `data/Entity/Texture/`.
