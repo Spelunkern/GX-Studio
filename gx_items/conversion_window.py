@@ -1,11 +1,12 @@
 """Independent model conversion window."""
 
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QFileDialog, QGroupBox, QHBoxLayout,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QGroupBox, QHBoxLayout,
                                QLabel, QPushButton, QVBoxLayout, QWidget)
 
 from .asset_view import AssetPreview
@@ -73,6 +74,9 @@ class ConversionWindow(QWidget):
         self.scale.setRange(.0001, 10000)
         self.scale.setValue(1)
         controls.addWidget(self.scale)
+        self.reference = QCheckBox("GX character")
+        self.reference.setToolTip("Show a Human Fighter at the default GX height beside the model.")
+        controls.addWidget(self.reference)
         self.collision = QComboBox()
         self.collision.addItem("No collision", "none")
         self.collision.addItem("Use visible geometry", "visual")
@@ -93,6 +97,8 @@ class ConversionWindow(QWidget):
         self.status.setWordWrap(True)
         self.status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         outer.addWidget(self.status)
+        self.scale.valueChanged.connect(self.refresh_preview)
+        self.reference.toggled.connect(self.refresh_preview)
         self.update_controls()
 
     def panel(self, title, views):
@@ -115,6 +121,10 @@ class ConversionWindow(QWidget):
         self.export.setEnabled(not busy and self.model is not None)
         self.reveal.setEnabled(self.output is not None)
         self.workspace_label.setText(str(self.workspace))
+        available = self.parentWidget().client_data is not None
+        self.reference.setEnabled(available)
+        self.reference.setToolTip("Show a Human Fighter at the default GX height beside the model."
+                                  if available else "Select a GX client workspace to show a reference character.")
 
     def choose_workspace(self):
         picked = QFileDialog.getExistingDirectory(self, "Conversion work folder", str(self.workspace.parent))
@@ -154,7 +164,7 @@ class ConversionWindow(QWidget):
             return
         self.model, self.temporary = result, temporary
         try:
-            self.show_document(self.before, self.model.document())
+            self.show_document(self.before, self.model.document(), self.scale.value())
             self.source_stats.setText(
                 f"{self.source.name} · {size_text(self.source.stat().st_size)} source file\n"
                 f"{geometry_text(self.model.parts)}\n"
@@ -167,10 +177,25 @@ class ConversionWindow(QWidget):
             self.status.setText(str(error))
         self.update_controls()
 
-    @staticmethod
-    def show_document(view, document):
+    def show_document(self, view, document, scale=1):
         view.renderer = document.renderer
-        view.show_scene(document.variants[0][1], "building")
+        scene = replace(document.variants[0][1], scale=scale, client_data=self.reference_data())
+        view.show_scene(scene, "building")
+
+    def reference_data(self):
+        return self.parentWidget().client_data if self.reference.isChecked() else None
+
+    def refresh_preview(self, *_):
+        for view, scale in ((self.before, self.scale.value()), (self.after, 1)):
+            scene = view.choice
+            if scene is None:
+                continue
+            client_data = self.reference_data()
+            if scene.scale == scale and scene.client_data == client_data:
+                continue
+            view.choice = replace(scene, scale=scale, client_data=client_data)
+            view.model_revision += 1
+            view.queue()
 
     def convert(self):
         if self.model is None:

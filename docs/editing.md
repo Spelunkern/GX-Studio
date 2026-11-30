@@ -356,7 +356,11 @@ mesh and the size of the selected source file. The result panel reopens the
 generated SMOD and reports triangles, vertices, mesh count, dimensions,
 collision triangles, and the total size of the SMOD and its textures.
 
-Use **Scale** to set the size in GX units. The converter applies object
+Use **Scale** to set the size in GX units. Enable **GX character** to show
+the default-height Human Fighter from the linked client workspace beside
+the model in both previews. The source preview responds to scale changes
+before export. The reference character keeps its native size and stays out
+of the exported asset. The converter applies object
 transforms and maps the scene to GX's Y-up coordinates. Base color and
 texture alpha are supported. Material effects such as normal maps,
 metallic/roughness, and skeletal animation are outside the static SMOD
@@ -365,7 +369,9 @@ format.
 Choose **No collision** for decorative objects, **Use visible geometry**
 for a simple solid prop, or **Use COLLISION_ meshes** for an authored
 collision mesh. Name those collision objects with a `COLLISION_` prefix
-in the source scene.
+in the source scene. For a tree, use a simple solid around the trunk and
+leave the foliage out of the collision mesh. The generated SMOD includes
+the selected collision triangles at the same scale as the visual mesh.
 
 Each conversion creates a fresh folder under `conversions/` beside Studio,
 or under the directory selected with **Work folder…**. It contains the

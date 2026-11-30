@@ -14,7 +14,8 @@ import numpy as np
 from PIL import Image, ImageChops
 import trimesh
 
-from .asset_models import AssetRenderer, Layer, ModelDocument, Scene, ViewerAssets
+from .asset_models import Layer, ModelDocument, ViewerAssets
+from .conversion_preview import ConversionRenderer, ConversionScene
 from .world_assets import WORLD_VERTEX, WorldPart, read_smod
 
 SOURCE_FILTER = "3D Models (*.glb *.gltf *.obj)"
@@ -37,7 +38,8 @@ class Model:
 
 def preview(source, parts, textures):
     layers = tuple(Layer(part, str(textures.get(part.texture, ""))) for part in parts)
-    return ModelDocument(AssetRenderer(ViewerAssets(source, source.parent)), ((source.name, Scene(layers=layers)),))
+    return ModelDocument(ConversionRenderer(ViewerAssets(source, source.parent)),
+                         ((source.name, ConversionScene(layers=layers)),))
 
 
 def color_byte(value):
@@ -47,7 +49,7 @@ def color_byte(value):
 
 def load_import(source, directory):
     obj = source.suffix.casefold() == ".obj"
-    scene = trimesh.load_scene(source, process=False, **({"group_material": False} if obj else {}))
+    scene = trimesh.load_scene(source, process=False, **({"group_material": False, "split_objects": True} if obj else {}))
     parts, colliders, materials, textures = [], [], {}, {}
     issues = set()
     triangles = 0
