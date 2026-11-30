@@ -100,7 +100,6 @@ class LiveWorldView(QWidget):
     tools_changed = Signal()
     navigate = Signal(float, float, float)
     finish = Signal()
-    export_geometry = Signal()
     undo = Signal()
     redo = Signal()
 
@@ -223,8 +222,6 @@ class LiveWorldView(QWidget):
         actions.addWidget(QPushButton("Undo", clicked=self.undo))
         actions.addWidget(QPushButton("Redo", clicked=self.redo))
         sidebar.addLayout(actions)
-        self.geometry_button = QPushButton("Export server geometry…", clicked=self.export_geometry)
-        sidebar.addWidget(self.geometry_button)
         sidebar.addWidget(QPushButton("Finish editing…", clicked=self.finish))
         self.message = QLabel("Opening GX viewport…")
         self.message.setAlignment(Qt.AlignmentFlag.AlignCenter)

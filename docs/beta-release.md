@@ -11,5 +11,4 @@
 - Open directly in the GX workspace. Legacy Data is available from the File
   menu. The startup window no longer briefly displays detached quest controls.
 
-All platform archives use `.tar.gz`. Live 3D and server geometry export use
-compatible Shaiya GX tools. See the [editing guide](https://github.com/Spelunkern/GX-Studio/blob/v0.1.0-beta.6/docs/editing.md).
+All platform archives use `.tar.gz`. Live 3D uses compatible Shaiya GX tools. See the [editing guide](https://github.com/Spelunkern/GX-Studio/blob/v0.1.0-beta.6/docs/editing.md).
