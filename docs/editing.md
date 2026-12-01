@@ -63,7 +63,10 @@ cost, with enchantment chance determined in GX World.
 Cash.SData opens in **Small Icons** and remembers the view. Select a product
 to edit its text, code, price, icon and up to 24 item ID/quantity pairs.
 Choose a bundle slot and use **Browse Items…** to find an item. Hidden
-category-zero entries are preserved. GX uses one active price.
+category-zero entries are preserved. GX uses one active price. Each product belongs to one of six sections, matching the six Item Mall
+tabs of Shaiya GX. The last two, **Costumes** and **Pets**, accept any
+product. The section is stored in Cash.SData only; the SQLite product list
+has no section column.
 
 ## Player and NPC skills
 

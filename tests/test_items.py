@@ -226,3 +226,14 @@ class ItemCatalogTest(unittest.TestCase):
             self.assertEqual(list(backups.iterdir()), [backup])
             after = read_catalog(path)[1001]
             self.assertEqual((after["ItemName"], after["Range"], after["Count"]), (name, 300, 1))
+
+
+class CashSectionTests(unittest.TestCase):
+    def test_costumes_and_pets_sections_accept_any_product(self):
+        from gx_items.cash_catalog import BAGS, EMPTY_BUNDLE, Product, validate_products
+        self.assertEqual(BAGS[5:], ("Costumes", "Pets"))
+        bundle = ((100001, 1),) + EMPTY_BUNDLE[1:]
+        for bag in (5, 6):
+            validate_products((Product(1, bag, 0, 10, bundle, "Any", "ANY", ""),), for_database=True)
+        with self.assertRaises(ValueError):
+            validate_products((Product(1, 7, 0, 10, bundle, "Any", "ANY", ""),))
