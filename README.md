@@ -31,6 +31,8 @@ knowledge to get started.
   pickers, and dedicated editors for items, skills, quests, NPCs, monsters,
   and the Item Mall. Draft history and verified backups help you recover
   from mistakes.
+- **Edit drops by map or spawn area.** Select the monsters to update,
+  inspect item icons and names by grade, and save the chosen slots to SQLite.
 - **Explore older Shaiya data.** GX Studio starts in the GX workspace. Choose
   **File → Open Legacy Data…** to
   inspect supported older client files and browse or extract legacy

@@ -116,6 +116,25 @@ matching MobIDs. It uses the saved SQLite values and skips values outside
 the client field's range. Localized names are optional. **Save Client
 Monster.SData…** writes staged changes with a backup.
 
+## Drops editor
+
+Open **Drops editor** below **SQLite** in a GX workspace. The editor uses
+SQLite for drop slots and grade membership. Compatible client data supplies
+the monster model and item atlas icons. Select a slot or enter a grade to
+inspect its item names and icons.
+
+Choose a server map and a spawn area to limit the list to the MobIDs defined
+by that `.svmap`. Select individual monsters with Ctrl or Shift, or use
+**Select Visible** after filtering. Select a drop slot, enter its grade and
+rate, and click **Set on Selection**. **Clear on Selection** disables that
+slot. Mixed values are shown when the selected monsters have different
+drops. Each action stages only the selected slot.
+
+**Save SQLite Drops** writes the staged changes together and creates a
+verified backup. The map is a selection filter. Drops are shared by MobID,
+so changes apply wherever those monsters spawn. Restart GX World after
+saving to load the new values.
+
 ## Models, effects and other assets
 
 - **MON** stores monster, NPC and vehicle meshes, textures, animation

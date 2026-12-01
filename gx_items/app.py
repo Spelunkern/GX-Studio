@@ -20,6 +20,7 @@ from .cash_catalog import CashCatalog, validate_products
 from .cash_view import CashWindow
 from .catalog import MAX_BYTES, Catalog, Edits, Item, read_file
 from .client_model_view import AUX_FILTER, ClientModelWindow, client_model_type
+from .drops_view import DropsWindow
 from .equipment_models import ModelAssets, is_vehicle_mon
 from .fields import FIELDS_BY_NAME, PLACEHOLDER_NAME, placeholder_values
 from .grade_view import GradeModel
@@ -522,6 +523,7 @@ class Window(QMainWindow):
         self.mlt_window = MltWindow(self)
         self.client_model_window = ClientModelWindow(self)
         self.monster_window = MonsterWindow(self)
+        self.drops_window = DropsWindow(self)
         self.asset_window = AssetWindow(self)
         self.model_tables = {
             "mon": (self.mon_window, MonCatalog),
@@ -542,6 +544,7 @@ class Window(QMainWindow):
             ("windows/mltSize", self.mlt_window),
             ("windows/clientModelSize", self.client_model_window),
             ("windows/monsterSize", self.monster_window),
+            ("windows/dropsSize", self.drops_window),
             ("windows/assetSize", self.asset_window),
             ("windows/sqliteSize", self.sqlite_window),
         )
@@ -659,6 +662,10 @@ class Window(QMainWindow):
         self.update_database_node()
         self.server_node.setHidden(self.legacy)
         self.database_node.setHidden(self.legacy)
+        self.drops_node = QTreeWidgetItem(self.tree, ("Drops editor",))
+        self.drops_node.setData(0, USER_ROLE, "drops")
+        self.drops_node.setIcon(0, style.standardIcon(QStyle.StandardPixmap.SP_FileDialogDetailedView))
+        self.drops_node.setHidden(self.legacy)
         if self.client_data is not None:
             self.client_node.setToolTip(0, str(self.client_data))
             available = self.client_data.is_dir()
@@ -913,6 +920,8 @@ class Window(QMainWindow):
             self.open_npcquest(Path(item.data(0, PATH_ROLE)))
         elif kind == "monsters":
             self.open_monsters(Path(item.data(0, PATH_ROLE)))
+        elif kind == "drops":
+            self.drops_window.open()
         elif kind == "ep8_table":
             self.open_binary_sdata(Path(item.data(0, PATH_ROLE)))
         elif kind == "client_model":
@@ -1073,6 +1082,7 @@ class Window(QMainWindow):
         self.mlt_window.update_actions()
         self.client_model_window.update_actions()
         self.monster_window.update_actions()
+        self.drops_window.update_actions()
         if not busy and self.legacy_source:
             episode = f"EP{self.legacy_episode} · " if self.legacy_episode else ""
             self.statusBar().showMessage(f"{episode}{self.legacy_source.path}")
@@ -1085,7 +1095,7 @@ class Window(QMainWindow):
             editor.changed() for editor in (
                 self.cash_window, self.skill_window, self.npc_skill_window, self.quest_window,
                 self.mon_window, self.itm_window, self.mlt_window, self.client_model_window, self.monster_window,
-                self.asset_window,
+                self.asset_window, self.drops_window,
             )
         )):
             return True
@@ -1438,6 +1448,7 @@ class Window(QMainWindow):
             self.mlt_window.clear()
             self.client_model_window.clear()
             self.monster_window.clear()
+            self.drops_window.clear()
             self.asset_window.clear()
             self.asset_window.close()
             self.workspace = None
@@ -2210,6 +2221,7 @@ class Window(QMainWindow):
         self.mlt_window.statusBar().showMessage(message)
         self.client_model_window.statusBar().showMessage(message)
         self.monster_window.statusBar().showMessage(message)
+        self.drops_window.statusBar().showMessage(message)
         QThreadPool.globalInstance().start(self.task)
 
     @Slot(object)
@@ -2546,6 +2558,7 @@ class Window(QMainWindow):
             self.mlt_window.close()
             self.client_model_window.close()
             self.monster_window.close()
+            self.drops_window.close()
             self.asset_window.clear()
             self.asset_window.close()
             self.sqlite_window.close()

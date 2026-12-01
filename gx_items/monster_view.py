@@ -2,8 +2,8 @@
 
 from decimal import Decimal, InvalidOperation
 
-from PySide6.QtCore import QAbstractTableModel, QByteArray, QEvent, QModelIndex, QSize, QSortFilterProxyModel, Qt
-from PySide6.QtGui import QBrush, QColor
+from PySide6.QtCore import QAbstractTableModel, QByteArray, QEvent, QModelIndex, QSize, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtGui import QBrush, QColor, QIcon
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
     QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QStackedWidget, QTabWidget, QTableView,
@@ -50,12 +50,16 @@ def compact_grid(parent):
 
 
 class DropPanel(QWidget):
-    def __init__(self, parent, stored, editable, items):
+    slotEdited = Signal(int, object)
+
+    def __init__(self, parent, stored, editable, items, *, icon_for=None):
         super().__init__(parent)
         self.stored = stored
         self.editable = editable and stored is not None
         self.items = items
+        self.icon_for = icon_for
         self.edits = {}
+        self.mixed = set()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(4, 0, 0, 0)
         layout.addWidget(QLabel("Drop Bags List  ·  SQLite"))
@@ -99,13 +103,24 @@ class DropPanel(QWidget):
         self.grade_items = QTableWidget(0, 2)
         configure_table(self.grade_items)
         self.grade_items.setHorizontalHeaderLabels(("Item ID", "Name"))
-        self.grade_items.setColumnWidth(0, 61)
+        self.grade_items.setColumnWidth(0, 82 if icon_for else 61)
+        if icon_for:
+            self.grade_items.setIconSize(QSize(24, 24))
         self.grade_items.horizontalHeader().setStretchLastSection(True)
         layout.addWidget(self.grade_items, 1)
         self.bags.currentCellChanged.connect(self.select_slot)
+        self.grade.textChanged.connect(self.show_grade)
         for slot in range(1, 10):
             self.update_slot(slot)
         self.bags.setCurrentCell(0, 0)
+
+    def load_slots(self, stored, editable, mixed=()):
+        self.stored, self.editable = stored, editable and stored is not None
+        self.edits.clear()
+        self.mixed = set(mixed)
+        for slot in range(1, 10):
+            self.update_slot(slot)
+        self.select_slot()
 
     @property
     def slot(self):
@@ -120,7 +135,8 @@ class DropPanel(QWidget):
 
     def update_slot(self, slot):
         grade, rate = self.entry(slot)
-        for col, value in enumerate((str(slot), str(grade), self.rate_text(slot, rate))):
+        values = ("Mixed", "Mixed") if slot in self.mixed else (str(grade), self.rate_text(slot, rate))
+        for col, value in enumerate((str(slot), *values)):
             item = QTableWidgetItem(value)
             item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             self.bags.setItem(slot - 1, col, item)
@@ -130,17 +146,26 @@ class DropPanel(QWidget):
         if not slot:
             return
         grade, rate = self.entry(slot)
-        self.grade.setText(str(grade))
-        self.rate.setText(self.rate_text(slot, rate))
+        mixed = slot in self.mixed
+        self.grade.setText("" if mixed else str(grade))
+        self.rate.setText("" if mixed else self.rate_text(slot, rate))
+        self.show_grade(self.grade.text())
         duplicate = len((self.stored or {}).get(slot, ())) > 1
         for widget in (self.grade, self.rate, self.set_button, self.clear_button):
             widget.setEnabled(self.editable and not duplicate)
         step = "1%" if slot < 7 else "0.0001%"
-        self.limits.setText("Duplicate SQLite rows" if duplicate else f"Grade 0–65,535\n0–100% · steps of {step}")
+        hint = "Mixed values · Set or Clear to apply to the selection.\n" if mixed else ""
+        self.limits.setText("Duplicate SQLite rows" if duplicate else hint + f"Grade 0–65,535\n0–100% · steps of {step}")
+
+    def show_grade(self, text):
+        grade = int(text) if text.isascii() and text.isdecimal() and len(text) <= 5 else 0
         items = self.items.get(grade, ())
         self.grade_items.setRowCount(len(items))
         for row, (item_id, name) in enumerate(items):
-            self.grade_items.setItem(row, 0, QTableWidgetItem(str(item_id)))
+            item = QTableWidgetItem(str(item_id))
+            if self.icon_for:
+                item.setIcon(QIcon(self.icon_for(item_id)))
+            self.grade_items.setItem(row, 0, item)
             self.grade_items.setItem(row, 1, QTableWidgetItem(name))
 
     def set_slot(self, entry):
@@ -148,12 +173,15 @@ class DropPanel(QWidget):
         if not slot:
             return
         saved = (self.stored or {}).get(slot, ())
-        if entry == (saved[0] if saved else (0, 0)):
+        mixed = slot in self.mixed
+        self.mixed.discard(slot)
+        if not mixed and entry == (saved[0] if saved else (0, 0)):
             self.edits.pop(slot, None)
         else:
             self.edits[slot] = entry
         self.update_slot(slot)
         self.select_slot()
+        self.slotEdited.emit(slot, entry)
 
     def apply_slot(self):
         slot = self.slot
