@@ -173,3 +173,15 @@ The map window opens maximized on its display. With the pointer over the
 starting point. Click the terrain to select a sample in the editor.
 The workspace browser sorts numbered WLD and SVMAP files by map ID.
 
+
+## Costumes
+
+Type 150 items use their Model field as the ID in `Item/DualLayerClothes.SData`.
+Open that table from the client data tree to edit the torso, hands, legs,
+boots and helmet MLT indices and preview the result on a selected body and sex.
+The **Show helmet** control affects only the preview. Studio preserves the
+native face value and uses the character's own face and hair in the preview.
+An incomplete set of compatible models displays an unavailable message.
+
+Use the **Costumes** item tab to edit the DualLayer ID, attributes and
+recreation settings. Inventory icons come from `interface/icon/icon_duallayer_dds.png`.

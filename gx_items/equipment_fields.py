@@ -29,6 +29,8 @@ def profile(family: int) -> str:
         return "accessory"
     if family == 42:
         return "mount"
+    if family == 150:
+        return "costume"
     return ""
 
 
@@ -40,6 +42,16 @@ def rows_for(family: int) -> tuple[tuple[str, tuple[StatRow, ...]], ...]:
         return (
             ("Characteristics", ((("Seats", "AttackTime"), ("Speed", "Speed"), ("Cooldown", "ReqIg")),)),
             ("Prices", (PRICES,)),
+        )
+    if kind == "costume":
+        return (
+            ("Characteristics", (
+                (("Base atk +", "Attack"), ("Max atk +", "AttackAdd")),
+                (("Def", "Def"), ("Resist", "Resist"), ("Absorb", "Exp")),
+                (("Atk speed +", "AttackTime"), ("Move", "Speed")),
+            )),
+            ("Bonuses", (*STATS, POOLS)),
+            ("", (CRAFT, PRICES)),
         )
     if kind == "weapon":
         combat = (
