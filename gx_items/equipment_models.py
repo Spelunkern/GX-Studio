@@ -136,6 +136,7 @@ class Surface:
     cloth_grid: tuple[int, int] | None = None
     visual_scale: float = 1
     translation: tuple[float, float, float] = (0, 0, 0)
+    alpha_threshold: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

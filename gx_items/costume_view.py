@@ -104,6 +104,18 @@ class WeaponSkinPreview(AnimatedPreview):
             path = f"Item/{WEAPON_TYPES[family]:02d}.ITM"
         return table_rows(self.assets.read(path), "weapon")
 
+    @lru_cache(maxsize=48)
+    def available_models(self, family):
+        models = {}
+        for index, record in enumerate(self.choices(family)):
+            if record is None:
+                continue
+            mesh, texture, cut, glow = record
+            surface = Surface(f"Item/3DO/{mesh}", f"Item/DDS/{dds_name(texture)}", "rigid", cut)
+            if texture and self.assets.resolve(surface.mesh) and self.assets.resolve(surface.texture):
+                models[index] = ModelChoice(mesh, (surface,), glow)
+        return models
+
     def set_skin(self, row, family):
         self.model_revision += 1
         self.choice = None
@@ -112,14 +124,9 @@ class WeaponSkinPreview(AnimatedPreview):
             return
         index = row[1]
         try:
-            records = self.choices(family)
-            if index >= len(records) or records[index] is None:
-                raise ValueError(f"ITM model {index} is unavailable.")
-            mesh, texture, cut, glow = records[index]
-            surface = Surface(f"Item/3DO/{mesh}", f"Item/DDS/{dds_name(texture)}", "rigid", cut)
-            if not texture or not self.assets.resolve(surface.mesh) or not self.assets.resolve(surface.texture):
-                raise ValueError(f"ITM model {index} is missing its mesh or texture.")
-            self.choice = ModelChoice(mesh, (surface,), glow)
+            self.choice = self.available_models(family).get(index)
+            if self.choice is None:
+                raise ValueError(f"ITM model {index} is unavailable for this weapon.")
         except (OSError, ValueError) as error:
             self.queue()
             self.pane.display(str(error))
@@ -177,7 +184,12 @@ class CostumeDialog(QDialog):
             self.parts[index] = control
             form.addRow(f"{label} {'ITM' if weapon_skin else 'MLT'} index", control)
         if weapon_skin:
-            form.addRow("Equipped weapon", self.weapon)
+            form.addRow("Preview weapon type", self.weapon)
+            self.weapon_model = QComboBox()
+            self.weapon_model.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            self.weapon_model.setMinimumContentsLength(22)
+            self.weapon_model.activated.connect(self.choose_weapon_model)
+            form.addRow("Choose ITM model", self.weapon_model)
         else:
             form.addRow("Character body", self.body)
             form.addRow("Sex", self.sex)
@@ -199,7 +211,9 @@ class CostumeDialog(QDialog):
         self.body.currentIndexChanged.connect(self.refresh_preview)
         self.sex.currentIndexChanged.connect(self.refresh_preview)
         self.helmet.toggled.connect(self.refresh_preview)
-        self.weapon.currentIndexChanged.connect(self.refresh_preview)
+        if weapon_skin:
+            self.weapon.currentIndexChanged.connect(self.refresh_weapon_models)
+            self.refresh_weapon_models()
         self.select_row()
 
     def select_row(self):
@@ -219,10 +233,31 @@ class CostumeDialog(QDialog):
         self.rows[key] = tuple(row)
         self.refresh_preview()
 
+    def refresh_weapon_models(self):
+        family = self.weapon.currentData()
+        self.weapon_model.clear()
+        if family is not None:
+            try:
+                for index, choice in self.preview.available_models(family).items():
+                    suffix = f" · Glow {choice.glow}" if choice.glow >= 0 else ""
+                    self.weapon_model.addItem(f"{index} · {choice.name}{suffix}", index)
+            except (OSError, ValueError):
+                pass  # The preview displays the source error.
+        self.refresh_preview()
+
+    def choose_weapon_model(self):
+        index = self.weapon_model.currentData()
+        if index is not None and self.parts[1].isEnabled():
+            self.parts[1].setValue(index)
+
     def refresh_preview(self):
         self.save_button.setEnabled(self.catalog.writable and self.rows != self.catalog.rows)
         row = self.rows.get(self.selection.currentData())
         if self.weapon_skin:
+            current = self.weapon_model.findData(row[1]) if row else -1
+            self.weapon_model.setCurrentIndex(current)
+            self.weapon_model.setPlaceholderText(f"ITM {row[1]} unavailable" if row else "Select a skin")
+            self.weapon_model.setEnabled(row is not None and self.catalog.writable and self.weapon_model.count() > 0)
             self.preview.set_skin(row, self.weapon.currentData())
         else:
             self.preview.set_costume(row, self.body.currentData(), self.sex.currentIndex() == 1, self.helmet.isChecked())

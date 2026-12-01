@@ -74,7 +74,7 @@ class PetVisualDialog(QDialog):
         if pet is None:
             return
         # Thin pet surfaces use the same two-sided material as the GX client.
-        pets = tuple(replace(part, two_sided=True, visual_scale=SCALE_FACTORS[code], translation=(.95, 0, 0))
+        pets = tuple(replace(part, two_sided=True, alpha_threshold=8, visual_scale=SCALE_FACTORS[code], translation=(.95, 0, 0))
                      for part in pet.surfaces)
         actors = tuple(replace(part, translation=(-.45, 0, 0)) for part in reference.surfaces) if reference else ()
         self.preview.choice = ModelChoice(pet.name, actors + pets)

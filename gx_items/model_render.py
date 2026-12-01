@@ -396,7 +396,11 @@ def draw_triangles(canvas, zbuffer, projected, reciprocal_depth, diffuse, surfac
         if material is not None or surface.spec.cutout:
             uv = np.einsum("ij,ijk->ik", weights, surface.uv[triangles])
             texels = sample_texture(surface.texture, uv[:, 0], uv[:, 1], clamp=material is not None and material.clamp)
-            keep = (texels[:, 3] > 127.5 if material is None else material.visible(texels))
+            if material is None:
+                threshold = surface.spec.alpha_threshold
+                keep = texels[:, 3] > 127.5 if threshold is None else texels[:, 3] >= threshold
+            else:
+                keep = material.visible(texels)
             texels = texels[keep]
             triangles, pixels, weights, depth = triangles[keep], pixels[keep], weights[keep], depth[keep]
         if not len(pixels):

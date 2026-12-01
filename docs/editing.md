@@ -192,7 +192,9 @@ Use the **Weapon Skins** item tab for type 149. The **DualLayer ID** is the
 item's Model byte. **File → Edit Weapon Skins…** opens the shared
 `Item/DualLayerClothes.SData` table and edits only the first selector of
 each skin row. Select an equipped weapon family to preview that selector's
-record in its ITM. If the record or its assets are missing, the game keeps
+record in its ITM. **Choose ITM model** lists the available indexes for
+that family and assigns the selected index to the shared skin row. If
+the record or its assets are missing, the game keeps
 the equipped weapon's appearance. Assign skin icons from
 `interface/icon/weaponskin.png`, a 16 × 16 grid.
 
