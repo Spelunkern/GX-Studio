@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
 from .catalog import Edits, Item, Scalar
 from .consumable_fields import CONSUMABLES
+from .costume_view import CostumeItemPreview
 from .equipment_fields import HIDDEN_EQUIPMENT_FIELDS, REQUIREMENTS, choices_for, profile, rows_for
 from .equipment_models import ARMOR_TYPES, ModelAssets, has_equipment_durability, model_kind
 from .equipment_preview import EquipmentPreview, model_value
@@ -457,6 +458,11 @@ class ItemDialog(QDialog):
             model_control.editingFinished.connect(refresh_pet_visual)
             self.finished.connect(lambda: self.pet_visual and self.pet_visual.preview.stop())
             refresh_pet_visual()
+
+        if family == 150:
+            self.costume_visual = CostumeItemPreview(model.assets, self.controls["Model"], self)
+            content.addWidget(self.costume_visual, 0, Qt.AlignmentFlag.AlignTop)
+            self.finished.connect(self.costume_visual.preview.stop)
 
         references = quest_panel(quest_references(item.item_id, model.assets, model.workspace.database_path or database))
         if references is not None:

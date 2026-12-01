@@ -186,6 +186,9 @@ An incomplete set of compatible models displays an unavailable message.
 Use the **Costumes** item tab to edit the DualLayer ID, attributes and
 recreation settings. Inventory icons come from `interface/icon/icon_duallayer_dds.png`.
 
+The **Costumes** item editor shows the linked costume on a character
+beside its fields. The preview can switch body, sex and helmet visibility.
+
 ## Pets
 
 Edit type 120 from the **Pets** tab. The item Model byte is an offset into

@@ -3,7 +3,7 @@ from pathlib import Path
 from struct import Struct
 
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout
-from PySide6.QtWidgets import QInputDialog, QMessageBox, QPushButton, QSpinBox, QVBoxLayout
+from PySide6.QtWidgets import QInputDialog, QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget
 
 from . import seed
 from .catalog import WORD, read_file
@@ -87,6 +87,54 @@ class CostumePreview(AnimatedPreview):
         self.choice = ModelChoice(f"Costume {row[0]}", tuple(surfaces))
         self.queue()
 
+
+class CostumeItemPreview(QWidget):
+    def __init__(self, assets, model_control, parent):
+        super().__init__(parent)
+        self.model_control = model_control
+        path = assets.resolve("Item/DualLayerClothes.SData")
+        self.catalog = None
+        self.problem = ""
+        try:
+            if path is None:
+                raise ValueError("Missing Item/DualLayerClothes.SData.")
+            self.catalog = CostumeCatalog.open(path)
+        except (OSError, ValueError) as error:
+            self.problem = str(error)
+
+        self.body = QComboBox()
+        for body in BODIES:
+            self.body.addItem(body.label, body)
+        self.sex = QComboBox()
+        self.sex.addItems(("Male", "Female"))
+        self.helmet = QCheckBox("Show helmet")
+        self.helmet.setChecked(True)
+        self.preview = CostumePreview(assets, self)
+
+        controls = QFormLayout()
+        controls.addRow("Character body", self.body)
+        controls.addRow("Sex", self.sex)
+        controls.addRow(self.helmet)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addLayout(controls)
+        layout.addWidget(self.preview)
+        layout.addStretch()
+        model_control.textChanged.connect(self.refresh)
+        self.body.currentIndexChanged.connect(self.refresh)
+        self.sex.currentIndexChanged.connect(self.refresh)
+        self.helmet.toggled.connect(self.refresh)
+        self.refresh()
+
+    def refresh(self):
+        text = self.model_control.text()
+        key = int(text) if text.isascii() and text.isdecimal() else None
+        row = self.catalog.rows.get(key) if self.catalog else None
+        self.preview.set_costume(row, self.body.currentData(), self.sex.currentIndex() == 1, self.helmet.isChecked())
+        if self.problem:
+            self.preview.pane.display(self.problem)
+        elif row is None:
+            self.preview.pane.display("No costume for this DualLayer ID.")
 
 class CostumeDialog(QDialog):
     def __init__(self, parent, source: Path, catalog: CostumeCatalog, data: Path, backups: Path):
