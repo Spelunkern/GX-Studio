@@ -190,7 +190,9 @@ recreation settings. Inventory icons come from `interface/icon/icon_duallayer_dd
 
 Edit type 120 from the **Pets** tab. The item Model byte is an offset into
 the client Monster.SData pet range. The item editor shows row
-`4000 + Model` with the MON index and visual scale. Use the reference body
+`4000 + Model` with the visual scale and a model picker limited to appearances referenced
+by the pet rows 4001–4255. The picker shows the source row, pet name and MON
+index. Use the reference body
 and sex controls to compare the pet with a player at the same scene scale.
 Confirming the item writes changes to client Monster.SData with a backup.
 Items sharing the offset also share that appearance. Pet icons come from

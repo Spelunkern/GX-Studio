@@ -33,9 +33,12 @@ class PetVisualEditor(QWidget):
         form.addRow(QLabel(f"Item Model {model_id} → Monster.SData {self.mob_id} · {self.row['Name']}"))
         self.model = QComboBox()
         self.model.addItem("None", 0)
-        for index, choice in self.choices.items():
-            if index:
-                self.model.addItem(f"{index} · {choice.name}", index)
+        for mob_id in range(PET_BASE + 1, min(PET_BASE + 256, len(self.catalog.records))):
+            row = self.catalog.row(mob_id)
+            index = row["Model"]
+            if index and index in self.choices and self.model.findData(index) < 0:
+                name = row["Name"] or self.choices[index].name
+                self.model.addItem(f"{mob_id} · {name} (MON {index})", index)
         if self.model.findData(self.row["Model"]) < 0:
             self.model.addItem(f"{self.row['Model']} · Unavailable", self.row["Model"])
         self.model.setCurrentIndex(self.model.findData(self.row["Model"]))
@@ -48,7 +51,7 @@ class PetVisualEditor(QWidget):
         self.reference.setCurrentIndex(self.reference.findData(HUMAN))
         self.sex = QComboBox()
         self.sex.addItems(("Male", "Female"))
-        form.addRow("MON model", self.model)
+        form.addRow("Pet appearance", self.model)
         form.addRow("Visual scale", self.scale)
         form.addRow("Reference character", self.reference)
         form.addRow("Reference sex", self.sex)
