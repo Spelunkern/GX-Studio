@@ -185,3 +185,13 @@ An incomplete set of compatible models displays an unavailable message.
 
 Use the **Costumes** item tab to edit the DualLayer ID, attributes and
 recreation settings. Inventory icons come from `interface/icon/icon_duallayer_dds.png`.
+
+## Weapon skins
+
+Use the **Weapon Skins** item tab for type 149. The **DualLayer ID** is the
+item's Model byte. **File → Edit Weapon Skins…** opens the shared
+`Item/DualLayerClothes.SData` table and edits only the first selector of
+each skin row. Select an equipped weapon family to preview that selector's
+record in its ITM. If the record or its assets are missing, the game keeps
+the equipped weapon's appearance. Assign skin icons from
+`interface/icon/weaponskin.png`, a 16 × 16 grid.

@@ -6,8 +6,9 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxL
 from PySide6.QtWidgets import QInputDialog, QMessageBox, QPushButton, QSpinBox, QVBoxLayout
 
 from . import seed
-from .catalog import WORD, read_file
-from .equipment_models import BODIES, ModelAssets, ModelChoice, armor_choice, armor_pose, table_rows
+from .catalog import Catalog, WORD, read_file
+from .equipment_models import BODIES, ModelAssets, ModelChoice, Surface, WEAPON_TYPES, armor_choice, armor_pose, dds_name, table_rows
+from .fields import FIELDS_BY_NAME
 from .equipment_preview import AnimatedPreview
 from .install import save_model_table
 from .model_render import PreviewRenderer
@@ -88,15 +89,64 @@ class CostumePreview(AnimatedPreview):
         self.queue()
 
 
+class WeaponSkinPreview(AnimatedPreview):
+    kind = "weapon"
+
+    def __init__(self, assets, parent):
+        super().__init__(260, 350, parent)
+        self.assets = assets
+        self.renderer = PreviewRenderer(assets)
+
+    @lru_cache(maxsize=48)
+    def choices(self, family):
+        path = f"Item/{family:02d}.ITM"
+        if self.assets.resolve(path) is None:
+            path = f"Item/{WEAPON_TYPES[family]:02d}.ITM"
+        return table_rows(self.assets.read(path), "weapon")
+
+    def set_skin(self, row, family):
+        self.model_revision += 1
+        self.choice = None
+        if row is None or family is None:
+            self.queue()
+            return
+        index = row[1]
+        try:
+            records = self.choices(family)
+            if index >= len(records) or records[index] is None:
+                raise ValueError(f"ITM model {index} is unavailable.")
+            mesh, texture, cut, glow = records[index]
+            surface = Surface(f"Item/3DO/{mesh}", f"Item/DDS/{dds_name(texture)}", "rigid", cut)
+            if not texture or not self.assets.resolve(surface.mesh) or not self.assets.resolve(surface.texture):
+                raise ValueError(f"ITM model {index} is missing its mesh or texture.")
+            self.choice = ModelChoice(mesh, (surface,), glow)
+        except (OSError, ValueError) as error:
+            self.queue()
+            self.pane.display(str(error))
+            return
+        self.queue()
+
+
 class CostumeDialog(QDialog):
-    def __init__(self, parent, source: Path, catalog: CostumeCatalog, data: Path, backups: Path):
+    def __init__(self, parent, source: Path, catalog: CostumeCatalog, data: Path, backups: Path, *, weapon_skin=False):
         super().__init__(parent)
-        self.setWindowTitle("DualLayerClothes.SData")
+        self.weapon_skin = weapon_skin
+        self.label = "Weapon skin" if weapon_skin else "Costume"
+        self.setWindowTitle(f"{self.label} · DualLayerClothes.SData")
         self.source, self.catalog, self.backups = source, catalog, backups
         self.rows = dict(catalog.rows)
+        assets = ModelAssets(data)
+        item_path = assets.resolve("Item/Item.SData")
+        reserved = set()
+        if item_path is not None:
+            items = Catalog.open(item_path)
+            other = 150 if weapon_skin else 149
+            reserved = {items.value(item, FIELDS_BY_NAME["Model"])
+                        for item in items.items.values() if item.family == other}
         self.selection = QComboBox()
         for key in self.rows:
-            self.selection.addItem(str(key), key)
+            if key not in reserved:
+                self.selection.addItem(str(key), key)
         self.body = QComboBox()
         for body in BODIES:
             self.body.addItem(body.label, body)
@@ -104,27 +154,37 @@ class CostumeDialog(QDialog):
         self.sex.addItems(("Male", "Female"))
         self.helmet = QCheckBox("Show helmet")
         self.helmet.setChecked(True)
-        self.preview = CostumePreview(ModelAssets(data), self)
+        self.weapon = QComboBox()
+        weapon_names = ("Sword", "Two-Hand Sword", "Axe", "Two-Hand Axe", "Dual Swords", "Spear",
+                        "Blunt", "Two-Hand Blunt", "Reverse Sword", "Dagger", "Javelin", "Staff",
+                        "Bow", "Crossbow", "Knuckles")
+        for family, base in sorted(WEAPON_TYPES.items()):
+            if 1 <= base <= len(weapon_names):
+                self.weapon.addItem(f"{weapon_names[base - 1]} · Type {family}", family)
+        self.preview = WeaponSkinPreview(assets, self) if weapon_skin else CostumePreview(assets, self)
         self.finished.connect(self.preview.stop)
 
         layout = QHBoxLayout(self)
         fields = QVBoxLayout()
         form = QFormLayout()
-        form.addRow("Costume ID (Item Model)", self.selection)
+        form.addRow(f"{self.label} ID (Item Model)", self.selection)
         self.parts = {}
-        for label, _, index in PARTS:
+        for label, _, index in ((("Weapon", "weapon", 1),) if weapon_skin else PARTS):
             control = QSpinBox()
             control.setRange(0, 65535)
             control.setEnabled(catalog.writable)
             control.valueChanged.connect(self.update_row)
             self.parts[index] = control
-            form.addRow(f"{label} MLT index", control)
-        form.addRow("Character body", self.body)
-        form.addRow("Sex", self.sex)
-        form.addRow(self.helmet)
+            form.addRow(f"{label} {'ITM' if weapon_skin else 'MLT'} index", control)
+        if weapon_skin:
+            form.addRow("Equipped weapon", self.weapon)
+        else:
+            form.addRow("Character body", self.body)
+            form.addRow("Sex", self.sex)
+            form.addRow(self.helmet)
         fields.addLayout(form)
         fields.addStretch()
-        add = QPushButton("Add costume…")
+        add = QPushButton(f"Add {self.label.lower()}…")
         add.setEnabled(catalog.writable)
         add.clicked.connect(self.add_row)
         self.save_button = QPushButton("Save")
@@ -139,6 +199,7 @@ class CostumeDialog(QDialog):
         self.body.currentIndexChanged.connect(self.refresh_preview)
         self.sex.currentIndexChanged.connect(self.refresh_preview)
         self.helmet.toggled.connect(self.refresh_preview)
+        self.weapon.currentIndexChanged.connect(self.refresh_preview)
         self.select_row()
 
     def select_row(self):
@@ -160,16 +221,19 @@ class CostumeDialog(QDialog):
 
     def refresh_preview(self):
         self.save_button.setEnabled(self.catalog.writable and self.rows != self.catalog.rows)
-        self.preview.set_costume(self.rows.get(self.selection.currentData()), self.body.currentData(),
-                                  self.sex.currentIndex() == 1, self.helmet.isChecked())
+        row = self.rows.get(self.selection.currentData())
+        if self.weapon_skin:
+            self.preview.set_skin(row, self.weapon.currentData())
+        else:
+            self.preview.set_costume(row, self.body.currentData(), self.sex.currentIndex() == 1, self.helmet.isChecked())
 
     def add_row(self):
         free = next((key for key in range(1, 256) if key not in self.rows), 0)
-        key, accepted = QInputDialog.getInt(self, "New costume", "Costume ID (Item Model)", free, 0, 255)
+        key, accepted = QInputDialog.getInt(self, f"New {self.label.lower()}", f"{self.label} ID (Item Model)", free, 0, 255)
         if not accepted:
             return
         if key in self.rows:
-            QMessageBox.warning(self, "New costume", f"Costume ID {key} is already in use.")
+            QMessageBox.warning(self, f"New {self.label.lower()}", f"DualLayer ID {key} is already in use.")
             return
         self.rows[key] = (key, 0, 0, 0, 0, 0, 0)
         self.selection.addItem(str(key), key)
@@ -188,7 +252,7 @@ class CostumeDialog(QDialog):
 
     def reject(self):
         if self.rows != self.catalog.rows and QMessageBox.question(
-            self, "Unsaved costume changes", "Discard the unsaved changes?",
+            self, "Unsaved DualLayer changes", "Discard the unsaved changes?",
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:

@@ -562,6 +562,7 @@ class Window(QMainWindow):
         if not legacy:
             file.addAction("Open &Legacy Data…", self.open_legacy_workspace)
         self.open_source = file.addAction("Open Item.SData…", "Ctrl+Shift+O", self.choose_source)
+        file.addAction("Edit Weapon Skins…", self.choose_weapon_skin_table)
         self.open_cash_source = file.addAction("Open Cash.SData…", self.choose_cash_source)
         self.open_skill_source = file.addAction("Open Skill.SData…", self.choose_skill_source)
         self.open_npc_skill_source = file.addAction("Open NpcSkill.SData…", lambda: self.choose_skill_source(npc=True))
@@ -953,13 +954,23 @@ class Window(QMainWindow):
         self.item_window.raise_()
         self.item_window.activateWindow()
 
-    def open_costumes(self, path):
+    def choose_weapon_skin_table(self):
+        path = find_child(find_child(self.client_data, "Item"), "DualLayerClothes.SData") if self.client_data else None
+        if path is None or not path.is_file():
+            selected, _ = QFileDialog.getOpenFileName(self, "Open DualLayerClothes", "", "SData (*.sdata *.SData)")
+            if not selected:
+                return
+            path = Path(selected)
+        self.open_costumes(path, weapon_skin=True)
+
+    def open_costumes(self, path, *, weapon_skin=False):
         try:
             catalog = CostumeCatalog.open(path)
+            dialog = CostumeDialog(self, path, catalog, self.client_data or path.parent.parent, self.backup_folder(),
+                                   weapon_skin=weapon_skin)
         except (OSError, ValueError) as error:
             QMessageBox.warning(self, "Open DualLayerClothes", str(error))
             return
-        dialog = CostumeDialog(self, path, catalog, self.client_data or path.parent.parent, self.backup_folder())
         dialog.exec()
         dialog.deleteLater()
         self.update_catalog_nodes()

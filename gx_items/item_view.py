@@ -52,6 +52,7 @@ HEADINGS = {
     **{name: f"Class{i}" for i, (_, name) in enumerate(CLASSES, 1)},
 }
 SPECIAL_ICON_SHEETS = {
+    149: ("weaponskin.png", 16),
     150: ("icon_duallayer_dds.png", 16),
     **dict.fromkeys((25, 38, 41, 42, 43, 44, 94), ("icon_somo_dds.png", 16)),
     **dict.fromkeys((78, 79, 80), ("icon_somo1_dds.png", 16)),
@@ -74,6 +75,7 @@ PAGES = (
     ("Consumables", CONSUMABLES, BASE + ("Icon", "Slot", "Faction", "MinLevel", "Range", "Special"), ()),
     ("Pets", frozenset((120,)), WEAPONS[:-1], ()),
     ("Wings", frozenset((121,)), WEAPONS[:-1], ()),
+    ("Weapon Skins", frozenset((149,)), BASE + ("Icon", "Model", "MinLevel", "Faction", "Grade"), ()),
     ("Costumes", frozenset((150,)), BASE + ("Icon", "Model", "MinLevel", "Faction", "Grade"), ()),
     ("Grades", frozenset(), (), ()),
     (ALL_ITEMS, frozenset(), BASE + ("Icon", "Model", "MinLevel", "Faction", "Slot"), ()),
@@ -287,7 +289,7 @@ class ItemDialog(QDialog):
                 (ACCESSORIES, "Accessory Editor"), (CONSUMABLES, "Goods Editor"),
                 ({24, 39}, "Cape Editor"), ({30, 98}, "Lapis Editor"), ({95}, "Lapisia Editor"),
                 ({42}, "Mount Editor"), ({120}, "Pet Editor"), ({121}, "Wing Editor"),
-                ({150}, "Costume Editor"),
+                ({149}, "Weapon Skin Editor"), ({150}, "Costume Editor"),
             ) if family in types), "Item Definition",
         )
         self.setWindowTitle("Accessory Editor" if self.equipment_profile == "accessory" else title)
@@ -338,8 +340,8 @@ class ItemDialog(QDialog):
         self.control("Icon").hide()
         first.addWidget(self.icon, 0, 0, 2, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         identity = (("Name", "Name:"),)
-        if self.model_kind or family == 150:
-            identity += ((self.model_field, "DualLayer ID:" if family == 150 else "Model:"),)
+        if self.model_kind or family in (149, 150):
+            identity += ((self.model_field, "DualLayer ID:" if family in (149, 150) else "Model:"),)
         identity += (("ReqDex", "Color:"),)
         for row, (name, label) in enumerate(identity):
             first.addWidget(QLabel(label), row, 1)
