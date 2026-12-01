@@ -103,31 +103,60 @@ class ItemCatalogTest(unittest.TestCase):
         self.assertEqual(dialog.changes, {"Special": 0})
         app.processEvents()
 
-    def test_pet_editor_links_model_offset_to_client_monster_row(self):
-        from PySide6.QtWidgets import QApplication, QPushButton, QWidget
+    def test_item_visual_editors_save_linked_rows(self):
+        from PySide6.QtWidgets import QApplication, QPushButton
         from gx_items.item_view import ItemDialog, ItemIcons, ItemModel
+        from gx_items.costume_view import CostumeCatalog, CostumeDialog
+        from gx_items.monster_data import MonsterCatalog
 
         app = QApplication.instance() or QApplication([])
-        parent = QWidget()
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            source = root / "Item.SData"
+            item_dir = root / "Item"
+            item_dir.mkdir()
+            source = item_dir / "Item.SData"
             native = bytearray(fixture()[-81:])
             native[:4] = bytes((120, 1, 4, 1))
-            source.write_bytes(pack("<I", 120) + bytes(4 * 119) + pack("<I", 1)
-                               + string(b"Wolf") + string(b"") + native)
+            skin = bytearray(native)
+            skin[:4] = bytes((149, 1, 1, 1))
+            source.write_bytes(pack("<I", 149) + bytes(4 * 119) + pack("<I", 1)
+                               + string(b"Wolf") + string(b"") + native + bytes(4 * 28)
+                               + pack("<I", 1) + string(b"Weapon Skin") + string(b"") + skin)
+            monster = root / "Monster"
+            monster.mkdir()
+            mob_path = monster / "Monster.SData"
+            mob_path.write_bytes(pack("<I", 4008) + (string(b"") + bytes(31)) * 4008)
+            (monster / "monster.MON").write_bytes(b"MO2" + pack("<I", 0))
+            dual = item_dir / "DualLayerClothes.SData"
+            dual.write_bytes(pack("<I14H", 2, 1, 59, 0, 0, 0, 0, 0, 2, 60, 0, 0, 0, 0, 0))
             workspace = Workspace(source)
-            model = ItemModel(workspace, {}, ItemIcons(root), parent)
-            dialog = ItemDialog(parent, model, workspace.catalog.items[120001], backups=root / "backups")
-            button = next(button for button in dialog.findChildren(QPushButton) if "Monster.SData" in button.text())
-            self.assertTrue(button.isEnabled())
-            self.assertIn("4004", button.text())
+            model = ItemModel(workspace, {}, ItemIcons(root), None)
+            dialog = ItemDialog(None, model, workspace.catalog.items[120001], backups=root / "backups")
+            self.assertEqual(dialog.pet_visual.mob_id, 4004)
             dialog.controls["Model"].setText("7")
-            self.assertIn("4007", button.text())
-            with patch("gx_items.item_view.PetVisualDialog") as editor:
-                button.click()
-                self.assertEqual(editor.call_args.args[2], 7)
-                editor.return_value.exec.assert_called_once()
+            dialog.controls["Model"].editingFinished.emit()
+            self.assertEqual(dialog.pet_visual.mob_id, 4007)
+            dialog.pet_visual.scale.setCurrentIndex(4)
+            dialog.accept()
+            self.assertEqual(MonsterCatalog.open(mob_path).row(4007)["Day"], 4)
+            self.assertEqual(dialog.result_edits["Model"], 7)
+
+            dialog = ItemDialog(None, model, workspace.catalog.items[149001], backups=root / "backups")
+
+            def select_and_save(editor):
+                editor.selection.setCurrentIndex(editor.selection.findData(2))
+                editor.parts[1].setValue(62)
+                editor.save_button.click()
+                return editor.result()
+
+            with patch.object(CostumeDialog, "exec", select_and_save):
+                next(button for button in dialog.findChildren(QPushButton)
+                     if button.text() == "Edit Weapon Skin…").click()
+            self.assertEqual(dialog.controls["Model"].text(), "2")
+            dialog.accept()
+            saved = Catalog(workspace.catalog.encode({149001: dialog.result_edits}))
+            self.assertEqual(saved.value(saved.items[149001], FIELDS_BY_NAME["Model"]), 2)
+            self.assertEqual(CostumeCatalog.open(dual).rows[2][1], 62)
         app.processEvents()
 
     def test_compatible_seed_envelope(self):

@@ -202,7 +202,8 @@ class CostumeDialog(QDialog):
         add = QPushButton(f"Add {self.label.lower()}…")
         add.setEnabled(catalog.writable)
         add.clicked.connect(self.add_row)
-        self.save_button = QPushButton("Save")
+        self.save_button = QPushButton("Save and Use" if initial_id is not None else "Save")
+        self.selected_skin_id = None
         self.save_button.clicked.connect(self.save)
         close = QPushButton("Close")
         close.clicked.connect(self.reject)
@@ -254,8 +255,13 @@ class CostumeDialog(QDialog):
             self.parts[1].setValue(index)
 
     def refresh_preview(self):
-        self.save_button.setEnabled(self.catalog.writable and self.rows != self.catalog.rows)
-        row = self.rows.get(self.selection.currentData())
+        selected = self.selection.currentData()
+        changed = self.rows != self.catalog.rows
+        self.save_button.setEnabled(
+            self.catalog.writable and changed or
+            self.initial_id is not None and selected is not None and selected != self.initial_id
+        )
+        row = self.rows.get(selected)
         if self.weapon_skin:
             current = self.weapon_model.findData(row[1]) if row else -1
             self.weapon_model.setCurrentIndex(current)
@@ -280,15 +286,26 @@ class CostumeDialog(QDialog):
         self.selection.setCurrentIndex(self.selection.count() - 1)
 
     def save(self):
+        if self.rows != self.catalog.rows and not self.save_catalog():
+            return
+        if self.initial_id is not None:
+            self.selected_skin_id = self.selection.currentData()
+            if self.selected_skin_id is not None:
+                self.accept()
+        else:
+            self.refresh_preview()
+
+    def save_catalog(self):
         try:
             raw = self.catalog.encode(self.rows)
             self.catalog, backup = save_model_table(self.source, self.catalog, raw, self.backups,
                                                      format_name="DualLayerClothes", read=CostumeCatalog.read)
         except (OSError, ValueError) as error:
             QMessageBox.warning(self, "Save DualLayerClothes", str(error))
-            return
-        self.save_button.setEnabled(False)
-        QMessageBox.information(self, "DualLayerClothes saved", f"Backup: {backup}")
+            return False
+        if self.initial_id is None:
+            QMessageBox.information(self, "DualLayerClothes saved", f"Backup: {backup}")
+        return True
 
     def reject(self):
         if self.rows != self.catalog.rows and QMessageBox.question(

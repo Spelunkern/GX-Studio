@@ -189,7 +189,9 @@ recreation settings. Inventory icons come from `interface/icon/icon_duallayer_dd
 ## Weapon skins
 
 Use the **Weapon Skins** item tab for type 149. The **DualLayer ID** is the
-item's Model byte. **Edit Weapon Skin…** in the item editor opens its row.
+item's Model byte. **Edit Weapon Skin…** in the item editor opens its row. **Save and Use**
+saves the ITM selection and puts the chosen DualLayer ID in the item
+editor. Confirm the item and save the item catalog to persist that link.
 **File → Edit Weapon Skins…** opens the shared
 `Item/DualLayerClothes.SData` table and edits only the first selector of
 each skin row. Select an equipped weapon family to preview that selector's
@@ -202,9 +204,9 @@ the equipped weapon's appearance. Assign skin icons from
 ## Pets
 
 Edit type 120 from the **Pets** tab. The item Model byte is an offset into
-the client Monster.SData pet range. **Edit pet appearance** opens row
+the client Monster.SData pet range. The item editor shows row
 `4000 + Model` with the MON index and visual scale. Use the reference body
 and sex controls to compare the pet with a player at the same scene scale.
-Saving the appearance writes the client Monster.SData and backs it up.
+Confirming the item writes changes to client Monster.SData with a backup.
 Items sharing the offset also share that appearance. Pet icons come from
 `interface/icon/pets.png`.

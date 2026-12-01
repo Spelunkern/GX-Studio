@@ -1,6 +1,6 @@
 from dataclasses import replace
 
-from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox
+from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QMessageBox, QVBoxLayout, QWidget
 
 from .costume_view import CostumePreview
 from .equipment_models import BODIES, HUMAN, ModelChoice, mon_rows
@@ -12,9 +12,10 @@ PET_BASE = 4000
 SCALE_FACTORS = (.6, 1, 1.3, 1.6, 2, 5, .4)
 
 
-class PetVisualDialog(QDialog):
+class PetVisualEditor(QWidget):
     def __init__(self, parent, assets, model_id, backups):
         super().__init__(parent)
+        self.offset = model_id
         self.mob_id = PET_BASE + model_id
         self.source = assets.resolve("Monster/Monster.SData")
         if self.source is None:
@@ -25,12 +26,11 @@ class PetVisualDialog(QDialog):
         self.backups = backups
         self.row = self.catalog.row(self.mob_id)
         self.choices = mon_rows(assets.read("Monster/monster.MON"), "Monster", "monster.MON", max_index=None)
-        self.setWindowTitle("Pet appearance")
-        layout = QHBoxLayout(self)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
         form = QFormLayout()
         layout.addLayout(form)
         form.addRow(QLabel(f"Item Model {model_id} → Monster.SData {self.mob_id} · {self.row['Name']}"))
-        form.addRow(QLabel("These appearance settings are shared by items using this row."))
         self.model = QComboBox()
         self.model.addItem("None", 0)
         for index, choice in self.choices.items():
@@ -52,22 +52,16 @@ class PetVisualDialog(QDialog):
         form.addRow("Visual scale", self.scale)
         form.addRow("Reference character", self.reference)
         form.addRow("Reference sex", self.sex)
-        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Close)
-        self.buttons.accepted.connect(self.save)
-        self.buttons.rejected.connect(self.reject)
-        form.addRow(self.buttons)
+        self.model.setEnabled(self.catalog.writable)
+        self.scale.setEnabled(self.catalog.writable)
         self.preview = CostumePreview(assets, self)
         layout.addWidget(self.preview)
-        self.finished.connect(self.preview.stop)
         for control in (self.model, self.scale, self.reference, self.sex):
             control.currentIndexChanged.connect(self.refresh)
         self.refresh()
 
     def refresh(self):
         index, code = self.model.currentData(), self.scale.currentIndex()
-        self.buttons.button(QDialogButtonBox.StandardButton.Save).setEnabled(
-            self.catalog.writable and (index, code) != (self.row["Model"], self.row["Day"])
-        )
         self.preview.set_costume((0, 0, 0, 0, 0, 0, 0), self.reference.currentData(), self.sex.currentIndex() == 1, False)
         reference = self.preview.choice
         pet = self.choices.get(index) if index else None
@@ -80,15 +74,20 @@ class PetVisualDialog(QDialog):
         self.preview.choice = ModelChoice(pet.name, actors + pets)
         self.preview.queue()
 
+    def changed(self):
+        day = self.row["Day"] if self.row["Day"] in range(len(SCALES)) else 1
+        return self.catalog.writable and (self.model.currentData(), self.scale.currentIndex()) != (self.row["Model"], day)
+
     def save(self):
+        if not self.changed():
+            return True
         edits = {self.mob_id: {"Model": self.model.currentData(), "Day": self.scale.currentIndex()}}
         try:
             raw = self.catalog.encode(edits)
-            self.catalog, backup = save_model_table(self.source, self.catalog, raw, self.backups,
+            self.catalog, _ = save_model_table(self.source, self.catalog, raw, self.backups,
                                                     format_name="Monster-pet", read=MonsterCatalog.read)
         except (OSError, ValueError) as error:
             QMessageBox.warning(self, "Save pet appearance", str(error))
-            return
+            return False
         self.row = self.catalog.row(self.mob_id)
-        self.refresh()
-        QMessageBox.information(self, "Pet appearance saved", f"Backup: {backup}")
+        return True

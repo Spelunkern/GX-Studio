@@ -19,7 +19,7 @@ from .image_assets import icon_atlas
 from .item_controls import DebuffCombo, ForgeCostCombo, LapisiaSuccessCombo, NameColorCombo, SpellGroupCombo
 from .lapis_fields import LAPIS_DEBUFF_FAMILIES, LAPIS_FAMILIES, LAPISIA, STAT_ROWS, TARGET_ROWS, choices_for_lapis, cost_label
 from .npc_skills import NPCSkillAssets
-from .pet_view import PET_BASE, PetVisualDialog
+from .pet_view import PetVisualEditor
 from .pickers import IconPicker, ItemEntry, ItemPicker, is_blank_icon
 from .quest_catalog import quest_references
 from .quest_view import quest_panel
@@ -423,27 +423,43 @@ class ItemDialog(QDialog):
                 tuple((label, name) for label, name in row if name not in hidden) for row in PRICE_ROWS
             )))
 
+        self.pet_visual = None
         if family == 120 and backups is not None:
             model_control = self.controls["Model"]
-            edit_pet = QPushButton()
+            sidebar = QVBoxLayout()
+            pet_status = QLabel()
+            pet_status.setWordWrap(True)
+            sidebar.addWidget(pet_status)
+            content.addLayout(sidebar)
 
-            def refresh_pet_button():
+            def refresh_pet_visual():
                 value = model_control.text()
                 offset = int(value) if value.isascii() and value.isdecimal() else 0
-                edit_pet.setEnabled(0 < offset <= 255)
-                edit_pet.setText(f"Edit pet appearance · Monster.SData {PET_BASE + offset}")
-            def edit_pet_appearance():
-                try:
-                    dialog = PetVisualDialog(self, model.assets, int(model_control.text()), backups)
-                except (OSError, ValueError) as error:
-                    QMessageBox.warning(self, "Open pet appearance", str(error))
+                previous = self.pet_visual
+                if previous is not None and previous.offset == offset:
                     return
-                dialog.exec()
-                dialog.deleteLater()
-            model_control.textChanged.connect(refresh_pet_button)
-            edit_pet.clicked.connect(edit_pet_appearance)
-            refresh_pet_button()
-            outer.addWidget(edit_pet)
+                if previous is not None and previous.changed():
+                    choice = QMessageBox.question(self, "Change pet row", "Discard the appearance edits for this row?")
+                    if choice != QMessageBox.StandardButton.Yes:
+                        model_control.setText(str(previous.offset))
+                        return
+                if previous is not None:
+                    previous.preview.stop()
+                    sidebar.removeWidget(previous)
+                    previous.hide()
+                    previous.deleteLater()
+                    self.pet_visual = None
+                try:
+                    self.pet_visual = PetVisualEditor(self, model.assets, offset, backups)
+                    sidebar.insertWidget(0, self.pet_visual)
+                    pet_status.hide()
+                except (OSError, ValueError) as error:
+                    pet_status.setText(str(error))
+                    pet_status.show()
+
+            model_control.editingFinished.connect(refresh_pet_visual)
+            self.finished.connect(lambda: self.pet_visual and self.pet_visual.preview.stop())
+            refresh_pet_visual()
 
         if family == 149 and backups is not None:
             model_control = self.controls["Model"]
@@ -459,7 +475,8 @@ class ItemDialog(QDialog):
                 except (OSError, ValueError) as error:
                     QMessageBox.warning(self, "Edit Weapon Skin", str(error))
                     return
-                dialog.exec()
+                if dialog.exec() == QDialog.DialogCode.Accepted and dialog.selected_skin_id is not None:
+                    model_control.setText(str(dialog.selected_skin_id))
                 dialog.deleteLater()
 
             edit_skin.clicked.connect(open_skin)
@@ -740,5 +757,11 @@ class ItemDialog(QDialog):
                     control.setFocus()
                     return
                 result["AttackAdd"] = variance
+        if self.pet_visual is not None:
+            if self.pet_visual.offset != int(self.controls["Model"].text()):
+                QMessageBox.warning(self, "Pet appearance", "Finish editing the Model field before saving.")
+                return
+            if not self.pet_visual.save():
+                return
         self.result_edits = result
         super().accept()
