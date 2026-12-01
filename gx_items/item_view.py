@@ -279,7 +279,7 @@ class ItemDialog(QDialog):
         family = item.family
         self.is_lapis = family in LAPIS_FAMILIES
         hidden = HIDDEN_EQUIPMENT_FIELDS if has_equipment_durability(family) else frozenset()
-        self.model_kind = model_kind(family)
+        self.model_kind = "" if family == 120 else model_kind(family)
         compact_armor = self.model_kind == "armor" and ARMOR_TYPES[family] != "helmet"
         self.model_field = "Range" if family == 42 else "Model"
         self.equipment_profile = profile(family)
@@ -425,8 +425,10 @@ class ItemDialog(QDialog):
         if family == 120 and backups is not None:
             model_control = self.controls["Model"]
             edit_pet = QPushButton()
+
             def refresh_pet_button():
-                offset = int(model_control.text()) if model_control.text().isdigit() else 0
+                value = model_control.text()
+                offset = int(value) if value.isascii() and value.isdecimal() else 0
                 edit_pet.setEnabled(0 < offset <= 255)
                 edit_pet.setText(f"Edit pet appearance · Monster.SData {PET_BASE + offset}")
             def edit_pet_appearance():

@@ -103,6 +103,33 @@ class ItemCatalogTest(unittest.TestCase):
         self.assertEqual(dialog.changes, {"Special": 0})
         app.processEvents()
 
+    def test_pet_editor_links_model_offset_to_client_monster_row(self):
+        from PySide6.QtWidgets import QApplication, QPushButton, QWidget
+        from gx_items.item_view import ItemDialog, ItemIcons, ItemModel
+
+        app = QApplication.instance() or QApplication([])
+        parent = QWidget()
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "Item.SData"
+            native = bytearray(fixture()[-81:])
+            native[:4] = bytes((120, 1, 4, 1))
+            source.write_bytes(pack("<I", 120) + bytes(4 * 119) + pack("<I", 1)
+                               + string(b"Wolf") + string(b"") + native)
+            workspace = Workspace(source)
+            model = ItemModel(workspace, {}, ItemIcons(root), parent)
+            dialog = ItemDialog(parent, model, workspace.catalog.items[120001], backups=root / "backups")
+            button = next(button for button in dialog.findChildren(QPushButton) if "Monster.SData" in button.text())
+            self.assertTrue(button.isEnabled())
+            self.assertIn("4004", button.text())
+            dialog.controls["Model"].setText("7")
+            self.assertIn("4007", button.text())
+            with patch("gx_items.item_view.PetVisualDialog") as editor:
+                button.click()
+                self.assertEqual(editor.call_args.args[2], 7)
+                editor.return_value.exec.assert_called_once()
+        app.processEvents()
+
     def test_compatible_seed_envelope(self):
         original = fixture()
         encrypted = seed.encode_like(seed.SIGNATURE.ljust(64, b"\0"), original)
