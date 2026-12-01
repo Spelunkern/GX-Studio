@@ -98,8 +98,7 @@ move with it. External paths keep their absolute locations.
 | Server `.svmap` | Client minimap and editing for ladders, NPC patrols, monster areas, portals, spawn boxes, and named areas. |
 | Asset viewers | `.3DC`, `.3DO`, `.3DE`, `.ANI`, `.MANI`, `.VANI`, `.WTR`, `.SMOD`, `.DG`, `.EFT`, `.SEFF`, images, fonts and `.ogg`. |
 
-**Beta limits.** Several GX World catalogs and the Pets, Wings and
-Costumes item categories remain outside editing coverage. Some historical
+**Beta limits.** Several GX World catalogs remain outside editing coverage. Some historical
 encrypted SData variants open read-only. Live 3D requires a compatible
 Shaiya GX renderer and loose client data. See the
 [editing guide](docs/editing.md) for field ownership, save behavior, recovery,

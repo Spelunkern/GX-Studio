@@ -43,7 +43,6 @@ WEAPONS = BASE + ("Model", "Icon", "MinLevel", "Faction", "Slot")
 LAPIS_COLUMNS = BASE + ("Icon", "LapisLevel", "Str", "Dex", "Rec", "Int", "Wis", "Luc",
                         "RecoveryHP", "RecoverySP", "RecoveryMP", "LapisCost", "Grade")
 ALL_ITEMS = "All Items"
-LOCKED_PAGES = frozenset(("Wings",))
 HIDE_PLACEHOLDERS = frozenset(("Accessories", "Lapis", "Capes", "Consumables"))
 HEADINGS = {
     "MinLevel": "Level", "Slot": "Slots", "BuyPrice": "Buy", "SellPrice": "Sell",
@@ -76,7 +75,6 @@ PAGES = (
      ("TypeID", "Name", "Faction", "Icon", "MountModel", "MinLevel", "MountSeats", "MountCooldown"), ()),
     ("Consumables", CONSUMABLES, BASE + ("Icon", "Slot", "Faction", "MinLevel", "Range", "Special"), ()),
     ("Pets", frozenset((120,)), WEAPONS[:-1], ()),
-    ("Wings", frozenset((121,)), WEAPONS[:-1], ()),
     ("Costumes", frozenset((150,)), BASE + ("Icon", "Model", "MinLevel", "Faction", "Grade"), ()),
     ("Grades", frozenset(), (), ()),
     (ALL_ITEMS, frozenset(), BASE + ("Icon", "Model", "MinLevel", "Faction", "Slot"), ()),
@@ -243,8 +241,6 @@ class ItemsFilter(QSortFilterProxyModel):
                 return False
             if title in HIDE_PLACEHOLDERS and str(self.model.value(item, "Name")).startswith("?"):
                 return False
-            if title in LOCKED_PAGES and int(self.model.value(item, "Model")) == 0:
-                return False
         return self.matches_search(item)
 
 
@@ -289,7 +285,7 @@ class ItemDialog(QDialog):
             (label for types, label in (
                 (ACCESSORIES, "Accessory Editor"), (CONSUMABLES, "Goods Editor"),
                 ({24, 39}, "Cape Editor"), ({30, 98}, "Lapis Editor"), ({95}, "Lapisia Editor"),
-                ({42}, "Mount Editor"), ({120}, "Pet Editor"), ({121}, "Wing Editor"),
+                ({42}, "Mount Editor"), ({120}, "Pet Editor"),
                 ({150}, "Costume Editor"),
             ) if family in types), "Item Definition",
         )

@@ -24,7 +24,7 @@ from .equipment_models import ModelAssets, is_vehicle_mon
 from .fields import FIELDS_BY_NAME, PLACEHOLDER_NAME, placeholder_values
 from .grade_view import GradeModel
 from .gx_connection import DatabaseStatus, connect_gx, detect_server_data, read_catalog, server_data_folder, update_item
-from .item_view import ALL_ITEMS, LOCKED_PAGES, PAGES, ItemDialog, ItemIcons, ItemModel, ItemsFilter, find_child
+from .item_view import ALL_ITEMS, PAGES, ItemDialog, ItemIcons, ItemModel, ItemsFilter, find_child
 from .install import ITEMS, NPC_SKILLS, PRODUCTS, SKILLS, install_catalog, item_rows, product_rows, replace_file
 from .itm_catalog import ItmCatalog
 from .itm_view import ItmWindow
@@ -178,9 +178,7 @@ class ItemWindow(QMainWindow):
         self.tabs.setExpanding(False)
         self.tabs.setElideMode(Qt.TextElideMode.ElideNone)
         for title, *_ in PAGES:
-            index = self.tabs.addTab(title)
-            if title in LOCKED_PAGES:
-                self.tabs.setTabEnabled(index, False)
+            self.tabs.addTab(title)
         self.tabs.currentChanged.connect(self.change_page)
 
         self.table = QTableView()
