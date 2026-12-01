@@ -8,7 +8,7 @@ from PIL import Image
 
 from gx_items.equipment_fields import choices_for, editable_fields, rows_for
 from gx_items.equipment_models import ModelAssets, ModelFormatError, Surface, table_rows
-from gx_items.model_render import BACKGROUND, PreparedSurface, PreviewRenderer, camera_axes, draw_triangles, pose_cloth
+from gx_items.model_render import BACKGROUND, PreparedSurface, PreviewRenderer, camera_axes, draw_triangles, pose_cloth, read_mesh, skin_mesh
 
 
 def name(text):
@@ -17,6 +17,19 @@ def name(text):
 
 
 class ModelPreviewTest(unittest.TestCase):
+    def test_v444_preview_uses_all_three_authored_weights(self):
+        bind = np.repeat(np.eye(4, dtype="<f4")[None, ...], 3, axis=0)
+        vertex = pack("<6f4B5f", 1, 2, 3, .25, .125, .625, 0, 1, 2, 0, 0, 1, 0, .5, .75)
+        raw = pack("<II", 444, 3) + bind.tobytes() + pack("<I", 3) + vertex * 3
+        mesh = read_mesh(raw + pack("<I3H", 1, 0, 1, 2), "skin")
+        pose = bind.copy()
+        pose[:, 3, 0] = (0, 4, 8)
+        positions, normals = skin_mesh(mesh, pose)
+        np.testing.assert_array_equal(positions, [(6.5, 2, 3)] * 3)
+        np.testing.assert_array_equal(normals, [(0, 1, 0)] * 3)
+        np.testing.assert_array_equal(mesh.vertices["uv"], [(.5, .75)] * 3)
+        np.testing.assert_array_equal(mesh.faces, [(0, 1, 2)])
+
     def test_mount_projection_keeps_the_authored_outer_face(self):
         world_up = np.array((0, 1, 0))
         for turn in (0, 90, 180, 270):

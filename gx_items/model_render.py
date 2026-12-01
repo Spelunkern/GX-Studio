@@ -18,6 +18,10 @@ SKIN_VERTEX = np.dtype([
     ("position", "<f4", 3), ("weight", "<f4"), ("bones", "u1", 4),
     ("normal", "<f4", 3), ("uv", "<f4", 2),
 ])
+SKIN_VERTEX_V444 = np.dtype([
+    ("position", "<f4", 3), ("weights", "<f4", 3), ("bones", "u1", 4),
+    ("normal", "<f4", 3), ("uv", "<f4", 2),
+])
 BACKGROUND = (238, 236, 231)
 LIGHT = np.full(3, 1 / math.sqrt(3), dtype=np.float32)
 
@@ -40,7 +44,7 @@ def read_mesh(data: bytes, kind: str) -> Mesh:
             raise ModelFormatError("Expected the GX cloth mesh layout")
     else:
         if reader.unpack(I32)[0] == 444:
-            raise ModelFormatError("EP6 skin mesh is unsupported")
+            layout = SKIN_VERTEX_V444
         bones = reader.count(64)
         inverse = np.frombuffer(reader.take(bones * 64), dtype="<f4").reshape(-1, 4, 4)
     vertex_count = reader.count(layout.itemsize)
@@ -149,10 +153,14 @@ def skin_mesh(mesh: Mesh, finals: np.ndarray | None):
     if not count:
         return positions, normals
     palette = mesh.inverse_bind[:count] @ finals[:count]
-    bones = np.minimum(mesh.vertices["bones"][:, :2].astype(np.int32), count - 1)
-    weight = np.clip(mesh.vertices["weight"], 0, 1)[:, None]
-    first, second = palette[bones[:, 0]], palette[bones[:, 1]]
-    transform = first * weight[:, :, None] + second * (1 - weight[:, :, None])
+    if mesh.vertices.dtype == SKIN_VERTEX_V444:
+        weights = mesh.vertices["weights"]
+        bones = np.minimum(mesh.vertices["bones"][:, :3].astype(np.int32), count - 1)
+        transform = np.einsum("nb,nbij->nij", weights, palette[bones])
+    else:
+        bones = np.minimum(mesh.vertices["bones"][:, :2].astype(np.int32), count - 1)
+        weight = np.clip(mesh.vertices["weight"], 0, 1)[:, None, None]
+        transform = palette[bones[:, 0]] * weight + palette[bones[:, 1]] * (1 - weight)
     return (
         np.einsum("ni,nij->nj", positions, transform[:, :3, :3]) + transform[:, 3, :3],
         np.einsum("ni,nij->nj", normals, transform[:, :3, :3]),
