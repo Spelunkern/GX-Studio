@@ -19,6 +19,10 @@ jobs:
             target: linux-x64
           - runner: windows-2022
             target: windows-x64
+          - runner: macos-15
+            target: macos-arm64
+          - runner: macos-15-intel
+            target: macos-x64
     runs-on: ${{ matrix.runner }}
     env:
       QT_QPA_PLATFORM: offscreen

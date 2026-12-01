@@ -1,5 +1,6 @@
 from argparse import ArgumentParser
 import os
+import platform
 from pathlib import Path
 import shutil
 from subprocess import run
@@ -9,13 +10,20 @@ from tempfile import TemporaryDirectory
 
 def main():
     parser = ArgumentParser(description="Verify a relocated build and create a release archive.")
-    targets = {"linux": ("linux-x64", "GX Studio"), "win32": ("windows-x64", "GX Studio.exe")}
-    parser.add_argument("target", choices=[target for target, _ in targets.values()])
+    targets = {
+        "linux": ("linux-x64", "GX Studio"),
+        "win32": ("windows-x64", "GX Studio.exe"),
+        "darwin": (
+            {"arm64": "macos-arm64", "x86_64": "macos-x64"}.get(platform.machine()),
+            "GX Studio.app/Contents/MacOS/GX Studio",
+        ),
+    }
+    parser.add_argument("target", choices=("linux-x64", "windows-x64", "macos-arm64", "macos-x64"))
     parser.add_argument("version")
     args = parser.parse_args()
     target, launcher = targets.get(sys.platform, (None, None))
     if args.target != target:
-        parser.error("Run the release archive tool on the target operating system.")
+        parser.error("Run the release archive tool on the target OS and architecture.")
     directory = Path("dist").resolve()
     portable = directory / "GX Studio"
     with TemporaryDirectory(prefix="GX Studio test ñ ") as temporary:
