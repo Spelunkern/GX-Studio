@@ -26,7 +26,7 @@ recovery, model data readers and portable settings.
 ## Build a portable package
 
 Build on the target operating system with Python 3.12 and the pinned packaging
-dependencies. The macOS jobs use native runners for Apple silicon and Intel.
+dependencies. Portable packages target 64-bit Linux and Windows.
 PyInstaller keeps the launcher, libraries and licenses together in one folder.
 
 ```sh
@@ -48,8 +48,8 @@ python tools/release_archive.py linux-x64 v0.1.0-beta.3
 ## GitHub Releases
 
 [The release workflow](https://github.com/Spelunkern/GX-Studio/blob/main/.github/workflows/release.yml) runs the same tests
-and packaging steps on native Linux, Windows and macOS runners. A tag
-beginning with `v` builds all four targets. After every target passes, the
+and packaging steps on native Linux and Windows runners. A tag
+beginning with `v` builds both targets. After every target passes, the
 workflow attaches the archives and `SHA256SUMS.txt` to a GitHub pre-release.
 Manual runs produce workflow artifacts. Update `docs/beta-release.md` and
 the version metadata before tagging a new beta.
