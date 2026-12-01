@@ -135,13 +135,14 @@ class WeaponSkinPreview(AnimatedPreview):
 
 
 class CostumeDialog(QDialog):
-    def __init__(self, parent, source: Path, catalog: CostumeCatalog, data: Path, backups: Path, *, weapon_skin=False):
+    def __init__(self, parent, source: Path, catalog: CostumeCatalog, data: Path, backups: Path, *, weapon_skin=False, initial_id=None):
         super().__init__(parent)
         self.weapon_skin = weapon_skin
         self.label = "Weapon skin" if weapon_skin else "Costume"
         self.setWindowTitle(f"{self.label} · DualLayerClothes.SData")
         self.source, self.catalog, self.backups = source, catalog, backups
         self.rows = dict(catalog.rows)
+        self.initial_id = initial_id
         assets = ModelAssets(data)
         item_path = assets.resolve("Item/Item.SData")
         reserved = set()
@@ -154,6 +155,8 @@ class CostumeDialog(QDialog):
         for key in self.rows:
             if key not in reserved:
                 self.selection.addItem(str(key), key)
+        if initial_id is not None:
+            self.selection.setCurrentIndex(self.selection.findData(initial_id))
         self.body = QComboBox()
         for body in BODIES:
             self.body.addItem(body.label, body)
@@ -263,7 +266,9 @@ class CostumeDialog(QDialog):
             self.preview.set_costume(row, self.body.currentData(), self.sex.currentIndex() == 1, self.helmet.isChecked())
 
     def add_row(self):
-        free = next((key for key in range(1, 256) if key not in self.rows), 0)
+        free = self.initial_id
+        if free is None or free in self.rows:
+            free = next((key for key in range(1, 256) if key not in self.rows), 0)
         key, accepted = QInputDialog.getInt(self, f"New {self.label.lower()}", f"{self.label} ID (Item Model)", free, 0, 255)
         if not accepted:
             return

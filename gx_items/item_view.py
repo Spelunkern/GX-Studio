@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
 from .catalog import Edits, Item, Scalar
 from .consumable_fields import CONSUMABLES
+from .costume_view import CostumeCatalog, CostumeDialog
 from .equipment_fields import HIDDEN_EQUIPMENT_FIELDS, REQUIREMENTS, choices_for, profile, rows_for
 from .equipment_models import ARMOR_TYPES, ModelAssets, has_equipment_durability, model_kind
 from .equipment_preview import EquipmentPreview, model_value
@@ -443,6 +444,26 @@ class ItemDialog(QDialog):
             edit_pet.clicked.connect(edit_pet_appearance)
             refresh_pet_button()
             outer.addWidget(edit_pet)
+
+        if family == 149 and backups is not None:
+            model_control = self.controls["Model"]
+            edit_skin = QPushButton("Edit Weapon Skin…")
+
+            def open_skin():
+                try:
+                    source = model.assets.resolve("Item/DualLayerClothes.SData")
+                    if source is None:
+                        raise ValueError("Missing Item/DualLayerClothes.SData.")
+                    dialog = CostumeDialog(self, source, CostumeCatalog.open(source), model.assets.root, backups,
+                                           weapon_skin=True, initial_id=int(model_control.text()))
+                except (OSError, ValueError) as error:
+                    QMessageBox.warning(self, "Edit Weapon Skin", str(error))
+                    return
+                dialog.exec()
+                dialog.deleteLater()
+
+            edit_skin.clicked.connect(open_skin)
+            outer.addWidget(edit_skin)
 
         references = quest_panel(quest_references(item.item_id, model.assets, model.workspace.database_path or database))
         if references is not None:

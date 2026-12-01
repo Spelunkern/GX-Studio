@@ -189,7 +189,8 @@ recreation settings. Inventory icons come from `interface/icon/icon_duallayer_dd
 ## Weapon skins
 
 Use the **Weapon Skins** item tab for type 149. The **DualLayer ID** is the
-item's Model byte. **File → Edit Weapon Skins…** opens the shared
+item's Model byte. **Edit Weapon Skin…** in the item editor opens its row.
+**File → Edit Weapon Skins…** opens the shared
 `Item/DualLayerClothes.SData` table and edits only the first selector of
 each skin row. Select an equipped weapon family to preview that selector's
 record in its ITM. **Choose ITM model** lists the available indexes for
