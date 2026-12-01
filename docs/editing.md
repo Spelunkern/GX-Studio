@@ -70,10 +70,9 @@ applies it to the client table and SQLite, and Revert item undoes it before.
 Cash.SData opens in **Small Icons** and remembers the view. Select a product
 to edit its text, code, price, icon and up to 24 item ID/quantity pairs.
 Choose a bundle slot and use **Browse Items…** to find an item. Hidden
-category-zero entries are preserved. GX uses one active price. Each product belongs to one of six sections, matching the six Item Mall
-tabs of Shaiya GX. The last two, **Costumes** and **Pets**, accept any
-product. The section is stored in Cash.SData only; the SQLite product list
-has no section column.
+category-zero entries are preserved. GX uses one active price and four visible
+Item Mall categories. Category is stored in Cash.SData. The SQLite product
+list has no category column.
 
 ## Player and NPC skills
 
@@ -171,31 +170,3 @@ The map window opens maximized on its display. With the pointer over the
 3D viewport, use WASD to fly, Q/E to move vertically, and right-drag to look. Press Home to return to the
 starting point. Click the terrain to select a sample in the editor.
 The workspace browser sorts numbered WLD and SVMAP files by map ID.
-
-
-## Costumes
-
-Type 150 items use their Model field as the ID in `Item/DualLayerClothes.SData`.
-Open that table from the client data tree to edit the torso, hands, legs,
-boots and helmet MLT indices and preview the result on a selected body and sex.
-The **Show helmet** control affects only the preview. Studio preserves the
-native face value and uses the character's own face and hair in the preview.
-An incomplete set of compatible models displays an unavailable message.
-
-Use the **Costumes** item tab to edit the DualLayer ID, attributes and
-recreation settings. Inventory icons come from `interface/icon/icon_duallayer_dds.png`.
-
-The **Costumes** item editor shows the linked costume on a character
-beside its fields. The preview can switch body, sex and helmet visibility.
-
-## Pets
-
-Edit type 120 from the **Pets** tab. The item Model byte is an offset into
-the client Monster.SData pet range. The item editor shows row
-`4000 + Model` with the visual scale and a model picker limited to appearances referenced
-by the pet rows 4001–4255. The picker shows the source row, pet name and MON
-index. Use the reference body
-and sex controls to compare the pet with a player at the same scene scale.
-Confirming the item writes changes to client Monster.SData with a backup.
-Items sharing the offset also share that appearance. Pet icons come from
-`interface/icon/pets.png`.

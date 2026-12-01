@@ -29,7 +29,7 @@ ARMOR_TYPES = {
     for family in families
 }
 CAPE_TYPES = (24, 39)
-OTHER_EQUIPPABLE_TYPES = (22, 23, 37, 38, 40, 41, 42, 96, 97, 120, 150)
+OTHER_EQUIPPABLE_TYPES = (22, 23, 37, 38, 40, 41, 42, 96, 97)
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,7 +66,7 @@ def model_kind(family: int) -> str:
         return "armor"
     if family in CAPE_TYPES:
         return "cape"
-    return {42: "mount", 120: "pet"}.get(family, "")
+    return "mount" if family == 42 else ""
 
 
 def has_equipment_durability(family: int) -> bool:
@@ -348,10 +348,6 @@ class ModelAssets:
         if kind == "mount":
             filename = f"Vehicle/Vehicle_{body.prefix.title()}_01.MON"
             return mon_rows(self.read(filename), "Vehicle", filename)
-        if kind == "pet":
-            folder = "Character/Pet"
-            filename = f"{folder}/Pet.MON"
-            return mon_rows(self.read(filename), folder, filename) if self.resolve(filename) else {}
         return {}
 
     def weapon_choices(self, family: int) -> dict[int, ModelChoice]:

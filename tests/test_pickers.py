@@ -21,7 +21,7 @@ class ItemTableTest(unittest.TestCase):
         self.assertEqual(tuple(entry.item_id for entry in table.entries), valid)
 
     def test_cash_picker_keeps_every_family_and_high_ids(self):
-        entries = [ItemEntry(150001, "Costume"), ItemEntry(1001, "Sword"), ItemEntry(30001, "Lapis"),
+        entries = [ItemEntry(99001, "Quest item"), ItemEntry(1001, "Sword"), ItemEntry(30001, "Lapis"),
                    ItemEntry(25001, "Potion"), ItemEntry(29001, "Quest item")]
         table = ItemTable(entries, None, None)
-        self.assertEqual(tuple(entry.item_id for entry in table.entries), (1001, 25001, 29001, 30001, 150001))
+        self.assertEqual(tuple(entry.item_id for entry in table.entries), (1001, 25001, 29001, 30001, 99001))

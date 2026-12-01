@@ -103,40 +103,6 @@ class ItemCatalogTest(unittest.TestCase):
         self.assertEqual(dialog.changes, {"Special": 0})
         app.processEvents()
 
-    def test_item_visual_editors_save_linked_rows(self):
-        from PySide6.QtWidgets import QApplication
-        from gx_items.item_view import ItemDialog, ItemIcons, ItemModel
-        from gx_items.monster_data import MonsterCatalog
-
-        app = QApplication.instance() or QApplication([])
-        with TemporaryDirectory() as directory:
-            root = Path(directory)
-            item_dir = root / "Item"
-            item_dir.mkdir()
-            source = item_dir / "Item.SData"
-            native = bytearray(fixture()[-81:])
-            native[:4] = bytes((120, 1, 4, 1))
-            source.write_bytes(pack("<I", 120) + bytes(4 * 119) + pack("<I", 1)
-                               + string(b"Wolf") + string(b"") + native)
-            monster = root / "Monster"
-            monster.mkdir()
-            mob_path = monster / "Monster.SData"
-            mob_path.write_bytes(pack("<I", 4008) + (string(b"") + bytes(31)) * 4008)
-            (monster / "monster.MON").write_bytes(b"MO2" + pack("<I", 0))
-            workspace = Workspace(source)
-            model = ItemModel(workspace, {}, ItemIcons(root), None)
-            dialog = ItemDialog(None, model, workspace.catalog.items[120001], backups=root / "backups")
-            self.assertEqual(dialog.pet_visual.mob_id, 4004)
-            dialog.controls["Model"].setText("7")
-            dialog.controls["Model"].editingFinished.emit()
-            self.assertEqual(dialog.pet_visual.mob_id, 4007)
-            dialog.pet_visual.scale.setCurrentIndex(4)
-            dialog.accept()
-            self.assertEqual(MonsterCatalog.open(mob_path).row(4007)["Day"], 4)
-            self.assertEqual(dialog.result_edits["Model"], 7)
-
-        app.processEvents()
-
     def test_compatible_seed_envelope(self):
         original = fixture()
         encrypted = seed.encode_like(seed.SIGNATURE.ljust(64, b"\0"), original)
@@ -302,14 +268,14 @@ class ItemCatalogTest(unittest.TestCase):
 
 
 class CashSectionTests(unittest.TestCase):
-    def test_costumes_and_pets_sections_accept_any_product(self):
+    def test_cash_sections_reject_removed_categories(self):
         from gx_items.cash_catalog import BAGS, EMPTY_BUNDLE, Product, validate_products
-        self.assertEqual(BAGS[5:], ("Costumes", "Pets"))
+        self.assertEqual(len(BAGS), 5)
         bundle = ((100001, 1),) + EMPTY_BUNDLE[1:]
+        validate_products((Product(1, 4, 0, 10, bundle, "Any", "ANY", ""),), for_database=True)
         for bag in (5, 6):
-            validate_products((Product(1, bag, 0, 10, bundle, "Any", "ANY", ""),), for_database=True)
-        with self.assertRaises(ValueError):
-            validate_products((Product(1, 7, 0, 10, bundle, "Any", "ANY", ""),))
+            with self.assertRaises(ValueError):
+                validate_products((Product(1, bag, 0, 10, bundle, "Any", "ANY", ""),))
 
 
 class NullifyItemTests(unittest.TestCase):

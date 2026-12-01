@@ -10,7 +10,6 @@ from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
 from .catalog import Edits, Item, Scalar
 from .consumable_fields import CONSUMABLES
-from .costume_view import CostumeItemPreview
 from .equipment_fields import HIDDEN_EQUIPMENT_FIELDS, REQUIREMENTS, choices_for, profile, rows_for
 from .equipment_models import ARMOR_TYPES, ModelAssets, has_equipment_durability, model_kind
 from .equipment_preview import EquipmentPreview, model_value
@@ -19,7 +18,6 @@ from .image_assets import icon_atlas
 from .item_controls import DebuffCombo, ForgeCostCombo, LapisiaSuccessCombo, NameColorCombo, SpellGroupCombo
 from .lapis_fields import LAPIS_DEBUFF_FAMILIES, LAPIS_FAMILIES, LAPISIA, STAT_ROWS, TARGET_ROWS, choices_for_lapis, cost_label
 from .npc_skills import NPCSkillAssets
-from .pet_view import PetVisualEditor
 from .pickers import IconPicker, ItemEntry, ItemPicker, is_blank_icon
 from .quest_catalog import quest_references
 from .quest_view import quest_panel
@@ -53,8 +51,6 @@ HEADINGS = {
     **{name: f"Class{i}" for i, (_, name) in enumerate(CLASSES, 1)},
 }
 SPECIAL_ICON_SHEETS = {
-    120: ("pets.png", 16),
-    150: ("icon_duallayer_dds.png", 16),
     **dict.fromkeys((25, 38, 41, 42, 43, 44, 94), ("icon_somo_dds.png", 16)),
     **dict.fromkeys((78, 79, 80), ("icon_somo1_dds.png", 16)),
     **dict.fromkeys((100, 101), ("icon_somo2_dds.png", 16)),
@@ -74,8 +70,6 @@ PAGES = (
     ("Mounts", frozenset((42,)),
      ("TypeID", "Name", "Faction", "Icon", "MountModel", "MinLevel", "MountSeats", "MountCooldown"), ()),
     ("Consumables", CONSUMABLES, BASE + ("Icon", "Slot", "Faction", "MinLevel", "Range", "Special"), ()),
-    ("Pets", frozenset((120,)), WEAPONS[:-1], ()),
-    ("Costumes", frozenset((150,)), BASE + ("Icon", "Model", "MinLevel", "Faction", "Grade"), ()),
     ("Grades", frozenset(), (), ()),
     (ALL_ITEMS, frozenset(), BASE + ("Icon", "Model", "MinLevel", "Faction", "Slot"), ()),
 )
@@ -264,7 +258,7 @@ HP_ROW = (("HP", "RecoveryHP"), ("SP", "RecoverySP"), ("MP", "RecoveryMP"))
 
 
 class ItemDialog(QDialog):
-    def __init__(self, parent: QWidget, model: ItemModel, item: Item, database: Path | None = None, *, backups: Path | None = None):
+    def __init__(self, parent: QWidget, model: ItemModel, item: Item, database: Path | None = None):
         super().__init__(parent)
         self.model, self.item = model, item
         self.field_height = self.fontMetrics().height() + 4
@@ -274,7 +268,7 @@ class ItemDialog(QDialog):
         family = item.family
         self.is_lapis = family in LAPIS_FAMILIES
         hidden = HIDDEN_EQUIPMENT_FIELDS if has_equipment_durability(family) else frozenset()
-        self.model_kind = "" if family == 120 else model_kind(family)
+        self.model_kind = model_kind(family)
         compact_armor = self.model_kind == "armor" and ARMOR_TYPES[family] != "helmet"
         self.model_field = "Range" if family == 42 else "Model"
         self.equipment_profile = profile(family)
@@ -285,8 +279,7 @@ class ItemDialog(QDialog):
             (label for types, label in (
                 (ACCESSORIES, "Accessory Editor"), (CONSUMABLES, "Goods Editor"),
                 ({24, 39}, "Cape Editor"), ({30, 98}, "Lapis Editor"), ({95}, "Lapisia Editor"),
-                ({42}, "Mount Editor"), ({120}, "Pet Editor"),
-                ({150}, "Costume Editor"),
+                ({42}, "Mount Editor"),
             ) if family in types), "Item Definition",
         )
         self.setWindowTitle("Accessory Editor" if self.equipment_profile == "accessory" else title)
@@ -337,8 +330,8 @@ class ItemDialog(QDialog):
         self.control("Icon").hide()
         first.addWidget(self.icon, 0, 0, 2, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         identity = (("Name", "Name:"),)
-        if self.model_kind or family in (120, 150):
-            identity += ((self.model_field, "Pet Model offset:" if family == 120 else "DualLayer ID:" if family == 150 else "Model:"),)
+        if self.model_kind:
+            identity += ((self.model_field, "Model:"),)
         identity += (("ReqDex", "Color:"),)
         for row, (name, label) in enumerate(identity):
             first.addWidget(QLabel(label), row, 1)
@@ -416,49 +409,6 @@ class ItemDialog(QDialog):
             outer.addLayout(self.labeled_rows(tuple(
                 tuple((label, name) for label, name in row if name not in hidden) for row in PRICE_ROWS
             )))
-
-        self.pet_visual = None
-        if family == 120 and backups is not None:
-            model_control = self.controls["Model"]
-            sidebar = QVBoxLayout()
-            pet_status = QLabel()
-            pet_status.setWordWrap(True)
-            sidebar.addWidget(pet_status)
-            content.addLayout(sidebar)
-
-            def refresh_pet_visual():
-                value = model_control.text()
-                offset = int(value) if value.isascii() and value.isdecimal() else 0
-                previous = self.pet_visual
-                if previous is not None and previous.offset == offset:
-                    return
-                if previous is not None and previous.changed():
-                    choice = QMessageBox.question(self, "Change pet row", "Discard the appearance edits for this row?")
-                    if choice != QMessageBox.StandardButton.Yes:
-                        model_control.setText(str(previous.offset))
-                        return
-                if previous is not None:
-                    previous.preview.stop()
-                    sidebar.removeWidget(previous)
-                    previous.hide()
-                    previous.deleteLater()
-                    self.pet_visual = None
-                try:
-                    self.pet_visual = PetVisualEditor(self, model.assets, offset, backups)
-                    sidebar.insertWidget(0, self.pet_visual)
-                    pet_status.hide()
-                except (OSError, ValueError) as error:
-                    pet_status.setText(str(error))
-                    pet_status.show()
-
-            model_control.editingFinished.connect(refresh_pet_visual)
-            self.finished.connect(lambda: self.pet_visual and self.pet_visual.preview.stop())
-            refresh_pet_visual()
-
-        if family == 150:
-            self.costume_visual = CostumeItemPreview(model.assets, self.controls["Model"], self)
-            content.addWidget(self.costume_visual, 0, Qt.AlignmentFlag.AlignTop)
-            self.finished.connect(self.costume_visual.preview.stop)
 
         references = quest_panel(quest_references(item.item_id, model.assets, model.workspace.database_path or database))
         if references is not None:
@@ -735,11 +685,5 @@ class ItemDialog(QDialog):
                     control.setFocus()
                     return
                 result["AttackAdd"] = variance
-        if self.pet_visual is not None:
-            if self.pet_visual.offset != int(self.controls["Model"].text()):
-                QMessageBox.warning(self, "Pet appearance", "Finish editing the Model field before saving.")
-                return
-            if not self.pet_visual.save():
-                return
         self.result_edits = result
         super().accept()
