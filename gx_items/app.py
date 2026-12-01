@@ -424,7 +424,8 @@ class ItemWindow(QMainWindow):
     def edit_catalog_item(self, item, *, parent=None):
         if self.model is None or self.workspace is None or self.studio.task is not None:
             return False
-        dialog = ItemDialog(parent if parent is not None else self, self.model, item, self.studio.connection.path)
+        dialog = ItemDialog(parent if parent is not None else self, self.model, item, self.studio.connection.path,
+                            backups=self.studio.backup_folder() if item.family == 120 else None)
         accepted = dialog.exec() == QDialog.DialogCode.Accepted
         result = dialog.result_edits
         dialog.deleteLater()

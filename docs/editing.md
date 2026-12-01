@@ -143,7 +143,7 @@ placements with **Save Server Map**. Save the current map's safe zones
 separately with **Save SafeZones.INI**. Both saves create dated backups.
 
 This beta omits full `.wld` editing and viewing, portions of GX
-World’s server-only catalog formats, and the locked Pets, Wings and Costumes
+World’s server-only catalog formats, and the locked Wings
 item sections. A source with an unrecognized layout may be unavailable for
 editing. Keep the original files to compare results during beta testing.
 
@@ -195,3 +195,13 @@ each skin row. Select an equipped weapon family to preview that selector's
 record in its ITM. If the record or its assets are missing, the game keeps
 the equipped weapon's appearance. Assign skin icons from
 `interface/icon/weaponskin.png`, a 16 × 16 grid.
+
+## Pets
+
+Edit type 120 from the **Pets** tab. The item Model byte is an offset into
+the client Monster.SData pet range. **Edit pet appearance** opens row
+`4000 + Model` with the MON index and visual scale. Use the reference body
+and sex controls to compare the pet with a player at the same scene scale.
+Saving the appearance writes the client Monster.SData and backs it up.
+Items sharing the offset also share that appearance. Pet icons come from
+`interface/icon/pets.png`.

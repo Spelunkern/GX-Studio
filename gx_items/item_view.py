@@ -18,6 +18,7 @@ from .image_assets import icon_atlas
 from .item_controls import DebuffCombo, ForgeCostCombo, LapisiaSuccessCombo, NameColorCombo, SpellGroupCombo
 from .lapis_fields import LAPIS_DEBUFF_FAMILIES, LAPIS_FAMILIES, LAPISIA, STAT_ROWS, TARGET_ROWS, choices_for_lapis, cost_label
 from .npc_skills import NPCSkillAssets
+from .pet_view import PET_BASE, PetVisualDialog
 from .pickers import IconPicker, ItemEntry, ItemPicker, is_blank_icon
 from .quest_catalog import quest_references
 from .quest_view import quest_panel
@@ -41,7 +42,7 @@ WEAPONS = BASE + ("Model", "Icon", "MinLevel", "Faction", "Slot")
 LAPIS_COLUMNS = BASE + ("Icon", "LapisLevel", "Str", "Dex", "Rec", "Int", "Wis", "Luc",
                         "RecoveryHP", "RecoverySP", "RecoveryMP", "LapisCost", "Grade")
 ALL_ITEMS = "All Items"
-LOCKED_PAGES = frozenset(("Pets", "Wings"))
+LOCKED_PAGES = frozenset(("Wings",))
 HIDE_PLACEHOLDERS = frozenset(("Accessories", "Lapis", "Capes", "Consumables"))
 HEADINGS = {
     "MinLevel": "Level", "Slot": "Slots", "BuyPrice": "Buy", "SellPrice": "Sell",
@@ -52,6 +53,7 @@ HEADINGS = {
     **{name: f"Class{i}" for i, (_, name) in enumerate(CLASSES, 1)},
 }
 SPECIAL_ICON_SHEETS = {
+    120: ("pets.png", 16),
     149: ("weaponskin.png", 16),
     150: ("icon_duallayer_dds.png", 16),
     **dict.fromkeys((25, 38, 41, 42, 43, 44, 94), ("icon_somo_dds.png", 16)),
@@ -267,7 +269,7 @@ HP_ROW = (("HP", "RecoveryHP"), ("SP", "RecoverySP"), ("MP", "RecoveryMP"))
 
 
 class ItemDialog(QDialog):
-    def __init__(self, parent: QWidget, model: ItemModel, item: Item, database: Path | None = None):
+    def __init__(self, parent: QWidget, model: ItemModel, item: Item, database: Path | None = None, *, backups: Path | None = None):
         super().__init__(parent)
         self.model, self.item = model, item
         self.field_height = self.fontMetrics().height() + 4
@@ -340,8 +342,8 @@ class ItemDialog(QDialog):
         self.control("Icon").hide()
         first.addWidget(self.icon, 0, 0, 2, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         identity = (("Name", "Name:"),)
-        if self.model_kind or family in (149, 150):
-            identity += ((self.model_field, "DualLayer ID:" if family in (149, 150) else "Model:"),)
+        if self.model_kind or family in (120, 149, 150):
+            identity += ((self.model_field, "Pet Model offset:" if family == 120 else "DualLayer ID:" if family in (149, 150) else "Model:"),)
         identity += (("ReqDex", "Color:"),)
         for row, (name, label) in enumerate(identity):
             first.addWidget(QLabel(label), row, 1)
@@ -419,6 +421,26 @@ class ItemDialog(QDialog):
             outer.addLayout(self.labeled_rows(tuple(
                 tuple((label, name) for label, name in row if name not in hidden) for row in PRICE_ROWS
             )))
+
+        if family == 120 and backups is not None:
+            model_control = self.controls["Model"]
+            edit_pet = QPushButton()
+            def refresh_pet_button():
+                offset = int(model_control.text()) if model_control.text().isdigit() else 0
+                edit_pet.setEnabled(0 < offset <= 255)
+                edit_pet.setText(f"Edit pet appearance · Monster.SData {PET_BASE + offset}")
+            def edit_pet_appearance():
+                try:
+                    dialog = PetVisualDialog(self, model.assets, int(model_control.text()), backups)
+                except (OSError, ValueError) as error:
+                    QMessageBox.warning(self, "Open pet appearance", str(error))
+                    return
+                dialog.exec()
+                dialog.deleteLater()
+            model_control.textChanged.connect(refresh_pet_button)
+            edit_pet.clicked.connect(edit_pet_appearance)
+            refresh_pet_button()
+            outer.addWidget(edit_pet)
 
         references = quest_panel(quest_references(item.item_id, model.assets, model.workspace.database_path or database))
         if references is not None:

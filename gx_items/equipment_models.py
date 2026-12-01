@@ -134,6 +134,8 @@ class Surface:
     pose: str = ""
     pins: tuple[tuple[int, int, tuple[float, float, float]], ...] = ()
     cloth_grid: tuple[int, int] | None = None
+    visual_scale: float = 1
+    translation: tuple[float, float, float] = (0, 0, 0)
 
 
 @dataclass(frozen=True, slots=True)

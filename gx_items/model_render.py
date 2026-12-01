@@ -244,6 +244,8 @@ class PreviewRenderer:
         bones = self.pose(surface.pose)
         positions, normals = skin_mesh(mesh, bones)
         positions = pose_cloth(positions, surface, bones)
+        if surface.visual_scale != 1 or any(surface.translation):
+            positions = positions * surface.visual_scale + np.asarray(surface.translation, dtype=np.float32)
         uv = mesh.vertices["uv"]
         if not (np.isfinite(positions).all() and np.isfinite(uv).all()):
             raise ModelFormatError(f"Invalid geometry: {surface.mesh}")
