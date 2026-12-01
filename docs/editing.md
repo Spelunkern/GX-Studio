@@ -57,8 +57,10 @@ An equipment form previews the model selected by its native ITM, MLT or
 cloak entry. Drag to rotate. Armor previews use eligible body variants.
 For cloaks, **Chest fit** shows the native fit presets. Lapis displays the
 base link percentage and gold cost for its cost tier. The Debuff selector
-uses the client NPC skill icon and description. Lapisia shows the gold
-cost, with enchantment chance determined in GX World.
+uses the client NPC skill icon and description. The Lapisia Editor and
+SQLite item view expose **Upgrade success (Special)**. Standard rate (0)
+uses the GX World chance table. Guaranteed 100% (71) succeeds on eligible
+upgrades. The gold cost is set separately through ReqIg.
 
 Right-click an item and choose **Nullify item…** to turn it, after a
 confirmation, into a hidden native placeholder (`???177`, no properties,

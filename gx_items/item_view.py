@@ -15,7 +15,7 @@ from .equipment_models import ARMOR_TYPES, ModelAssets, has_equipment_durability
 from .equipment_preview import EquipmentPreview, model_value
 from .fields import CLASSES, FIELDS_BY_NAME
 from .image_assets import icon_atlas
-from .item_controls import DebuffCombo, ForgeCostCombo, NameColorCombo, SpellGroupCombo
+from .item_controls import DebuffCombo, ForgeCostCombo, LapisiaSuccessCombo, NameColorCombo, SpellGroupCombo
 from .lapis_fields import LAPIS_DEBUFF_FAMILIES, LAPIS_FAMILIES, LAPISIA, STAT_ROWS, TARGET_ROWS, choices_for_lapis, cost_label
 from .npc_skills import NPCSkillAssets
 from .pickers import IconPicker, ItemEntry, ItemPicker, is_blank_icon
@@ -471,7 +471,7 @@ class ItemDialog(QDialog):
         outer.addLayout(targets)
         if lapisia:
             outer.addWidget(self.section_label("Characteristics:"))
-            outer.addLayout(self.labeled_rows(((("Cost", "ReqIg"),),), compact=True))
+            outer.addLayout(self.labeled_rows(((("Cost", "ReqIg"),), (("Upgrade success (Special)", "Special"),)), compact=True))
             misc = PRICE_ROWS[:1]
         else:
             outer.addLayout(self.labeled_rows((
@@ -505,6 +505,8 @@ class ItemDialog(QDialog):
             control = ForgeCostCombo(self.item.family, int(value))
         elif name == "ReqIg" and self.item.family in CONSUMABLES and not self.equipment_profile:
             control = SpellGroupCombo(int(value))
+        elif name == "Special" and self.item.family == LAPISIA:
+            control = LapisiaSuccessCombo(int(value))
         elif name == "Special" and self.is_lapis:
             control = DebuffCombo(int(value), self.model.npc_skills, self.model.debuff_item_icon)
         elif name == self.model_field and self.model_kind:

@@ -64,6 +64,45 @@ class ItemCatalogTest(unittest.TestCase):
         lapisia = dict(choices_for_lapis(95, "ReqIg"))
         self.assertEqual(lapisia[96], "2,500,000 gold")
 
+    def test_lapisia_editors_write_native_success_code(self):
+        from PySide6.QtWidgets import QApplication, QWidget
+        from gx_items.gx_connection import SQL_FIELDS
+        from gx_items.item_view import ItemDialog, ItemIcons, ItemModel
+        from gx_items.sqlite_view import SQLiteItemDialog
+
+        app = QApplication.instance() or QApplication([])
+        parent = QWidget()
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "Item.SData"
+            native = bytearray(fixture()[-81:])
+            native[0] = 95
+            native[35] = 9
+            source.write_bytes(pack("<I", 95) + bytes(4 * 94) + pack("<I", 1)
+                               + string(b"Lapisia") + string(b"") + native)
+            workspace = Workspace(source)
+            item = workspace.catalog.items[95001]
+            model = ItemModel(workspace, {}, ItemIcons(root), parent)
+            dialog = ItemDialog(parent, model, item)
+            success = dialog.controls["Special"]
+            self.assertEqual(success.currentData(), 9)
+            self.assertEqual(success.itemText(success.findData(71)), "Guaranteed 100% (71)")
+            success.setCurrentIndex(success.findData(71))
+            dialog.accept()
+            self.assertEqual(dialog.result_edits, {"Special": 71})
+            saved = Catalog(workspace.catalog.encode({95001: dialog.result_edits}))
+            self.assertEqual(saved.value(saved.items[95001], FIELDS_BY_NAME["Special"]), 71)
+
+        record = dict.fromkeys(SQL_FIELDS)
+        record["Special"] = 71
+        dialog = SQLiteItemDialog(parent, 95001, record, editable=True)
+        success = dialog.lapisia_success
+        self.assertEqual(success.currentData(), 71)
+        success.setCurrentIndex(success.findData(0))
+        dialog.accept()
+        self.assertEqual(dialog.changes, {"Special": 0})
+        app.processEvents()
+
     def test_compatible_seed_envelope(self):
         original = fixture()
         encrypted = seed.encode_like(seed.SIGNATURE.ljust(64, b"\0"), original)

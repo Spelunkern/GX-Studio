@@ -98,6 +98,19 @@ class ForgeCostCombo(QComboBox):
         self.view().setTextElideMode(Qt.TextElideMode.ElideNone)
 
 
+class LapisiaSuccessCombo(QComboBox):
+    def __init__(self, current: int | None):
+        super().__init__()
+        self.setAccessibleName("Upgrade success (Special)")
+        self.addItem("Standard rate (0)", 0)
+        self.addItem("Guaranteed 100% (71)", 71)
+        index = self.findData(current) if current is not None else -1
+        if index < 0:
+            index = self.count()
+            self.addItem("Unset" if current is None else f"{current} · Original", current)
+        self.setCurrentIndex(index)
+
+
 class SpellGroupCombo(QComboBox):
     def __init__(self, current: int | None):
         super().__init__()

@@ -12,8 +12,8 @@ from .consumable_fields import CONSUMABLES
 from .equipment_fields import HIDDEN_EQUIPMENT_FIELDS, choices_for, editable_fields
 from .equipment_models import ModelAssets, has_equipment_durability
 from .gx_connection import DatabaseStatus, SQL_FIELDS, parse_sql_value
-from .item_controls import DebuffCombo, ForgeCostCombo, NameColorCombo, SpellGroupCombo
-from .lapis_fields import LAPIS_DEBUFF_FAMILIES, LAPIS_FAMILIES
+from .item_controls import DebuffCombo, ForgeCostCombo, LapisiaSuccessCombo, NameColorCombo, SpellGroupCombo
+from .lapis_fields import LAPIS_DEBUFF_FAMILIES, LAPIS_FAMILIES, LAPISIA
 from .npc_skills import NPCSkillAssets
 from .pickers import ItemEntry, ItemPicker
 from .quest_catalog import QuestReferences, quest_references
@@ -75,6 +75,7 @@ class SQLiteItemDialog(QDialog):
         self.cost: QComboBox | None = None
         self.name_color: NameColorCombo | None = None
         self.debuff: DebuffCombo | None = None
+        self.lapisia_success: LapisiaSuccessCombo | None = None
         allowed = editable_fields(self.family)
         self.fields = tuple(
             (column, field) for column, field in SQL_FIELDS.items()
@@ -91,6 +92,7 @@ class SQLiteItemDialog(QDialog):
             lapis_cost = column == "ReqIg" and self.family in LAPIS_FAMILIES
             consumable_group = column == "ReqIg" and self.family in CONSUMABLES and allowed is None
             lapis_debuff = column == "Special" and self.family in LAPIS_DEBUFF_FAMILIES
+            lapisia_success = column == "Special" and self.family == LAPISIA
             label = {"ReqDex": "Name color (ReqDex)"}.get(column, column)
             if enchant:
                 label = "Enchant ID"
@@ -100,6 +102,8 @@ class SQLiteItemDialog(QDialog):
                 label = "Spell group (ReqIg)"
             elif lapis_debuff:
                 label = "Debuff (Special)"
+            elif lapisia_success:
+                label = "Upgrade success (Special)"
             name = QTableWidgetItem(label)
             name.setFlags(name.flags() & ~Qt.ItemFlag.ItemIsEditable)
             self.table.setItem(row, 0, name)
@@ -124,8 +128,10 @@ class SQLiteItemDialog(QDialog):
                 selection.addWidget(self.debuff.preview)
                 self.table.setRowHeight(row, cell.sizeHint().height() + 2)
                 self.table.setCellWidget(row, 1, cell)
-            elif (lapis_cost or consumable_group) and (original is None or isinstance(original, int)):
-                if lapis_cost:
+            elif (lapis_cost or consumable_group or lapisia_success) and (original is None or isinstance(original, int)):
+                if lapisia_success:
+                    combo = self.lapisia_success = LapisiaSuccessCombo(original)
+                elif lapis_cost:
                     combo = self.cost = ForgeCostCombo(self.family, original)
                 else:
                     combo = self.spell_group = SpellGroupCombo(original)
@@ -172,7 +178,7 @@ class SQLiteItemDialog(QDialog):
         changes: dict[str, Scalar] = {}
         for row, (column, field) in enumerate(self.fields):
             value = self.enchant_id.text() if column == "Reqluc" and self.enchant_id else self.table.item(row, 1).text()
-            combo = {"ReqIg": self.cost or self.spell_group, "ReqDex": self.name_color}.get(column)
+            combo = {"ReqIg": self.cost or self.spell_group, "ReqDex": self.name_color, "Special": self.lapisia_success}.get(column)
             if combo is not None:
                 data = combo.currentData()
                 value = "" if data is None else str(data)
