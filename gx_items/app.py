@@ -7,8 +7,8 @@ from sqlite3 import Error as SQLiteError
 from tempfile import TemporaryDirectory, mkdtemp
 
 from PySide6.QtCore import QObject, QPoint, QRunnable, QSettings, QSize, QThreadPool, QTimer, Qt, Signal, Slot
-from PySide6.QtGui import QAction, QColor, QCloseEvent, QIcon, QPixmap
-from PySide6.QtWidgets import QApplication, QAbstractItemView, QCheckBox, QColorDialog, QDialog, QDialogButtonBox
+from PySide6.QtGui import QAction, QColor, QCloseEvent, QFont, QFontDatabase, QIcon, QPalette, QPixmap
+from PySide6.QtWidgets import QApplication, QAbstractItemView, QCheckBox, QDialog, QDialogButtonBox
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox
 from PySide6.QtWidgets import QPlainTextEdit, QStackedWidget, QStyle, QStyleFactory, QTabBar, QTableView, QTreeView, QTreeWidget
 from PySide6.QtWidgets import QTreeWidgetItem, QVBoxLayout, QWidget
@@ -51,7 +51,6 @@ from .skill_view import SkillWindow
 from .sqlite_view import DebuffAssets, SQLiteWindow
 from .studio_settings import CLIENT_ROOT_KEY, DATABASE_KEY, LEGACY_SOURCE_KEY, SERVER_FOLDER_KEY
 from .studio_settings import open_settings, remember_path, studio_directory, workspace_path
-from .theme import ROLE, THEME_COLOR_KEY, apply_theme, configure_theme, readable_color, theme_color
 from .workspace import TABLE, Workspace, read_database
 from .workspace_view import WorkspaceDialog
 
@@ -84,6 +83,45 @@ def file_metadata(path: Path) -> tuple[str, str]:
     except OSError:
         return "", ""
     return f"{info.st_size / 1_000_000:.2f} MB", datetime.fromtimestamp(info.st_mtime).strftime("%Y-%m-%d %H:%M")
+
+
+def set_light_theme(app: QApplication):
+    app.setStyle("Fusion")
+    app.setFont(QFont("Tahoma" if "Tahoma" in QFontDatabase.families() else "Sans Serif", 9))
+    palette = QPalette()
+    colors = {
+        QPalette.ColorRole.Window: "#eeece7",
+        QPalette.ColorRole.WindowText: "#272522",
+        QPalette.ColorRole.Base: "#f8f6f1",
+        QPalette.ColorRole.AlternateBase: "#f1efe9",
+        QPalette.ColorRole.Text: "#272522",
+        QPalette.ColorRole.Button: "#f0eee9",
+        QPalette.ColorRole.ButtonText: "#272522",
+        QPalette.ColorRole.ToolTipBase: "#faf7e9",
+        QPalette.ColorRole.ToolTipText: "#272522",
+        QPalette.ColorRole.Highlight: "#3974b2",
+        QPalette.ColorRole.HighlightedText: "#fcfaf5",
+        QPalette.ColorRole.Mid: "#c8c4ba",
+    }
+    for role, color in colors.items():
+        palette.setColor(role, QColor(color))
+    for role in (QPalette.ColorRole.Text, QPalette.ColorRole.ButtonText, QPalette.ColorRole.WindowText):
+        palette.setColor(QPalette.ColorGroup.Disabled, role, QColor("#827f78"))
+    app.setPalette(palette)
+    app.setStyleSheet("""
+        QMenuBar { background: #eeece7; border-bottom: 1px solid #c9c6be; }
+        QMenuBar::item { padding: 3px 8px; }
+        QMenuBar::item:selected { background: #d9e5f0; color: #202020; }
+        QHeaderView::section { background: #eeece7; padding: 2px 5px;
+            border: 0; border-right: 1px solid #d3d0c8; border-bottom: 1px solid #c4c0b7; }
+        QTableView, QTreeWidget { background: #f8f6f1; border: 1px solid #bdbab2; }
+        QTabBar::tab { padding: 3px 7px; margin-right: 1px; background: #e5e2da;
+            border: 1px solid #bab6ad; }
+        QTabBar::tab:selected { background: #f8f6f1; border-bottom-color: #f8f6f1; }
+        QTabBar::tab:disabled { background: #e6e3de; }
+        QStatusBar { background: #eeece7; }
+        QLineEdit, QPlainTextEdit { selection-background-color: #3974b2; }
+    """)
 
 
 class TaskSignals(QObject):
@@ -566,9 +604,6 @@ class Window(QMainWindow):
             file.insertAction(self.open_source, self.extract_legacy_action)
             self.convert_legacy_action = self.make_legacy_action("Convert Catalogs to EP5.4…", self.convert_legacy)
             file.insertAction(self.open_source, self.convert_legacy_action)
-        appearance = self.menuBar().addMenu("&Appearance")
-        appearance.addAction("Theme Color…", self.choose_theme_color)
-        appearance.addAction("Reset Default Color", lambda: self.set_theme_color(None))
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(("Filename", "Size", "Date", "Status", "Encryption", "Format"))
         self.tree.setUniformRowHeights(True)
@@ -852,7 +887,7 @@ class Window(QMainWindow):
         connection = self.connection
         node.setText(3, connection.status)
         color = "#2a6639" if connection.editable else "#74552b"
-        node.setForeground(3, readable_color(QColor(color), self.tree.palette().color(ROLE.Base)))
+        node.setForeground(3, QColor(color))
         tooltip = "\n".join(filter(None, (str(connection.path) if connection.path else "", connection.detail)))
         node.setToolTip(0, tooltip)
         node.setToolTip(3, tooltip)
@@ -1428,22 +1463,6 @@ class Window(QMainWindow):
             self.save_workspace_settings()
         self.populate_tree()
         self.update_actions()
-
-    def choose_theme_color(self):
-        initial = theme_color(self.settings)
-        color = QColorDialog.getColor(initial, self, "GX Studio Theme Color",
-                                      QColorDialog.ColorDialogOption.DontUseNativeDialog)
-        if color.isValid():
-            self.set_theme_color(color)
-
-    def set_theme_color(self, color):
-        if color is None:
-            self.settings.remove(THEME_COLOR_KEY)
-        else:
-            self.settings.setValue(THEME_COLOR_KEY, color.name())
-        self.save_workspace_settings()
-        apply_theme(QApplication.instance(), theme_color(self.settings))
-        self.update_database_node()
 
     def save_workspace_settings(self):
         self.settings.sync()
@@ -2561,9 +2580,8 @@ def main() -> int:
     app.setApplicationDisplayName("GX Studio")
     app.setDesktopFileName("gx-data-editor")
     app.setWindowIcon(QIcon(str(APP_ICON)))
-    settings = open_settings(studio_directory())
-    configure_theme(app, settings)
-    window = Window(arguments.sqlite, settings=settings, legacy=arguments.mode == "legacy")
+    set_light_theme(app)
+    window = Window(arguments.sqlite, legacy=arguments.mode == "legacy")
     window.show()
     if arguments.check_startup:
         QTimer.singleShot(300, app.exit)

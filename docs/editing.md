@@ -189,9 +189,3 @@ The map window opens maximized on its display. With the pointer over the
 3D viewport, use WASD to fly, Q/E to move vertically, and right-drag to look. Press Home to return to the
 starting point. Click the terrain to select a sample in the editor.
 The workspace browser sorts numbered WLD and SVMAP files by map ID.
-
-## Appearance
-
-Use **Appearance → Theme Color…** to pick the application color with the RGB
-controls. Studio saves the selection in `studio.ini` and uses it the next time
-it opens. **Reset Default Color** restores the original theme.
