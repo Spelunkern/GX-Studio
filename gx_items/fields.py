@@ -100,3 +100,15 @@ FIELDS = (
     Field("Count", "Native stack flag", OTHER, 80, 1, "Count"),
 )
 FIELDS_BY_NAME = {field.name: field for field in FIELDS}
+
+
+# A native free placeholder, like the many "???177" records of Item.SData:
+# hidden, no properties and every value zero, still stackable.
+PLACEHOLDER_NAME = "???177"
+PLACEHOLDER_SETTINGS = {"Name": PLACEHOLDER_NAME, "Description": "???", "Icon": 1,
+                        "Type2": 100, "Type3": 100, "Count": 255}
+
+
+def placeholder_values() -> dict[str, str | int]:
+    """Field values that turn an item into a native placeholder."""
+    return {field.name: PLACEHOLDER_SETTINGS.get(field.name, "" if not field.size else 0) for field in FIELDS}

@@ -60,6 +60,11 @@ base link percentage and gold cost for its cost tier. The Debuff selector
 uses the client NPC skill icon and description. Lapisia shows the gold
 cost, with enchantment chance determined in GX World.
 
+Right-click an item and choose **Nullify item…** to turn it, after a
+confirmation, into a hidden native placeholder (`???177`, no properties,
+every value 0, still stackable). The item is not removed; Save or Install
+applies it to the client table and SQLite, and Revert item undoes it before.
+
 Cash.SData opens in **Small Icons** and remembers the view. Select a product
 to edit its text, code, price, icon and up to 24 item ID/quantity pairs.
 Choose a bundle slot and use **Browse Items…** to find an item. Hidden

@@ -21,7 +21,7 @@ from .cash_view import CashWindow
 from .catalog import MAX_BYTES, Catalog, Edits, Item, read_file
 from .client_model_view import AUX_FILTER, ClientModelWindow, client_model_type
 from .equipment_models import ModelAssets, is_vehicle_mon
-from .fields import FIELDS_BY_NAME
+from .fields import FIELDS_BY_NAME, PLACEHOLDER_NAME, placeholder_values
 from .grade_view import GradeModel
 from .gx_connection import DatabaseStatus, connect_gx, detect_server_data, read_catalog, server_data_folder, update_item
 from .item_view import ALL_ITEMS, LOCKED_PAGES, PAGES, ItemDialog, ItemIcons, ItemModel, ItemsFilter, find_child
@@ -162,6 +162,7 @@ class ItemWindow(QMainWindow):
         edit = self.menuBar().addMenu("&Edit")
         self.edit_item = edit.addAction("Edit item…", "Return", self.open_selected)
         self.reset = edit.addAction("Revert item", self.revert_selected)
+        self.nullify = edit.addAction("Nullify item…", self.nullify_selected)
         edit.addSeparator()
         edit.addAction("&Find…", "Ctrl+F", self.show_search)
         edit.addAction("Find &Next", "F3", self.next_match)
@@ -308,6 +309,8 @@ class ItemWindow(QMainWindow):
         menu = QMenu(self)
         menu.addAction(self.edit_item)
         menu.addAction(self.reset)
+        menu.addSeparator()
+        menu.addAction(self.nullify)
         menu.exec(self.table.viewport().mapToGlobal(point))
 
     def change_page(self, page: int):
@@ -395,6 +398,7 @@ class ItemWindow(QMainWindow):
         self.reload.setEnabled(self.studio.task is None)
         self.edit_item.setEnabled(item is not None)
         self.reset.setEnabled(item is not None and item.item_id in self.edits)
+        self.nullify.setEnabled(item is not None)
         if self.views.currentIndex() == 1:
             summary = f"{len(self.grade_model.grades):,} grades"
         else:
@@ -438,6 +442,34 @@ class ItemWindow(QMainWindow):
             self.update_status()
             return True
         return False
+
+    def nullify_selected(self):
+        """Turns the item into a hidden native placeholder, as a pending edit
+        that Save or Install writes to the client table and the database."""
+        item = self.selected_item()
+        if item is None or self.model is None or self.workspace is None or self.studio.task is not None:
+            return
+        name = self.model.value(item, "Name")
+        answer = QMessageBox.question(
+            self, "Nullify Item",
+            f"Nullify {name} ({item.item_id})?\n\nThe item is not deleted: it becomes a hidden placeholder "
+            f"named {PLACEHOLDER_NAME}, with no properties and every value set to 0, like the other free "
+            "entries of the table. Save or Install applies it to the client and the database; "
+            "Revert item undoes it before then.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        patch = self.edits.setdefault(item.item_id, {})
+        for field_name, value in placeholder_values().items():
+            if value == self.workspace.catalog.value(item, FIELDS_BY_NAME[field_name]):
+                patch.pop(field_name, None)
+            else:
+                patch[field_name] = value
+        if not patch:
+            self.edits.pop(item.item_id)
+        self.model.refresh(item)
+        self.refilter()
+        self.update_status()
 
     def revert_selected(self):
         item = self.selected_item()

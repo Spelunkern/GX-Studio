@@ -237,3 +237,26 @@ class CashSectionTests(unittest.TestCase):
             validate_products((Product(1, bag, 0, 10, bundle, "Any", "ANY", ""),), for_database=True)
         with self.assertRaises(ValueError):
             validate_products((Product(1, 7, 0, 10, bundle, "Any", "ANY", ""),))
+
+
+class NullifyItemTests(unittest.TestCase):
+    def test_nullified_item_matches_a_native_placeholder(self):
+        from gx_items.fields import placeholder_values
+        from gx_items.install import item_rows
+        source = bytearray(fixture())
+        # A real item: requirements, combat, prices and stack set.
+        body_at = len(source) - 81
+        pack_into("<H", source, body_at + 28, 7)
+        source[body_at + 35], source[body_at + 80] = 17, 255
+        pack_into("<I", source, body_at + 67, 5000)
+        catalog = Catalog(Catalog(bytes(source)).encode({1001: placeholder_values()}))
+        item = catalog.items[1001]
+        value = lambda name: catalog.value(item, FIELDS_BY_NAME[name])
+        self.assertEqual((value("Name"), value("Description"), value("Icon")), ("???177", "???", 1))
+        self.assertEqual((value("Type2"), value("Type3"), value("Count")), (100, 100, 255))
+        for name in ("Special", "ReqVG", "BuyPrice", "Model", "MinLevel"):
+            self.assertEqual(value(name), 0, name)
+        from gx_items.fields import FIELDS
+        row = dict(zip(("Type", "TypeID", *(f.column for f in FIELDS if f.column)), item_rows(catalog)[1001]))
+        self.assertEqual((row["ItemName"], row["Count"]), ("???177", 255))
+        self.assertTrue(all(v == 0 for k, v in row.items() if k not in ("ItemName", "Count", "Type", "TypeID")))
