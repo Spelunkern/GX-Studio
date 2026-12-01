@@ -206,11 +206,6 @@ class IconPicker(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_NoMouseReplay)
         self.setAccessibleName(title)
         self.setObjectName("inventoryIconPopup")
-        self.setStyleSheet("""
-            QWidget#inventoryIconPopup { background: #a89f91; }
-            QTableWidget#inventoryIconGrid { background: #f8f6f1; border: 0; }
-        """)
-
         tiles = [*icons, (0, QPixmap())] if include_empty else icons
         space = anchor.screen().availableGeometry()
         scrollbar_width = self.style().pixelMetric(QStyle.PixelMetric.PM_ScrollBarExtent)

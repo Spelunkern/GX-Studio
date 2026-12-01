@@ -126,7 +126,7 @@ inspect its item names and icons.
 Choose a server map and a spawn area to limit the list to the MobIDs defined
 by that `.svmap`. Select individual monsters with Ctrl or Shift, or use
 **Select Visible** after filtering. Select a drop slot, enter its grade and
-rate, and click **Set on Selection**. **Clear on Selection** disables that
+rate, and click **Set**. **Clear** disables that
 slot. Mixed values are shown when the selected monsters have different
 drops. Each action stages only the selected slot.
 
@@ -189,3 +189,9 @@ The map window opens maximized on its display. With the pointer over the
 3D viewport, use WASD to fly, Q/E to move vertically, and right-drag to look. Press Home to return to the
 starting point. Click the terrain to select a sample in the editor.
 The workspace browser sorts numbered WLD and SVMAP files by map ID.
+
+## Appearance
+
+Use **Appearance → Theme Color…** to pick the application color with the RGB
+controls. Studio saves the selection in `studio.ini` and uses it the next time
+it opens. **Reset Default Color** restores the original theme.

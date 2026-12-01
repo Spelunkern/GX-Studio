@@ -5,7 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
+    QAbstractItemView, QComboBox, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QVBoxLayout, QWidget,
 )
 
@@ -102,15 +102,10 @@ class DropsWindow(QMainWindow):
         columns = QHBoxLayout()
         left = QVBoxLayout()
         columns.addLayout(left, 3)
-        map_row = QHBoxLayout()
         self.maps = QComboBox()
         self.maps.setAccessibleName("Server map")
         self.maps.currentIndexChanged.connect(self.change_map)
-        map_row.addWidget(self.maps, 1)
-        self.open_map = QPushButton("Open .svmap…")
-        self.open_map.clicked.connect(self.choose_map)
-        map_row.addWidget(self.open_map)
-        left.addLayout(map_row)
+        left.addWidget(self.maps)
         self.areas = QComboBox()
         self.areas.setAccessibleName("Spawn area")
         self.areas.currentIndexChanged.connect(self.refresh_list)
@@ -143,8 +138,6 @@ class DropsWindow(QMainWindow):
 
         self.panel = DropPanel(page, None, False, {}, icon_for=self.item_icon)
         self.panel.grade_items.verticalHeader().setDefaultSectionSize(27)
-        self.panel.set_button.setText("Set on Selection")
-        self.panel.clear_button.setText("Clear on Selection")
         self.panel.slotEdited.connect(self.stage_slot)
         columns.addWidget(self.panel, 4)
         layout.addLayout(columns, 1)
@@ -163,7 +156,6 @@ class DropsWindow(QMainWindow):
         self.reload_button.setEnabled(ready)
         self.save_button.setEnabled(ready and self.can_write() and self.changed())
         self.maps.setEnabled(ready and bool(self.rows))
-        self.open_map.setEnabled(ready and bool(self.rows))
         self.panel.setEnabled(ready and bool(self.rows))
         editable = ready and self.can_write() and bool(self.selected_mobs())
         if self.panel.editable != editable:
@@ -228,17 +220,6 @@ class DropsWindow(QMainWindow):
             for path in paths:
                 self.maps.addItem(f"Map {path.stem}", path)
         self.show_groups(None, ())
-
-    def choose_map(self):
-        name, _ = QFileDialog.getOpenFileName(self, "Open Server Map", str(self.server or Path.home()),
-                                               "Server Maps (*.svmap *.SVMAP)")
-        if name:
-            path = Path(name).resolve()
-            index = self.maps.findData(path)
-            if index < 0:
-                self.maps.addItem(path.name, path)
-                index = self.maps.count() - 1
-            self.maps.setCurrentIndex(index)
 
     def change_map(self, *_):
         path = self.maps.currentData()

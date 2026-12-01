@@ -283,11 +283,7 @@ class ItemDialog(QDialog):
             ) if family in types), "Item Definition",
         )
         self.setWindowTitle("Accessory Editor" if self.equipment_profile == "accessory" else title)
-        self.setStyleSheet("""
-            QLineEdit, QPlainTextEdit { border: 1px solid #b4afa4; background: #f8f6f1; }
-            QLineEdit:focus, QPlainTextEdit:focus { border-color: #638bb2; }
-            QLineEdit:disabled, QPlainTextEdit:disabled { background: #eeece7; }
-        """)
+        self.setObjectName("itemDefinition")
         layout = QVBoxLayout(self)
         layout.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         layout.setContentsMargins(18, 14, 18, 12)
