@@ -186,21 +186,6 @@ An incomplete set of compatible models displays an unavailable message.
 Use the **Costumes** item tab to edit the DualLayer ID, attributes and
 recreation settings. Inventory icons come from `interface/icon/icon_duallayer_dds.png`.
 
-## Weapon skins
-
-Use the **Weapon Skins** item tab for type 149. The **DualLayer ID** is the
-item's Model byte. **Edit Weapon Skin…** in the item editor opens its row. **Save and Use**
-saves the ITM selection and puts the chosen DualLayer ID in the item
-editor. Confirm the item and save the item catalog to persist that link.
-**File → Edit Weapon Skins…** opens the shared
-`Item/DualLayerClothes.SData` table and edits only the first selector of
-each skin row. Select an equipped weapon family to preview that selector's
-record in its ITM. **Choose ITM model** lists the available indexes for
-that family and assigns the selected index to the shared skin row. If
-the record or its assets are missing, the game keeps
-the equipped weapon's appearance. Assign skin icons from
-`interface/icon/weaponskin.png`, a 16 × 16 grid.
-
 ## Pets
 
 Edit type 120 from the **Pets** tab. The item Model byte is an offset into
