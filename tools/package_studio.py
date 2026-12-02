@@ -12,10 +12,11 @@ def main():
     parser = ArgumentParser(description="Build a portable GX Studio folder for this platform.")
     parser.add_argument("--output", type=Path, default=source / "dist" / app_name)
     portable = parser.parse_args().output.resolve()
+    if sys.platform not in {"linux", "win32"}:
+        parser.error("Portable builds support Linux and Windows.")
     if portable.exists():
         parser.error(f"Choose a new output folder to preserve the existing workspace at {portable}")
     work = source / "build" / "studio-package"
-    mac = sys.platform == "darwin"
     run([
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir", "--windowed",
         "--name", app_name, "--paths", str(source),
@@ -24,12 +25,9 @@ def main():
         "--distpath", str(work / "dist"), "--workpath", str(work), "--specpath", str(work),
         str(source / "tools/studio_entry.py"),
     ], cwd=source, check=True)
-    suffix = ".app" if mac else ""
-    built = work / "dist" / (app_name + suffix)
+    built = work / "dist" / app_name
     portable.mkdir(parents=True)
-    destination = portable / built.name if mac else portable
-    shutil.copytree(built, destination, symlinks=True, dirs_exist_ok=True)
-    portable = destination.parent if mac else destination
+    shutil.copytree(built, portable, symlinks=True, dirs_exist_ok=True)
     notices = portable / "licenses"
     shutil.copytree(source / "licenses", notices, dirs_exist_ok=True)
     for library in ("numpy", "Pillow", "psutil", "pyinstaller"):

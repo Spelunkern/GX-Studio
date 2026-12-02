@@ -10,5 +10,5 @@
 - The server geometry export and the unused Wings section were removed: GX
   Server no longer uses map geometry.
 
-All platform archives use `.tar.gz`, including Apple Silicon and Intel Macs.
+Linux and Windows packages use `.tar.gz`.
 See the [editing guide](https://github.com/Spelunkern/GX-Studio/blob/v0.1.0-beta.7/docs/editing.md).

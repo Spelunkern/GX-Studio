@@ -7,8 +7,7 @@ a practical way to work with Shaiya's files.
 [Read Castor's original release post](https://www.elitepvpers.com/forum/shaiya-pserver-guides-releases/1063024-release-shstudio-multi-purposes-editor.html).
 
 GX Studio is a modern, lightweight, open-source desktop editor built with
-Python and Qt for **Shaiya GX**, with portable builds for Windows, Linux,
-and macOS. Browse assets, edit game data, and see map changes in 3D from
+Python and Qt for **Shaiya GX**, with portable builds for Windows and Linux. Browse assets, edit game data, and see map changes in 3D from
 one workspace. Everyday editing uses visual controls
 and guided save dialogs, so you don't need programming or file-format
 knowledge to get started.
@@ -44,8 +43,6 @@ knowledge to get started.
 | --- | --- | --- |
 | Windows x86-64 | `windows-x64.tar.gz` | `GX Studio.exe` |
 | Linux x86-64 | `linux-x64.tar.gz` | `GX Studio` |
-| macOS Apple silicon | `macos-arm64.tar.gz` | `GX Studio.app` |
-| macOS Intel | `macos-x64.tar.gz` | `GX Studio.app` |
 
 1. Download the archive for your system from [Releases](https://github.com/Spelunkern/GX-Studio/releases).
 2. Extract the entire folder to a writable location. Run the launcher inside
@@ -53,9 +50,7 @@ knowledge to get started.
 3. Open **File → Workspace Settings…** and choose the sources you want to use.
 
 The Linux build targets Ubuntu 22.04 or equivalent system libraries on a newer
-distribution. The macOS beta is ad hoc signed and ships without Apple
-notarization. If Gatekeeper blocks the verified download, use **Open Anyway**
-under **System Settings → Privacy & Security**. Each release publishes
+distribution. Each release publishes
 `SHA256SUMS.txt` for download verification.
 
 The package contains the editor and its dependencies. Point it at your own

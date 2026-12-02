@@ -11,10 +11,7 @@ DATABASE_KEY = "workspace/database"
 
 def studio_directory() -> Path:
     if getattr(sys, "frozen", False):
-        directory = Path(sys.executable).resolve().parent
-        if directory.name == "MacOS" and directory.parent.parent.suffix == ".app":
-            return directory.parent.parent.parent
-        return directory
+        return Path(sys.executable).resolve().parent
     source = Path(__file__).resolve().parent.parent
     if (source / "pyproject.toml").is_file():
         return source

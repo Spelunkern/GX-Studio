@@ -16,8 +16,7 @@ retains the terms listed here and in the `licenses/` directory.
   available from the [Qt 6.8.3 source archives](https://download.qt.io/archive/qt/6.8/6.8.3/single/)
   and [Qt for Python 6.8.3 sources](https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.8.3).
   Qt also documents [its third-party components](https://doc.qt.io/qt-6.8/licenses-used-in-qt.html).
-  You may replace the shared libraries with compatible builds. On macOS,
-  a modified bundle may need to be ad hoc signed again to run.
+  You may replace the shared libraries with compatible builds.
 - Qt Multimedia uses FFmpeg where bundled by the Qt distribution.
   See the included LGPL v2.1 text and
   [Qt's FFmpeg attribution and source links](https://doc.qt.io/qt-6.8/qtmultimedia-attribution-ffmpeg.html).
