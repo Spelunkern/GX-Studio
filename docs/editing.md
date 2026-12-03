@@ -142,7 +142,9 @@ saving to load the new values.
   emitter-to-bone assignments. Preview configured action effects from the
   control under the model.
 - **Vehicle.MON** also loads the sibling `bones.ini` for its race. Open a
-  model to see the rider and optional passenger in the mount's idle pose.
+  model to see the male rider and optional female passenger in the mount's
+  idle pose. Use the zoom menu or scroll over the preview. At magnifications
+  above **Fit**, the selected bone becomes the zoom center.
   **Show bone map** draws the numbered skeleton. Pick a bone to highlight it
   and click **Set rider** or **Set passenger**, or enter its index directly.
   **None** in the passenger field leaves a single seat. Model indices and

@@ -3,7 +3,7 @@ from math import isfinite
 from pathlib import Path
 from time import monotonic
 
-from PySide6.QtCore import QAbstractTableModel, QByteArray, QMimeData, QModelIndex, QSize, QSortFilterProxyModel
+from PySide6.QtCore import QAbstractTableModel, QByteArray, QEvent, QMimeData, QModelIndex, QSize, QSortFilterProxyModel
 from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout
@@ -62,12 +62,32 @@ class MonPreview(AnimatedPreview):
         self.missing.setTextFormat(Qt.TextFormat.PlainText)
         self.missing.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.layout().insertWidget(3, self.missing)
+        self.zoom = QComboBox()
+        self.zoom.setAccessibleName("Mount zoom")
+        self.zoom.setToolTip("Zoom with the mouse wheel over the mount.")
+        for scale in (.5, .75, 1, 1.25, 1.5, 2, 3, 4):
+            self.zoom.addItem("Fit" if scale == 1 else f"{scale:.0%}", scale)
+        self.zoom.setCurrentIndex(self.zoom.findData(1))
+        self.zoom.currentIndexChanged.connect(self.queue)
+        self.zoom.hide()
+        self.layout().insertWidget(1, self.zoom)
+        self.pane.installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if watched is self.pane and event.type() == QEvent.Type.Wheel and self.kind == "mount" and self.choice:
+            direction = event.angleDelta().y() or event.pixelDelta().y()
+            if direction:
+                index = self.zoom.currentIndex() + (1 if direction > 0 else -1)
+                self.zoom.setCurrentIndex(max(0, min(self.zoom.count() - 1, index)))
+                event.accept()
+                return True
+        return super().eventFilter(watched, event)
 
     def effect_options(self):
         mode = self.effect_mode.currentData()
         attachments = () if mode == NO_EFFECTS else self.attachments
         action = self.actions[mode] if mode is not None and mode >= 0 else ""
-        return attachments, action, self.vehicle
+        return attachments, action, self.vehicle, self.zoom.currentData() if self.kind == "mount" else 1
 
     def set_assets(self, assets, kind, effects_root=None):
         self.stop()
@@ -80,6 +100,8 @@ class MonPreview(AnimatedPreview):
         self.model_revision += 1
         if reset_angle:
             self.turn = 0
+            with QSignalBlocker(self.zoom):
+                self.zoom.setCurrentIndex(self.zoom.findData(1))
         self.choice = mon_model_choice(record, "", filename) if record is not None else None
         missing = []
         if self.choice and self.renderer:
@@ -109,6 +131,7 @@ class MonPreview(AnimatedPreview):
         elif action is not None or reset_angle:
             self.effect_mode.setCurrentIndex(max(0, self.effect_mode.findData(old)))
         self.effect_mode.setVisible(bool(self.choice and (self.attachments or any(self.actions))))
+        self.zoom.setVisible(self.kind == "mount" and self.choice is not None)
         if changed or reset_angle or action is not None:
             self.started = monotonic()
             self.show_effect_problems(())

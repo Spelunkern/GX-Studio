@@ -24,9 +24,9 @@ class VehicleOverlay:
 
 
 @lru_cache(maxsize=16)
-def rider_surfaces(renderer, race, board):
+def rider_surfaces(renderer, race, board, female):
     body = BODIES[race]
-    prefix = body.archetype(False)
+    prefix = body.archetype(female)
     folder = f"Character/{body.race}"
     pose = f"{folder}/ANI/{prefix}_097_veh_br.ANI"
     if not board or renderer.assets.resolve(pose) is None:
@@ -57,30 +57,35 @@ def vehicle_skeleton(renderer, pose):
 
 
 @lru_cache(maxsize=4)
-def vehicle_base(renderer, choice, width, height, turn, race, model, rider_bone, passenger_bone, show_effects):
+def vehicle_base(renderer, choice, width, height, turn, overlay, zoom, show_effects):
     surfaces = [renderer.prepare(spec) for spec in choice.surfaces]
     bones, parents = vehicle_skeleton(renderer, choice.surfaces[0].pose)
     points = bones[:, 3, :3] if bones is not None else np.empty((0, 3), dtype=np.float32)
     problems = []
-    seats = tuple((index, color) for index, color in zip((rider_bone, passenger_bone), SEAT_COLORS) if index >= 0)
+    seats = tuple((index, color, female) for index, color, female in
+                  zip((overlay.rider, overlay.passenger), SEAT_COLORS, (False, True)) if index >= 0)
     if not len(points):
         problems.append("A mount idle ANI is required to map and preview seat bones.")
-    for index, _ in seats:
+    for index, _, female in seats:
         if index >= len(points):
             problems.append(f"Seat bone {index} is outside the idle skeleton.")
             continue
         try:
-            rider = rider_surfaces(renderer.effects, race, model in (6, 9, 11))
+            rider = rider_surfaces(renderer.effects, overlay.race, overlay.model in (6, 9, 11), female)
         except (OSError, ValueError) as error:
             problems.append(str(error))
-            break
+            continue
         surfaces.extend(replace(part, positions=part.positions + points[index]) for part in rider)
     positions = np.concatenate([part.positions for part in surfaces])
     frame = fit_frame(positions, "mount", width, height)
     axes = camera_axes("mount", turn, frame.extent)
+    if zoom > 1 and 0 <= overlay.focus < len(points):
+        focused = points[overlay.focus] - frame.center
+        frame = replace(frame, center=frame.center + (focused @ axes[:, :2]) @ axes[:, :2].T)
+    frame = replace(frame, focal=frame.focal * zoom)
     canvas, depth = model_buffers(surfaces, frame, "mount", width, height, axes,
                                   background=(108, 108, 110) if show_effects else BACKGROUND)
-    return canvas, depth, frame, axes, points, parents, seats, tuple(problems)
+    return canvas, depth, frame, axes, points, parents, tuple((index, color) for index, color, _ in seats), tuple(problems)
 
 
 def draw_vehicle_bones(raw, width, height, frame, axes, points, parents, seats, show_bones, focus):
