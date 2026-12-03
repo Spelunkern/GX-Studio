@@ -33,6 +33,7 @@ STATS = {
     28: "Magic Resistance", 29: "Physical Evasion Rate", 30: "Shooting Evasion Rate", 31: "Magic Evasion Rate",
     32: "Disable Physical Attack", 33: "Disable Shooting Attack", 34: "Disable Magic Attack",
     35: "Experience Gain Rate", 38: "Experience Loss Rate", 39: "Warehouse Recall", 44: "Gold Drop Rate",
+    47: "47 Kill bonus",
 }
 REFLECT_FIELDS = {f"AbilityValue{i + 1}": label for i, label in enumerate(("Physical", "Ranged", "Magic"))}
 COMBOS = {field: dict(enumerate(options)) for field, options in {
