@@ -45,6 +45,23 @@ def read_smod(raw):
     return tuple(parts)
 
 
+def read_smod_colliders(raw):
+    """Collision meshes that follow the visual ones, as (positions, faces)."""
+    reader = Cursor(raw)
+    reader.take(40)
+    for _ in range(reader.count(12)):
+        reader.name()
+        vertices(reader)
+        faces(reader)
+    reader.take(24)
+    colliders = []
+    for _ in range(reader.count(8)):
+        count = reader.count(12)
+        positions = np.frombuffer(reader.take(count * 12), dtype="<f4").reshape(-1, 3)
+        colliders.append((positions, faces(reader)))
+    return tuple(colliders)
+
+
 def read_vani(raw):
     reader = Cursor(raw)
     reader.take(40)

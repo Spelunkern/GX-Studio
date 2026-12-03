@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from .hidden_boxes import TEXTURE, is_hidden_box, visible_part
+from .hidden_boxes import TEXTURE, collision_parts, is_hidden_box
 from .catalog import decode_text
 from .client_model_data import AltCatalog, TextureCatalog
 from .effect_preview import EffectPreviewRenderer, IDENTITY, read_effect_mesh, read_eft
@@ -362,8 +362,7 @@ def world_scenes(source, assets, raw):
         parts, interval = read_vani(raw)
     lightmap = f"{source.stem}/{source.stem}_L"
     if ext == ".smod" and is_hidden_box(source.name):
-        layers = tuple(Layer(visible_part(part), str(TEXTURE), cutout=False)
-                       for part in parts if part.vertices.shape[1] and len(part.faces))
+        layers = tuple(Layer(part, str(TEXTURE), cutout=False) for part in collision_parts(raw))
         return ((source.name, Scene(layers=layers, information="Collision box · invisible in game")),)
     layers = tuple(Layer(
         part, assets.texture_path(part.texture, "Entity/Texture", search=True),
