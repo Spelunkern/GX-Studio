@@ -189,3 +189,10 @@ The map window opens maximized on its display. With the pointer over the
 3D viewport, use WASD to fly, Q/E to move vertically, and right-drag to look. Press Home to return to the
 starting point. Click the terrain to select a sample in the editor.
 The workspace browser sorts numbered WLD and SVMAP files by map ID.
+
+## Collision boxes
+
+Collision boxes (`cbox` / `c_box` model names) are invisible in the game.
+Studio draws them as translucent magenta volumes with outlines in Live 3D, and
+as solid shapes in the catalog preview, so they can be placed and edited. The
+Live 3D overlay needs a GX World Preview build that includes it.
