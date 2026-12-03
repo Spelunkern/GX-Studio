@@ -6,7 +6,7 @@ from time import monotonic
 from PySide6.QtCore import QAbstractTableModel, QByteArray, QMimeData, QModelIndex, QSize, QSortFilterProxyModel
 from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import QAbstractItemView, QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout
+from PySide6.QtWidgets import QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout
 from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QLabel
 from PySide6.QtWidgets import QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton, QSpinBox, QTableView, QTableWidget
 from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QTableWidgetItem, QVBoxLayout, QWidget
@@ -19,6 +19,8 @@ from .install import replace_file
 from .item_view import find_child
 from .mon_catalog import ANIMATIONS, EFFECTS, WAVES, MonCatalog, MonRecord, save_mon, slot_text, text_bytes
 from .skill_sheet import SkillSizedDialog
+from .vehicle_preview import VehicleOverlay, vehicle_skeleton
+from .vehicle_seats import Seats, VehicleBones, read_bones, save_vehicle_tables, vehicle_race
 
 DISPLAY = Qt.ItemDataRole.DisplayRole
 NO_EFFECTS = -2
@@ -47,6 +49,7 @@ class MonPreview(AnimatedPreview):
         super().__init__(width, height, parent)
         self.kind = "npc"
         self.effects_root = None
+        self.vehicle = None
         self.attachments = ()
         self.actions = ()
         self.effect_mode = QComboBox()
@@ -64,7 +67,7 @@ class MonPreview(AnimatedPreview):
         mode = self.effect_mode.currentData()
         attachments = () if mode == NO_EFFECTS else self.attachments
         action = self.actions[mode] if mode is not None and mode >= 0 else ""
-        return attachments, action
+        return attachments, action, self.vehicle
 
     def set_assets(self, assets, kind, effects_root=None):
         self.stop()
@@ -72,7 +75,8 @@ class MonPreview(AnimatedPreview):
         self.renderer = MonPreviewRenderer(assets, effects_root or assets.root) if assets else None
         self.kind = kind
 
-    def set_record(self, record, filename, *, reset_angle=False, action=None):
+    def set_record(self, record, filename, *, reset_angle=False, action=None, vehicle=None):
+        self.vehicle = vehicle
         self.model_revision += 1
         if reset_angle:
             self.turn = 0
@@ -109,6 +113,15 @@ class MonPreview(AnimatedPreview):
             self.started = monotonic()
             self.show_effect_problems(())
         self.queue()
+
+    def seat_bone_parents(self):
+        if self.choice is None or self.renderer is None:
+            return ()
+        try:
+            _, parents = vehicle_skeleton(self.renderer, self.choice.surfaces[0].pose)
+            return parents
+        except (OSError, ValueError):
+            return ()
 
     def update_effect_modes(self, selected):
         with QSignalBlocker(self.effect_mode):
@@ -269,8 +282,9 @@ class BoneEffectsDialog(QDialog):
 
 
 class MonEditor(SkillSizedDialog):
-    def __init__(self, parent, record):
-        show_preview = parent.preview_action.isChecked()
+    def __init__(self, parent, record, index, initial_seats=None):
+        self.seat_key = parent.seat_key(index)
+        show_preview = parent.preview_action.isChecked() or self.seat_key is not None
         super().__init__(parent, parent.settings, "mon-editor-preview" if show_preview else "mon-editor")
         self.setWindowTitle("MON Editor")
         self.window = parent
@@ -340,10 +354,72 @@ class MonEditor(SkillSizedDialog):
         self.preview.set_assets(parent.assets, parent.preview.kind, parent.preview.effects_root)
         self.body.addWidget(self.preview)
         self.preview.setVisible(show_preview)
+        if self.seat_key is not None:
+            self.add_seat_controls(form, parent.seats.get(self.seat_key, initial_seats))
         self.animation_fields[6].editingFinished.connect(self.refresh_preview)
         self.update_parts()
         dialog_buttons(self, layout)
         self.restore_size(QSize(790 if show_preview else 520, 552))
+
+    def add_seat_controls(self, form, seats):
+        layout = QHBoxLayout()
+        layout.addWidget(QLabel("bones.ini"))
+        self.seat_fields = []
+        for name, color, bone in zip(("Rider", "Passenger"), ("cyan", "gold"),
+                                     (seats.rider, seats.passenger) if seats else (-1, -1)):
+            label = QLabel(f"{name} bone")
+            label.setToolTip(f"Highlighted in {color} on the mount.")
+            layout.addWidget(label)
+            field = QSpinBox(minimum=-1, maximum=1023, value=bone)
+            field.setSpecialValueText("None")
+            label.setBuddy(field)
+            field.setAccessibleName(label.text())
+            field.valueChanged.connect(self.update_seat_preview)
+            layout.addWidget(field)
+            self.seat_fields.append(field)
+        layout.addStretch()
+        form.addLayout(layout)
+        self.bone_map = QCheckBox("Show bone map", checked=True)
+        self.bone_map.toggled.connect(self.update_seat_preview)
+        self.preview.layout().insertWidget(1, self.bone_map)
+        self.bone_picker = QComboBox()
+        self.bone_picker.setAccessibleName("Mount bone")
+        self.bone_picker.currentIndexChanged.connect(self.update_seat_preview)
+        self.preview.layout().insertWidget(2, self.bone_picker)
+        self.seat_assign = []
+        buttons = QHBoxLayout()
+        for caption, field in zip(("Set rider", "Set passenger"), self.seat_fields):
+            button = QPushButton(caption)
+            button.clicked.connect(lambda _, target=field: target.setValue(self.bone_picker.currentData()))
+            buttons.addWidget(button)
+            self.seat_assign.append(button)
+        self.preview.layout().insertLayout(3, buttons)
+        self.mapped_parents = None
+
+    def populate_bone_picker(self):
+        parents = self.preview.seat_bone_parents()
+        if parents == self.mapped_parents:
+            return
+        self.mapped_parents = parents
+        bone = self.bone_picker.currentData()
+        with QSignalBlocker(self.bone_picker):
+            self.bone_picker.clear()
+            self.bone_picker.addItem(f"Bone map · {len(parents)} bones" if parents else "Idle skeleton unavailable", -1)
+            for index, parent in enumerate(parents):
+                self.bone_picker.addItem(f"Bone {index} · Parent {parent}" if 0 <= parent < len(parents)
+                                         else f"Bone {index} · Root", index)
+            self.bone_picker.setCurrentIndex(max(0, self.bone_picker.findData(bone)))
+        self.bone_picker.setEnabled(bool(parents))
+
+    def update_seat_preview(self, *_):
+        self.refresh_preview()
+
+    def vehicle_overlay(self):
+        if self.seat_key is None:
+            return None
+        rider, passenger = (field.value() for field in self.seat_fields)
+        return VehicleOverlay(*self.seat_key, rider, passenger, self.bone_map.isChecked(),
+                              self.bone_picker.currentData() if self.bone_picker.count() else -1)
 
     def add_effect_pickers(self):
         icon = self.style().standardIcon(QStyle.StandardPixmap.SP_DirOpenIcon)
@@ -462,10 +538,24 @@ class MonEditor(SkillSizedDialog):
             return
         record = replace(self.record, parts=tuple(self.parts), animations=animations, effects=effects,
                          bone_effects=self.bone_effects if attachments is None else attachments)
-        self.preview.set_record(record, self.window.source.name, action=action)
+        self.preview.set_record(record, self.window.source.name, action=action, vehicle=self.vehicle_overlay())
+        if self.seat_key is not None:
+            self.populate_bone_picker()
+            if self.preview.vehicle != self.vehicle_overlay():
+                self.preview.vehicle = self.vehicle_overlay()
+                self.preview.queue()
+            for button in self.seat_assign:
+                button.setEnabled(self.bone_picker.currentData() >= 0)
 
     def accept(self):
         try:
+            self.result_seats = None
+            if overlay := self.vehicle_overlay():
+                if overlay.rider >= 0:
+                    self.result_seats = Seats(overlay.rider, overlay.passenger)
+                    self.result_seats.validate(len(self.preview.seat_bone_parents()) or 1024)
+                elif overlay.passenger >= 0:
+                    raise ValueError("Choose a rider bone before adding a passenger.")
             height = self.height_edit.text().strip()
             height_bytes = self.record.height_bytes if height == self.height_display else self.record.edit_height(height)
             self.result_record = replace(
@@ -542,6 +632,9 @@ class MonWindow(QMainWindow):
         self.source = self.catalog = self.assets = None
         self.signature = b"MO2"
         self.records = []
+        self.race = self.bones_path = self.bones = None
+        self.bones_error = ""
+        self.seats = {}
         self.resize(990, 510)
         file = self.menuBar().addMenu("&File")
         self.save_action = file.addAction("&Save", "Ctrl+S", self.save)
@@ -622,6 +715,15 @@ class MonWindow(QMainWindow):
             self.preview.set_assets(self.assets, "mount" if vehicle else "npc", root)
         self.source, self.catalog, self.signature = source, catalog, catalog.signature
         self.records = list(catalog.records)
+        self.race, self.bones_path, self.bones = vehicle_race(source), None, None
+        self.bones_error, self.seats = "", {}
+        if self.race:
+            self.bones_path = self.assets.resolve("bones.ini") or source.with_name("bones.ini")
+            try:
+                self.bones = VehicleBones(read_bones(self.bones_path))
+                self.seats = dict(self.bones.values)
+            except (OSError, ValueError) as error:
+                self.bones_error = str(error)
         if selected is None and self.records:
             selected = next((i for i, row in enumerate(self.records) if row.parts), 0)
         self.refresh(selected)
@@ -629,12 +731,29 @@ class MonWindow(QMainWindow):
     def clear(self):
         self.close()
         self.source = self.catalog = self.assets = None
+        self.race = self.bones_path = self.bones = None
+        self.bones_error, self.seats = "", {}
         self.records.clear()
         self.preview.set_assets(None, "npc")
         self.refresh()
 
     def changed(self):
-        return self.catalog is not None and (self.signature != self.catalog.signature or tuple(self.records) != self.catalog.records)
+        return self.catalog is not None and (
+            self.signature != self.catalog.signature or tuple(self.records) != self.catalog.records
+            or self.bones is not None and self.seats != self.bones.values
+        )
+
+    def seat_key(self, index):
+        if self.bones is not None and index is not None and 0 <= index <= 255:
+            return self.race, index
+        return None
+
+    def set_seats(self, index, seats):
+        if (key := self.seat_key(index)) is not None:
+            if seats is None:
+                self.seats.pop(key, None)
+            else:
+                self.seats[key] = seats
 
     def selected(self):
         index = self.proxy.mapToSource(self.table.currentIndex())
@@ -651,7 +770,11 @@ class MonWindow(QMainWindow):
     def selection_changed(self, *_):
         selected = self.selected()
         record = self.records[selected] if selected is not None and selected < len(self.records) else None
-        self.preview.set_record(record, self.source.name if self.source else "", reset_angle=True)
+        overlay = None
+        if key := self.seat_key(selected):
+            if seats := self.seats.get(key):
+                overlay = VehicleOverlay(*key, seats.rider, seats.passenger)
+        self.preview.set_record(record, self.source.name if self.source else "", reset_angle=True, vehicle=overlay)
         self.update_actions()
 
     def update_actions(self, *_):
@@ -672,7 +795,8 @@ class MonWindow(QMainWindow):
             action.setChecked(self.signature == fmt)
         if self.source:
             self.setWindowTitle(self.source.name + (" *" if self.changed() else ""))
-            self.statusBar().showMessage(f"{self.signature.decode()}   ·   {len(self.records):,} models   ·   {self.source}")
+            status = self.bones_error or f"{self.signature.decode()}   ·   {len(self.records):,} models   ·   {self.source}"
+            self.statusBar().showMessage(status)
         else:
             self.setWindowTitle("MON Models")
             self.statusBar().clearMessage()
@@ -723,14 +847,15 @@ class MonWindow(QMainWindow):
 
     def duplicate(self):
         if (selected := self.selected()) is not None:
-            self.open_editor(len(self.records), self.records[selected])
+            self.open_editor(len(self.records), self.records[selected], self.seats.get(self.seat_key(selected)))
 
-    def open_editor(self, index, record):
-        form = MonEditor(self, record)
+    def open_editor(self, index, record, initial_seats=None):
+        form = MonEditor(self, record, index, initial_seats)
         self.preview.set_paused(True)
         try:
             if form.exec() == QDialog.DialogCode.Accepted:
                 self.records[index:index + 1] = [form.result_record]
+                self.set_seats(index, form.result_seats)
                 self.refresh(index)
         finally:
             form.deleteLater()
@@ -744,12 +869,14 @@ class MonWindow(QMainWindow):
         selected = self.selected()
         if selected is not None and self.confirm("Clear Model", f"Clear model {selected} and keep its index?"):
             self.records[selected] = MonRecord(flags=0)
+            self.set_seats(selected, None)
             self.refresh(selected)
 
     def remove_record(self):
         selected = self.selected()
         if selected is not None and selected == len(self.records) - 1 and self.confirm("Delete Model", f"Delete the last model, index {selected}?"):
             self.records.pop()
+            self.set_seats(selected, None)
             self.refresh(len(self.records) - 1)
 
     def move_record(self, delta):
@@ -757,9 +884,15 @@ class MonWindow(QMainWindow):
         if selected is None:
             return
         other = selected + delta
+        if self.bones is not None and {selected, other} == {255, 256} and (self.race, 255) in self.seats:
+            QMessageBox.warning(self, "Move Model", "A vehicle with seat bindings must stay within models 0–255.")
+            return
         if 0 <= other < len(self.records) and self.confirm(
                 "Move Model", f"Swap indices {selected} and {other}? Other GX files may refer to these indices."):
             self.records[selected], self.records[other] = self.records[other], self.records[selected]
+            first, second = self.seats.get(self.seat_key(selected)), self.seats.get(self.seat_key(other))
+            self.set_seats(selected, second)
+            self.set_seats(other, first)
             self.refresh(other)
 
     def confirm_format(self):
@@ -770,10 +903,13 @@ class MonWindow(QMainWindow):
     def save(self):
         if not self.save_action.isEnabled() or not self.confirm_format():
             return
-        box = QMessageBox(QMessageBox.Icon.Question, "Save MON", "Save the staged model edits?", parent=self)
+        save_seats = self.bones is not None and self.seats != self.bones.values
+        files = f"{self.source}\n{self.bones_path}" if save_seats else str(self.source)
+        title = "Save Vehicle Tables" if save_seats else "Save MON"
+        box = QMessageBox(QMessageBox.Icon.Question, title, "Save the staged model edits?", parent=self)
         box.setTextFormat(Qt.TextFormat.PlainText)
         backups = self.studio.backup_folder()
-        box.setInformativeText(f"{self.source}\n\nDated backups\n{backups}")
+        box.setInformativeText(f"{files}\n\nDated backups\n{backups}")
         box.setStandardButtons(QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(QMessageBox.StandardButton.Cancel)
         if box.exec() != QMessageBox.StandardButton.Save:
@@ -786,9 +922,16 @@ class MonWindow(QMainWindow):
             ModelAssets.npc_choices.cache_clear()
             ModelAssets.choices.cache_clear()
             self.studio.update_catalog_nodes()
-            QMessageBox.information(self, "Save MON", f"Saved {source.name}.\n\nBackup\n{backup}")
+            detail = f"{source.name} and bones.ini" if save_seats else source.name
+            QMessageBox.information(self, title, f"Saved {detail}.\n\nBackup\n{backup}")
 
-        self.studio.run_task("Saving MON…", lambda: save_mon(source, catalog, records, signature, backups), saved)
+        if save_seats:
+            path, bones, seats = self.bones_path, self.bones, dict(self.seats)
+            self.studio.run_task("Saving vehicle tables…",
+                                 lambda: save_vehicle_tables(source, catalog, records, signature, path, bones, seats, backups),
+                                 saved)
+        else:
+            self.studio.run_task("Saving MON…", lambda: save_mon(source, catalog, records, signature, backups), saved)
 
     def export(self):
         if not self.export_action.isEnabled() or not self.confirm_format():

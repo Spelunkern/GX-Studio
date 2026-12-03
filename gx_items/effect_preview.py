@@ -12,6 +12,8 @@ from .model_render import (
     BACKGROUND, PreparedSurface, PreviewRenderer, camera_axes, draw_triangles, model_buffers, read_mesh, sample_texture,
 )
 
+from .vehicle_preview import draw_vehicle_bones, vehicle_base
+
 FLAGS = Struct("<10i")
 TIMES = Struct("<8f")
 VECTORS = Struct("<15f")
@@ -484,12 +486,24 @@ class MonPreviewRenderer(EffectPreviewRenderer):
         duration = max((p.delay + p.emitter.duration + (p.emitter.life or 1) for p in action_placements), default=0)
         return tuple(placements), len(placements) - len(action_placements), duration, tuple(dict.fromkeys(problems))
 
-    def render_effects(self, choice, kind, width, height, turn, attachments, action, elapsed):
+    def render_effects(self, choice, kind, width, height, turn, attachments, action, vehicle, elapsed):
         placements, bone_count, duration, problems = self.scene(choice, attachments, action)
-        canvas, depth, frame, axes = self.base_image(choice, kind, width, height, turn, bool(placements))
-        if not placements:
-            return canvas.tobytes(), problems, False
-        action_time = elapsed % max(1.5, duration + .3)
-
-        streams = [p.particles(elapsed if i < bone_count else action_time, axes, frame) for i, p in enumerate(placements)]
-        return self.compose(canvas, depth, streams), problems, True
+        if vehicle is None:
+            canvas, depth, frame, axes = self.base_image(choice, kind, width, height, turn, bool(placements))
+        else:
+            canvas, depth, frame, axes, points, parents, seats, notices = vehicle_base(
+                self, choice, width, height, turn, vehicle.race, vehicle.model, vehicle.rider, vehicle.passenger,
+                bool(placements),
+            )
+            problems += notices
+        if placements:
+            action_time = elapsed % max(1.5, duration + .3)
+            streams = [p.particles(elapsed if i < bone_count else action_time, axes, frame)
+                       for i, p in enumerate(placements)]
+            result = self.compose(canvas, depth, streams)
+        else:
+            result = canvas.tobytes()
+        if vehicle is not None:
+            result = draw_vehicle_bones(result, width, height, frame, axes, points, parents, seats,
+                                        vehicle.show_bones, vehicle.focus)
+        return result, problems, bool(placements)

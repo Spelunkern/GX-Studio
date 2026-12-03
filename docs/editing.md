@@ -141,6 +141,14 @@ saving to load the new values.
   references, sounds, height and effect bindings. **Bone Effects…** edits
   emitter-to-bone assignments. Preview configured action effects from the
   control under the model.
+- **Vehicle.MON** also loads the sibling `bones.ini` for its race. Open a
+  model to see the rider and optional passenger in the mount's idle pose.
+  **Show bone map** draws the numbered skeleton. Pick a bone to highlight it
+  and click **Set rider** or **Set passenger**, or enter its index directly.
+  **None** in the passenger field leaves a single seat. Model indices and
+  bone indices are zero-based. The editor stages both files and **Save**
+  writes the changes together with verified backups. Restart the client
+  to load the saved tables.
 - **ITM/IT2** stores equipment meshes, textures, effects and native model
   flags. The preview can show the enchantment effect resolved from a
   compatible SEFF lookup.
