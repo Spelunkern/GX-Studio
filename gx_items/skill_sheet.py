@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QSpinBox, QTabWidget, QToolButton, QVBoxLayout, QW
 from .item_view import DARK_CLASSES, LIGHT_CLASSES
 from .pickers import IconPicker
 from .skill_catalog import SKILL_FIELDS_BY_NAME, SkillEdits, SkillKey
-from .skill_layout import CLASS_FIELDS, COMBOS, REFLECT_FIELDS, STAT_FAMILIES, WEAPON_FIELDS, WEAPON_PASSIVES, WEAPONS
+from .skill_layout import CLASS_FIELDS, COMBOS, OPTION_HELP, REFLECT_FIELDS, STAT_FAMILIES, WEAPON_FIELDS, WEAPON_PASSIVES, WEAPONS
 from .skill_layout import additional_rank_fields, column_label, rank_columns, rank_title
 
 
@@ -47,6 +47,13 @@ class SkillSizedDialog(QDialog):
             for code, title in (COMBOS[name] if choices is None else choices).items():
                 label = f"{code} - {title}" if name == "TypeDetail" else title
                 control.addItem(label, code)
+            if help_by_code := OPTION_HELP.get(name):
+                for index in range(control.count()):
+                    if help_text := help_by_code.get(control.itemData(index)):
+                        control.setItemData(index, help_text, Qt.ItemDataRole.ToolTipRole)
+                control.currentIndexChanged.connect(
+                    lambda _index: control.setToolTip(control.currentData(Qt.ItemDataRole.ToolTipRole) or "")
+                )
             index = control.findData(value)
             if index < 0 and name.startswith("AbilityType"):
                 control.setPlaceholderText(f"Legacy ({value})")
@@ -55,6 +62,8 @@ class SkillSizedDialog(QDialog):
                 control.addItem(str(value), value)
                 index = control.count() - 1
             control.setCurrentIndex(index)
+            if name in OPTION_HELP:
+                control.setToolTip(control.currentData(Qt.ItemDataRole.ToolTipRole) or "")
             if width:
                 control.setFixedWidth(width)
             elif name.startswith("AbilityType"):

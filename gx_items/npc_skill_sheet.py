@@ -92,7 +92,7 @@ class MobSkillDialog(SkillSizedDialog):
         ):
             fields = QHBoxLayout()
             for label, name in entries:
-                self.add_labeled(fields, label, self.control(name, width=40 if name != "FixRange" else 140))
+                self.add_labeled(fields, label, self.control(name, width=0 if name == "TimeDamageType" else 140 if name == "FixRange" else 40))
             fields.addStretch()
             layout.addLayout(fields)
 

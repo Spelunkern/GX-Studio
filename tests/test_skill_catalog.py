@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from gx_items import seed
 from gx_items.install import NPC_SKILLS, SKILLS, install_catalog
 from gx_items.skill_catalog import NPCSkillCatalog, SKILL_FIELDS_BY_NAME, SkillCatalog
-from gx_items.skill_layout import COMBOS, STATS, rank_columns
+from gx_items.skill_layout import COMBOS, OPTION_HELP, STATS, rank_columns
 from gx_items.workspace import NPC_IDENTITY_TRIGGER, identity_trigger, quote, read_database
 
 
@@ -72,6 +72,18 @@ class SkillCatalogTest(unittest.TestCase):
         self.assertEqual(COMBOS["TargetType"][1], "Field Trap")
         self.assertEqual(STATS[23], "Physical Attack Power")
         self.assertTrue(set(range(52, 58)).isdisjoint(STATS))
+
+    def test_periodic_damage_type_is_a_rank_option_and_round_trips(self):
+        self.assertIn("TimeDamageType", rank_columns(61, 3, 9, noss=False))
+        self.assertIn("Doubling", COMBOS["TimeDamageType"][12])
+        self.assertIn("30,000", OPTION_HELP["TimeDamageType"][12])
+        self.assertEqual(STATS[48], "48 Damage absorption")
+        for catalog_type in (SkillCatalog, NPCSkillCatalog):
+            catalog = catalog_type(skill_file())
+            edited = catalog_type(catalog.encode({(1, 2): {"TimeDamageType": 12, "TimeDamageHP": 160}}))
+            self.assertEqual(edited.value((1, 1), SKILL_FIELDS_BY_NAME["TimeDamageType"]), 0)
+            self.assertEqual(edited.value((1, 2), SKILL_FIELDS_BY_NAME["TimeDamageType"]), 12)
+            self.assertEqual(edited.value((1, 2), SKILL_FIELDS_BY_NAME["TimeDamageHP"]), 160)
 
     def test_native_skill_edits_preserve_other_ranks_and_reserved_slots(self):
         raw = seed.encode_like(seed.SIGNATURE.ljust(64, b"\0"), skill_file())

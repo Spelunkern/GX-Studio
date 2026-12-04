@@ -33,7 +33,7 @@ STATS = {
     28: "Magic Resistance", 29: "Physical Evasion Rate", 30: "Shooting Evasion Rate", 31: "Magic Evasion Rate",
     32: "Disable Physical Attack", 33: "Disable Shooting Attack", 34: "Disable Magic Attack",
     35: "Experience Gain Rate", 38: "Experience Loss Rate", 39: "Warehouse Recall", 44: "Gold Drop Rate",
-    47: "47 Kill bonus",
+    47: "47 Kill bonus", 48: "48 Damage absorption",
 }
 REFLECT_FIELDS = {f"AbilityValue{i + 1}": label for i, label in enumerate(("Physical", "Ranged", "Magic"))}
 COMBOS = {field: dict(enumerate(options)) for field, options in {
@@ -51,10 +51,41 @@ COMBOS = {field: dict(enumerate(options)) for field, options in {
     "FixRange": ("Seconds", "Hours / persists on death", "Seconds / persists on death"),
     "DefenceType": ("None", "Melee Attacks", "Ranged Attacks", "Magical Attacks"),
     "DamageType": ("Fixed damage", "Attack power plus bonus", "Attack power multiplier", "Caster pool percentage",
-                   "Target pool percentage reduction", "Target pool percentage damage"),
+                   "Target pool percentage reduction", "Target pool percentage damage",
+                   "6 Attack + REC multiplier", "7 Attack + REC + fixed bonus"),
 }.items()}
 COMBOS.update({f"AbilityType{i}": STATS for i in range(1, 4)})
 COMBOS["TypeDetail"] = FAMILIES
+COMBOS["TimeDamageType"] = {
+    0: "0 Fixed periodic damage",
+    3: "3 Current pool multiplier",
+    4: "4 Max pool percentage",
+    5: "5 Current pool percentage",
+    12: "12 Doubling poison",
+}
+OPTION_HELP = {
+    "TypeDetail": {
+        74: "Forced movement toward the caster. Attacks and spells are locked. Items and equipment remain usable.",
+        75: "Forced running in random directions. Attacks and spells are locked. Items and equipment remain usable.",
+        76: "Forced running away from the caster's position at impact. Attacks and spells are locked. Items and equipment remain usable.",
+        77: "Warps the affected player's view of the world in Vulkan.",
+        84: "Pulses damage around the caster, as used by Fire Thorn and Frost Barrier.",
+        96: "Bypasses spell preparation and chain requirements while active. Reuse timers still apply.",
+        97: "Conceals nearby allies and the caster. Movement, attacks and spells break that character's stealth.",
+        98: "Blocks the damage and status of incoming debuff skills.",
+        126: "Selects the caster once for the player or makes the hit monster turn to the caster.",
+    },
+    "DamageType": {
+        6: "Adds effective REC multiplied by HP Damage to a normal hit.",
+        7: "Adds effective REC and the HP Damage value to a normal hit.",
+    },
+    "TimeDamageType": {
+        12: "For detail 61, the Time Damage fields set the first pulse after 2 seconds. Each later pulse doubles up to 30,000 per pool. Only full intervals count.",
+    },
+}
+for slot in range(1, 4):
+    OPTION_HELP[f"AbilityType{slot}"] = {48: "Adds the listed amount of flat damage absorption."}
+
 COMBOS["Weapon1"] = COMBOS["Weapon2"] = {0: "None", **dict(enumerate(WEAPONS[:-1], 1)), 19: "Shield"}
 COMBOS["ChangeType"] = {0: "None", 10: "Evolution 1", 11: "Evolution 2", 12: "Evolution 3",
                         100: "Disguise", 101: "Degeneration", 102: "Monster Copy"}
@@ -69,7 +100,7 @@ RANK_LABELS = {
     "ResetTime": "Reset", "Chance": "Chance", "AttrType": "Element", "TargetType": "Target", "AttackRange": "Dist.",
     "ApplyRange": "Range", "MultiAttack": "Hits", "KeepTime": "Keep Time", "Weaponvalue": "Incr. Speed",
     "LimitHP": "HP limit", "DefenceValue": "Defence", "Description": "Text", "Arrow": "Taunt",
-    "PrevSkillID": "Prev Skill", "ChangeLevel": "Monster ID", "ChangeType": "Form", "DamageHP": "HP Damage",
+    "TimeDamageType": "Periodic type", "PrevSkillID": "Prev Skill", "ChangeLevel": "Monster ID", "ChangeType": "Form", "DamageHP": "HP Damage",
     **{f"AbilityValue{i}": f"Stat. {i}" for i in range(1, 4)},
 }
 
@@ -93,7 +124,7 @@ WEAPON_PASSIVES = frozenset((1, 8, 10))
 STAT_FAMILIES = frozenset((4, 6, 21, 22, 62, 64, 65, 67, 82, 91))
 DETAIL_COLUMNS = {
     21: (ABILITIES, BASE_DAMAGE), 22: ("MultiAttack", ABILITIES, BASE_DAMAGE),
-    25: (BASE_DAMAGE, EXTRA_DAMAGE), 27: (BASE_DAMAGE,), 41: (HEAL,), 61: (BASE_DAMAGE, PERIODIC_DAMAGE),
+    25: (BASE_DAMAGE, EXTRA_DAMAGE), 27: (BASE_DAMAGE,), 41: (HEAL,), 61: (BASE_DAMAGE, "TimeDamageType", PERIODIC_DAMAGE),
     62: (BASE_DAMAGE, ABILITIES), 63: (BASE_DAMAGE, PERIODIC_DAMAGE),
     64: (ABILITIES, "DamageHP"), 65: (ABILITIES, "DamageHP"), 66: ("DamageHP",), 67: (BASE_DAMAGE, ABILITIES),
     69: ("Arrow",), 72: ("Arrow",), 74: (BASE_DAMAGE,), 81: (PERIODIC_HEAL,), 82: (ABILITIES,),

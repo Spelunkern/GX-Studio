@@ -206,3 +206,13 @@ Collision boxes (`cbox` / `c_box` model names and `Box_C`) are invisible in the 
 Studio draws them as translucent magenta volumes with outlines in Live 3D, and
 as solid shapes in the catalog preview, so they can be placed and edited. The
 Live 3D overlay needs a GX World Preview build that includes it.
+
+### EP5 skill options
+
+The skill editor shows explanations for details 74–77, 84, 96–98 and 126,
+flat absorption (ability 48) and the two REC damage modes (6 and 7). Hover
+over the selected option or an entry in the drop-down list to read its
+behavior. For periodic debuffs (61), each rank exposes its periodic damage
+type next to the Time Damage values. Type 12 uses those values for the first
+pulse after two seconds and doubles each subsequent pulse to a cap of
+30,000 per pool. The Mob Skill Editor exposes the same periodic damage selector.
