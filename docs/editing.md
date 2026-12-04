@@ -133,13 +133,13 @@ drops. Each action stages only the selected slot.
 **Save SQLite Drops** writes the staged changes together and creates a
 verified backup. The map is a selection filter. Drops are shared by MobID,
 so changes apply wherever those monsters spawn. Restart GX World after
-saving to load the new values.
+saving to load the new values. Monster drop grades use 1–5000, and grade 0 disables the slot.
 
 ## World drops
 
 Open **Server Data → WorldDrops.ini** in a GX workspace. Add or edit rules
 with a loot grade, an inclusive monster level range and a literal drop
-percentage from 0 to 100, with up to eight decimal places. Grades 1–1024
+percentage from 0 to 100, with up to eight decimal places. Grades 1–5000
 are available for loot groups.
 
 With GX SQLite connected, **Find Item Grade…** shows eligible objects and

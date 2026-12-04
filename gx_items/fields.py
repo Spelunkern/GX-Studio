@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+MAX_LOOT_GRADE = 5000
+
 
 @dataclass(frozen=True, slots=True)
 class Field:

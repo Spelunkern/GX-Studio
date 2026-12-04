@@ -7,9 +7,9 @@ import json
 from pathlib import Path
 import re
 
+from .fields import MAX_LOOT_GRADE
 from .install import save_model_table
 
-MAX_GRADE = 1024
 MAX_INDEX = (1 << 63) - 1
 FIELDS = ("Description", "Grade", "MinLevel", "MaxLevel", "DropChance")
 _TOKEN = re.compile(r'/\*.*?\*/|"(?:[^"\\]|\\.)*"', re.S)
@@ -38,8 +38,8 @@ class WorldDrop:
         if (not re.fullmatch(r"(?:[0-9]+(?:\.[0-9]{0,8})?|\.[0-9]{1,8})", chance)
                 or not 0 <= Decimal(chance) <= 100):
             raise ValueError("Chance must be 0–100 with up to eight decimal places.")
-        if not 1 <= self.index <= MAX_INDEX or not 1 <= self.grade <= MAX_GRADE:
-            raise ValueError(f"Use a positive rule ID and grade 1–{MAX_GRADE}.")
+        if not 1 <= self.index <= MAX_INDEX or not 1 <= self.grade <= MAX_LOOT_GRADE:
+            raise ValueError(f"Use a positive rule ID and grade 1–{MAX_LOOT_GRADE}.")
         if not 1 <= self.min_level <= self.max_level <= 65535:
             raise ValueError("Use an ordered level range from 1 to 65535.")
         return (json.dumps(self.description, ensure_ascii=False), str(self.grade),
@@ -87,7 +87,7 @@ class WorldDrops:
                 except (ValueError, SyntaxError) as error:
                     raise ValueError(f"Invalid description in Drop_{index}.") from error
             try:
-                rule = WorldDrop(index, description, unsigned(value("Grade"), MAX_GRADE),
+                rule = WorldDrop(index, description, unsigned(value("Grade"), MAX_LOOT_GRADE),
                                  unsigned(value("MinLevel"), 65535), unsigned(value("MaxLevel"), 65535),
                                  value("DropChance"))
                 rule.values()

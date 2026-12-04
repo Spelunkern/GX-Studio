@@ -10,6 +10,7 @@ from tempfile import mkdtemp
 
 from . import seed
 from .catalog import Cursor, WORD, decode_text, read_file
+from .fields import MAX_LOOT_GRADE
 from .install import backup_sqlite, sync_folder
 from .workspace import assert_safe_table, quote, read_database
 
@@ -286,7 +287,7 @@ def save_mobs(path, baseline, edits, backup_root, *, drop_baseline=None, drop_ed
                     stored = current_drops.get(mob_id, {}).get(slot, [])
                     if len(stored) > 1 or stored != previous:
                         raise ValueError(f"Mob {mob_id}, drop slot {slot} changed or is duplicated in SQLite.")
-                    if not (1 <= slot <= 9 and 0 <= grade <= U16 and 0 <= rate <= drop_rate_max(slot)):
+                    if not (1 <= slot <= 9 and 0 <= grade <= MAX_LOOT_GRADE and 0 <= rate <= drop_rate_max(slot)):
                         raise ValueError(f"Invalid grade or chance for mob {mob_id}, drop slot {slot}.")
         changes = {}
         for mob_id, patch in edits.items():

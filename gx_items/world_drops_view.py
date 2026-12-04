@@ -9,11 +9,11 @@ from PySide6.QtWidgets import (
 )
 
 from .catalog import Catalog
-from .fields import FIELDS_BY_NAME
+from .fields import FIELDS_BY_NAME, MAX_LOOT_GRADE
 from .gx_connection import read_catalog
 from .item_view import ItemIcons, find_child
 from .pickers import ItemEntry, ItemPicker
-from .world_drops import MAX_GRADE, MAX_INDEX, WorldDrop, WorldDrops
+from .world_drops import MAX_INDEX, WorldDrop, WorldDrops
 
 
 def load_items(database, client):
@@ -21,7 +21,7 @@ def load_items(database, client):
     if database is not None:
         for identity, item in read_catalog(database).items():
             grade = item.get("Grade") or 0
-            if 1 <= grade <= MAX_GRADE and identity // 1000 not in (27, 28, 29):
+            if 1 <= grade <= MAX_LOOT_GRADE and identity // 1000 not in (27, 28, 29):
                 name = str(item.get("ItemName") or "").strip()
                 entries.append(ItemEntry(identity, name or "Unnamed item", grade=grade))
     if entries and client is not None:
@@ -47,7 +47,7 @@ class WorldDropDialog(QDialog):
         form = QFormLayout()
         layout.addLayout(form)
         self.description = QLineEdit(rule.description)
-        self.grade = self.number(MAX_GRADE, rule.grade)
+        self.grade = self.number(MAX_LOOT_GRADE, rule.grade)
         self.min_level = self.number(65535, rule.min_level)
         self.max_level = self.number(65535, rule.max_level)
         self.chance = QLineEdit(rule.chance)
@@ -86,7 +86,7 @@ class WorldDropDialog(QDialog):
             self.members.setText(f"Drop pool size: {count:,}")
 
     def pick_grade(self):
-        picker = ItemPicker(self, self.editor.entries, 0, self.editor.item_icon, max_grade=MAX_GRADE)
+        picker = ItemPicker(self, self.editor.entries, 0, self.editor.item_icon, max_grade=MAX_LOOT_GRADE)
         picker.setWindowTitle("Find Item Grade")
         if picker.exec() == QDialog.DialogCode.Accepted and (entry := picker.selected()):
             self.grade.setValue(entry.grade)

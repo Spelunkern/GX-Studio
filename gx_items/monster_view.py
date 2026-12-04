@@ -11,10 +11,11 @@ from PySide6.QtWidgets import (
 )
 
 from .equipment_models import ModelAssets
+from .fields import MAX_LOOT_GRADE
 from .install import save_model_table
 from .mon_view import MonPreview, configure_table, dialog_buttons
 from .monster_data import (
-    CLIENT_FIELDS, CLIENT_BY_KEY, DB_FIELDS, DB_BY_KEY, DROPS, ELEMENTS, TABLE, U16, MonsterCatalog, drop_rate_max,
+    CLIENT_FIELDS, CLIENT_BY_KEY, DB_FIELDS, DB_BY_KEY, DROPS, ELEMENTS, TABLE, MonsterCatalog, drop_rate_max,
     SYNC_BY_SQL, SYNC_FIELDS, plan_client_import, read_mobs, read_monster_db, save_mobs,
 )
 from .skill_sheet import SkillSizedDialog
@@ -155,7 +156,7 @@ class DropPanel(QWidget):
             widget.setEnabled(self.editable and not duplicate)
         step = "1%" if slot < 7 else "0.0001%"
         hint = "Mixed values · Set or Clear to apply to the selection.\n" if mixed else ""
-        self.limits.setText("Duplicate SQLite rows" if duplicate else hint + f"Grade 0–65,535\n0–100% · steps of {step}")
+        self.limits.setText("Duplicate SQLite rows" if duplicate else hint + f"Grade 0–{MAX_LOOT_GRADE:,}\n0–100% · steps of {step}")
 
     def show_grade(self, text):
         grade = int(text) if text.isascii() and text.isdecimal() and len(text) <= 5 else 0
@@ -187,10 +188,10 @@ class DropPanel(QWidget):
         slot = self.slot
         try:
             grade = int(self.grade.text())
-            if not 0 <= grade <= U16:
+            if not 0 <= grade <= MAX_LOOT_GRADE:
                 raise ValueError
         except ValueError:
-            QMessageBox.warning(self, "Drop Grade", f"Enter a grade from 0 to {U16:,}.")
+            QMessageBox.warning(self, "Drop Grade", f"Enter a grade from 0 to {MAX_LOOT_GRADE:,}.")
             return False
         try:
             chance = Decimal(self.rate.text())
