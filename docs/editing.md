@@ -135,6 +135,22 @@ verified backup. The map is a selection filter. Drops are shared by MobID,
 so changes apply wherever those monsters spawn. Restart GX World after
 saving to load the new values.
 
+## World drops
+
+Open **Server Data → WorldDrops.ini** in a GX workspace. Add or edit rules
+with a loot grade, an inclusive monster level range and a literal drop
+percentage from 0 to 100, with up to eight decimal places. Grades 1–1024
+are available for loot groups.
+
+With GX SQLite connected, **Find Item Grade…** shows eligible objects and
+their grades. Search by name or item ID, or enter an exact grade in the
+filter. Choosing an object sets its grade, and the rule rolls against the
+whole grade pool. The picker uses client icons when the client catalog is
+available.
+
+Use **Save WorldDrops.ini** to write the rules and create a verified dated
+backup. Restart GX World to load the changes.
+
 ## Models, effects and other assets
 
 - **MON** stores monster, NPC and vehicle meshes, textures, animation

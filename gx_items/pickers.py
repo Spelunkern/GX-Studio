@@ -5,7 +5,7 @@ import re
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPoint, QSize, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import QAbstractItemView, QDialog, QDialogButtonBox, QFrame, QHeaderView
-from PySide6.QtWidgets import QLabel, QLineEdit, QPlainTextEdit, QStyle, QStyledItemDelegate
+from PySide6.QtWidgets import QSpinBox, QLabel, QLineEdit, QPlainTextEdit, QStyle, QStyledItemDelegate
 from PySide6.QtWidgets import QTableView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 DISPLAY = Qt.ItemDataRole.DisplayRole
@@ -20,6 +20,7 @@ class ItemEntry:
     name: str
     description: str = ""
     icon: int = 0
+    grade: int = 0
 
     @property
     def plain_description(self) -> str:
@@ -28,11 +29,12 @@ class ItemEntry:
 
 class ItemTable(QAbstractTableModel):
     def __init__(self, entries: list[ItemEntry], icon_for: Callable[[int], QPixmap] | None,
-                 parent: QWidget, *, materials_only: bool = False):
+                 parent: QWidget, *, materials_only: bool = False, show_grade: bool = False):
         super().__init__(parent)
         if materials_only:
             entries = [entry for entry in entries if entry.item_id // 1000 in ENCHANT_MATERIAL_FAMILIES
                        and entry.name and not entry.name.startswith("?")]
+        self.show_grade = show_grade
         self.entries = sorted(entries, key=lambda entry: entry.item_id)
         self.icon_for = icon_for
 
@@ -40,11 +42,11 @@ class ItemTable(QAbstractTableModel):
         return 0 if parent.isValid() else len(self.entries)
 
     def columnCount(self, parent=QModelIndex()):
-        return 0 if parent.isValid() else 2
+        return 0 if parent.isValid() else 2 + self.show_grade
 
     def headerData(self, section, orientation, role=DISPLAY):
         if role == DISPLAY and orientation == Qt.Orientation.Horizontal:
-            return ("Item ID", "Name")[section]
+            return ("Item ID", "Name", "Grade")[section]
         return None
 
     def data(self, index, role=DISPLAY):
@@ -52,25 +54,36 @@ class ItemTable(QAbstractTableModel):
             return None
         row = self.entries[index.row()]
         if role == DISPLAY:
-            return row.item_id if index.column() == 0 else row.name
+            return (row.item_id, row.name, row.grade)[index.column()]
         if role == Qt.ItemDataRole.DecorationRole and index.column() == 1 and self.icon_for:
             pixmap = self.icon_for(row.item_id)
             return QIcon(pixmap) if not pixmap.isNull() else None
         return None
 
 
+class ItemFilter(QSortFilterProxyModel):
+    grade = 0
+
+    def filterAcceptsRow(self, source_row, source_parent):
+        model = self.sourceModel()
+        return (not self.grade or model.entries[source_row].grade == self.grade) and super().filterAcceptsRow(
+            source_row, source_parent,
+        )
+
+
 class ItemPicker(QDialog):
     def __init__(
         self, parent: QWidget, entries: list[ItemEntry], current: int,
         icon_for: Callable[[int], QPixmap] | None = None, *, materials_only: bool = False,
+        max_grade: int = 0,
     ):
         super().__init__(parent)
         self.item_label = "material" if materials_only else "item"
         self.setWindowTitle("Select Enchant Material" if materials_only else "Select Item")
         self.resize(555, 460)
         self.selected_id: int | None = None
-        self.model = ItemTable(entries, icon_for, self, materials_only=materials_only)
-        self.proxy = QSortFilterProxyModel(self)
+        self.model = ItemTable(entries, icon_for, self, materials_only=materials_only, show_grade=bool(max_grade))
+        self.proxy = ItemFilter(self)
         self.proxy.setSourceModel(self.model)
         self.proxy.setFilterKeyColumn(-1)
         self.proxy.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
@@ -101,12 +114,21 @@ class ItemPicker(QDialog):
         self.select_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
         self.select_button.setText("Select")
         clear = buttons.addButton(f"Clear {self.item_label.title()}", QDialogButtonBox.ButtonRole.ResetRole)
+        clear.setVisible(not max_grade)
         clear.setEnabled(current != 0)
         clear.clicked.connect(self.clear_item)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
         layout.addWidget(self.search)
+        if max_grade:
+            self.grade = QSpinBox()
+            self.grade.setRange(0, max_grade)
+            self.grade.setAccessibleName("Filter by grade")
+            self.grade.setSpecialValueText("All grades")
+            self.grade.setPrefix("Grade ")
+            self.grade.valueChanged.connect(self.filter_grade)
+            layout.addWidget(self.grade)
         layout.addWidget(self.table)
         layout.addWidget(self.title)
         layout.addWidget(self.description)
@@ -121,6 +143,11 @@ class ItemPicker(QDialog):
     def selected(self) -> ItemEntry | None:
         source = self.proxy.mapToSource(self.table.currentIndex())
         return self.model.entries[source.row()] if source.isValid() else None
+
+    def filter_grade(self, grade):
+        self.proxy.grade = grade
+        self.proxy.invalidate()
+        self.filter(self.search.text())
 
     def filter(self, text: str):
         query = text.strip()
