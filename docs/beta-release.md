@@ -1,14 +1,9 @@
-# GX Studio v0.1.0-beta.7
+# GX Studio v0.1.0-beta.8
 
-- Place ladders with the new Object module in the GX Live 3D editor. The
-  climbing face and its access side are shown as you move or rotate them.
-- Edit monster drops in the new map-aware Drops editor, with the monster
-  model and item icons from compatible client data.
-- Preview version 444 skinned 3DC meshes.
-- Use **Nullify item…** from the item list, and set guaranteed 100% lapisia
-  upgrades in the item editors.
-- The server geometry export and the unused Wings section were removed: GX
-  Server no longer uses map geometry.
+- Edit `WorldDrops.ini` from Server Data. Browse loot grades, expand each group to see its items and icons, or find a grade by item name or ID. World and monster drops support grades through 5000.
+- Edit Vehicle.MON seat placements and their matching `bones.ini` together. Preview the mounted rider and passenger, select visible bones and zoom in on the mount.
+- Edit the new EP5 skill effects and periodic damage settings with inline descriptions. Ability 47 is labeled Kill bonus.
+- Preview the collision geometry of invisible boxes in the model viewer.
 
 Linux and Windows packages use `.tar.gz`.
-See the [editing guide](https://github.com/Spelunkern/GX-Studio/blob/v0.1.0-beta.7/docs/editing.md).
+See the [editing guide](https://github.com/Spelunkern/GX-Studio/blob/v0.1.0-beta.8/docs/editing.md).
