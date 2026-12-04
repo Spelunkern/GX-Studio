@@ -1,11 +1,13 @@
 """GX Studio editor for the global drop rules."""
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap
+from collections import defaultdict
+
+from PySide6.QtCore import QSignalBlocker, QSize, Qt
+from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QHeaderView,
-    QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QSpinBox, QTableWidget,
-    QTableWidgetItem, QVBoxLayout, QWidget,
+    QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton, QSpinBox, QSplitter, QStyle, QTableWidget,
+    QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from .catalog import Catalog
@@ -34,6 +36,84 @@ def load_items(database, client):
         except (OSError, ValueError):
             pass
     return entries, codes
+
+
+class GradeBrowser(QWidget):
+    def __init__(self, icon_for, parent=None):
+        super().__init__(parent)
+        self.icon_for = icon_for
+        self.groups = {}
+        self.nodes = {}
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        search = QHBoxLayout()
+        self.filter = QSpinBox()
+        self.filter.setRange(0, MAX_LOOT_GRADE)
+        self.filter.setSpecialValueText("All grades")
+        self.filter.setAccessibleName("Search by grade")
+        self.filter.valueChanged.connect(self.refresh)
+        search.addWidget(QLabel("Grade"))
+        search.addWidget(self.filter, 1)
+        layout.addLayout(search)
+        self.tree = QTreeWidget()
+        self.tree.setHeaderLabels(("Grade / Item", "Item ID"))
+        self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        self.tree.setIconSize(QSize(23, 23))
+        self.tree.setUniformRowHeights(True)
+        self.tree.setAlternatingRowColors(True)
+        self.tree.itemExpanded.connect(self.populate)
+        layout.addWidget(self.tree, 1)
+        self.status = QLabel()
+        layout.addWidget(self.status)
+        self.refresh()
+
+    def set_entries(self, entries):
+        groups = defaultdict(list)
+        for entry in entries:
+            groups[entry.grade].append(entry)
+        self.groups = dict(groups)
+        self.refresh()
+
+    def refresh(self, *_):
+        self.tree.clear()
+        self.nodes.clear()
+        grade = self.filter.value()
+        grades = sorted(self.groups) if not grade else [grade] if grade in self.groups else []
+        folder = self.style().standardIcon(QStyle.StandardPixmap.SP_DirIcon)
+        for number in grades:
+            entries = self.groups[number]
+            node = QTreeWidgetItem(self.tree, (f"Grade {number} ({len(entries):,})",))
+            node.setData(0, Qt.ItemDataRole.UserRole, number)
+            node.setIcon(0, folder)
+            node.setChildIndicatorPolicy(QTreeWidgetItem.ChildIndicatorPolicy.ShowIndicator)
+            self.nodes[number] = node
+        if grades:
+            self.status.setText(f"{len(self.groups[grade]):,} items" if grade else f"{len(grades):,} grades")
+        else:
+            self.status.setText("No items in this grade." if grade else "No item grades available. Connect GX SQLite and reload.")
+        if grade in self.nodes:
+            self.reveal(grade)
+
+    def populate(self, node):
+        grade = node.data(0, Qt.ItemDataRole.UserRole)
+        if grade is None or node.childCount():
+            return
+        for entry in sorted(self.groups[grade], key=lambda item: (item.name.casefold(), item.item_id)):
+            item = QTreeWidgetItem(node, (entry.name, str(entry.item_id)))
+            pixmap = self.icon_for(entry.item_id)
+            if not pixmap.isNull():
+                item.setIcon(0, QIcon(pixmap))
+
+    def reveal(self, grade):
+        current = self.filter.value()
+        if current != grade and (current or self.groups and grade not in self.groups):
+            self.filter.setValue(grade)
+            return
+        if node := self.nodes.get(grade):
+            node.setExpanded(True)
+            self.tree.setCurrentItem(node)
+            self.tree.scrollToItem(node, QAbstractItemView.ScrollHint.PositionAtTop)
 
 
 class WorldDropDialog(QDialog):
@@ -111,7 +191,7 @@ class WorldDropsWindow(QMainWindow):
         self.rules = {}
         self.entries, self.codes = [], {}
         self.setWindowTitle("World Drops")
-        self.resize(780, 480)
+        self.resize(1080, 520)
         page = QWidget()
         layout = QVBoxLayout(page)
         self.source = QLabel()
@@ -125,9 +205,16 @@ class WorldDropsWindow(QMainWindow):
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setAlternatingRowColors(True)
-        self.table.itemSelectionChanged.connect(self.update_actions)
+        self.table.itemSelectionChanged.connect(self.select_rule)
         self.table.cellDoubleClicked.connect(self.edit)
-        layout.addWidget(self.table, 1)
+        columns = QSplitter(Qt.Orientation.Horizontal)
+        columns.addWidget(self.table)
+        self.browser = GradeBrowser(self.item_icon)
+        columns.addWidget(self.browser)
+        columns.setStretchFactor(0, 3)
+        columns.setStretchFactor(1, 2)
+        columns.setSizes([640, 420])
+        layout.addWidget(columns, 1)
         row = QHBoxLayout()
         self.add_button = QPushButton("Add")
         self.edit_button = QPushButton("Edit")
@@ -196,26 +283,35 @@ class WorldDropsWindow(QMainWindow):
             catalog, (self.entries, self.codes) = result
             self.sources = sources
             self.icons = ItemIcons(sources[1]) if sources[1] is not None and self.codes else None
+            self.browser.set_entries(self.entries)
             if catalog is not None:
                 self.path, self.catalog = path, catalog
                 self.rules = dict(catalog.rules)
                 self.source.setText(str(path))
                 self.refresh()
+            else:
+                self.select_rule()
             self.studio.show_editor(self)
 
         self.studio.run_task("Loading world drops…", read, loaded)
 
     def refresh(self, selection=None):
-        self.table.setRowCount(len(self.rules))
-        for row, rule in enumerate(sorted(self.rules.values(), key=lambda rule: rule.index)):
-            for col, value in enumerate((rule.index, rule.description, rule.grade, rule.min_level,
-                                         rule.max_level, rule.chance)):
-                cell = QTableWidgetItem(str(value))
-                self.table.setItem(row, col, cell)
-            if rule.index == selection:
-                self.table.selectRow(row)
-        if self.table.rowCount() and self.table.currentRow() < 0:
-            self.table.selectRow(0)
+        with QSignalBlocker(self.table):
+            self.table.setRowCount(len(self.rules))
+            for row, rule in enumerate(sorted(self.rules.values(), key=lambda rule: rule.index)):
+                for col, value in enumerate((rule.index, rule.description, rule.grade, rule.min_level,
+                                             rule.max_level, rule.chance)):
+                    cell = QTableWidgetItem(str(value))
+                    self.table.setItem(row, col, cell)
+                if rule.index == selection:
+                    self.table.selectRow(row)
+            if self.table.rowCount() and self.table.currentRow() < 0:
+                self.table.selectRow(0)
+        self.select_rule()
+
+    def select_rule(self):
+        if rule := self.current():
+            self.browser.reveal(rule.grade)
         self.update_actions()
 
     def item_icon(self, identity):

@@ -142,6 +142,11 @@ with a loot grade, an inclusive monster level range and a literal drop
 percentage from 0 to 100, with up to eight decimal places. Grades 1–5000
 are available for loot groups.
 
+With GX SQLite connected, expand a grade in the browser beside the rules
+to see its objects, item IDs and available client icons. Enter a grade
+number to show just that group. Selecting a rule opens its grade in the
+browser.
+
 With GX SQLite connected, **Find Item Grade…** shows eligible objects and
 their grades. Search by name or item ID, or enter an exact grade in the
 filter. Choosing an object sets its grade, and the rule rolls against the
