@@ -127,9 +127,9 @@ class ItemCatalogTest(unittest.TestCase):
     def test_all_items_includes_identified_empty_records_and_uncategorized_families(self):
         from types import SimpleNamespace
 
-        from PySide6.QtCore import Qt
+        from PySide6.QtCore import QPersistentModelIndex, Qt
         from PySide6.QtWidgets import QApplication, QWidget
-        from gx_items.item_view import ItemIcons, ItemModel, ItemsFilter, PAGES
+        from gx_items.item_view import ItemIcons, ItemModel, PAGES
 
         app = QApplication.instance() or QApplication([])
         parent = QWidget()
@@ -145,24 +145,28 @@ class ItemCatalogTest(unittest.TestCase):
         raw = (pack("<II", 26, 3) + record(1, 2) + record(1, 1, b"Sword", 1) + padding
                + pack("<I", 0) * 24 + pack("<I", 1) + record(26, 1, b"???"))
         model = ItemModel(SimpleNamespace(catalog=Catalog(raw)), {}, ItemIcons(Path(".")), parent)
-        proxy = ItemsFilter(model, parent)
         self.assertEqual(PAGES[-1][0], "All Items")
-        proxy.page = len(PAGES) - 1
-        model.set_columns(PAGES[proxy.page][2])
+        model.set_page(len(PAGES) - 1, "", False)
 
         def ids():
-            return [model.items[proxy.mapToSource(proxy.index(row, 0)).row()].item_id
-                    for row in range(proxy.rowCount())]
+            return [model.item(model.index(row, 0)).item_id for row in range(model.rowCount())]
 
-        proxy.sort(0, Qt.SortOrder.AscendingOrder)
         self.assertEqual(ids(), [1001, 1002, 26001])
-        proxy.search = "1/2"
-        proxy.invalidate()
+        selected = QPersistentModelIndex(model.index(0, 0))
+        model.sort(0, Qt.SortOrder.DescendingOrder)
+        self.assertEqual(ids(), [26001, 1002, 1001])
+        self.assertEqual(selected.row(), 2)
+        model.sort(2, Qt.SortOrder.AscendingOrder)
+        self.assertEqual(ids(), [1002, 26001, 1001])
+        model.set_filter("1/2", False)
         self.assertEqual(ids(), [1002])
-        proxy.search = ""
-        proxy.page = next(i for i, page in enumerate(PAGES) if page[0] == "Light Weapons")
-        proxy.invalidate()
+        model.set_page(next(i for i, page in enumerate(PAGES) if page[0] == "Light Weapons"), "", False)
         self.assertEqual(ids(), [1001])
+        model.edits[1001] = {"MinLevel": 0}
+        model.refresh(model.workspace.catalog.items[1001])
+        self.assertEqual(ids(), [])
+        model.set_filter("", True)
+        self.assertEqual(ids(), [1002, 1001])
         app.processEvents()
 
     def test_utf8_edit_preserves_untouched_legacy_text(self):

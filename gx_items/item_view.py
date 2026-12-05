@@ -2,7 +2,7 @@ from collections.abc import Callable, Iterable
 from functools import lru_cache
 from pathlib import Path
 
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSize, QSortFilterProxyModel, Qt
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSize, Qt
 from PySide6.QtGui import QIcon, QKeySequence, QPixmap
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QGridLayout
 from PySide6.QtWidgets import QHBoxLayout, QInputDialog, QLabel, QLayout, QLineEdit, QMessageBox, QPlainTextEdit
@@ -143,16 +143,56 @@ class ItemModel(QAbstractTableModel):
         self.npc_skills = NPCSkillAssets(self.assets)
         self.items = list(workspace.catalog.items.values())
         self.lapis_items = [item for item in self.items if item.family in LAPIS_DEBUFF_FAMILIES]
-        self.rows = {item.item_id: index for index, item in enumerate(self.items)}
-        self.columns = GEAR
+        self.page = 0
+        self.search = ""
+        self.show_empty = False
+        self.columns = PAGES[self.page][2]
+        self.sort_column = 0
+        self.sort_order = Qt.SortOrder.AscendingOrder
+        self.visible_items: list[Item] = []
+        self.visible_rows: dict[int, int] = {}
+        self.rebuild_rows()
 
-    def set_columns(self, columns: tuple[str, ...]):
+    def set_page(self, page: int, search: str, show_empty: bool):
         self.beginResetModel()
-        self.columns = columns
+        self.page = page
+        self.columns = PAGES[page][2]
+        self.search = search
+        self.show_empty = show_empty
+        self.sort_column = 0
+        self.sort_order = Qt.SortOrder.AscendingOrder
+        self.set_rows(self.filtered_rows())
         self.endResetModel()
 
+    def set_filter(self, search: str, show_empty: bool):
+        if (search, show_empty) != (self.search, self.show_empty):
+            self.search, self.show_empty = search, show_empty
+            self.rebuild_rows()
+
+    def filtered_rows(self) -> list[Item]:
+        rows = [item for item in self.items if self.accepts(item)] if self.columns else []
+        self.sort_items(rows)
+        return rows
+
+    def rebuild_rows(self):
+        rows = self.filtered_rows()
+        self.beginResetModel()
+        self.set_rows(rows)
+        self.endResetModel()
+
+    def set_rows(self, rows: list[Item]):
+        self.visible_items = rows
+        self.visible_rows = {item.item_id: row for row, item in enumerate(rows)}
+
+    def item(self, index: QModelIndex) -> Item | None:
+        return self.visible_items[index.row()] if index.isValid() else None
+
+    def index_for_item(self, item: Item, column: int = 0) -> QModelIndex:
+        row = self.visible_rows.get(item.item_id)
+        return self.index(row, column) if row is not None else QModelIndex()
+
     def rowCount(self, parent=QModelIndex()):
-        return 0 if parent.isValid() else len(self.items)
+        return 0 if parent.isValid() else len(self.visible_items)
 
     def columnCount(self, parent=QModelIndex()):
         return 0 if parent.isValid() else len(self.columns)
@@ -175,7 +215,7 @@ class ItemModel(QAbstractTableModel):
     def data(self, index, role=DISPLAY):
         if not index.isValid():
             return None
-        item = self.items[index.row()]
+        item = self.visible_items[index.row()]
         column = self.columns[index.column()]
         if role == Qt.ItemDataRole.DecorationRole and index.column() == 0:
             icon = int(self.value(item, "Icon"))
@@ -183,8 +223,9 @@ class ItemModel(QAbstractTableModel):
             return QIcon(pixmap) if not pixmap.isNull() else None
         if role == Qt.ItemDataRole.ToolTipRole and column == "Name":
             return str(self.value(item, "Description"))
-        if role != DISPLAY:
-            return None
+        return self.display_value(item, column) if role == DISPLAY else None
+
+    def display_value(self, item: Item, column: str) -> Scalar | None:
         if column == "Type":
             return item.family
         if column == "TypeID":
@@ -201,47 +242,72 @@ class ItemModel(QAbstractTableModel):
         column = {"MountModel": "Range", "MountSeats": "AttackTime", "MountCooldown": "ReqIg"}.get(column, column)
         return self.value(item, column)
 
+    def sort_items(self, rows: list[Item]):
+        if not 0 <= self.sort_column < len(self.columns):
+            return
+        column = self.columns[self.sort_column]
+        reverse = self.sort_order == Qt.SortOrder.DescendingOrder
+        if column == "Type" and PAGES[self.page][0] == ALL_ITEMS:
+            rows.sort(key=lambda item: item.item_id, reverse=reverse)
+            return
+
+        def sort_key(item: Item):
+            value = self.display_value(item, column)
+            # Match Qt's case-sensitive string order and put empty cells last in ascending order.
+            return value is None, value.encode("utf-16-be") if isinstance(value, str) else value
+
+        rows.sort(key=sort_key, reverse=reverse)
+
+    def sort(self, column, order=Qt.SortOrder.AscendingOrder):
+        if (column, order) == (self.sort_column, self.sort_order):
+            return
+        self.sort_column, self.sort_order = column, order
+        self.resort_rows()
+
+    def resort_rows(self):
+        rows = self.visible_items.copy()
+        self.sort_items(rows)
+        if rows == self.visible_items:
+            return
+        self.layoutAboutToBeChanged.emit()
+        indexes = self.persistentIndexList()
+        items = [self.visible_items[index.row()] for index in indexes]
+        self.set_rows(rows)
+        self.changePersistentIndexList(indexes, [
+            self.index_for_item(item, index.column()) for item, index in zip(items, indexes)
+        ])
+        self.layoutChanged.emit()
+
     def refresh(self, item: Item):
-        row = self.rows[item.item_id]
-        self.dataChanged.emit(self.index(row, 0), self.index(row, self.columnCount() - 1))
-
-
-class ItemsFilter(QSortFilterProxyModel):
-    def __init__(self, model: ItemModel, parent: QWidget):
-        super().__init__(parent)
-        self.model = model
-        self.page = 0
-        self.show_empty = False
-        self.search = ""
-        self.setSourceModel(model)
+        visible = item.item_id in self.visible_rows
+        if visible != (bool(self.columns) and self.accepts(item)):
+            self.rebuild_rows()
+        elif visible:
+            self.resort_rows()
+            index = self.index_for_item(item)
+            self.dataChanged.emit(index, self.index(index.row(), self.columnCount() - 1))
 
     def matches_search(self, item: Item) -> bool:
         return (
             not self.search or self.search in str(item.item_id)
             or self.search in (f"{item.family}/{item.type_id}", f"{item.family}-{item.type_id}")
-            or self.search in str(self.model.value(item, "Name")).casefold()
+            or self.search in str(self.value(item, "Name")).casefold()
         )
 
-    def filterAcceptsRow(self, row, parent):
-        item = self.model.items[row]
+    def accepts(self, item: Item) -> bool:
         title, types, _, factions = PAGES[self.page]
         if title == ALL_ITEMS:
             return self.matches_search(item)
         if types and item.family not in types:
             return False
         if not self.show_empty:
-            if factions and (int(self.model.value(item, "Country")) not in factions
-                             or int(self.model.value(item, "MinLevel")) == 0):
+            if factions and (int(self.value(item, "Country")) not in factions
+                             or int(self.value(item, "MinLevel")) == 0):
                 return False
-            if title in HIDE_PLACEHOLDERS and str(self.model.value(item, "Name")).startswith("?"):
+            if title in HIDE_PLACEHOLDERS and str(self.value(item, "Name")).startswith("?"):
                 return False
         return self.matches_search(item)
 
-
-    def lessThan(self, left, right):
-        if PAGES[self.page][0] == ALL_ITEMS and left.column() == 0:
-            return self.model.items[left.row()].item_id < self.model.items[right.row()].item_id
-        return super().lessThan(left, right)
 
 PRIMARY_ROWS = (
     (("Level", "MinLevel"), ("Slots", "Slot"), ("Faction", "Country")),

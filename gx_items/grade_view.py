@@ -5,7 +5,7 @@ from PySide6.QtGui import QIcon
 
 from .catalog import Item
 from .fields import BONUS_WORDS
-from .item_view import ItemModel, ItemsFilter
+from .item_view import ItemModel
 
 HEADERS = ("Item", "Idnt", "Cntr", "Lvl", "Slot", "Info")
 COUNTRIES = ("Hum", "Elf", "Light", "Dth", "Vail", "Dark", "All")
@@ -24,14 +24,14 @@ class GradeModel(QAbstractItemModel):
         self.grades: list[int] = []
         self.groups: dict[int, list[Item]] = {}
 
-    def rebuild(self, items: ItemModel, proxy: ItemsFilter):
+    def rebuild(self, items: ItemModel):
         groups = defaultdict(list)
         for item in items.items:
             grade = int(items.value(item, "Grade"))
-            if not grade or (not proxy.show_empty and (
+            if not grade or (not items.show_empty and (
                 (item.family <= 21 and not items.value(item, "MinLevel"))
                 or str(items.value(item, "Name")).startswith("?")
-            )) or not proxy.matches_search(item):
+            )) or not items.matches_search(item):
                 continue
             groups[grade].append(item)
         self.beginResetModel()

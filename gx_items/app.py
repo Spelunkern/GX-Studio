@@ -26,7 +26,7 @@ from .equipment_models import ModelAssets, is_vehicle_mon
 from .fields import FIELDS_BY_NAME, PLACEHOLDER_NAME, placeholder_values
 from .grade_view import GradeModel
 from .gx_connection import DatabaseStatus, connect_gx, detect_server_data, read_catalog, server_data_folder, update_item
-from .item_view import ALL_ITEMS, PAGES, ItemDialog, ItemIcons, ItemModel, ItemsFilter, find_child
+from .item_view import ALL_ITEMS, PAGES, ItemDialog, ItemIcons, ItemModel, find_child
 from .install import ITEMS, NPC_SKILLS, PRODUCTS, SKILLS, install_catalog, item_rows, product_rows, replace_file
 from .itm_catalog import ItmCatalog
 from .itm_view import ItmWindow
@@ -152,7 +152,6 @@ class ItemWindow(QMainWindow):
         self.resize(700, 480)
         self.workspace: Workspace | None = None
         self.model: ItemModel | None = None
-        self.proxy: ItemsFilter | None = None
         self.edits: Edits = {}
 
         file = self.menuBar().addMenu("&File")
@@ -251,30 +250,24 @@ class ItemWindow(QMainWindow):
 
     def load_workspace(self, workspace: Workspace):
         previous = self.model
-        previous_proxy = self.proxy
         self.grade_model.clear()
         self.workspace = workspace
         self.edits = {}
         self.model = ItemModel(workspace, self.edits, ItemIcons(self.studio.data_root), self)
-        self.proxy = ItemsFilter(self.model, self)
-        self.table.setModel(self.proxy)
+        self.table.setModel(self.model)
         self.table.selectionModel().currentChanged.connect(self.update_status)
-        if previous_proxy is not None:
-            previous_proxy.deleteLater()
         if previous is not None:
             previous.deleteLater()
         self.change_page(self.tabs.currentIndex())
         self.update_status()
 
     def clear_workspace(self):
-        previous, previous_proxy = self.model, self.proxy
-        self.workspace = self.model = self.proxy = None
+        previous = self.model
+        self.workspace = self.model = None
         self.edits.clear()
         self.search_timer.stop()
         self.grade_model.clear()
         self.table.setModel(None)
-        if previous_proxy is not None:
-            previous_proxy.deleteLater()
         if previous is not None:
             previous.deleteLater()
         self.hide()
@@ -293,13 +286,13 @@ class ItemWindow(QMainWindow):
     def next_match(self):
         if self.search_timer.isActive():
             self.refilter()
-        if self.proxy is None or self.views.currentWidget() is self.grades:
+        if self.model is None or self.views.currentWidget() is self.grades:
             return
-        count = self.proxy.rowCount()
+        count = self.model.rowCount()
         if count:
             row = (self.table.currentIndex().row() + 1) % count
             self.table.selectRow(row)
-            self.table.scrollTo(self.proxy.index(row, 0))
+            self.table.scrollTo(self.model.index(row, 0))
 
     def table_context(self, point):
         index = self.table.indexAt(point)
@@ -314,16 +307,15 @@ class ItemWindow(QMainWindow):
         menu.exec(self.table.viewport().mapToGlobal(point))
 
     def change_page(self, page: int):
-        if self.proxy is None or self.model is None or not self.tabs.isTabEnabled(page):
+        if self.model is None or not self.tabs.isTabEnabled(page):
             return
         title, _, columns, _ = PAGES[page]
         self.show_empty.setEnabled(title != ALL_ITEMS)
         self.views.setCurrentIndex(0 if columns else 1)
+        search, show_empty = self.filter_values()
+        self.model.set_page(page, search, show_empty)
         if columns:
-            self.proxy.page = page
-            self.apply_filter_text()
-            self.model.set_columns(columns)
-            self.table.sortByColumn(0, Qt.SortOrder.AscendingOrder)
+            self.table.horizontalHeader().setSortIndicator(0, Qt.SortOrder.AscendingOrder)
             header = self.table.horizontalHeader()
             for col, field in enumerate(columns):
                 width = {"Type": 68, "TypeID": 76, "Name": 200, "Faction": 80, "Country": 60}.get(field, 56)
@@ -332,32 +324,32 @@ class ItemWindow(QMainWindow):
                 if field in ("Type", "TypeID"):
                     width = max(width, header.sectionSizeHint(col) + 8)
                 self.table.setColumnWidth(col, width)
-            self.finish_filter()
-        else:
-            self.refilter()
+        self.finish_filter()
 
-    def apply_filter_text(self):
+    def filter_values(self):
         self.search_timer.stop()
-        self.proxy.search = self.search.text().strip().casefold()
-        self.proxy.show_empty = self.show_empty.isChecked()
+        return self.search.text().strip().casefold(), self.show_empty.isChecked()
 
     def refilter(self, *_):
-        if self.proxy is None:
+        if self.model is None:
             return
-        self.apply_filter_text()
-        if self.views.currentIndex() == 0:
-            self.proxy.invalidateFilter()
+        selected = self.selected_item()
+        self.model.set_filter(*self.filter_values())
+        if selected is not None and self.views.currentWidget() is self.table:
+            index = self.model.index_for_item(selected)
+            if index.isValid() and not self.table.currentIndex().isValid():
+                self.table.selectRow(index.row())
         self.finish_filter()
 
     def finish_filter(self):
         if self.views.currentWidget() is self.grades:
             self.fill_grades()
-        elif self.proxy.rowCount() and not self.table.currentIndex().isValid():
+        elif self.model.rowCount() and not self.table.currentIndex().isValid():
             self.table.selectRow(0)
         self.update_status()
 
     def fill_grades(self):
-        assert self.model is not None and self.proxy is not None
+        assert self.model is not None
         grades = self.grade_model
         old_root = grades.index(0, 0)
         root_open = not old_root.isValid() or self.grades.isExpanded(old_root)
@@ -366,11 +358,11 @@ class ItemWindow(QMainWindow):
             if self.grades.isExpanded(grades.index(row, 0, old_root))
         }
         selected = grades.item(self.grades.currentIndex())
-        grades.rebuild(self.model, self.proxy)
+        grades.rebuild(self.model)
         root = grades.index(0, 0)
-        self.grades.setExpanded(root, root_open or bool(self.proxy.search))
+        self.grades.setExpanded(root, root_open or bool(self.model.search))
         for row, grade in enumerate(grades.grades):
-            if grade in expanded or self.proxy.search:
+            if grade in expanded or self.model.search:
                 self.grades.expand(grades.index(row, 0, root))
         if selected is not None:
             item = self.model.workspace.catalog.items.get(selected.item_id)
@@ -379,15 +371,14 @@ class ItemWindow(QMainWindow):
                 self.grades.setCurrentIndex(index)
 
     def selected_item(self) -> Item | None:
-        if self.proxy is None or self.model is None:
+        if self.model is None:
             return None
         if self.views.currentIndex() == 1:
             return self.grade_model.item(self.grades.currentIndex())
-        index = self.proxy.mapToSource(self.table.currentIndex())
-        return self.model.items[index.row()] if index.isValid() else None
+        return self.model.item(self.table.currentIndex())
 
     def update_status(self, *_):
-        if self.workspace is None or self.proxy is None:
+        if self.workspace is None or self.model is None:
             return
         changed = sum(map(len, self.edits.values()))
         item = self.selected_item()
@@ -402,7 +393,7 @@ class ItemWindow(QMainWindow):
         if self.views.currentIndex() == 1:
             summary = f"{len(self.grade_model.grades):,} grades"
         else:
-            summary = f"{self.proxy.rowCount():,} items"
+            summary = f"{self.model.rowCount():,} items"
         if item is not None:
             summary += f"    Type {item.family}    TypeID {item.type_id}"
         if changed:
@@ -437,9 +428,7 @@ class ItemWindow(QMainWindow):
             if not patch:
                 self.edits.pop(item.item_id)
             self.model.refresh(item)
-            if self.views.currentIndex() == 1:
-                self.fill_grades()
-            self.update_status()
+            self.finish_filter()
             return True
         return False
 
@@ -468,17 +457,14 @@ class ItemWindow(QMainWindow):
         if not patch:
             self.edits.pop(item.item_id)
         self.model.refresh(item)
-        self.refilter()
-        self.update_status()
+        self.finish_filter()
 
     def revert_selected(self):
         item = self.selected_item()
         if item is not None and self.model is not None:
             self.edits.pop(item.item_id, None)
             self.model.refresh(item)
-            if self.views.currentIndex() == 1:
-                self.fill_grades()
-            self.update_status()
+            self.finish_filter()
 
 
 class Window(QMainWindow):
