@@ -169,6 +169,33 @@ class ItemCatalogTest(unittest.TestCase):
         self.assertEqual(ids(), [1002, 1001])
         app.processEvents()
 
+    def test_consumable_editor_displays_resolved_skill_without_changing_native_range(self):
+        from PySide6.QtWidgets import QApplication, QWidget
+        from gx_items.item_view import ItemDialog, ItemIcons, ItemModel
+
+        app = QApplication.instance() or QApplication([])
+        parent = QWidget()
+        body = bytearray(81)
+        body[:2] = bytes((44, 102))
+        body[32:34] = bytes((21, 1))
+        raw = pack("<I", 44) + pack("<I", 0) * 43 + pack("<I", 1) + string(b"Potion") + string(b"") + body
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "Item.SData"
+            path.write_bytes(raw)
+            workspace = Workspace(path)
+            item = workspace.catalog.items[44102]
+            model = ItemModel(workspace, {}, ItemIcons(root), parent)
+            self.assertEqual(model.display_value(item, "SkillID"), 277)
+            self.assertEqual(model.value(item, "Range"), 21)
+            dialog = ItemDialog(parent, model, item)
+            self.assertEqual(dialog.controls["Range"].text(), "277")
+            dialog.controls["Name"].setText("Continual Healing Potion")
+            dialog.accept()
+            self.assertEqual(dialog.result_edits, {"Name": "Continual Healing Potion"})
+            self.assertEqual(workspace.catalog.value(item, FIELDS_BY_NAME["Range"]), 21)
+            app.processEvents()
+
     def test_utf8_edit_preserves_untouched_legacy_text(self):
         legacy_name = b"Espada \xf1\0"
         original = pack("<II", 1, 1) + string(legacy_name) + string(b"") + fixture()[-81:]

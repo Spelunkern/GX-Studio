@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QHBoxLayout, QInputDialog, QLabel, QLayout, QLineE
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
 from .catalog import Edits, Item, Scalar
-from .consumable_fields import CONSUMABLES
+from .consumable_fields import CONSUMABLES, resolved_skill_id
 from .equipment_fields import HIDDEN_EQUIPMENT_FIELDS, REQUIREMENTS, choices_for, profile, rows_for
 from .equipment_models import ARMOR_TYPES, ModelAssets, has_equipment_durability, model_kind
 from .equipment_preview import EquipmentPreview, model_value
@@ -47,7 +47,7 @@ HEADINGS = {
     "AttackAdd": "Atk Add", "Attribute": "Attrib", "RecoveryHP": "HP", "RecoverySP": "SP",
     "RecoveryMP": "MP", "ReqVG": "ReqVg", "ReqOG": "ReqOg",
     "MountModel": "Model", "MountSeats": "Seats", "MountCooldown": "Cooldown",
-    "LapisLevel": "Level", "LapisCost": "Forge cost",
+    "LapisLevel": "Level", "LapisCost": "Forge cost", "SkillID": "Skill ID",
     **{name: f"Class{i}" for i, (_, name) in enumerate(CLASSES, 1)},
 }
 SPECIAL_ICON_SHEETS = {
@@ -69,7 +69,7 @@ PAGES = (
     ("Capes", frozenset((24, 39)), WEAPONS[:-1] + ("Grow",), ()),
     ("Mounts", frozenset((42,)),
      ("TypeID", "Name", "Faction", "Icon", "MountModel", "MinLevel", "MountSeats", "MountCooldown"), ()),
-    ("Consumables", CONSUMABLES, BASE + ("Icon", "Slot", "Faction", "MinLevel", "Range", "Special"), ()),
+    ("Consumables", CONSUMABLES, BASE + ("Icon", "Slot", "Faction", "MinLevel", "SkillID", "Special"), ()),
     ("Grades", frozenset(), (), ()),
     (ALL_ITEMS, frozenset(), BASE + ("Icon", "Model", "MinLevel", "Faction", "Slot"), ()),
 )
@@ -209,6 +209,10 @@ class ItemModel(QAbstractTableModel):
             return patch[name]
         return self.workspace.catalog.value(item, FIELDS_BY_NAME[name])
 
+    def skill_id(self, item: Item) -> int:
+        return resolved_skill_id(item.item_id, int(self.value(item, "Range")),
+                                 int(self.value(item, "AttackTime")), int(self.value(item, "Special")))
+
     def debuff_item_icon(self, code: int) -> QPixmap:
         return self.icons.debuff_icon(self.lapis_items, self.value, code)
 
@@ -230,6 +234,8 @@ class ItemModel(QAbstractTableModel):
             return item.family
         if column == "TypeID":
             return item.type_id
+        if column == "SkillID":
+            return self.skill_id(item) if self.value(item, "AttackTime") else None
         if column == "LapisLevel":
             return self.value(item, "ReqInt") if item.family != LAPISIA else None
         if column == "LapisCost":
@@ -338,6 +344,7 @@ class ItemDialog(QDialog):
         compact_armor = self.model_kind == "armor" and ARMOR_TYPES[family] != "helmet"
         self.model_field = "Range" if family == 42 else "Model"
         self.equipment_profile = profile(family)
+        self.has_skill_id = family in CONSUMABLES and not self.equipment_profile
         gear = family in LIGHT_GEAR | DARK_GEAR
         weapon = family in LIGHT_WEAPONS | DARK_WEAPONS
         self.attack_as_max = self.equipment_profile == "weapon"
@@ -551,6 +558,8 @@ class ItemDialog(QDialog):
     def control(self, name: str, checkbox: str = ""):
         field = FIELDS_BY_NAME[name]
         value = self.model.value(self.item, name)
+        if name == "Range" and self.has_skill_id:
+            value = self.model.skill_id(self.item)
         options = choices_for_lapis(self.item.family, name) if self.is_lapis else choices_for(self.item.family, name)
         if name in ("Country", "Attribute"):
             options = tuple(enumerate(FACTIONS if name == "Country" else ELEMENTS))
@@ -589,6 +598,8 @@ class ItemDialog(QDialog):
             control.setCurrentIndex(index)
         else:
             control = QLineEdit(str(value))
+            if name == "Range" and self.has_skill_id:
+                control.setToolTip("GX skill ID. Item.SData stores the low byte for known aliases.")
             if field.size:
                 control.setAlignment(Qt.AlignmentFlag.AlignRight)
                 control.setMaxLength(10)
@@ -732,6 +743,15 @@ class ItemDialog(QDialog):
             if text == self.initial[name]:
                 continue
             try:
+                if name == "Range" and self.has_skill_id:
+                    value = text.strip()
+                    if value.isascii() and value.isdecimal() and len(value) <= 5 and int(value) > 255:
+                        skill = int(value)
+                        rank = FIELDS_BY_NAME["AttackTime"].parse(self.controls["AttackTime"].text())
+                        special = FIELDS_BY_NAME["Special"].parse(self.controls["Special"].text())
+                        if resolved_skill_id(self.item.item_id, skill & 0xff, rank, special) != skill:
+                            raise ValueError("This skill ID cannot be represented for this item in Item.SData.")
+                        text = str(skill & 0xff)
                 result[name] = FIELDS_BY_NAME[name].parse(text)
             except ValueError as error:
                 QMessageBox.warning(self, "Invalid value", f"{name}: {error}")

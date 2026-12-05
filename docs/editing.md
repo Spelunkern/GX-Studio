@@ -44,9 +44,9 @@ including any associated WAL files.
 
 ## Items and the Item Mall
 
-A full item install keeps an existing SQLite consumable spell ID when its
-low byte matches the item file. The item file stores one byte of `Range`,
-and SQLite can store the full spell ID.
+The Consumables list and editor show the full GX skill ID for known aliases.
+Item.SData stores the low byte in `Range`. A full item install keeps an
+existing SQLite consumable skill ID when its low byte matches the item file.
 
 Open Item.SData and double-click a row to edit it. **All Items** lists
 every recorded item ID, including placeholders and items with no gameplay
