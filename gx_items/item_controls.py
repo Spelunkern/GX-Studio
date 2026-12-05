@@ -2,10 +2,9 @@ from collections.abc import Callable
 from html import escape
 import re
 
-from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QColor, QIntValidator, QPainter, QPainterPath, QPen, QPixmap
-from PySide6.QtWidgets import QApplication, QComboBox, QLabel, QStyle, QStyledItemDelegate
-from PySide6.QtWidgets import QStyleOptionComboBox, QStyleOptionViewItem, QStylePainter, QToolTip
+from PySide6.QtCore import QPoint, QSize, Qt
+from PySide6.QtGui import QColor, QIcon, QIntValidator, QPainter, QPixmap
+from PySide6.QtWidgets import QComboBox, QLabel, QStyle, QToolTip
 
 from .consumable_fields import REUSE_SECONDS, spell_group_label
 from .lapis_fields import NPC_EFFECT_NAMES, choices_for_lapis, cost_label
@@ -20,62 +19,34 @@ NAME_COLORS = (
 )
 
 
-def draw_color_text(painter, rect, text, color):
-    if not text or color is None:
-        return
-    font = painter.fontMetrics()
-    baseline = rect.top() + (rect.height() + font.ascent() - font.descent()) / 2
-    glyphs = QPainterPath()
-    glyphs.addText(rect.left() + 5, baseline, painter.font(), text)
-    outline = QPen(QColor("#000000"), 1.5)
-    outline.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
-    painter.save()
-    painter.setClipRect(rect, Qt.ClipOperation.IntersectClip)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.strokePath(glyphs, outline)
-    painter.fillPath(glyphs, color)
-    painter.restore()
-
-
-class NameColorDelegate(QStyledItemDelegate):
-    def paint(self, painter, option, index):
-        row = QStyleOptionViewItem(option)
-        self.initStyleOption(row, index)
-        text, row.text = row.text, ""
-        style = row.widget.style() if row.widget else QApplication.style()
-        style.drawControl(QStyle.ControlElement.CE_ItemViewItem, row, painter, row.widget)
-        draw_color_text(painter, row.rect, text, index.data(Qt.ItemDataRole.ForegroundRole))
+def color_swatch(color: str) -> QIcon:
+    pixmap = QPixmap(28, 28)
+    pixmap.setDevicePixelRatio(2)
+    pixmap.fill(QColor("#96938d"))
+    painter = QPainter(pixmap)
+    painter.fillRect(1, 1, 12, 12, QColor(color))
+    painter.end()
+    return QIcon(pixmap)
 
 
 class NameColorCombo(QComboBox):
     def __init__(self, current: int | None):
         super().__init__()
         self.setAccessibleName("Name color")
-        self.setItemDelegate(NameColorDelegate(self))
+        self.setIconSize(QSize(14, 14))
         for code, (name, color) in enumerate(NAME_COLORS):
             # GX uses the same color for 8 and 10. Preserve 10 in existing items.
-            self.addItem(name, 10 if code == 8 and current == 10 else code)
-            self.setItemData(code, QColor(color), Qt.ItemDataRole.ForegroundRole)
+            self.addItem(color_swatch(color), name, 10 if code == 8 and current == 10 else code)
         index = self.findData(current) if current is not None else -1
         if index < 0:
             index = self.count()
-            self.addItem("Unset" if current is None else f"{current} · Original", current)
             native = current & 0xFF if current is not None else 0
             if native == 10:
                 native = 8
             color = NAME_COLORS[native][1] if native < len(NAME_COLORS) else NAME_COLORS[0][1]
-            self.setItemData(index, QColor(color), Qt.ItemDataRole.ForegroundRole)
+            label = "Unset" if current is None else f"{current} · Original"
+            self.addItem(color_swatch(color), label, current)
         self.setCurrentIndex(index)
-
-    def paintEvent(self, event):
-        painter = QStylePainter(self)
-        option = QStyleOptionComboBox()
-        self.initStyleOption(option)
-        painter.drawComplexControl(QStyle.ComplexControl.CC_ComboBox, option)
-        rect = self.style().subControlRect(
-            QStyle.ComplexControl.CC_ComboBox, option, QStyle.SubControl.SC_ComboBoxEditField, self,
-        )
-        draw_color_text(painter, rect, option.currentText, self.currentData(Qt.ItemDataRole.ForegroundRole))
 
 
 class ForgeCostCombo(QComboBox):
