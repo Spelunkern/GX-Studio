@@ -64,9 +64,26 @@ def key_values(identifier: RowKey):
     return identifier if isinstance(identifier, tuple) else (identifier,)
 
 
+def preserve_item_spell_ids(current: Rows, desired: Rows) -> Rows:
+    range_index = ITEMS.columns.index("Range")
+    rank_index = ITEMS.columns.index("AttackTime")
+    rows = desired.copy()
+    for identifier in current.keys() & desired.keys():
+        saved, incoming = current[identifier], desired[identifier]
+        if saved[:2] != incoming[:2] or incoming[0] not in (25, 44, 100, 101, 102):
+            continue
+        spell = saved[range_index]
+        if (isinstance(spell, int) and spell > 255 and spell & 0xff == incoming[range_index]
+                and incoming[rank_index] and saved[rank_index]):
+            rows[identifier] = (*incoming[:range_index], spell, *incoming[range_index + 1:])
+    return rows
+
+
 def reconcile(database: Connection, table: Table, current: Rows, desired: Rows, baseline: Rows | None) -> Rows:
     name = quote(table.name)
     where = " AND ".join(f"{quote(key)} COLLATE BINARY = ?" for key in table.keys)
+    if table == ITEMS and baseline is None:
+        desired = preserve_item_spell_ids(current, desired)
     compared = current if baseline is None else baseline
     removed = compared.keys() - desired.keys()
     revisions = {identifier: row for identifier, row in desired.items() if compared.get(identifier) != row}

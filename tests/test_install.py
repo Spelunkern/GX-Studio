@@ -63,6 +63,28 @@ class InstallTest(unittest.TestCase):
                 self.assertEqual(ITEMS.snapshot(writer), full)
                 self.assertEqual(writer.execute("SELECT marker FROM other").fetchone(), ("already committed to WAL",))
 
+    def test_full_item_install_keeps_the_existing_wide_spell_for_matching_native_bytes(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, path = root / "Item.SData", root / "target.sqlite"
+            source.write_bytes(b"native catalog")
+            with closing(connect(path)) as db:
+                columns = ", ".join(map(quote, ITEMS.columns))
+                db.execute(f"CREATE TABLE {ITEMS.name}(ItemID INTEGER PRIMARY KEY, {columns})")
+                db.executemany(
+                    f'INSERT INTO {ITEMS.name}(ItemID,Type,TypeID,"Range",AttackTime) VALUES (?,?,?,?,?)',
+                    [(44102, 44, 102, 277, 1), (100095, 100, 95, 256, 1), (44103, 44, 103, 277, 2)],
+                )
+                db.commit()
+                rows = ITEMS.snapshot(db)
+                index = ITEMS.columns.index("Range")
+                for identifier, native in ((44102, 21), (100095, 0), (44103, 22)):
+                    row = rows[identifier]
+                    rows[identifier] = (*row[:index], native, *row[index + 1:])
+                install_catalog(source, b"native catalog", b"native catalog", path, root / "backups", ITEMS, rows)
+                ranges = db.execute(f'SELECT "Range" FROM {ITEMS.name} ORDER BY ItemID').fetchall()
+                self.assertEqual(ranges, [(277,), (22,), (256,)])
+
     def test_file_publication_failure_restores_both_targets(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

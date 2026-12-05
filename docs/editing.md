@@ -44,6 +44,10 @@ including any associated WAL files.
 
 ## Items and the Item Mall
 
+A full item install keeps an existing SQLite consumable spell ID when its
+low byte matches the item file. The item file stores one byte of `Range`,
+and SQLite can store the full spell ID.
+
 Open Item.SData and double-click a row to edit it. **All Items** lists
 every recorded item ID, including placeholders and items with no gameplay
 properties. Individual tabs focus on their own families. **Ctrl+F** searches
