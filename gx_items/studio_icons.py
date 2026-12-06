@@ -1,9 +1,9 @@
-"""Small colored glyphs for the workspace tree."""
+"""Small colored glyphs for the workspace tree and dialog buttons."""
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap, QPolygonF
 
 
-def workspace_icon(kind: str) -> QIcon:
+def studio_icon(kind: str) -> QIcon:
     icon = QIcon()
     for scale in (1, 2):
         pixmap = QPixmap(16 * scale, 16 * scale)
@@ -42,7 +42,29 @@ def draw_icon(painter: QPainter, kind: str):
         paint(color, color)
         painter.drawLine(QPointF(x1, y1), QPointF(x2, y2))
 
-    if kind == "monitor":
+    if kind == "accept":
+        painter.setPen(QPen(QColor("#28663a"), 3, Qt.PenStyle.SolidLine,
+                            Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        painter.drawPolyline(QPolygonF([QPointF(4, 12), QPointF(9, 17), QPointF(20, 6)]))
+    elif kind == "cancel":
+        painter.setPen(QPen(QColor("#9b3c37"), 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.drawLine(QPointF(6, 6), QPointF(18, 18))
+        painter.drawLine(QPointF(6, 18), QPointF(18, 6))
+    elif kind == "save":
+        box(4, 3, 16, 18, "#72aad7", "#365779")
+        box(7, 3, 10, 6, "#e9f1f9", "#365779")
+        box(7, 13, 10, 8, "#e9f1f9", "#365779")
+    elif kind == "retry":
+        painter.setPen(QPen(QColor("#345b80"), 2.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.drawArc(QRectF(5, 5, 14, 14), 125 * 16, 280 * 16)
+        polygon(((4, 4), (4, 11), (11, 11)), "#345b80", "#345b80")
+    elif kind == "help":
+        oval(3, 3, 18, 18, "#89c2eb", "#345b80")
+        painter.setPen(QPen(QColor("#234760"), 1.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.drawArc(QRectF(9, 7, 6, 6), 0, 180 * 16)
+        painter.drawLine(QPointF(15, 10), QPointF(12, 14))
+        painter.drawPoint(QPointF(12, 17))
+    elif kind == "monitor":
         box(2, 3, 20, 14, "#7dc7ed")
         line(5, 6, 18, 6, "#def5ff")
         line(12, 17, 12, 21)

@@ -56,7 +56,7 @@ from .studio_settings import open_settings, remember_path, studio_directory, wor
 from .workspace import TABLE, Workspace, read_database
 from .workspace_view import WorkspaceDialog
 
-from .workspace_icons import workspace_icon
+from .studio_icons import studio_icon
 
 USER_ROLE = Qt.ItemDataRole.UserRole
 PATH_ROLE = USER_ROLE + 1
@@ -90,10 +90,44 @@ def file_metadata(path: Path) -> tuple[str, str]:
 
 
 class StudioStyle(QProxyStyle):
+    dialog_icons = {
+        QStyle.StandardPixmap.SP_DialogOkButton: "accept",
+        QStyle.StandardPixmap.SP_DialogApplyButton: "accept",
+        QStyle.StandardPixmap.SP_DialogYesButton: "accept",
+        QStyle.StandardPixmap.SP_DialogYesToAllButton: "accept",
+        QStyle.StandardPixmap.SP_DialogCancelButton: "cancel",
+        QStyle.StandardPixmap.SP_DialogCloseButton: "cancel",
+        QStyle.StandardPixmap.SP_DialogNoButton: "cancel",
+        QStyle.StandardPixmap.SP_DialogNoToAllButton: "cancel",
+        QStyle.StandardPixmap.SP_DialogAbortButton: "cancel",
+        QStyle.StandardPixmap.SP_DialogDiscardButton: "cancel",
+        QStyle.StandardPixmap.SP_DialogSaveButton: "save",
+        QStyle.StandardPixmap.SP_DialogSaveAllButton: "save",
+        QStyle.StandardPixmap.SP_DialogOpenButton: "folder",
+        QStyle.StandardPixmap.SP_DialogResetButton: "retry",
+        QStyle.StandardPixmap.SP_DialogRetryButton: "retry",
+        QStyle.StandardPixmap.SP_DialogHelpButton: "help",
+        QStyle.StandardPixmap.SP_DialogIgnoreButton: "accept",
+    }
+
+    def __init__(self, base_style):
+        super().__init__(base_style)
+        self._dialog_icon_cache = {}
+
+    def standardIcon(self, standard, option=None, widget=None):
+        kind = self.dialog_icons.get(standard)
+        if kind is None:
+            return super().standardIcon(standard, option, widget)
+        if kind not in self._dialog_icon_cache:
+            self._dialog_icon_cache[kind] = studio_icon(kind)
+        return self._dialog_icon_cache[kind]
+
     def styleHint(self, hint, option=None, widget=None, returnData=None):
         if hint == QStyle.StyleHint.SH_ComboBox_Popup:
             # Use a scrolling popup anchored to the field, instead of a Fusion menu.
             return 0
+        if hint == QStyle.StyleHint.SH_DialogButtonBox_ButtonsHaveIcons:
+            return 1
         return super().styleHint(hint, option, widget, returnData)
 
     def polish(self, target):
@@ -648,7 +682,7 @@ class Window(QMainWindow):
 
     def tree_icon(self, kind: str) -> QIcon:
         if kind not in self.tree_icons:
-            self.tree_icons[kind] = workspace_icon(kind)
+            self.tree_icons[kind] = studio_icon(kind)
         return self.tree_icons[kind]
 
     def file_tree_icon(self, extension: str, kind: str) -> QIcon:
