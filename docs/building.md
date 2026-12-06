@@ -36,23 +36,6 @@ python tools/package_studio.py
 The output is `dist/GX Studio`. Use `--output` to create another folder.
 Existing workspaces and backups are kept when choosing a new output.
 
-On macOS, use a [Universal 2 Python 3.12 installation](https://www.python.org/downloads/release/python-31210/)
-in a virtual environment. The pinned NumPy, Pillow and psutil dependencies
-supply separate architecture wheels. The helper combines them before
-PyInstaller builds one `GX Studio.app` for macOS 14 and later.
-
-```sh
-python -m pip install delocate==0.13.0
-python tools/macos_universal_wheels.py
-python -m pip install -r tools/release-requirements.txt .
-python tools/package_studio.py
-python tools/release_archive.py macos-universal2 main
-```
-
-The macOS release check runs on Apple silicon with Rosetta. It verifies both
-architectures in the native binaries and starts the relocated app once per
-architecture.
-
 `tools/release_archive.py` copies this output to a temporary location with
 spaces and Unicode in the path, runs the bundled application with
 `--check-startup` and creates the platform archive. For example:
@@ -64,8 +47,8 @@ python tools/release_archive.py linux-x64 v0.1.0-beta.3
 ## GitHub Releases
 
 [The release workflow](https://github.com/Spelunkern/GX-Studio/blob/main/.github/workflows/release.yml) runs the same tests
-and packaging steps on native Linux, Windows and macOS runners. A tag
-beginning with `v` builds all three packages. After every target passes, the
+and packaging steps on native Linux and Windows runners. A tag
+beginning with `v` builds both targets. After every target passes, the
 workflow attaches the archives and `SHA256SUMS.txt` to a GitHub pre-release.
 Manual runs produce workflow artifacts. Update `docs/beta-release.md` and
 the version metadata before tagging a new beta.
