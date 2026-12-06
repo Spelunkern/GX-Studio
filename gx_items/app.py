@@ -7,10 +7,10 @@ from sqlite3 import Error as SQLiteError
 from tempfile import TemporaryDirectory, mkdtemp
 
 from PySide6.QtCore import QObject, QPoint, QRunnable, QSettings, QSize, QThreadPool, QTimer, Qt, Signal, Slot
-from PySide6.QtGui import QAction, QColor, QCloseEvent, QFont, QFontDatabase, QIcon, QPainter, QPalette, QPixmap
+from PySide6.QtGui import QAction, QColor, QCloseEvent, QFont, QFontDatabase, QIcon, QPalette, QPixmap
 from PySide6.QtWidgets import QApplication, QAbstractItemView, QCheckBox, QDialog, QDialogButtonBox
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox
-from PySide6.QtWidgets import QPlainTextEdit, QStackedWidget, QStyle, QStyleFactory, QTabBar, QTableView, QTreeView, QTreeWidget
+from PySide6.QtWidgets import QPlainTextEdit, QStackedWidget, QStyleFactory, QTabBar, QTableView, QTreeView, QTreeWidget
 from PySide6.QtWidgets import QTreeWidgetItem, QVBoxLayout, QWidget
 
 from .asset_models import AUDIO_EXTENSIONS, FONT_EXTENSIONS, IMAGE_EXTENSIONS, MODEL_EXTENSIONS
@@ -55,6 +55,8 @@ from .studio_settings import CLIENT_ROOT_KEY, DATABASE_KEY, LEGACY_SOURCE_KEY, S
 from .studio_settings import open_settings, remember_path, studio_directory, workspace_path
 from .workspace import TABLE, Workspace, read_database
 from .workspace_view import WorkspaceDialog
+
+from .workspace_icons import workspace_icon
 
 USER_ROLE = Qt.ItemDataRole.UserRole
 PATH_ROLE = USER_ROLE + 1
@@ -124,24 +126,6 @@ def set_light_theme(app: QApplication):
         QStatusBar { background: #eeece7; }
         QLineEdit, QPlainTextEdit { selection-background-color: #3974b2; }
     """)
-
-
-def workspace_icon(source: QIcon, palette: QPalette) -> QIcon:
-    """Keep workspace glyphs legible with the app's light palette."""
-    icon = QIcon()
-    for scale in (1.0, 2.0):
-        glyph = source.pixmap(QSize(16, 16), scale, QIcon.Mode.Normal)
-        if glyph.isNull():
-            continue
-        for mode, role in ((QIcon.Mode.Normal, QPalette.ColorRole.Text),
-                           (QIcon.Mode.Selected, QPalette.ColorRole.HighlightedText)):
-            pixmap = glyph.copy()
-            painter = QPainter(pixmap)
-            painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
-            painter.fillRect(0, 0, 16, 16, palette.color(role))
-            painter.end()
-            icon.addPixmap(pixmap, mode)
-    return icon
 
 
 class TaskSignals(QObject):
@@ -648,36 +632,31 @@ class Window(QMainWindow):
             self.connection_timer.start()
             QTimer.singleShot(0, self.refresh_connection)
 
-    def tree_icon(self, fallback: QStyle.StandardPixmap, theme: str = "") -> QIcon:
-        key = (fallback, theme)
-        if key not in self.tree_icons:
-            source = self.style().standardIcon(fallback)
-            if theme:
-                source = QIcon.fromTheme(theme, source)
-            self.tree_icons[key] = workspace_icon(source, self.tree.palette())
-        return self.tree_icons[key]
+    def tree_icon(self, kind: str) -> QIcon:
+        if kind not in self.tree_icons:
+            self.tree_icons[kind] = workspace_icon(kind)
+        return self.tree_icons[kind]
 
     def file_tree_icon(self, extension: str, kind: str) -> QIcon:
-        standard = QStyle.StandardPixmap
         if kind == "sqlite" or extension in (".db", ".sqlite", ".sqlite3"):
-            return self.tree_icon(standard.SP_DriveHDIcon, "application-x-sqlite3")
+            return self.tree_icon("database")
         if extension == ".sdata" or kind in ("ep8_table", "world_drops", "server_quest"):
-            return self.tree_icon(standard.SP_FileDialogDetailedView, "x-office-spreadsheet")
+            return self.tree_icon("table")
         if extension in (".wld", ".svmap"):
-            return self.tree_icon(standard.SP_DesktopIcon, "map-globe")
+            return self.tree_icon("map")
         if extension in MODEL_EXTENSIONS or kind in MODEL_EDITORS.values() or kind == "client_model":
-            return self.tree_icon(standard.SP_DirLinkIcon, "applications-graphics")
+            return self.tree_icon("model")
         if extension in IMAGE_EXTENSIONS:
-            return self.tree_icon(standard.SP_TitleBarMaxButton, "image-x-generic")
+            return self.tree_icon("image")
         if extension in AUDIO_EXTENSIONS:
-            return self.tree_icon(standard.SP_MediaVolume, "audio-x-generic")
+            return self.tree_icon("audio")
         if extension in FONT_EXTENSIONS:
-            return self.tree_icon(standard.SP_FileIcon, "font-x-generic")
+            return self.tree_icon("font")
         if extension in (".sah", ".saf", ".zip", ".tar", ".gz", ".7z"):
-            return self.tree_icon(standard.SP_DriveFDIcon, "package-x-generic")
+            return self.tree_icon("archive")
         if extension in (".ini", ".txt", ".cfg", ".csv", ".json", ".xml", ".md", ".ctl"):
-            return self.tree_icon(standard.SP_FileIcon, "text-x-generic")
-        return self.tree_icon(standard.SP_FileIcon, "unknown")
+            return self.tree_icon("text")
+        return self.tree_icon("file")
 
     def populate_tree(self):
         self.tree.clear()
@@ -686,13 +665,13 @@ class Window(QMainWindow):
         self.browser_catalogs = {}
         self.client_node = QTreeWidgetItem(self.tree, ("Client",))
         self.client_node.setData(0, USER_ROLE, "client")
-        self.client_node.setIcon(0, self.tree_icon(QStyle.StandardPixmap.SP_ComputerIcon, "video-display"))
+        self.client_node.setIcon(0, self.tree_icon("monitor"))
         self.shortcuts_node = QTreeWidgetItem(self.client_node, ("Shortcuts",))
-        self.shortcuts_node.setIcon(0, self.tree_icon(QStyle.StandardPixmap.SP_DirLinkIcon, "folder-saved-search"))
+        self.shortcuts_node.setIcon(0, self.tree_icon("shortcut"))
         self.all_files_node = QTreeWidgetItem(self.client_node, ("All Files",))
-        self.all_files_node.setIcon(0, self.tree_icon(QStyle.StandardPixmap.SP_DirIcon, "folder"))
+        self.all_files_node.setIcon(0, self.tree_icon("folder"))
         self.server_node = QTreeWidgetItem(self.tree, ("Server Data",))
-        self.server_node.setIcon(0, self.tree_icon(QStyle.StandardPixmap.SP_DirIcon, "folder"))
+        self.server_node.setIcon(0, self.tree_icon("folder"))
         self.server_node.setData(0, USER_ROLE, "server")
         self.update_server_node()
         self.database_node = QTreeWidgetItem(self.tree, ("SQLite",))
@@ -703,7 +682,7 @@ class Window(QMainWindow):
         self.database_node.setHidden(self.legacy)
         self.drops_node = QTreeWidgetItem(self.tree, ("Drops editor",))
         self.drops_node.setData(0, USER_ROLE, "drops")
-        self.drops_node.setIcon(0, self.tree_icon(QStyle.StandardPixmap.SP_FileDialogDetailedView))
+        self.drops_node.setIcon(0, self.tree_icon("table"))
         self.drops_node.setHidden(self.legacy)
         if self.client_data is not None:
             self.client_node.setToolTip(0, str(self.client_data))
@@ -727,7 +706,7 @@ class Window(QMainWindow):
         self.update_catalog_nodes()
 
     def set_folder(self, node, path):
-        node.setIcon(0, self.tree_icon(QStyle.StandardPixmap.SP_DirIcon, "folder"))
+        node.setIcon(0, self.tree_icon("folder"))
         node.setData(0, USER_ROLE, "folder")
         node.setData(0, PATH_ROLE, str(path))
         node.setToolTip(0, str(path))
