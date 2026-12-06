@@ -8,9 +8,9 @@ from tempfile import TemporaryDirectory, mkdtemp
 
 from PySide6.QtCore import QObject, QPoint, QRunnable, QSettings, QSize, QThreadPool, QTimer, Qt, Signal, Slot
 from PySide6.QtGui import QAction, QColor, QCloseEvent, QFont, QFontDatabase, QIcon, QPalette, QPixmap
-from PySide6.QtWidgets import QApplication, QAbstractItemView, QCheckBox, QDialog, QDialogButtonBox
+from PySide6.QtWidgets import QApplication, QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox
-from PySide6.QtWidgets import QPlainTextEdit, QStackedWidget, QStyleFactory, QTabBar, QTableView, QTreeView, QTreeWidget
+from PySide6.QtWidgets import QPlainTextEdit, QProxyStyle, QStackedWidget, QStyle, QStyleFactory, QTabBar, QTableView, QTreeView, QTreeWidget
 from PySide6.QtWidgets import QTreeWidgetItem, QVBoxLayout, QWidget
 
 from .asset_models import AUDIO_EXTENSIONS, FONT_EXTENSIONS, IMAGE_EXTENSIONS, MODEL_EXTENSIONS
@@ -89,8 +89,22 @@ def file_metadata(path: Path) -> tuple[str, str]:
     return f"{info.st_size / 1_000_000:.2f} MB", datetime.fromtimestamp(info.st_mtime).strftime("%Y-%m-%d %H:%M")
 
 
+class StudioStyle(QProxyStyle):
+    def styleHint(self, hint, option=None, widget=None, returnData=None):
+        if hint == QStyle.StyleHint.SH_ComboBox_Popup:
+            # Use a scrolling popup anchored to the field, instead of a Fusion menu.
+            return 0
+        return super().styleHint(hint, option, widget, returnData)
+
+    def polish(self, target):
+        result = super().polish(target)
+        if isinstance(target, QComboBox):
+            target.setMaxVisibleItems(min(8, target.maxVisibleItems()))
+        return result
+
+
 def set_light_theme(app: QApplication):
-    app.setStyle("Fusion")
+    app.setStyle(StudioStyle("Fusion"))
     app.setFont(QFont("Tahoma" if "Tahoma" in QFontDatabase.families() else "Sans Serif", 9))
     palette = QPalette()
     colors = {

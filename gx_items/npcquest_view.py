@@ -307,7 +307,6 @@ class NPCDialog(QuestForm):
         self.expand.setEnabled(bool(self.models))
         self.expand.clicked.connect(self.toggle_preview)
         if isinstance(model, QComboBox):
-            model.setMaxVisibleItems(16)
             model.currentIndexChanged.connect(self.model_changed)
         self.welcome, self.shown = self.paragraph(npc.welcome)
         if group == 1:
