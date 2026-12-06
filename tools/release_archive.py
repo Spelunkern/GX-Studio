@@ -20,7 +20,7 @@ def verify_universal(app: Path):
         with path.open("rb") as file:
             is_macho = file.read(4) in MACH_O_MAGIC
         if is_macho:
-            run(["lipo", "-verify_arch", "arm64", "x86_64", str(path)], check=True)
+            run(["lipo", str(path), "-verify_arch", "arm64", "x86_64"], check=True)
     run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
 
 

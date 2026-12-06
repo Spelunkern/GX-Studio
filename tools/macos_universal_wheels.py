@@ -11,7 +11,7 @@ def main():
     if sys.platform != "darwin" or sys.version_info[:2] != (3, 12):
         parser.error("Use a Universal 2 Python 3.12 installation on macOS.")
     parser.parse_args()
-    run(["lipo", "-verify_arch", "arm64", "x86_64", sys.executable], check=True)
+    run(["lipo", sys.executable, "-verify_arch", "arm64", "x86_64"], check=True)
     pins = (Path(__file__).with_name("release-requirements.txt")).read_text().splitlines()
     # Matching Accelerate builds avoid mixing NumPy's older OpenBLAS wheels.
     platforms = {
