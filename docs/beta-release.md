@@ -5,5 +5,6 @@
 - Edit the new EP5 skill effects and periodic damage settings with inline descriptions. Ability 47 is labeled Kill bonus.
 - Preview the collision geometry of invisible boxes in the model viewer.
 
-Linux and Windows packages use `.tar.gz`.
+Linux, Windows and macOS packages use `.tar.gz`. The macOS Universal 2 package
+supports both Intel and Apple silicon on macOS 14 and later.
 See the [editing guide](https://github.com/Spelunkern/GX-Studio/blob/v0.1.0-beta.8/docs/editing.md).
