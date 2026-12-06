@@ -41,7 +41,7 @@ spaces and Unicode in the path, runs the bundled application with
 `--check-startup` and creates the platform archive. For example:
 
 ```sh
-python tools/release_archive.py linux-x64 v0.1.0-beta.3
+python tools/release_archive.py linux-x64 v1.0.0
 ```
 
 ## GitHub Releases
@@ -49,6 +49,6 @@ python tools/release_archive.py linux-x64 v0.1.0-beta.3
 [The release workflow](https://github.com/Spelunkern/GX-Studio/blob/main/.github/workflows/release.yml) runs the same tests
 and packaging steps on native Linux and Windows runners. A tag
 beginning with `v` builds both targets. After every target passes, the
-workflow attaches the archives and `SHA256SUMS.txt` to a GitHub pre-release.
-Manual runs produce workflow artifacts. Update `docs/beta-release.md` and
-the version metadata before tagging a new beta.
+workflow attaches the archives and `SHA256SUMS.txt` to a GitHub release. Tags with a suffix such as `-beta.1` publish as pre-releases.
+Manual runs produce workflow artifacts. Update `docs/release-notes.md` and
+the version in `pyproject.toml` before tagging a release.

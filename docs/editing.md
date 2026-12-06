@@ -197,9 +197,9 @@ monsters by name, and moving spawn boxes from the minimap. Save map
 placements with **Save Server Map**. Save the current map's safe zones
 separately with **Save SafeZones.INI**. Both saves create dated backups.
 
-This beta covers a subset of `.wld` editing and viewing and GX World’s
-server-only catalog formats. A source with an unrecognized layout may be unavailable for
-editing. Keep the original files to compare results during beta testing.
+GX Studio supports a subset of client `.wld` and GX World catalog layouts.
+A source with an unrecognized layout may be unavailable for editing. Keep
+the original files to compare results after saving.
 
 ## Client world layouts
 

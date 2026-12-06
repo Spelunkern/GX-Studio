@@ -1,4 +1,4 @@
-name: GX Studio beta packages
+name: GX Studio release packages
 
 on:
   push:
@@ -60,11 +60,15 @@ jobs:
         with:
           path: release
           merge-multiple: true
-      - name: Publish beta
+      - name: Publish release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd release && sha256sum gx-studio-* > SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --prerelease \
-            --title "GX Studio $GITHUB_REF_NAME — Beta" --notes-file docs/beta-release.md
+          release_flags=(--latest)
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            release_flags=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag "${release_flags[@]}" \
+            --title "GX Studio $GITHUB_REF_NAME" --notes-file docs/release-notes.md
