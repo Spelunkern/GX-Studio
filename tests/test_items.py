@@ -330,3 +330,70 @@ class NullifyItemTests(unittest.TestCase):
         row = dict(zip(("Type", "TypeID", *(f.column for f in FIELDS if f.column)), item_rows(catalog)[1001]))
         self.assertEqual((row["ItemName"], row["Count"]), ("???177", 255))
         self.assertTrue(all(v == 0 for k, v in row.items() if k not in ("ItemName", "Count", "Type", "TypeID")))
+
+
+class EmptyGradeTests(unittest.TestCase):
+    def test_empty_grade_clears_filtered_items_and_preserves_other_edits(self):
+        from PySide6.QtCore import QSettings
+        from PySide6.QtWidgets import QApplication, QMessageBox
+
+        from gx_items.app import Window
+        from gx_items.item_view import PAGES
+
+        app = QApplication.instance() or QApplication([])
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, database = root / "Item.SData", root / "rapture.sqlite"
+            setup_database(database)
+            names = ("Visible", "?Hidden", "Other grade", "Pending")
+            grades = (12, 12, 8, 0)
+            raw = pack("<II", 1, len(names))
+            with closing(connect(database)) as db, db:
+                db.execute('DELETE FROM "PS_GameDefs_Items"')
+                for index, (name, grade) in enumerate(zip(names, grades), 1):
+                    body = bytearray(fixture()[-81:])
+                    body[1] = index
+                    pack_into("<H", body, FIELDS_BY_NAME["MinLevel"].offset, 1)
+                    pack_into("<H", body, FIELDS_BY_NAME["Grade"].offset, grade)
+                    raw += string(name.encode()) + string(b"") + body
+                    db.execute("INSERT INTO PS_GameDefs_Items (ItemID, Type, TypeID, ItemName, Grade) "
+                               "VALUES (?, 1, ?, ?, ?)", (1000 + index, index, name, grade))
+            source.write_bytes(raw)
+            settings = QSettings(str(root / "studio.ini"), QSettings.Format.IniFormat)
+            window = Window(settings=settings, legacy=True)
+            self.addCleanup(window.close)
+            editor = window.item_window
+            workspace = Workspace(source, database)
+            editor.load_workspace(workspace)
+            self.addCleanup(editor.edits.clear)
+            editor.edits[1001] = {"Name": "Visible edited"}
+            editor.edits[1004] = {"Grade": 12}
+            editor.search.setText("visible")
+            editor.tabs.setCurrentIndex(next(i for i, page in enumerate(PAGES) if page[0] == "Grades"))
+            grade_model = editor.grade_model
+            self.assertEqual(grade_model.grades, [12])
+            self.assertEqual(len(grade_model.groups[12]), 1)
+            root_index = grade_model.index(0, 0)
+            self.assertIsNone(grade_model.grade(root_index))
+            self.assertEqual(grade_model.grade(grade_model.index(0, 0, root_index)), 12)
+
+            with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Cancel):
+                editor.empty_grade(12)
+            self.assertEqual(editor.edits, {1001: {"Name": "Visible edited"}, 1004: {"Grade": 12}})
+
+            with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes) as confirm:
+                editor.empty_grade(12)
+            self.assertIn("all 3 items", confirm.call_args.args[2])
+            self.assertEqual(editor.edits, {1001: {"Name": "Visible edited", "Grade": 0}, 1002: {"Grade": 0}})
+            self.assertEqual(grade_model.grades, [])
+            self.assertEqual(source.read_bytes(), raw)
+            with closing(connect(database)) as db:
+                self.assertEqual(db.execute("SELECT Grade FROM PS_GameDefs_Items ORDER BY ItemID").fetchall(),
+                                 [(12,), (12,), (8,), (0,)])
+            export = workspace.export(root, editor.edits)
+            catalog = Catalog.open(export / "data/Item/Item.SData")
+            self.assertEqual([catalog.value(item, FIELDS_BY_NAME["Grade"]) for item in catalog.items.values()],
+                             [0, 0, 8, 0])
+            with closing(connect(export / "rapture.sqlite")) as db:
+                self.assertEqual(db.execute("SELECT Grade FROM PS_GameDefs_Items ORDER BY ItemID").fetchall(),
+                                 [(0,), (0,), (8,), (0,)])

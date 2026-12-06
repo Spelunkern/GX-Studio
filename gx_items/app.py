@@ -264,6 +264,8 @@ class ItemWindow(QMainWindow):
         for col, width in enumerate((250, 54, 45, 40, 42, 100)):
             self.grades.setColumnWidth(col, width)
         self.grades.doubleClicked.connect(lambda *_: self.open_selected())
+        self.grades.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.grades.customContextMenuRequested.connect(self.grade_context)
         self.grades.selectionModel().currentChanged.connect(self.update_status)
         self.views = QStackedWidget()
         self.views.addWidget(self.table)
@@ -356,6 +358,48 @@ class ItemWindow(QMainWindow):
         menu.addSeparator()
         menu.addAction(self.nullify)
         menu.exec(self.table.viewport().mapToGlobal(point))
+
+    def grade_context(self, point):
+        index = self.grades.indexAt(point)
+        grade = self.grade_model.grade(index)
+        if grade is None or self.workspace is None:
+            return
+        self.grades.setCurrentIndex(index)
+        menu = QMenu(self)
+        empty = menu.addAction("Empty grade…")
+        empty.setEnabled(self.workspace.catalog.writable and self.studio.task is None)
+        if menu.exec(self.grades.viewport().mapToGlobal(point)) is empty:
+            self.empty_grade(grade)
+
+    def empty_grade(self, grade: int):
+        model, workspace = self.model, self.workspace
+        if not grade or model is None or workspace is None or not workspace.catalog.writable or self.studio.task is not None:
+            return
+        items = [item for item in model.items if model.value(item, "Grade") == grade]
+        if not items:
+            return
+        if workspace.database_path is not None and any(item.item_id not in workspace.sql_rows for item in items):
+            QMessageBox.warning(self, "Empty grade", "Some items in this grade have no unique row in the linked SQLite database.")
+            return
+        answer = QMessageBox.question(
+            self, "Empty grade",
+            f"Set the loot grade of all {len(items):,} items in grade {grade} to 0? "
+            "This includes items hidden by filters. Save or Install applies the pending changes.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
+        if (answer != QMessageBox.StandardButton.Yes or self.model is not model
+                or self.studio.task is not None):
+            return
+
+        field = FIELDS_BY_NAME["Grade"]
+        for item in items:
+            patch = self.edits.setdefault(item.item_id, {})
+            if workspace.catalog.value(item, field) == 0:
+                patch.pop("Grade", None)
+            else:
+                patch["Grade"] = 0
+            if not patch:
+                self.edits.pop(item.item_id)
+        self.finish_filter()
 
     def change_page(self, page: int):
         if self.model is None or not self.tabs.isTabEnabled(page):

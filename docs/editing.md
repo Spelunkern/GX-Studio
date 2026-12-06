@@ -51,8 +51,10 @@ existing SQLite consumable skill ID when its low byte matches the item file.
 Open Item.SData and double-click a row to edit it. **All Items** lists
 every recorded item ID, including placeholders and items with no gameplay
 properties. Individual tabs focus on their own families. **Ctrl+F** searches
-by name or ID. **Grades** groups definitions by their loot grade. The icon
-picker uses client icon atlases. **Enchant ID → Browse…** searches valid
+by name or ID. **Grades** groups definitions by their loot grade. Right-click a
+grade and choose **Empty grade…** to set all its items to grade 0, including
+items hidden by filters. Confirm the operation, then use **Save** or **Install**
+to apply the pending edits. The icon picker uses client icon atlases. **Enchant ID → Browse…** searches valid
 consumable materials by name or ID. Quest items show related quests, drop
 mobs and objectives when the corresponding client or database data is
 available.

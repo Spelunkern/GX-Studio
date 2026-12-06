@@ -87,6 +87,11 @@ class GradeModel(QAbstractItemModel):
                 return RIGHT
         return None
 
+    def grade(self, index: QModelIndex) -> int | None:
+        if index.isValid() and index.internalId() == FOLDER:
+            return self.grades[index.row()]
+        return None
+
     def item(self, index: QModelIndex) -> Item | None:
         if index.isValid() and index.internalId() >= FIRST_ITEM:
             grade = self.grades[index.internalId() - FIRST_ITEM]
