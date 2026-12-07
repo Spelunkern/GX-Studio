@@ -97,7 +97,7 @@ DB_FIELDS = (
     MobField("HP", "Maximum HP", "General", U32, 1),
     MobField("MP", "Maximum MP", "General"),
     MobField("SP", "Maximum SP", "General"),
-    MobField("AI", "AI code", "General", U8, note="Codes 1 and 3 acquire enemies. GX uses generic behavior for legacy FSM and Lua codes."),
+    MobField("AI", "AI code", "General", U8, note="GX World uses this code to select a combat policy. AI 36 uses Bonfire as its regular attack and rolls for Low Health and Death Breath."),
     MobField("Size", "Server reach size", "General", U8),
     MobField("Attrib", "Combat element", "General", 4, choices=ELEMENTS),
     MobField("Day", "Legacy day value", "General", U8, note="GX World does not use this column.", read_only=True),
@@ -115,7 +115,7 @@ DB_FIELDS = (
     MobField("ChaseStep", "Chase step", "Movement", U16),
     MobField("ChaseRange", "Acquisition radius", "Movement", 2147483647),
     *(field for n in (1, 2, 3) for field in (
-        MobField(f"AttackType{n}", "NPC skill ID", f"Attack {n}", U16, note="0 uses a basic attack."),
+        MobField(f"AttackType{n}", "NPC skill ID", f"Attack {n}", U16, note="0 uses a basic attack. NPC skills use the reuse time in their skill definition."),
         MobField(f"AttackTime{n}", "Cooldown (ms)" if n < 3 else "Cooldown / shield defense", f"Attack {n}"),
         MobField(f"Attackrange{n}", "Attack range", f"Attack {n}", U16),
         MobField(f"Attack{n}", "Base damage" if n < 3 else "Recovery amount", f"Attack {n}", U16),

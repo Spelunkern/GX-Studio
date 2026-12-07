@@ -41,7 +41,7 @@ spaces and Unicode in the path, runs the bundled application with
 `--check-startup` and creates the platform archive. For example:
 
 ```sh
-python tools/release_archive.py linux-x64 v1.0.0
+python tools/release_archive.py linux-x64 v1.0.1
 ```
 
 ## GitHub Releases
