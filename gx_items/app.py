@@ -196,6 +196,24 @@ class Task(QRunnable):
             self.signals.done.emit(result)
 
 
+class FilterMenu(QMenu):
+    """A menu that does not hold the window: it closes once the pointer leaves
+    it, and a click elsewhere reaches what was clicked."""
+
+    REACH = 48
+
+    def mouseMoveEvent(self, event):
+        reach = self.REACH
+        if not self.rect().adjusted(-reach, -reach, reach, reach).contains(event.position().toPoint()):
+            self.close()
+            return
+        super().mouseMoveEvent(event)
+
+    def mousePressEvent(self, event):
+        self.setAttribute(Qt.WidgetAttribute.WA_NoMouseReplay, False)
+        super().mousePressEvent(event)
+
+
 class ItemWindow(QMainWindow):
     def __init__(self, parent: "Window"):
         super().__init__(parent, Qt.WindowType.Window)
@@ -235,7 +253,7 @@ class ItemWindow(QMainWindow):
         self.tabs.customContextMenuRequested.connect(self.tab_filter_menu)
         self.filter_button = QToolButton()
         self.filter_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        self.filter_menu = QMenu(self.filter_button)
+        self.filter_menu = FilterMenu(self.filter_button)
         self.filter_menu.aboutToShow.connect(lambda: self.fill_filter_menu(self.filter_menu))
         self.filter_button.setMenu(self.filter_menu)
 
@@ -444,10 +462,10 @@ class ItemWindow(QMainWindow):
     def popup_filters(self, position: QPoint):
         if self.model is None or not self.model.filter_groups():
             return
-        menu = QMenu(self)
+        menu = FilterMenu(self)
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.fill_filter_menu(menu)
-        menu.exec(position)
-        menu.deleteLater()
+        menu.popup(position)
 
     def fill_filter_menu(self, menu: QMenu):
         menu.clear()
