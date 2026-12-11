@@ -68,6 +68,12 @@ SQLite item view expose **Upgrade success (Special)**. Standard rate (0)
 uses the GX World chance table. Guaranteed 100% (71) succeeds on eligible
 upgrades. The gold cost is set separately through ReqIg.
 
+Each item page can be narrowed with **Filter** beside the tabs, or by
+right-clicking its tab or column header: class and armor or weapon type on the
+gear and weapon pages, faction and type for accessories, faction for capes and
+mounts, link target for lapis, and quest items or consumables. Filters combine
+with Find and are remembered per page while the window is open.
+
 **Restrict.** is the item's `ReqOg` byte:
 
 | Value | Selector | Effect in Shaiya GX |

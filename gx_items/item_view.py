@@ -16,6 +16,7 @@ from .equipment_preview import EquipmentPreview, model_value
 from .fields import CLASSES, FIELDS_BY_NAME
 from .image_assets import icon_atlas
 from .item_controls import DebuffCombo, ForgeCostCombo, LapisiaSuccessCombo, NameColorCombo, SpellGroupCombo
+from .item_filters import PAGE_FILTERS
 from .lapis_fields import LAPIS_DEBUFF_FAMILIES, LAPIS_FAMILIES, LAPISIA, STAT_ROWS, TARGET_ROWS, choices_for_lapis, cost_label
 from .npc_skills import NPCSkillAssets
 from .pickers import IconPicker, ItemEntry, ItemPicker, is_blank_icon
@@ -154,6 +155,7 @@ class ItemModel(QAbstractTableModel):
         self.items = list(workspace.catalog.items.values())
         self.lapis_items = [item for item in self.items if item.family in LAPIS_DEBUFF_FAMILIES]
         self.page = 0
+        self.filters: dict[tuple[int, int], int] = {}  # (page, group) -> choice
         self.search = ""
         self.show_empty = False
         self.columns = PAGES[self.page][2]
@@ -178,6 +180,24 @@ class ItemModel(QAbstractTableModel):
         if (search, show_empty) != (self.search, self.show_empty):
             self.search, self.show_empty = search, show_empty
             self.rebuild_rows()
+
+    def filter_groups(self):
+        return PAGE_FILTERS.get(PAGES[self.page][0], ())
+
+    def choice(self, group: int) -> int:
+        return self.filters.get((self.page, group), 0)
+
+    def set_choice(self, group: int, choice: int):
+        if choice != self.choice(group):
+            self.filters[self.page, group] = choice
+            self.rebuild_rows()
+
+    def passes_filters(self, item: Item) -> bool:
+        for group, (_, choices) in enumerate(self.filter_groups()):
+            test = choices[self.choice(group)][1]
+            if test and not test(item.family, lambda name: int(self.value(item, name))):
+                return False
+        return True
 
     def filtered_rows(self) -> list[Item]:
         rows = [item for item in self.items if self.accepts(item)] if self.columns else []
@@ -314,7 +334,7 @@ class ItemModel(QAbstractTableModel):
         title, types, _, factions = PAGES[self.page]
         if title == ALL_ITEMS:
             return self.matches_search(item)
-        if types and item.family not in types:
+        if types and item.family not in types or not self.passes_filters(item):
             return False
         if not self.show_empty:
             if factions and (int(self.value(item, "Country")) not in factions

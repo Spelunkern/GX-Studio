@@ -10,7 +10,7 @@ from PySide6.QtCore import QObject, QPoint, QRunnable, QSettings, QSize, QThread
 from PySide6.QtGui import QAction, QColor, QCloseEvent, QFont, QFontDatabase, QIcon, QPalette, QPixmap
 from PySide6.QtWidgets import QApplication, QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox
-from PySide6.QtWidgets import QPlainTextEdit, QProxyStyle, QStackedWidget, QStyle, QStyleFactory, QTabBar, QTableView, QTreeView, QTreeWidget
+from PySide6.QtWidgets import QPlainTextEdit, QProxyStyle, QStackedWidget, QStyle, QStyleFactory, QTabBar, QTableView, QToolButton, QTreeView, QTreeWidget
 from PySide6.QtWidgets import QTreeWidgetItem, QVBoxLayout, QWidget
 
 from .asset_models import AUDIO_EXTENSIONS, FONT_EXTENSIONS, IMAGE_EXTENSIONS, MODEL_EXTENSIONS
@@ -231,6 +231,13 @@ class ItemWindow(QMainWindow):
         for title, *_ in PAGES:
             self.tabs.addTab(title)
         self.tabs.currentChanged.connect(self.change_page)
+        self.tabs.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tabs.customContextMenuRequested.connect(self.tab_filter_menu)
+        self.filter_button = QToolButton()
+        self.filter_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.filter_menu = QMenu(self.filter_button)
+        self.filter_menu.aboutToShow.connect(lambda: self.fill_filter_menu(self.filter_menu))
+        self.filter_button.setMenu(self.filter_menu)
 
         self.table = QTableView()
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -246,6 +253,9 @@ class ItemWindow(QMainWindow):
         self.table.doubleClicked.connect(lambda _: self.open_selected())
         self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self.table_context)
+        header = self.table.horizontalHeader()
+        header.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        header.customContextMenuRequested.connect(lambda point: self.popup_filters(header.mapToGlobal(point)))
 
         self.grades = QTreeView()
         grade_style = QStyleFactory.create("Windows")
@@ -295,7 +305,10 @@ class ItemWindow(QMainWindow):
         layout = QVBoxLayout(contents)
         layout.setContentsMargins(3, 3, 3, 0)
         layout.setSpacing(0)
-        layout.addWidget(self.tabs)
+        top = QHBoxLayout()
+        top.addWidget(self.tabs, 1)
+        top.addWidget(self.filter_button)
+        layout.addLayout(top)
         layout.addWidget(self.views)
         layout.addWidget(self.search_box)
         self.setCentralWidget(contents)
@@ -409,6 +422,7 @@ class ItemWindow(QMainWindow):
         self.views.setCurrentIndex(0 if columns else 1)
         search, show_empty = self.filter_values()
         self.model.set_page(page, search, show_empty)
+        self.show_filter_state()
         if columns:
             self.table.horizontalHeader().setSortIndicator(0, Qt.SortOrder.AscendingOrder)
             header = self.table.horizontalHeader()
@@ -420,6 +434,44 @@ class ItemWindow(QMainWindow):
                     width = max(width, header.sectionSizeHint(col) + 8)
                 self.table.setColumnWidth(col, width)
         self.finish_filter()
+
+    def tab_filter_menu(self, point: QPoint):
+        page = self.tabs.tabAt(point)
+        if page >= 0 and self.tabs.isTabEnabled(page):
+            self.tabs.setCurrentIndex(page)
+            self.popup_filters(self.tabs.mapToGlobal(point))
+
+    def popup_filters(self, position: QPoint):
+        if self.model is None or not self.model.filter_groups():
+            return
+        menu = QMenu(self)
+        self.fill_filter_menu(menu)
+        menu.exec(position)
+        menu.deleteLater()
+
+    def fill_filter_menu(self, menu: QMenu):
+        menu.clear()
+        if self.model is None:
+            return
+        for group, (title, choices) in enumerate(self.model.filter_groups()):
+            menu.addSection(title)
+            for choice, (label, _) in enumerate(choices):
+                action = menu.addAction(f"All ({title.lower()})" if choice == 0 else label)
+                action.setCheckable(True)
+                action.setChecked(choice == self.model.choice(group))
+                action.triggered.connect(lambda _=False, g=group, c=choice: self.choose_filter(g, c))
+
+    def choose_filter(self, group: int, choice: int):
+        self.model.set_choice(group, choice)
+        self.show_filter_state()
+        self.finish_filter()
+
+    def show_filter_state(self):
+        groups = self.model.filter_groups()
+        chosen = [choices[self.model.choice(group)][0]
+                  for group, (_, choices) in enumerate(groups) if self.model.choice(group)]
+        self.filter_button.setText(f"Filter: {', '.join(chosen) or 'All'}  ")
+        self.filter_button.setEnabled(bool(groups))
 
     def filter_values(self):
         self.search_timer.stop()
