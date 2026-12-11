@@ -199,6 +199,20 @@ server carries it in the first free bag slot. There is no durability.
 transaction after a verified backup. Restart GX World to load the new items.
 An older database is upgraded the first time the current GX Server starts.
 
+## Status, experience and class tables
+
+Three more tables below **Starter items** edit the numbers GX World loads at startup. Restart GX World after saving.
+
+- **Status Defs** (`PS_GameDefs_StatusDefs`): base HP, SP and MP for each class and level. Pick the class in the box
+  at the top. *Add level* appends the next level (copying the last one) and *Remove last level* drops the top one.
+- **Experience Defs** (`PS_GameDefs_ExpDefs`): cumulative experience to leave each level. The last row is the level
+  cap. Values never fall and levels stay consecutive.
+- **Class Stats** (`PS_GameDefs_ClassStats`): starting attributes, automatic gains per level and the stat and skill
+  points granted per level for every playable race and class.
+
+Edit a number directly in the grid; a value outside its allowed range is put back. Saving checks the rules above,
+backs up the database to the Studio `backups` folder and refuses to overwrite changes made in SQLite since loading.
+
 ## World drops
 
 Open **Server Data → WorldDrops.ini** in a GX workspace. Add or edit rules

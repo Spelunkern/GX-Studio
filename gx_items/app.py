@@ -25,6 +25,8 @@ from .client_model_view import AUX_FILTER, ClientModelWindow, client_model_type
 from .world_drops_view import WorldDropsWindow
 from .drops_view import DropsWindow
 from .starter_items_view import StarterItemsWindow
+from .defs_tables import SPECS as DEFS_SPECS
+from .defs_tables_view import DefsTableWindow
 from .equipment_models import ModelAssets, is_vehicle_mon
 from .fields import FIELDS_BY_NAME, PLACEHOLDER_NAME, placeholder_values
 from .grade_view import GradeModel
@@ -646,6 +648,7 @@ class Window(QMainWindow):
         self.monster_window = MonsterWindow(self)
         self.drops_window = DropsWindow(self)
         self.starter_window = StarterItemsWindow(self)
+        self.defs_windows = {kind: DefsTableWindow(self, spec) for kind, spec in DEFS_SPECS.items()}
         self.world_drops_window = WorldDropsWindow(self)
         self.asset_window = AssetWindow(self)
         self.model_tables = {
@@ -669,6 +672,7 @@ class Window(QMainWindow):
             ("windows/monsterSize", self.monster_window),
             ("windows/dropsSize", self.drops_window),
             ("windows/starterItemsSize", self.starter_window),
+            *((f"windows/{kind}DefsSize", w) for kind, w in self.defs_windows.items()),
             ("windows/worldDropsSize", self.world_drops_window),
             ("windows/assetSize", self.asset_window),
             ("windows/sqliteSize", self.sqlite_window),
@@ -822,6 +826,13 @@ class Window(QMainWindow):
         self.starter_node.setData(0, USER_ROLE, "starter_items")
         self.starter_node.setIcon(0, self.tree_icon("table"))
         self.starter_node.setHidden(self.legacy)
+        self.defs_nodes = []
+        for kind, window in self.defs_windows.items():
+            node = QTreeWidgetItem(self.tree, (window.spec.title,))
+            node.setData(0, USER_ROLE, f"defs_{kind}")
+            node.setIcon(0, self.tree_icon("table"))
+            node.setHidden(self.legacy)
+            self.defs_nodes.append(node)
         if self.client_data is not None:
             self.client_node.setToolTip(0, str(self.client_data))
             available = self.client_data.is_dir()
@@ -1087,6 +1098,8 @@ class Window(QMainWindow):
             self.drops_window.open()
         elif kind == "starter_items":
             self.starter_window.open()
+        elif kind.startswith("defs_"):
+            self.defs_windows[kind[5:]].open()
         elif kind == "ep8_table":
             self.open_binary_sdata(Path(item.data(0, PATH_ROLE)))
         elif kind == "client_model":
@@ -1249,6 +1262,8 @@ class Window(QMainWindow):
         self.monster_window.update_actions()
         self.drops_window.update_actions()
         self.starter_window.update_actions()
+        for window in self.defs_windows.values():
+            window.update_actions()
         self.world_drops_window.setEnabled(not busy)
         self.world_drops_window.update_actions()
         if not busy and self.legacy_source:
@@ -1264,6 +1279,7 @@ class Window(QMainWindow):
                 self.cash_window, self.skill_window, self.npc_skill_window, self.quest_window,
                 self.mon_window, self.itm_window, self.mlt_window, self.client_model_window, self.monster_window,
                 self.asset_window, self.drops_window, self.world_drops_window, self.starter_window,
+                *self.defs_windows.values(),
             )
         )):
             return True
@@ -1638,6 +1654,8 @@ class Window(QMainWindow):
             self.monster_window.clear()
             self.drops_window.clear()
             self.starter_window.clear()
+            for window in self.defs_windows.values():
+                window.clear()
             self.asset_window.clear()
             self.asset_window.close()
             self.workspace = None
@@ -2412,6 +2430,8 @@ class Window(QMainWindow):
         self.monster_window.statusBar().showMessage(message)
         self.drops_window.statusBar().showMessage(message)
         self.starter_window.statusBar().showMessage(message)
+        for window in self.defs_windows.values():
+            window.statusBar().showMessage(message)
         QThreadPool.globalInstance().start(self.task)
 
     @Slot(object)
@@ -2750,6 +2770,8 @@ class Window(QMainWindow):
             self.monster_window.close()
             self.drops_window.close()
             self.starter_window.close()
+            for window in self.defs_windows.values():
+                window.close()
             self.world_drops_window.close()
             self.asset_window.clear()
             self.asset_window.close()

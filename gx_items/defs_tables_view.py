@@ -1,0 +1,210 @@
+"""One editor window for the status, experience and class-progression tables."""
+
+from PySide6.QtCore import QSignalBlocker, Qt
+from PySide6.QtWidgets import (
+    QAbstractItemView, QComboBox, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton, QTableWidget,
+    QTableWidgetItem, QVBoxLayout, QWidget,
+)
+
+from . import defs_tables as dt
+
+
+class DefsTableWindow(QMainWindow):
+    def __init__(self, studio, spec):
+        super().__init__(studio, Qt.WindowType.Window)
+        self.studio, self.spec = studio, spec
+        self.database = None
+        self.baseline, self.rows = [], []
+        self.skip = len(spec.hidden)
+        self.setWindowTitle(spec.title)
+        self.resize(900 if len(spec.columns) < 8 else 1280, 640)
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        top = QHBoxLayout()
+        self.source = QLabel(f"Select a GX SQLite database to edit {spec.title.lower()}.")
+        self.source.setTextFormat(Qt.TextFormat.PlainText)
+        top.addWidget(self.source, 1)
+        self.filter = QComboBox()
+        if spec.group:
+            self.filter.addItems(spec.group_names)
+            self.filter.currentIndexChanged.connect(self.fill)
+            top.addWidget(self.filter)
+        else:
+            self.filter.hide()
+        self.reload_button = QPushButton("Reload", clicked=lambda: self.open(reload=True))
+        self.save_button = QPushButton(f"Save {spec.title}", clicked=self.save)
+        top.addWidget(self.reload_button)
+        top.addWidget(self.save_button)
+        layout.addLayout(top)
+        note = QLabel(spec.info)
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        self.table = QTableWidget(0, len(spec.columns))
+        self.table.setHorizontalHeaderLabels([c.label for c in spec.columns])
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table.verticalHeader().hide()
+        self.table.itemChanged.connect(self.edited)
+        layout.addWidget(self.table, 1)
+        buttons = QHBoxLayout()
+        self.add_button = QPushButton("Add level", clicked=self.add)
+        self.remove_button = QPushButton("Remove last level", clicked=self.remove)
+        if spec.grows:
+            buttons.addWidget(self.add_button)
+            buttons.addWidget(self.remove_button)
+        else:
+            self.add_button.hide()
+            self.remove_button.hide()
+        buttons.addStretch(1)
+        layout.addLayout(buttons)
+        self.setCentralWidget(page)
+        self.shown = []  # row index behind each table line
+
+    # --- state ---
+
+    def changed(self):
+        return self.rows != self.baseline
+
+    def can_write(self):
+        c = self.studio.connection
+        return self.database is not None and c.connected and c.editable and c.path == self.database
+
+    def group_value(self):
+        return self.filter.currentIndex() if self.spec.group else None
+
+    def group_of(self, row):
+        return row[self.skip + self.spec.index(self.spec.group)] if self.spec.group else None
+
+    def update_actions(self):
+        ready = self.studio.task is None
+        writable = ready and self.can_write()
+        self.reload_button.setEnabled(ready)
+        self.save_button.setEnabled(writable and self.changed())
+        self.table.setEnabled(ready and self.database is not None)
+        self.add_button.setEnabled(writable and bool(self.shown or self.spec.group))
+        self.remove_button.setEnabled(writable and bool(self.shown))
+
+    # --- loading ---
+
+    def open(self, *, reload=False):
+        studio, spec = self.studio, self.spec
+        if studio.task is not None:
+            return
+        if not studio.connection.connected:
+            QMessageBox.warning(studio, spec.title, "Select a connected GX SQLite database first.")
+            return
+        database = studio.connection.path
+        if not reload and database == self.database:
+            studio.show_editor(self)
+            return
+        if self.changed() and QMessageBox.question(
+            self, f"Unsaved {spec.title}", f"Discard the staged {spec.title.lower()} edits and reload?",
+            QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel,
+        ) != QMessageBox.StandardButton.Discard:
+            return
+
+        def loaded(rows):
+            if studio.connection.path != database:
+                return
+            self.database, self.baseline, self.rows = database, rows, list(rows)
+            self.source.setText(str(database))
+            self.fill()
+            studio.show_editor(self)
+
+        studio.run_task(f"Loading {spec.title.lower()}…", lambda: dt.read_rows(database, spec), loaded)
+
+    def clear(self):
+        self.close()
+        self.database, self.baseline, self.rows, self.shown = None, [], [], []
+        self.source.setText(f"Select a GX SQLite database to edit {self.spec.title.lower()}.")
+        self.fill()
+
+    # --- table ---
+
+    def fill(self, *_):
+        spec, group = self.spec, self.group_value()
+        self.shown = [i for i, r in enumerate(self.rows) if group is None or self.group_of(r) == group]
+        with QSignalBlocker(self.table):
+            self.table.setRowCount(len(self.shown))
+            for line, index in enumerate(self.shown):
+                for col, (column, value) in enumerate(zip(spec.columns, self.rows[index][self.skip:])):
+                    text = column.names[value] if column.key and column.names and value < len(column.names) else str(value)
+                    cell = QTableWidgetItem(text)
+                    cell.setData(Qt.ItemDataRole.UserRole, value)
+                    flags = cell.flags()
+                    cell.setFlags(flags & ~Qt.ItemFlag.ItemIsEditable if column.key else flags | Qt.ItemFlag.ItemIsEditable)
+                    if column.key:
+                        cell.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                    else:
+                        cell.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                    self.table.setItem(line, col, cell)
+        self.table.resizeColumnsToContents()
+        self.update_actions()
+
+    def edited(self, cell):
+        spec, line, col = self.spec, cell.row(), cell.column()
+        index, column = self.shown[line], spec.columns[col]
+        old = self.rows[index][self.skip + col]
+        try:
+            value = int(cell.text().strip().replace(",", "").replace(" ", ""))
+            if not column.low <= value <= column.high:
+                raise ValueError
+        except ValueError:
+            self.statusBar().showMessage(f"{column.label} must be a whole number from {column.low:,} to {column.high:,}.")
+            value = old
+        row = list(self.rows[index])
+        row[self.skip + col] = value
+        self.rows[index] = tuple(row)
+        with QSignalBlocker(self.table):
+            cell.setText(str(value))
+            cell.setData(Qt.ItemDataRole.UserRole, value)
+        self.update_actions()
+
+    def add(self):
+        spec, group = self.spec, self.group_value()
+        pool = [r for r in self.rows if group is None or self.group_of(r) == group]
+        last = pool[-1] if pool else None
+        if spec is dt.EXP:
+            row = (len(self.rows) + 1, last[1] if last else 1)
+        else:
+            level = max((r[1] for r in pool), default=0) + 1
+            values = last[3:] if last else (1, 1, 1)
+            if level > 65535:
+                return
+            row = (0, level, group, *values)
+        self.rows.append(row)
+        self.fill()
+        self.table.scrollToBottom()
+
+    def remove(self):
+        if not self.shown:
+            return
+        index = self.shown[-1] if self.spec is not dt.STATUS else max(
+            self.shown, key=lambda i: self.rows[i][1])
+        if self.spec is dt.EXP and len(self.rows) <= 1:
+            return
+        del self.rows[index]
+        self.fill()
+
+    def save(self):
+        spec = self.spec
+        if not self.can_write() or not self.changed() or self.studio.task is not None:
+            return
+        try:
+            dt.check_rows(spec, self.rows)
+        except ValueError as error:
+            QMessageBox.warning(self, spec.title, str(error))
+            return
+        if QMessageBox.question(self, f"Save {spec.title}", f"Save {spec.title.lower()} to SQLite?",
+                                QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
+                                QMessageBox.StandardButton.Cancel) != QMessageBox.StandardButton.Save:
+            return
+        path, baseline, edited, backups = self.database, list(self.baseline), list(self.rows), self.studio.backup_folder()
+
+        def saved(result):
+            folder, rows = result
+            self.baseline, self.rows = rows, list(rows)
+            self.fill()
+            self.statusBar().showMessage(f"{spec.title} saved · Backup {folder}")
+
+        self.studio.run_task(f"Saving {spec.title.lower()}…", lambda: dt.save_rows(path, spec, baseline, edited, backups), saved)
