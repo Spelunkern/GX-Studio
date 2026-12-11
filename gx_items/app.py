@@ -7,12 +7,13 @@ from sqlite3 import Error as SQLiteError
 from tempfile import TemporaryDirectory, mkdtemp
 
 from PySide6.QtCore import QObject, QPoint, QRunnable, QSettings, QSize, QThreadPool, QTimer, Qt, Signal, Slot
-from PySide6.QtGui import QAction, QColor, QCloseEvent, QFont, QFontDatabase, QIcon, QPalette, QPixmap
+from PySide6.QtGui import QAction, QActionGroup, QColor, QCloseEvent, QFont, QFontDatabase, QIcon, QPalette, QPixmap
 from PySide6.QtWidgets import QApplication, QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox
 from PySide6.QtWidgets import QPlainTextEdit, QProxyStyle, QStackedWidget, QStyle, QStyleFactory, QTabBar, QTableView, QToolButton, QTreeView, QTreeWidget
 from PySide6.QtWidgets import QTreeWidgetItem, QVBoxLayout, QWidget
 
+from . import themes
 from .asset_models import AUDIO_EXTENSIONS, FONT_EXTENSIONS, IMAGE_EXTENSIONS, MODEL_EXTENSIONS
 from .asset_view import ASSET_EXTENSIONS, ASSET_FILTER, AssetWindow, read_document
 from .binary_sdata import BinarySData, binary_schema
@@ -138,43 +139,10 @@ class StudioStyle(QProxyStyle):
         return result
 
 
-def set_light_theme(app: QApplication):
+def set_theme(app: QApplication, name: str = themes.DEFAULT_THEME):
     app.setStyle(StudioStyle("Fusion"))
     app.setFont(QFont("Tahoma" if "Tahoma" in QFontDatabase.families() else "Sans Serif", 9))
-    palette = QPalette()
-    colors = {
-        QPalette.ColorRole.Window: "#eeece7",
-        QPalette.ColorRole.WindowText: "#272522",
-        QPalette.ColorRole.Base: "#f8f6f1",
-        QPalette.ColorRole.AlternateBase: "#f1efe9",
-        QPalette.ColorRole.Text: "#272522",
-        QPalette.ColorRole.Button: "#f0eee9",
-        QPalette.ColorRole.ButtonText: "#272522",
-        QPalette.ColorRole.ToolTipBase: "#faf7e9",
-        QPalette.ColorRole.ToolTipText: "#272522",
-        QPalette.ColorRole.Highlight: "#3974b2",
-        QPalette.ColorRole.HighlightedText: "#fcfaf5",
-        QPalette.ColorRole.Mid: "#c8c4ba",
-    }
-    for role, color in colors.items():
-        palette.setColor(role, QColor(color))
-    for role in (QPalette.ColorRole.Text, QPalette.ColorRole.ButtonText, QPalette.ColorRole.WindowText):
-        palette.setColor(QPalette.ColorGroup.Disabled, role, QColor("#827f78"))
-    app.setPalette(palette)
-    app.setStyleSheet("""
-        QMenuBar { background: #eeece7; border-bottom: 1px solid #c9c6be; }
-        QMenuBar::item { padding: 3px 8px; }
-        QMenuBar::item:selected { background: #d9e5f0; color: #202020; }
-        QHeaderView::section { background: #eeece7; padding: 2px 5px;
-            border: 0; border-right: 1px solid #d3d0c8; border-bottom: 1px solid #c4c0b7; }
-        QTableView, QTreeWidget { background: #f8f6f1; border: 1px solid #bdbab2; }
-        QTabBar::tab { padding: 3px 7px; margin-right: 1px; background: #e5e2da;
-            border: 1px solid #bab6ad; }
-        QTabBar::tab:selected { background: #f8f6f1; border-bottom-color: #f8f6f1; }
-        QTabBar::tab:disabled { background: #e6e3de; }
-        QStatusBar { background: #eeece7; }
-        QLineEdit, QPlainTextEdit { selection-background-color: #3974b2; }
-    """)
+    themes.apply_theme(app, name)
 
 
 class TaskSignals(QObject):
@@ -303,7 +271,7 @@ class ItemWindow(QMainWindow):
         self.search_box = QWidget()
         search_layout = QHBoxLayout(self.search_box)
         search_layout.setContentsMargins(4, 2, 4, 2)
-        close_search = QLabel('<a href="close" style="color:#383632;text-decoration:none">×</a>')
+        close_search = QLabel(f'<a href="close" style="color:{themes.current().link};text-decoration:none">×</a>')
         close_search.linkActivated.connect(self.hide_search)
         self.search = QLineEdit()
         self.search.setMaximumWidth(265)
@@ -746,6 +714,7 @@ class Window(QMainWindow):
         self.open_skill_editor = edit.addAction("Open Skill.SData", self.open_client_skills)
         self.open_npc_skill_editor = edit.addAction("Open NpcSkill.SData", lambda: self.open_client_skills(npc=True))
         self.open_quest_editor = edit.addAction("Open NpcQuest.SData", self.open_client_npcquest)
+        self.add_theme_menu()
         views = self.menuBar().addMenu("&Views")
         self.open_database = views.addAction("Select SQLite…", self.choose_database)
         self.detect_database = views.addAction("Detect GX Database", "F5", self.detect_automatically)
@@ -1077,7 +1046,7 @@ class Window(QMainWindow):
         node = self.database_node
         connection = self.connection
         node.setText(3, connection.status)
-        color = "#2a6639" if connection.editable else "#74552b"
+        color = themes.current().connected if connection.editable else themes.current().read_only
         node.setForeground(3, QColor(color))
         tooltip = "\n".join(filter(None, (str(connection.path) if connection.path else "", connection.detail)))
         node.setToolTip(0, tooltip)
@@ -1303,6 +1272,26 @@ class Window(QMainWindow):
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         ) == QMessageBox.StandardButton.Discard
+
+    def add_theme_menu(self):
+        """Global appearance: the chosen theme is remembered in studio.ini."""
+        menu = self.menuBar().addMenu("&Theme")
+        group = QActionGroup(self)
+        group.setExclusive(True)
+        chosen = themes.resolve(self.settings.value(themes.THEME_KEY, themes.DEFAULT_THEME)).name
+        for name in themes.THEMES:
+            action = menu.addAction(name)
+            action.setCheckable(True)
+            action.setChecked(name == chosen)
+            action.triggered.connect(lambda _checked=False, name=name: self.choose_theme(name))
+            group.addAction(action)
+
+    def choose_theme(self, name):
+        themes.apply_theme(QApplication.instance(), name)
+        self.settings.setValue(themes.THEME_KEY, name)
+        self.settings.sync()
+        self.update_database_node()
+        self.statusBar().showMessage(f"Theme: {name}", 4000)
 
     def make_legacy_action(self, text, callback):
         action = QAction(text, self)
@@ -2783,8 +2772,9 @@ def main() -> int:
     app.setApplicationDisplayName("GX Studio")
     app.setDesktopFileName("gx-data-editor")
     app.setWindowIcon(QIcon(str(APP_ICON)))
-    set_light_theme(app)
+    set_theme(app)
     window = Window(arguments.sqlite, legacy=arguments.mode == "legacy")
+    themes.apply_theme(app, window.settings.value(themes.THEME_KEY, themes.DEFAULT_THEME))
     window.show()
     if arguments.check_startup:
         QTimer.singleShot(300, app.exit)

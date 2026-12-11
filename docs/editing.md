@@ -139,6 +139,23 @@ matching MobIDs. It uses the saved SQLite values and skips values outside
 the client field's range. Localized names are optional. **Save Client
 Monster.SData…** writes staged changes with a backup.
 
+## Themes
+
+The **Theme** menu changes the look of the whole Studio at once, without a
+restart, and remembers the choice in `studio.ini`:
+
+- **Classic:** the original light look, and the default.
+- **Dark:** charcoal with a blue accent.
+- **Slate:** cool blue-grey with low contrast.
+- **Sand:** warm cream with soft accents.
+- **Twilight:** deep violet with vivid accents.
+- **High Contrast:** black and white with a yellow selection, for accessibility.
+
+A theme is one table of named colors in `gx_items/themes.py` (window, text,
+selection, borders, and the colors for matching, differing and read-only
+values), so adding a theme means adding one table. Model and map previews keep
+their own backgrounds in every theme.
+
 ## Drops editor
 
 Open **Drops editor** below **SQLite** in a GX workspace. The editor uses

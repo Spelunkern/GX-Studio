@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from . import themes
 from .equipment_models import ModelAssets
 from .fields import MAX_LOOT_GRADE
 from .install import save_model_table
@@ -26,10 +27,12 @@ STATES = ("Sleep", "Stun", "Silence", "Darkness", "Pause", "Slow", "Dying", "Dea
           "Delusion", "Doom", "Fear", "Dull", "Bad Luck")
 
 
-SQL_GREEN = "#20713d"
-SQL_RED = "#a82d32"
-SOURCE_LEGEND = (f'<span style="color:{SQL_GREEN}">SQLite</span> · '
-                 f'<span style="color:{SQL_RED}">SQLite differs from client</span> · Monster.SData')
+
+
+def source_legend():
+    theme = themes.current()
+    return (f'<span style="color:{theme.ok}">SQLite</span> · '
+            f'<span style="color:{theme.bad}">SQLite differs from client</span> · Monster.SData')
 
 
 def comparison(client, sql_key, value):
@@ -37,9 +40,9 @@ def comparison(client, sql_key, value):
     if client_key in client:
         before = client[client_key]
         if value != before:
-            return SQL_RED, f"Differs from Monster.SData ({before})"
-        return SQL_GREEN, "Matches Monster.SData"
-    return SQL_GREEN, "SQLite value"
+            return themes.current().bad, f"Differs from Monster.SData ({before})"
+        return themes.current().ok, "Matches Monster.SData"
+    return themes.current().ok, "SQLite value"
 
 
 def compact_grid(parent):
@@ -274,7 +277,7 @@ class MonsterDialog(SkillSizedDialog):
             self.model_control.currentIndexChanged.connect(self.refresh_preview)
 
         sources = QHBoxLayout()
-        sources.addWidget(QLabel(SOURCE_LEGEND if server is not None else "Client · Monster.SData"), 1)
+        sources.addWidget(QLabel(source_legend() if server is not None else "Client · Monster.SData"), 1)
         values = QPushButton("More Monster Fields…")
         values.setAutoDefault(False)
         values.clicked.connect(self.open_sources)
@@ -816,7 +819,7 @@ class MonsterWindow(QMainWindow):
         layout.addWidget(self.client_label)
         layout.addWidget(self.sql_label)
         self.sql_label.setVisible(not studio.legacy)
-        self.legend = QLabel(SOURCE_LEGEND)
+        self.legend = QLabel(source_legend())
         layout.addWidget(self.legend)
         self.setCentralWidget(content)
         self.update_actions()

@@ -5,6 +5,7 @@ from PySide6.QtGui import QActionGroup, QIcon
 from PySide6.QtWidgets import QAbstractItemView, QDialog, QHBoxLayout, QLabel, QLineEdit
 from PySide6.QtWidgets import QMainWindow, QMenu, QTabBar, QTableView, QVBoxLayout, QWidget
 
+from . import themes
 from .catalog import Scalar
 from .equipment_models import ModelAssets
 from .item_view import DARK_CLASSES, LIGHT_CLASSES
@@ -172,7 +173,7 @@ class SkillWindow(QMainWindow):
         self.search_box = QWidget()
         find = QHBoxLayout(self.search_box)
         find.setContentsMargins(4, 2, 4, 2)
-        close = QLabel('<a href="close" style="color:#383632;text-decoration:none">×</a>')
+        close = QLabel(f'<a href="close" style="color:{themes.current().link};text-decoration:none">×</a>')
         close.linkActivated.connect(self.hide_search)
         find.addWidget(close)
         find.addWidget(QLabel("Find:"))

@@ -16,6 +16,7 @@ from .gx_connection import read_catalog
 from .item_view import ItemIcons, find_child
 from .pickers import ItemEntry, ItemPicker
 from . import starter_items as si
+from . import themes
 
 USER = Qt.ItemDataRole.UserRole
 INFO = ("Each row is granted when a character of that race and class is created. Position \"Automatic\" keeps the "
@@ -302,7 +303,7 @@ class StarterItemsWindow(QMainWindow):
                     if column == 0:
                         cell.setIcon(QIcon(self.pixmap(row.item_id)))
                     if line in problems and column == 2:
-                        cell.setForeground(QColor("#c0392b"))
+                        cell.setForeground(QColor(themes.current().bad))
                         cell.setToolTip(f"{problems[line]} The server carries it in the first free bag slot.")
                     self.table.setItem(line, column, cell)
             if indexes:

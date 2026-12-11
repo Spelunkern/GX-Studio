@@ -8,6 +8,8 @@ from PySide6.QtWidgets import QAbstractItemView, QDialog, QDialogButtonBox, QFra
 from PySide6.QtWidgets import QSpinBox, QLabel, QLineEdit, QPlainTextEdit, QStyle, QStyledItemDelegate
 from PySide6.QtWidgets import QTableView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
+from . import themes
+
 DISPLAY = Qt.ItemDataRole.DisplayRole
 ITEM_ID = Qt.ItemDataRole.UserRole
 # Families accepted by GX World's isConsumableType.
@@ -209,12 +211,12 @@ class IconTileDelegate(QStyledItemDelegate):
             icon.paint(painter, rect)
         elif number == 0:
             center = rect.center()
-            painter.setPen(QColor("#9f988b"))
+            painter.setPen(QColor(themes.current().mark))
             painter.drawLine(center + QPoint(-4, -4), center + QPoint(4, 4))
             painter.drawLine(center + QPoint(-4, 4), center + QPoint(4, -4))
         state = option.state
         if state & (QStyle.StateFlag.State_MouseOver | QStyle.StateFlag.State_Selected):
-            color = "#cb3939" if state & QStyle.StateFlag.State_MouseOver else "#3974b2"
+            color = themes.current().hover_frame if state & QStyle.StateFlag.State_MouseOver else themes.current().highlight
             painter.setPen(QColor(color))
             painter.drawRect(rect.adjusted(0, 0, -1, -1))
         painter.restore()
@@ -233,10 +235,6 @@ class IconPicker(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_NoMouseReplay)
         self.setAccessibleName(title)
         self.setObjectName("inventoryIconPopup")
-        self.setStyleSheet("""
-            QWidget#inventoryIconPopup { background: #a89f91; }
-            QTableWidget#inventoryIconGrid { background: #f8f6f1; border: 0; }
-        """)
 
         tiles = [*icons, (0, QPixmap())] if include_empty else icons
         space = anchor.screen().availableGeometry()

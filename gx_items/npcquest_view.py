@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMai
 from PySide6.QtWidgets import QPushButton, QScrollArea, QSizePolicy, QSpinBox, QTabBar, QTableView, QTreeWidget, QTreeWidgetItem
 from PySide6.QtWidgets import QToolButton, QVBoxLayout, QWidget
 
+from . import themes
 from .catalog import Catalog
 from .equipment_models import ModelAssets
 from .equipment_preview import PreviewPane, RenderJob
@@ -920,7 +921,7 @@ class QuestDialog(QuestForm):
             caption = QLabel(title)
             caption.setFixedHeight(14)
             caption.setBuddy(widget)
-            caption.setStyleSheet("color: #606060")
+            caption.setStyleSheet(f"color: {themes.current().muted}")
             group = QVBoxLayout()
             group.setSpacing(0)
             group.addWidget(caption)
