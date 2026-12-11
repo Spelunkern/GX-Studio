@@ -34,9 +34,9 @@ class StarterRulesTest(TestCase):
         self.assertEqual(check(1, item, "01020304000000000000"), "01020300000000000000")
         self.assertEqual(check(1, item, "05000000000000000016"), "05000000000000000000")
         armor = CATALOG[16001]
-        self.assertEqual(check(16, armor, "00000000000000000058"), "00000000000000000058")
-        self.assertEqual(check(16, armor, "00000000000000000061"), "")
-        self.assertEqual(check(16, armor, "00000000000000000005"), "")
+        self.assertEqual(check(16, armor, "00000000000000000008"), "00000000000000000008")
+        self.assertEqual(check(16, armor, "00000000000000000011"), "")
+        self.assertEqual(check(16, armor, "00000000000000000058"), "")  # the old 50-based value
         self.assertEqual(check(1, CATALOG[1002], "05000000000000000005"), "")
         self.assertEqual(check(1, item, "5"), "")
 
@@ -44,7 +44,7 @@ class StarterRulesTest(TestCase):
         limits = si.craft_limits(1, SWORD, 15, 10)
         self.assertEqual((limits.maximum, limits.stats, limits.distinct, limits.enchant_low, limits.enchant_high),
                          (10, 6, 3, 1, 15))
-        self.assertEqual(si.craft_limits(16, CATALOG[16001], 15, 10).enchant_low, 51)
+        self.assertEqual(si.craft_limits(16, CATALOG[16001], 15, 10).enchant_high, 10)
         self.assertFalse(si.craft_limits(1, CATALOG[1002], 15, 10).recreatable)
 
     def test_stacks_carry_no_identity(self):

@@ -323,7 +323,7 @@ class StarterItemsWindow(QMainWindow):
             return ""
         parts = [f"{name[:3]} {value}" for name, value in zip(si.STATS, pairs) if value]
         if pairs[9]:
-            parts.append(f"+{pairs[9] - 50 if pairs[9] > 50 else pairs[9]}")
+            parts.append(f"+{pairs[9]}")
         return " ".join(parts)
 
     def show_row(self):
@@ -392,9 +392,8 @@ class StarterItemsWindow(QMainWindow):
             spin.setValue(pairs[index] if usable else 0)
             spin.setEnabled(bool(usable and index < limits.stats and (pairs[index] or distinct < limits.distinct)))
         enchant_ok = usable and limits.enchantable
-        self.enchant.setRange(0, (limits.enchant_high - (limits.enchant_low - 1)) if enchant_ok else 0)
-        level = 0 if not pairs[9] else pairs[9] - (limits.enchant_low - 1)
-        self.enchant.setValue(level if enchant_ok else 0)
+        self.enchant.setRange(0, limits.enchant_high if enchant_ok else 0)
+        self.enchant.setValue(pairs[9] if enchant_ok else 0)
         self.enchant.setEnabled(bool(enchant_ok))
         if not single:
             self.craft_note.setText("Stacks carry no recreation or enchant.")
@@ -403,7 +402,7 @@ class StarterItemsWindow(QMainWindow):
         else:
             self.craft_note.setText(f"Up to {limits.maximum} per stat, {limits.distinct} stats at most, "
                                     f"{'weapons and jewelry roll the first six' if limits.stats == 6 else 'nine stats'}; "
-                                    f"enchant up to +{limits.enchant_high - (limits.enchant_low - 1)}.")
+                                    f"enchant up to +{limits.enchant_high}.")
         problems = si.placement_problems([self.rows[i] for i in self.combo_indexes()])
         message = problems.get(self.table.currentRow(), "")
         self.position_note.setText(f"{message} The server carries it in the first free bag slot." if message else "")
@@ -529,7 +528,7 @@ class StarterItemsWindow(QMainWindow):
         limits = si.craft_limits(row.type, self.catalog.get(row.item_id), *self.caps)
         values = [spin.value() for spin in self.stat_spins]
         level = self.enchant.value()
-        values.append(level + limits.enchant_low - 1 if level else 0)
+        values.append(level)
         self.stage(index, replace(row, craft=si.format_craft(values)))
         self.show_row()
 

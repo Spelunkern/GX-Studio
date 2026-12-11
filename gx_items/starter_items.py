@@ -144,9 +144,8 @@ def craft_limits(kind, item, weapon_cap, armor_cap):
     if item is None or server == 0 or not 0 < wis < 100:
         return CraftLimits()
     pool = 6 if rolls_stats_only(kind) else 9
-    weapon = 1 <= real_type(kind) <= 15
-    low, high = (1, weapon_cap) if weapon else (51, 50 + armor_cap)
-    return CraftLimits(True, wis, pool, min(server, pool), low, high)
+    cap = weapon_cap if 1 <= real_type(kind) <= 15 else armor_cap
+    return CraftLimits(True, wis, pool, min(server, pool), 1, cap)
 
 
 def parse_craft(craft):
