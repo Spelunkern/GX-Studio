@@ -61,7 +61,7 @@ def assert_safe_table(database: Connection, table: str = TABLE) -> None:
     if not any(kind == "table" and ddl and ddl.upper().startswith("CREATE TABLE") for kind, ddl in schema):
         raise ValueError(f"{table} is not a GX SQLite table.")
     allowed = {identity_trigger(table)} if table in (
-        TABLE, SKILL_TABLE, NPC_SKILL_TABLE, "PS_GameDefs_Mobs", "PS_GameDefs_MobItems",
+        TABLE, SKILL_TABLE, NPC_SKILL_TABLE, "PS_GameDefs_Mobs", "PS_GameDefs_MobItems", "PS_GameDefs_BaseItemsDefs",
     ) else set()
     if table == NPC_SKILL_TABLE:
         allowed.add(NPC_IDENTITY_TRIGGER.strip())

@@ -158,6 +158,33 @@ verified backup. The map is a selection filter. Drops are shared by MobID,
 so changes apply wherever those monsters spawn. Restart GX World after
 saving to load the new values. Monster drop grades use 1–5000, and grade 0 disables the slot.
 
+## Starter items
+
+Open **Starter items** below **Drops editor** in a GX workspace. It edits
+`PS_GameDefs_BaseItemsDefs`, the items each race and class receives when a
+character is created. Pick a race and class, then add, remove or reorder its
+items. Each item has:
+
+- **Position:** *Automatic* keeps the original placement (the first weapon is
+  equipped, the rest fill bag 1). *Equipped* puts it in any equipment slot it
+  fits (armor, weapon, shield, cape, rings, bracelets or a vehicle) and *Bag*
+  at an exact bag and slot. Level, race and class are not checked, and whether
+  the item can be traded is the item's own property.
+- **Lapis:** up to six linked lapis, limited by the item's sockets and the
+  lapis that fit its kind.
+- **Recreation and enchant:** per-stat values up to the item's maximum, only
+  the stats its kind can roll, no more distinct stats than it allows, and an
+  enchant level up to the cap in `ItemEnchant.ini`.
+
+The editor disables whatever the selected item cannot hold, and the server
+treats any invalid part as inactive, so a bad value never blocks a new
+character. A row whose position is taken or does not fit is shown in red; the
+server carries it in the first free bag slot. There is no durability.
+
+**Save Starter Items** replaces the rows of the changed classes in one
+transaction after a verified backup. Restart GX World to load the new items.
+An older database is upgraded the first time the current GX Server starts.
+
 ## World drops
 
 Open **Server Data → WorldDrops.ini** in a GX workspace. Add or edit rules
