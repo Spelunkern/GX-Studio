@@ -68,6 +68,17 @@ SQLite item view expose **Upgrade success (Special)**. Standard rate (0)
 uses the GX World chance table. Guaranteed 100% (71) succeeds on eligible
 upgrades. The gold cost is set separately through ReqIg.
 
+**Restrict.** is the item's `ReqOg` byte:
+
+| Value | Selector | Effect in Shaiya GX |
+| --- | --- | --- |
+| 0 | No Restriction | Can be dropped, traded and stored anywhere. |
+| 1 | Account Bound | No drop, trade, duel wager, player market, auction or guild warehouse. The personal warehouse moves it between the account's characters. |
+| 2 | Character Bound | As 1, and it cannot enter the personal warehouse. |
+
+NPC merchants buy all three. Save writes it to Item.SData and SQLite; restart
+GX World and the client to apply it.
+
 Right-click an item and choose **Nullify item…** to turn it, after a
 confirmation, into a hidden native placeholder (`???177`, no properties,
 every value 0, still stackable). The item is not removed; Save or Install

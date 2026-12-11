@@ -82,6 +82,16 @@ def find_child(directory: Path, name: str) -> Path:
     return next((child for child in directory.iterdir() if child.name.casefold() == name.casefold()), candidate)
 
 
+RESTRICTION_HELP = (
+    "ReqOg\n"
+    "0 · No Restriction: can be dropped, traded and stored anywhere.\n"
+    "1 · Account Bound: no drop, trade, duel wager, player market, auction or "
+    "guild warehouse. The personal warehouse moves it between your characters.\n"
+    "2 · Character Bound: as 1, and it cannot enter the personal warehouse.\n"
+    "NPC merchants buy all three."
+)
+
+
 class ItemIcons:
     def __init__(self, data: Path):
         self.data = data
@@ -596,6 +606,8 @@ class ItemDialog(QDialog):
                 control.addItem(f"{value} · Original", value)
                 index = control.count() - 1
             control.setCurrentIndex(index)
+            if name == "ReqOG":
+                control.setToolTip(RESTRICTION_HELP)
         else:
             control = QLineEdit(str(value))
             if name == "Range" and self.has_skill_id:
