@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton, QTableWidget,
+    QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QGridLayout, QSpinBox, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton, QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -54,6 +54,11 @@ class DefsTableWindow(QMainWindow):
         else:
             self.add_button.hide()
             self.remove_button.hide()
+        self.formula_button = QPushButton("Per-level formula…", clicked=self.formula)
+        if spec is dt.STATUS:
+            buttons.addWidget(self.formula_button)
+        else:
+            self.formula_button.hide()
         buttons.addStretch(1)
         layout.addLayout(buttons)
         self.setCentralWidget(page)
@@ -80,6 +85,7 @@ class DefsTableWindow(QMainWindow):
         self.reload_button.setEnabled(ready)
         self.save_button.setEnabled(writable and self.changed())
         self.table.setEnabled(ready and self.database is not None)
+        self.formula_button.setEnabled(writable and bool(self.rows))
         self.add_button.setEnabled(writable and bool(self.shown or self.spec.group))
         self.remove_button.setEnabled(writable and bool(self.shown))
 
@@ -159,6 +165,55 @@ class DefsTableWindow(QMainWindow):
             cell.setText(str(value))
             cell.setData(Qt.ItemDataRole.UserRole, value)
         self.update_actions()
+
+    def formula(self):
+        """Fill HP, SP and/or MP of every level as start + step x (level - 1)."""
+        group = self.group_value()
+        sample = next((r for r in self.rows if self.group_of(r) == group and r[1] == 1), None)
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Per-level formula")
+        grid = QGridLayout(dialog)
+        grid.addWidget(QLabel("Stat"), 0, 0)
+        grid.addWidget(QLabel("Level 1 value"), 0, 1)
+        grid.addWidget(QLabel("Added per level"), 0, 2)
+        controls = {}
+        for line, (name, column) in enumerate((("HP", 3), ("SP", 4), ("MP", 5)), 1):
+            use = QCheckBox(name)
+            start, step = QSpinBox(), QSpinBox()
+            start.setRange(0, 2**31 - 1)
+            step.setRange(-1_000_000, 1_000_000)
+            start.setValue(sample[column] if sample else 0)
+            step.setValue(100)
+            for control in (start, step):
+                control.setEnabled(False)
+                use.toggled.connect(control.setEnabled)
+            grid.addWidget(use, line, 0)
+            grid.addWidget(start, line, 1)
+            grid.addWidget(step, line, 2)
+            controls[name] = (use, start, step)
+        scope = QComboBox()
+        scope.addItems((f"Only {dt.JOBS[group]}", "All classes"))
+        grid.addWidget(QLabel("Apply to"), 4, 0)
+        grid.addWidget(scope, 4, 1, 1, 2)
+        hint = QLabel("value = level 1 value + added per level × (level − 1), for every level of the chosen classes.")
+        hint.setWordWrap(True)
+        grid.addWidget(hint, 5, 0, 1, 3)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        grid.addWidget(buttons, 6, 0, 1, 3)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        rules = {name: (start.value(), step.value()) for name, (use, start, step) in controls.items() if use.isChecked()}
+        if not rules:
+            return
+        jobs = set(range(len(dt.JOBS))) if scope.currentIndex() == 1 else {group}
+        try:
+            self.rows = dt.apply_per_level(self.rows, jobs, rules)
+        except ValueError as error:
+            QMessageBox.warning(self, self.spec.title, str(error))
+            return
+        self.fill()
 
     def add(self):
         spec, group = self.spec, self.group_value()

@@ -150,3 +150,24 @@ def save_rows(path, spec, baseline, edited, backup_root):
         if [r[len(spec.hidden):] for r in current(database)] != [r[len(spec.hidden):] for r in edited]:
             raise ValueError(f"Could not save {spec.title}.")
     return folder, read_rows(path, spec)
+
+
+def apply_per_level(rows, jobs, rules):
+    """Set stat = start + step * (level - 1) on every level of the given classes.
+
+    rules maps a Status column name (HP, SP, MP) to (start, step). Returns the new rows;
+    raises ValueError when a result leaves the column's range.
+    """
+    names = [c.name for c in STATUS.columns]
+    out = []
+    for row in rows:
+        row = list(row)
+        if row[2] in jobs:
+            for name, (start, step) in rules.items():
+                column, value = STATUS.columns[names.index(name)], start + step * (row[1] - 1)
+                if not column.low <= value <= column.high:
+                    raise ValueError(f"{name} at level {row[1]} would be {value:,}, outside "
+                                     f"{column.low:,}-{column.high:,}.")
+                row[1 + names.index(name)] = value
+        out.append(tuple(row))
+    return out

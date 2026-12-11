@@ -205,6 +205,8 @@ Three more tables below **Starter items** edit the numbers GX World loads at sta
 
 - **Status Defs** (`PS_GameDefs_StatusDefs`): base HP, SP and MP for each class and level. Pick the class in the box
   at the top. *Add level* appends the next level (copying the last one) and *Remove last level* drops the top one.
+  *Per-level formula…* fills HP, SP and/or MP of every level as `level 1 value + added per level × (level − 1)`, for the
+  chosen class or all classes. The result stays staged until you save.
 - **Experience Defs** (`PS_GameDefs_ExpDefs`): cumulative experience to leave each level. The last row is the level
   cap. Values never fall and levels stay consecutive.
 - **Class Stats** (`PS_GameDefs_ClassStats`): starting attributes, automatic gains per level and the stat and skill

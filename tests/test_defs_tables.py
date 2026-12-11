@@ -105,3 +105,28 @@ class DefsTablesTest(TestCase):
         classes = DefsTableWindow(studio, dt.CLASS)
         classes.open()
         self.assertEqual(classes.table.rowCount(), 1)
+
+    def test_per_level_formula(self):
+        rows = dt.read_rows(self.path, dt.STATUS)
+        out = dt.apply_per_level(rows, {0}, {"HP": (1000, 100), "MP": (50, 5)})
+        self.assertEqual([r[3:] for r in out if r[2] == 0], [(1000, 125, 50), (1100, 130, 55)])
+        self.assertEqual([r for r in out if r[2] == 1], [r for r in rows if r[2] == 1])  # other classes untouched
+        with self.assertRaises(ValueError):
+            dt.apply_per_level(rows, {0}, {"HP": (10, -100)})
+
+    def test_formula_dialog_applies(self):
+        from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QCheckBox, QDialog
+        studio = FakeStudio(self.path)
+        studio.backups = self.backups
+        window = DefsTableWindow(studio, dt.STATUS)
+        window.open()
+
+        def accept():
+            dialog = next(w for w in app.topLevelWidgets() if isinstance(w, QDialog) and w.isVisible())
+            dialog.findChildren(QCheckBox)[0].setChecked(True)  # HP, 100 per level from the shown level 1
+            dialog.accept()
+
+        QTimer.singleShot(0, accept)
+        window.formula()
+        self.assertEqual([r[3] for r in window.rows if r[2] == 0], [205, 305])

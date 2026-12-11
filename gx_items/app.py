@@ -629,6 +629,7 @@ class Window(QMainWindow):
         self.client_npc_skills = self.find_client_skills(self.client_data, npc=True)
         self.client_quests = self.find_client_npcquest(self.client_data)
         self.task: Task | None = None
+        self.task_message = ""
         self.connection_task: Task | None = None
         self.on_success: Callable[[object], None] | None = None
         self.manual_database = None if legacy else database.resolve() if database else workspace_path(
@@ -2417,22 +2418,20 @@ class Window(QMainWindow):
         self.task.signals.done.connect(self.task_done)
         self.task.signals.failed.connect(self.task_failed)
         self.update_actions()
-        self.statusBar().showMessage(message)
-        self.item_window.statusBar().showMessage(message)
-        self.cash_window.statusBar().showMessage(message)
-        self.skill_window.statusBar().showMessage(message)
-        self.npc_skill_window.statusBar().showMessage(message)
-        self.quest_window.statusBar().showMessage(message)
-        self.mon_window.statusBar().showMessage(message)
-        self.itm_window.statusBar().showMessage(message)
-        self.mlt_window.statusBar().showMessage(message)
-        self.client_model_window.statusBar().showMessage(message)
-        self.monster_window.statusBar().showMessage(message)
-        self.drops_window.statusBar().showMessage(message)
-        self.starter_window.statusBar().showMessage(message)
-        for window in self.defs_windows.values():
+        self.task_message = message
+        for window in self.status_windows():
             window.statusBar().showMessage(message)
         QThreadPool.globalInstance().start(self.task)
+
+    def status_windows(self):
+        return (self, self.item_window, self.cash_window, self.skill_window, self.npc_skill_window,
+                self.quest_window, self.mon_window, self.itm_window, self.mlt_window, self.client_model_window,
+                self.monster_window, self.drops_window, self.starter_window, *self.defs_windows.values())
+
+    def clear_task_message(self):
+        for window in self.status_windows():
+            if window is not self and window.statusBar().currentMessage() == self.task_message:
+                window.statusBar().clearMessage()
 
     @Slot(object)
     def task_done(self, value):
@@ -2440,6 +2439,7 @@ class Window(QMainWindow):
         self.task = None
         self.on_success = None
         self.update_actions()
+        self.clear_task_message()
         if action:
             action(value)
 
@@ -2448,6 +2448,7 @@ class Window(QMainWindow):
         self.task = None
         self.on_success = None
         self.update_actions()
+        self.clear_task_message()
         parent = next((window for _, window in self.sized_windows if window.isActiveWindow()), self)
         QMessageBox.warning(parent, "GX Studio", message)
 
