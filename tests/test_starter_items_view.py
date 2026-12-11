@@ -71,3 +71,13 @@ class StarterWindowTest(TestCase):
         self.assertEqual(w.rows[0].craft, "")
         w.stage(0, w.replace_item(w.rows[0], 25001))
         self.assertEqual(w.rows[0].gems, (0,) * 6)
+
+    def test_window_keeps_qt_methods_and_reorders_rows(self):
+        w = self.window
+        w.move(30, 40)  # the Studio positions editors with QWidget.move
+        self.assertEqual((w.x(), w.y()), (30, 40))
+        w.rows.append(si.StarterRow(0, 0, 25, 1, count=10))
+        w.show_combo()
+        w.table.setCurrentCell(0, 0)
+        w.shift_row(1)
+        self.assertEqual([r.type for r in w.rows], [25, 1])

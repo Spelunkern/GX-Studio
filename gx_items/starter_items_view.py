@@ -97,8 +97,8 @@ class StarterItemsWindow(QMainWindow):
         buttons = QHBoxLayout()
         self.add_button = QPushButton("Add item…", clicked=self.add)
         self.remove_button = QPushButton("Remove", clicked=self.remove)
-        self.up_button = QPushButton("Up", clicked=lambda: self.move(-1))
-        self.down_button = QPushButton("Down", clicked=lambda: self.move(1))
+        self.up_button = QPushButton("Up", clicked=lambda: self.shift_row(-1))
+        self.down_button = QPushButton("Down", clicked=lambda: self.shift_row(1))
         for button in (self.add_button, self.remove_button, self.up_button, self.down_button):
             buttons.addWidget(button)
         buttons.addStretch(1)
@@ -488,7 +488,7 @@ class StarterItemsWindow(QMainWindow):
         self.refresh_combos()
         self.update_actions()
 
-    def move(self, step):
+    def shift_row(self, step):
         indexes = self.combo_indexes()
         line = self.table.currentRow()
         target = line + step
