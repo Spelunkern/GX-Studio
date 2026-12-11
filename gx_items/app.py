@@ -214,6 +214,15 @@ class FilterMenu(QMenu):
         super().mousePressEvent(event)
 
 
+def close_popups_when_inactive(state):
+    """A click on another program never reaches an open popup (XWayland), so
+    losing the application focus closes whatever menu or picker is open."""
+    if state == Qt.ApplicationState.ApplicationActive:
+        return
+    while (popup := QApplication.activePopupWidget()) is not None and popup.close():
+        pass
+
+
 class ItemWindow(QMainWindow):
     def __init__(self, parent: "Window"):
         super().__init__(parent, Qt.WindowType.Window)
@@ -2771,6 +2780,7 @@ def main() -> int:
     app.setDesktopFileName("gx-data-editor")
     app.setWindowIcon(QIcon(str(APP_ICON)))
     set_light_theme(app)
+    app.applicationStateChanged.connect(close_popups_when_inactive)
     window = Window(arguments.sqlite, legacy=arguments.mode == "legacy")
     window.show()
     if arguments.check_startup:
