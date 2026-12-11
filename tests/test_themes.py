@@ -58,8 +58,6 @@ class ThemeTest(TestCase):
             if theme is themes.CLASSIC:
                 continue
             for text, ground, minimum in pairs:
-                if theme.name == "High Contrast":
-                    minimum = 7
                 ratio = contrast(getattr(theme, text), getattr(theme, ground))
                 self.assertGreaterEqual(ratio, minimum, (theme.name, text, ground, round(ratio, 2)))
 
@@ -69,3 +67,6 @@ class ThemeTest(TestCase):
         themes.apply_theme(app, "Dark")
         self.assertEqual(themes.current().name, "Dark")
         self.assertEqual(app.palette().color(QPalette.ColorRole.Window).name(), "#2b2d31")
+
+    def test_the_available_themes(self):
+        self.assertEqual(list(themes.THEMES), ["Classic", "Dark", "Blue"])
