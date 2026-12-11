@@ -146,7 +146,7 @@ restart, and remembers the choice in `studio.ini`:
 
 - **Classic:** the original light look, and the default.
 - **Dark:** charcoal with a blue accent.
-- **Blue:** a light, soft blue.
+- **Blue:** a clearly blue light theme.
 
 A theme is one table of named colors in `gx_items/themes.py` (window, text,
 selection, borders, and the colors for matching, differing and read-only

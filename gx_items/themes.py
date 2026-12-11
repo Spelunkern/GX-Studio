@@ -78,13 +78,13 @@ DARK = Theme(
 
 
 BLUE = Theme(
-    "Blue", window="#e6eef7", window_text="#1f2d3d", base="#f4f8fc", alt_base="#ecf2f9", text="#1f2d3d",
-    button="#e9f0f8", tooltip_base="#f7fbff", highlight="#2f6fb5", highlighted_text="#ffffff", mid="#bccbdc",
-    disabled_text="#8795a6", rule="#c3d2e3", rule_soft="#cfdbe9", rule_strong="#b8c8db", frame="#b5c6da",
-    tab="#dbe6f2", tab_border="#b0c2d8", tab_disabled="#e1e9f2", hover="#cfe0f3", hover_text="#14202e",
-    field_border="#a9bdd4", focus="#4a86c8", field_disabled="#e6eef7", popup="#8fa6c0",
-    ok="#1f7a3f", bad="#b02a30", connected="#226b3a", read_only="#8a5a14", muted="#55667a", mark="#8da0b8",
-    hover_frame="#c73a3a", link="#2b3a4c",
+    "Blue", window="#bcd3ee", window_text="#10243d", base="#e4eefb", alt_base="#d6e5f7", text="#10243d",
+    button="#cfe0f5", tooltip_base="#eef5fd", highlight="#1f5fae", highlighted_text="#ffffff", mid="#9cb9dc",
+    disabled_text="#5f7794", rule="#8fb0d8", rule_soft="#a3bfe2", rule_strong="#86a8d2", frame="#86a8d2",
+    tab="#aac7ea", tab_border="#7f9fc9", tab_disabled="#b4cdec", hover="#9fc2ec", hover_text="#0b1a2e",
+    field_border="#7f9fc9", focus="#2f6fc4", field_disabled="#bcd3ee", popup="#6f90bd",
+    ok="#146b34", bad="#a5232a", connected="#146b34", read_only="#80500c", muted="#3d5878", mark="#6c8db8",
+    hover_frame="#c0282f", link="#10243d",
 )
 
 THEMES = {theme.name: theme for theme in (CLASSIC, DARK, BLUE)}
