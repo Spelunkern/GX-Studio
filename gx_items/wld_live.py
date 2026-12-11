@@ -271,7 +271,7 @@ class LiveWorldView(QWidget):
         self.portals.load(source, server_data)
         self.effects.load(workspace)
         for tools in self.object_tools:
-            tools.load(workspace)
+            tools.load(workspace, source, server_data)
         for tools in self.actor_tools:
             tools.load(source, server_data, mob_context)
         for tools in (self.sound_regions, self.label_regions):

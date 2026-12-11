@@ -11,6 +11,8 @@ from .asset_models import open_model
 from .equipment_models import ModelAssets
 from .equipment_preview import AnimatedPreview
 from .wld import I32
+from .wld_ladders import NOTE as LADDER_NOTE, with_ladders
+from .wld_portals import ServerLayoutPair, matching_svmap
 from .world_assets import read_mani
 from .wld_effects import EffectTools, PLACEMENT_SHORTCUTS, UPRIGHT, rotate_effect_basis
 from .wld_regions import RegionTools, file_choices
@@ -124,6 +126,8 @@ class ObjectTools(QWidget):
         self.names = None
         self.action = None
         self.token = 0
+        self.is_ladders = self.kind == 20
+        self.pair, self.problem = None, ""
         self.tabs = QTabWidget()
         self.tabs.setUsesScrollButtons(False)
         outer = QFormLayout(self)
@@ -195,6 +199,11 @@ class ObjectTools(QWidget):
         keys = QLabel(PLACEMENT_SHORTCUTS, wordWrap=True)
         keys.setMaximumWidth(216)
         outer.insertRow(0, keys)
+        if self.is_ladders:
+            # Ladders live in two files; say so where they are edited.
+            self.linked_note = QLabel(LADDER_NOTE, wordWrap=True)
+            self.linked_note.setMaximumWidth(216)
+            outer.insertRow(0, self.linked_note)
 
     def page(self, title):
         widget = QWidget()
@@ -203,7 +212,19 @@ class ObjectTools(QWidget):
         form.setContentsMargins(3, 4, 3, 4)
         return form
 
-    def load(self, workspace):
+    def load(self, workspace, source=None, server_data=None):
+        self.pair, self.problem = None, ""
+        if self.is_ladders:
+            self.problem = "Matching server .svmap missing."
+            try:
+                edit = self.document.data.server_edit if self.document.data is not None else None
+                path = edit[0] if edit is not None else (matching_svmap(source, server_data) if source else None)
+                if path is not None:
+                    self.pair, self.problem = ServerLayoutPair(path), ""
+            except (OSError, ValueError) as error:
+                self.problem = str(error)
+            if self.problem:
+                self.hint.setText(f"{self.problem} Ladders cannot be edited without it.")
         self.assets = ModelAssets(workspace) if workspace is not None else None
         self.names = self.displayed = self.list_key = None
         self.action = None
@@ -306,6 +327,9 @@ class ObjectTools(QWidget):
         return (record[0], *record[2:]) if self.is_mani else record
 
     def start(self, action):
+        if self.is_ladders and self.pair is None:
+            self.document.error(ValueError(f"{self.problem or 'No server .svmap.'} Ladders cannot be edited without it."))
+            return
         self.token += 1
         self.action = action
         self.preview.set_paused(True)
@@ -364,11 +388,19 @@ class ObjectTools(QWidget):
             else:
                 animation = name if self.is_mani else None
                 model = self.building.currentText() if self.is_mani else name
-                self.document.modify(add_objects(self.document.data, self.group, model,
-                                                 tuple(row[:3] for row in placements),
-                                                 tuple(row[3] for row in placements), animation))
+                self.document.modify(self.with_server(
+                    add_objects(self.document.data, self.group, model, tuple(row[:3] for row in placements),
+                                tuple(row[3] for row in placements), animation)))
         except (ValueError, OverflowError) as error:
             self.document.error(error)
+
+    def with_server(self, layout):
+        """Ladder edits also rewrite the server .svmap ladder list."""
+        if not self.is_ladders:
+            return layout
+        if self.pair is None or self.assets is None:
+            raise ValueError(f"{self.problem or 'Open the client data first.'} Ladders cannot be edited without it.")
+        return with_ladders(layout, self.pair, self.assets.read)
 
     def write(self, values):
         data = self.document.data
@@ -377,7 +409,7 @@ class ObjectTools(QWidget):
             if self.is_mani:
                 clip = self.list_key[1][self.area.currentIndex()][1]
                 values = (values[0], clip, *values[1:])
-            self.document.modify(data.patch(offset, offset+self.codec.size, self.codec.pack(*values)))
+            self.document.modify(self.with_server(data.patch(offset, offset+self.codec.size, self.codec.pack(*values))))
         except (ValueError, OverflowError) as error:
             self.document.error(error)
 
@@ -400,4 +432,8 @@ class ObjectTools(QWidget):
     def delete(self):
         if QMessageBox.question(self, "Delete object", "Delete the selected object from this map?") == QMessageBox.StandardButton.Yes:
             data = self.document.data
-            self.document.modify(data.remove_record(data.sections[f"{self.group} instances"], self.area.currentIndex()))
+            try:
+                self.document.modify(self.with_server(
+                    data.remove_record(data.sections[f"{self.group} instances"], self.area.currentIndex())))
+            except (ValueError, OSError) as error:
+                self.document.error(error)

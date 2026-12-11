@@ -91,7 +91,7 @@ move with it. External paths keep their absolute locations.
 | `.MON`, `.ITM`, `.IT2`, `.MLT`, `.ALT` | Model tables, equipment, animation references and supported effect bindings. |
 | Cloak `.PC` and `.CTL`, emblem `.DAT` | Cloak geometry and textures, emblem placement and texture catalogs. |
 | Client `.wld` | Live map creation and editing. Terrain, lightmaps, water, sky and fog, audio, labels, objects, animations, effects and placed dungeons. |
-| Server `.svmap` | Client minimap and editing for ladders, NPC patrols, monster areas, portals, spawn boxes, and named areas. |
+| Server `.svmap` | Client minimap and editing for ladders, NPC patrols, monster areas, portals, spawn boxes, and named areas. Ladder objects placed in the WLD also rewrite the `.svmap` ladder list, so the server knows every ladder. |
 | Asset viewers | `.3DC`, `.3DO`, `.3DE`, `.ANI`, `.MANI`, `.VANI`, `.WTR`, `.SMOD`, `.DG`, `.EFT`, `.SEFF`, images, fonts and `.ogg`. |
 
 **Format and preview limits.** Several GX World catalogs remain outside editing coverage. Some historical
