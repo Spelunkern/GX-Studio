@@ -1,3 +1,4 @@
+from contextlib import closing
 from pathlib import Path
 from sqlite3 import connect
 from tempfile import TemporaryDirectory
@@ -78,7 +79,7 @@ class StarterDatabaseTest(TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         self.path = self.root / "rapture.sqlite"
-        with connect(self.path) as database:
+        with closing(connect(self.path)) as database, database:
             database.executescript(SCHEMA)
             database.executemany(
                 "INSERT INTO PS_GameDefs_BaseItemsDefs(RowID,Family,Job,ItemID,Type,TypeID,Count) VALUES(0,?,?,?,?,?,?)",
@@ -100,13 +101,13 @@ class StarterDatabaseTest(TestCase):
 
     def test_changed_database_is_refused(self):
         baseline = si.read_starter_rows(self.path)
-        with connect(self.path) as database:
+        with closing(connect(self.path)) as database, database:
             database.execute("UPDATE PS_GameDefs_BaseItemsDefs SET Count=5 WHERE RowID=2")
         with self.assertRaisesRegex(ValueError, "changed in SQLite"):
             si.save_starter_rows(self.path, baseline, baseline[:1], self.root / "backups")
 
     def test_old_schema_asks_for_the_server_upgrade(self):
-        with connect(self.path) as database:
+        with closing(connect(self.path)) as database, database:
             database.execute('ALTER TABLE PS_GameDefs_BaseItemsDefs DROP COLUMN "Craftname"')
         with self.assertRaisesRegex(ValueError, "predates"):
             si.read_starter_rows(self.path)

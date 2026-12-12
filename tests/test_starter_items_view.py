@@ -1,3 +1,4 @@
+from contextlib import closing
 from pathlib import Path
 from sqlite3 import connect
 from tempfile import TemporaryDirectory
@@ -25,7 +26,7 @@ class StarterWindowTest(TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "rapture.sqlite"
-        with connect(self.path) as database:
+        with closing(connect(self.path)) as database, database:
             database.executescript(SCHEMA)
             database.execute("INSERT INTO PS_GameDefs_BaseItemsDefs(RowID,Family,Job,ItemID,Type,TypeID,Count) "
                              "VALUES(0,0,0,1001,1,1,1)")

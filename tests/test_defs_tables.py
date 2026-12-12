@@ -1,3 +1,4 @@
+from contextlib import closing
 from pathlib import Path
 from sqlite3 import connect
 from tempfile import TemporaryDirectory
@@ -50,7 +51,7 @@ class DefsTablesTest(TestCase):
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "rapture.sqlite"
         self.backups = Path(folder.name) / "backups"
-        with connect(self.path) as database:
+        with closing(connect(self.path)) as database, database:
             database.executescript(SCHEMA)
 
     def test_read_and_validate(self):
