@@ -5,6 +5,7 @@ import shutil
 from subprocess import run
 import sys
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 
 def main():
@@ -27,8 +28,17 @@ def main():
         run([str(relocated / launcher), "--check-startup"], cwd=temporary, timeout=45, check=True,
             env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     basename = directory / f"gx-studio-{args.version}-{args.target}"
-    shutil.make_archive(str(basename), "gztar",
+    shutil.make_archive(str(basename), "zip",
                         root_dir=directory, base_dir=portable.name)
+    # The distributed file is the ZIP: check that its extracted copy also starts.
+    with TemporaryDirectory(prefix="GX Studio zip ") as temporary:
+        with ZipFile(f"{basename}.zip") as archive:
+            archive.extractall(temporary)
+            for info in archive.infolist():
+                if mode := info.external_attr >> 16 & 0o777:
+                    (Path(temporary) / info.filename).chmod(mode)
+        run([str(Path(temporary) / portable.name / launcher), "--check-startup"], cwd=temporary,
+            timeout=45, check=True, env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
 
 
 if __name__ == "__main__":

@@ -41,8 +41,8 @@ knowledge to get started.
 
 | Platform | Archive suffix | Launcher |
 | --- | --- | --- |
-| Windows x86-64 | `windows-x64.tar.gz` | `GX Studio.exe` |
-| Linux x86-64 | `linux-x64.tar.gz` | `GX Studio` |
+| Windows x86-64 | `windows-x64.zip` | `GX Studio.exe` |
+| Linux x86-64 | `linux-x64.zip` | `GX Studio` |
 
 1. Download the archive for your system from [Releases](https://github.com/Spelunkern/GX-Studio/releases).
 2. Extract the entire folder to a writable location. Run the launcher inside
