@@ -75,11 +75,11 @@ KNOWN_SDATA = {*SDATA_EDITORS, "guildhouse.sdata", "duallayerclothes.sdata"}
 MODEL_EDITORS = {".mon": "mon", ".itm": "itm", ".it2": "itm", ".mlt": "mlt"}
 CLIENT_SHORTCUTS = (
     ("Character", "Skill.SData"), ("Item", "Item.SData"), ("Item", "DualLayerClothes.SData"),
-    ("Item", "SetItem.SData"), ("Monster", "Monster.mon"), ("Monster", "Monster.SData"),
+    ("Item", "SetItem.SData"), ("Monster", "Monster.mon"), ("Monster", "pet.MON"), ("Monster", "Monster.SData"),
     ("Monster", "NpcSkill.SData"), ("Npc", "Npc.mon"), ("Npc", "NpcQuest.SData"),
 )
 MON_TABLES = (
-    ("Monster", "Monster.mon"), ("Npc", "Npc.mon"),
+    ("Monster", "Monster.mon"), ("Monster", "pet.MON"), ("Npc", "Npc.mon"),
     *(("Vehicle", f"Vehicle_{race}_01.MON") for race in ("Hu", "El", "De", "Vi")),
 )
 RESOURCES = Path(__file__).with_name("resources")
