@@ -79,7 +79,7 @@ class WorldLayout:
         self.take(12)
         self.group("Objects")
         self.section("Music assets", NAME)
-        self.section("Music zones", fields("f", *BOX, "Radius") + fields("i", "Asset", "Unknown"))
+        self.section("Music zones", fields("f", *BOX, "Yaw") + fields("i", "Asset", "Unknown"))
         self.section("Sound assets", NAME)
         self.sound_zone_start = self.offset
         sound_zones, sound_links, zone_owners = [], [], []

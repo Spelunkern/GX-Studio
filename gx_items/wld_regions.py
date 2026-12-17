@@ -181,6 +181,8 @@ class RegionTools(QWidget):
             spin.setVisible(not sphere)
         self.radius.setVisible(kind in (1, 2, 4))
         self.radius_label.setVisible(kind in (1, 2, 4))
+        # Music boxes turn about their first corner; the value is not a range.
+        self.radius_label.setText("Yaw (radians)" if kind == 2 else "Radius")
         self.link_row.setVisible(kind == 3)
         self.show_record()
 
@@ -306,8 +308,8 @@ class RegionTools(QWidget):
         if kind != 1 and any(a > b for a, b in zip(low, high)):
             self.document.error(ValueError("Each minimum coordinate must be less than or equal to its maximum."))
             return
-        radius = (16 if kind == 1 else 48) if add else self.radius.value()
-        if kind != 3 and radius < 0:
+        radius = {1: 16, 2: 0}.get(kind, 48) if add else self.radius.value()
+        if kind not in (2, 3) and radius < 0:
             self.document.error(ValueError("Radius cannot be negative."))
             return
         name = self.asset.currentText().strip()
