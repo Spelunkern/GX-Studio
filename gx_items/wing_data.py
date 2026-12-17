@@ -78,5 +78,13 @@ def wing_matrix(bone_pose: np.ndarray, family: int, job: int, sex: int):
 
     offset = np.eye(4, dtype=np.float32)
     offset[3, :3] = (side, up, back)
-    # The table's frame has the wing's authored side facing the chest; turn it to the back.
-    return offset @ rotation(1, 180) @ rotation(0, rx) @ rotation(1, ry) @ rotation(2, rz) @ bone_pose[bone]
+    bone_matrix = bone_pose[bone]
+    # The table puts the wings on the chest side. Turn the whole wing half a turn
+    # around the character's vertical axis through the bone to put it on the back.
+    px, pz = bone_matrix[3, 0], bone_matrix[3, 2]
+    around = np.eye(4, dtype=np.float32)
+    around[3, 0], around[3, 2] = -px, -pz
+    around = around @ rotation(1, 180)
+    around[3, 0] += px
+    around[3, 2] += pz
+    return offset @ rotation(0, rx) @ rotation(1, ry) @ rotation(2, rz) @ bone_matrix @ around
