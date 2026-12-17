@@ -18,7 +18,6 @@ SCHEMAS = {
     "dbmonsterdata": (94, 94, 0), "dbmonstertext": (2, 1, 4),
     "dbitemselldata": (54, 0, 1), "dbitemselltext": (3, 1, 4),
     "dbsetitemdata": (27, 27, 0), "dbsetitemtext": (15, 1, 4),
-    "dbduallayerclothesdata": (7, 7, 0),
     "dbtransformmodeldata": (7, 7, 0), "dbtransformweaponmodeldata": (3, 3, 0),
 }
 

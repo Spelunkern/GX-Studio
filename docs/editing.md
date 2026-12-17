@@ -93,10 +93,9 @@ applies it to the client table and SQLite, and Revert item undoes it before.
 Cash.SData opens in **Small Icons** and remembers the view. Select a product
 to edit its text, code, price, icon and up to 24 item ID/quantity pairs.
 Choose a bundle slot and use **Browse Items…** to find an item. Hidden
-category-zero entries are preserved. GX uses one active price. Each product belongs to one of six sections, matching the six Item Mall
-tabs of Shaiya GX. The last two, **Costumes** and **Pets**, accept any
-product. The section is stored in Cash.SData only; the SQLite product list
-has no section column.
+category-zero entries are preserved. GX uses one active price and four visible
+Item Mall categories. Category is stored in Cash.SData. The SQLite product
+list has no category column.
 
 ## Player and NPC skills
 
@@ -330,18 +329,3 @@ behavior. For periodic debuffs (61), each rank exposes its periodic damage
 type next to the Time Damage values. Type 12 uses those values for the first
 pulse after two seconds and doubles each subsequent pulse to a cap of
 30,000 per pool. The Mob Skill Editor exposes the same periodic damage selector.
-
-## Costumes
-
-Type 150 items use their Model field as the ID in `Item/DualLayerClothes.SData`.
-Open that table from the client data tree to edit the torso, hands, legs,
-boots and helmet MLT indices and preview the result on a selected body and sex.
-The **Show helmet** control affects only the preview. Studio preserves the
-native face value and uses the character's own face and hair in the preview.
-An incomplete set of compatible models displays an unavailable message.
-
-Use the **Costumes** item tab to edit the DualLayer ID, attributes and
-recreation settings. Inventory icons come from `interface/icon/icon_duallayer_dds.png`.
-
-The **Costumes** item editor shows the linked costume on a character
-beside its fields. The preview can switch body, sex and helmet visibility.

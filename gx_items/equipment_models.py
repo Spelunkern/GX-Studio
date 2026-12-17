@@ -29,7 +29,7 @@ ARMOR_TYPES = {
     for family in families
 }
 CAPE_TYPES = (24, 39)
-OTHER_EQUIPPABLE_TYPES = (22, 23, 37, 38, 40, 41, 42, 96, 97, 120, 150)
+OTHER_EQUIPPABLE_TYPES = (22, 23, 37, 38, 40, 41, 42, 96, 97)
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,7 +66,7 @@ def model_kind(family: int) -> str:
         return "armor"
     if family in CAPE_TYPES:
         return "cape"
-    return {42: "mount"}.get(family, "")
+    return "mount" if family == 42 else ""
 
 
 def has_equipment_durability(family: int) -> bool:
