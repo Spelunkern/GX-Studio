@@ -29,7 +29,7 @@ ARMOR_TYPES = {
     for family in families
 }
 CAPE_TYPES = (24, 39)
-OTHER_EQUIPPABLE_TYPES = (22, 23, 37, 38, 40, 41, 42, 96, 97, 120, 121, 150)
+OTHER_EQUIPPABLE_TYPES = (22, 23, 37, 38, 40, 41, 42, 96, 97, 120, 150)
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,7 +137,6 @@ class Surface:
     visual_scale: float = 1
     translation: tuple[float, float, float] = (0, 0, 0)
     alpha_threshold: int | None = None
-    matrix: tuple[float, ...] | None = None  # row-vector 4x4 applied last
 
 
 @dataclass(frozen=True, slots=True)

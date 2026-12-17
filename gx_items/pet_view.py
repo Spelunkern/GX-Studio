@@ -88,9 +88,8 @@ class PetVisualEditor(QWidget):
 class PetStrip(QWidget):
     """Follows the item's Model field and shows the matching pet.MON record."""
 
-    def __init__(self, assets, model_control, backups, parent, editor=None):
+    def __init__(self, assets, model_control, backups, parent):
         super().__init__(parent)
-        self.editor_class = editor or PetVisualEditor
         self.assets, self.model_control, self.backups = assets, model_control, backups
         self.box = QVBoxLayout(self)
         self.box.setContentsMargins(0, 0, 0, 0)
@@ -111,14 +110,14 @@ class PetStrip(QWidget):
             return
         if self.editor is not None:
             if self.editor.changed() and QMessageBox.question(
-                    self, "Change record", "Discard the size edit for this record?") != QMessageBox.StandardButton.Yes:
+                    self, "Change pet record", "Discard the size edit for this record?") != QMessageBox.StandardButton.Yes:
                 self.model_control.setText(str(self.editor.offset))
                 return
             self.editor.preview.stop()
             self.editor.deleteLater()
             self.editor = None
         try:
-            self.editor = self.editor_class(self, self.assets, self.offset, self.backups)
+            self.editor = PetVisualEditor(self, self.assets, self.offset, self.backups)
             self.box.insertWidget(0, self.editor)
             self.status.hide()
         except ValueError as error:

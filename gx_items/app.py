@@ -76,11 +76,11 @@ KNOWN_SDATA = {*SDATA_EDITORS, "guildhouse.sdata", "duallayerclothes.sdata"}
 MODEL_EDITORS = {".mon": "mon", ".itm": "itm", ".it2": "itm", ".mlt": "mlt"}
 CLIENT_SHORTCUTS = (
     ("Character", "Skill.SData"), ("Item", "Item.SData"), ("Item", "DualLayerClothes.SData"),
-    ("Item", "SetItem.SData"), ("Monster", "Monster.mon"), ("Monster", "pet.MON"), ("Character/Wing", "wing.MON"), ("Monster", "Monster.SData"),
+    ("Item", "SetItem.SData"), ("Monster", "Monster.mon"), ("Monster", "pet.MON"), ("Monster", "Monster.SData"),
     ("Monster", "NpcSkill.SData"), ("Npc", "Npc.mon"), ("Npc", "NpcQuest.SData"),
 )
 MON_TABLES = (
-    ("Monster", "Monster.mon"), ("Monster", "pet.MON"), ("Character/Wing", "wing.MON"), ("Npc", "Npc.mon"),
+    ("Monster", "Monster.mon"), ("Monster", "pet.MON"), ("Npc", "Npc.mon"),
     *(("Vehicle", f"Vehicle_{race}_01.MON") for race in ("Hu", "El", "De", "Vi")),
 )
 RESOURCES = Path(__file__).with_name("resources")
@@ -553,7 +553,7 @@ class ItemWindow(QMainWindow):
         if self.model is None or self.workspace is None or self.studio.task is not None:
             return False
         dialog = ItemDialog(parent if parent is not None else self, self.model, item, self.studio.connection.path,
-                            backups=self.studio.backup_folder() if item.family in (120, 121) else None)
+                            backups=self.studio.backup_folder() if item.family == 120 else None)
         accepted = dialog.exec() == QDialog.DialogCode.Accepted
         result = dialog.result_edits
         dialog.deleteLater()

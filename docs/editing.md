@@ -331,16 +331,6 @@ type next to the Time Damage values. Type 12 uses those values for the first
 pulse after two seconds and doubles each subsequent pulse to a cap of
 30,000 per pool. The Mob Skill Editor exposes the same periodic damage selector.
 
-## Wings
-
-Item type 121 is a wing. Its **Model** is a record of `Character/Wing/wing.MON`,
-which also opens from the client shortcuts beside `Monster.mon`. The Wing
-Editor in the item window shows the record on a reference character from any
-race and class, hung from the skeleton exactly as the GX client does, and
-**Scale (Height)** adjusts it in place: 1 leaves the authored size unchanged.
-The attachment bone, rotations and offsets of the original `WingPosition.xml`
-are kept in code and cannot be edited. Wings are not sold in the Item Mall.
-
 ## Costumes
 
 Type 150 items use their Model field as the ID in `Item/DualLayerClothes.SData`.

@@ -29,7 +29,7 @@ def profile(family: int) -> str:
         return "accessory"
     if family == 42:
         return "mount"
-    if family in (120, 121, 150):
+    if family in (120, 150):
         return "costume"
     return ""
 
