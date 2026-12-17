@@ -1,5 +1,7 @@
 from dataclasses import replace
 
+import numpy as np
+
 from PySide6.QtWidgets import QComboBox, QDoubleSpinBox, QFormLayout, QLabel, QMessageBox, QVBoxLayout, QWidget
 
 from .costume_view import CostumePreview
@@ -72,7 +74,7 @@ class WingVisualEditor(QWidget):
         if reference is None:
             return
         pose = self.preview.renderer.pose(f"Character/{body.race}/{armor_pose(body.archetype(female))}")
-        matrix = None if pose is None else wing_matrix(pose, FAMILIES[body.race], body.jobs[0], int(female))
+        matrix = None if pose is None else wing_matrix(pose, FAMILIES[body.race], body.jobs[0], int(female), self.pivot())
         if matrix is None:
             self.note.setText("The original wing table has no row for this character.")
             self.note.show()
@@ -83,6 +85,10 @@ class WingVisualEditor(QWidget):
                               matrix=tuple(float(v) for v in matrix.reshape(-1))) for part in self.choice.surfaces)
         self.preview.choice = ModelChoice(self.choice.name, reference.surfaces + wings)
         self.preview.queue()
+
+    def pivot(self):
+        points = np.concatenate([self.preview.renderer.prepare(part).positions for part in self.choice.surfaces])
+        return tuple(float(v) for v in (points.min(0) + points.max(0)) / 2)
 
     def changed(self):
         return abs(self.scale.value() - self.record.height) > 1e-6

@@ -61,7 +61,7 @@ PLACEMENTS = {
 FAMILIES = {"Human": 0, "Elf": 1, "Vile": 2, "DeathEater": 3}
 
 
-def wing_matrix(bone_pose: np.ndarray, family: int, job: int, sex: int):
+def wing_matrix(bone_pose: np.ndarray, family: int, job: int, sex: int, pivot=(0.0, 0.0, 0.0)):
     """Wing matrix in the client's row-vector order: offsets, RotX, RotY, RotZ, bone pose."""
     row = PLACEMENTS.get((family, job, sex))
     if row is None or row[0] >= len(bone_pose):
@@ -78,13 +78,14 @@ def wing_matrix(bone_pose: np.ndarray, family: int, job: int, sex: int):
 
     offset = np.eye(4, dtype=np.float32)
     offset[3, :3] = (side, up, back)
-    bone_matrix = bone_pose[bone]
-    # The table puts the wings on the chest side. Turn the whole wing half a turn
-    # around the character's vertical axis through the bone to put it on the back.
-    px, pz = bone_matrix[3, 0], bone_matrix[3, 2]
+    full = offset @ rotation(0, rx) @ rotation(1, ry) @ rotation(2, rz) @ bone_pose[bone]
+    # The wing's frontal face must look back: turn it half a turn in place around
+    # the character's vertical axis through the centre of its mesh.
+    centre = np.array((*pivot, 1), dtype=np.float32) @ full
+    px, pz = centre[0], centre[2]
     around = np.eye(4, dtype=np.float32)
     around[3, 0], around[3, 2] = -px, -pz
     around = around @ rotation(1, 180)
     around[3, 0] += px
     around[3, 2] += pz
-    return offset @ rotation(0, rx) @ rotation(1, ry) @ rotation(2, rz) @ bone_matrix @ around
+    return full @ around
