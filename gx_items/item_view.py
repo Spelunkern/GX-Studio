@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
 from .catalog import Edits, Item, Scalar
 from .consumable_fields import CONSUMABLES, resolved_skill_id
+from .costume_view import CostumeItemPreview
 from .equipment_fields import HIDDEN_EQUIPMENT_FIELDS, REQUIREMENTS, choices_for, profile, rows_for
 from .equipment_models import ARMOR_TYPES, ModelAssets, has_equipment_durability, model_kind
 from .equipment_preview import EquipmentPreview, model_value
@@ -52,6 +53,7 @@ HEADINGS = {
     **{name: f"Class{i}" for i, (_, name) in enumerate(CLASSES, 1)},
 }
 SPECIAL_ICON_SHEETS = {
+    150: ("icon_duallayer_dds.png", 16),
     **dict.fromkeys((25, 38, 41, 42, 43, 44, 94), ("icon_somo_dds.png", 16)),
     **dict.fromkeys((78, 79, 80), ("icon_somo1_dds.png", 16)),
     **dict.fromkeys((100, 101), ("icon_somo2_dds.png", 16)),
@@ -71,6 +73,7 @@ PAGES = (
     ("Mounts", frozenset((42,)),
      ("TypeID", "Name", "Faction", "Icon", "MountModel", "MinLevel", "MountSeats", "MountCooldown"), ()),
     ("Consumables", CONSUMABLES, BASE + ("Icon", "Slot", "Faction", "MinLevel", "SkillID", "Special"), ()),
+    ("Costumes", frozenset((150,)), BASE + ("Icon", "Model", "MinLevel", "Faction", "Grade"), ()),
     ("Grades", frozenset(), (), ()),
     (ALL_ITEMS, frozenset(), BASE + ("Icon", "Model", "MinLevel", "Faction", "Slot"), ()),
 )
@@ -360,7 +363,7 @@ HP_ROW = (("HP", "RecoveryHP"), ("SP", "RecoverySP"), ("MP", "RecoveryMP"))
 
 
 class ItemDialog(QDialog):
-    def __init__(self, parent: QWidget, model: ItemModel, item: Item, database: Path | None = None):
+    def __init__(self, parent: QWidget, model: ItemModel, item: Item, database: Path | None = None, *, backups: Path | None = None):
         super().__init__(parent)
         self.model, self.item = model, item
         self.field_height = self.fontMetrics().height() + 4
@@ -370,7 +373,7 @@ class ItemDialog(QDialog):
         family = item.family
         self.is_lapis = family in LAPIS_FAMILIES
         hidden = HIDDEN_EQUIPMENT_FIELDS if has_equipment_durability(family) else frozenset()
-        self.model_kind = model_kind(family)
+        self.model_kind = "" if family == 120 else model_kind(family)
         compact_armor = self.model_kind == "armor" and ARMOR_TYPES[family] != "helmet"
         self.model_field = "Range" if family == 42 else "Model"
         self.equipment_profile = profile(family)
@@ -383,6 +386,7 @@ class ItemDialog(QDialog):
                 (ACCESSORIES, "Accessory Editor"), (CONSUMABLES, "Goods Editor"),
                 ({24, 39}, "Cape Editor"), ({30, 98}, "Lapis Editor"), ({95}, "Lapisia Editor"),
                 ({42}, "Mount Editor"),
+                ({150}, "Costume Editor"),
             ) if family in types), "Item Definition",
         )
         self.setWindowTitle("Accessory Editor" if self.equipment_profile == "accessory" else title)
@@ -429,8 +433,8 @@ class ItemDialog(QDialog):
         self.control("Icon").hide()
         first.addWidget(self.icon, 0, 0, 2, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         identity = (("Name", "Name:"),)
-        if self.model_kind:
-            identity += ((self.model_field, "Model:"),)
+        if self.model_kind or family in (120, 150):
+            identity += ((self.model_field, "DualLayer ID:" if family == 150 else "Model:"),)
         identity += (("ReqDex", "Color:"),)
         for row, (name, label) in enumerate(identity):
             first.addWidget(QLabel(label), row, 1)
@@ -508,6 +512,11 @@ class ItemDialog(QDialog):
             outer.addLayout(self.labeled_rows(tuple(
                 tuple((label, name) for label, name in row if name not in hidden) for row in PRICE_ROWS
             )))
+
+        if family == 150:
+            self.costume_visual = CostumeItemPreview(model.assets, self.controls["Model"], self)
+            content.addWidget(self.costume_visual, 0, Qt.AlignmentFlag.AlignTop)
+            self.finished.connect(self.costume_visual.preview.stop)
 
         references = quest_panel(quest_references(item.item_id, model.assets, model.workspace.database_path or database))
         if references is not None:

@@ -37,6 +37,7 @@ from .itm_catalog import ItmCatalog
 from .itm_view import ItmWindow
 from .mlt_catalog import MltCatalog
 from .mlt_view import MltWindow
+from .costume_view import CostumeCatalog, CostumeDialog
 from .lapis_fields import LAPIS_DEBUFF_FAMILIES
 from .legacy_archive import LegacySource, new_output_folder
 from .legacy_conversion import (
@@ -70,10 +71,10 @@ SDATA_EDITORS = {
     "item.sdata": "items", "cash.sdata": "cash", "skill.sdata": "skills",
     "npcskill.sdata": "npc_skills", "npcquest.sdata": "npc_quest", "monster.sdata": "monsters",
 }
-KNOWN_SDATA = {*SDATA_EDITORS, "guildhouse.sdata"}
+KNOWN_SDATA = {*SDATA_EDITORS, "guildhouse.sdata", "duallayerclothes.sdata"}
 MODEL_EDITORS = {".mon": "mon", ".itm": "itm", ".it2": "itm", ".mlt": "mlt"}
 CLIENT_SHORTCUTS = (
-    ("Character", "Skill.SData"), ("Item", "Item.SData"),
+    ("Character", "Skill.SData"), ("Item", "Item.SData"), ("Item", "DualLayerClothes.SData"),
     ("Item", "SetItem.SData"), ("Monster", "Monster.mon"), ("Monster", "Monster.SData"),
     ("Monster", "NpcSkill.SData"), ("Npc", "Npc.mon"), ("Npc", "NpcQuest.SData"),
 )
@@ -550,7 +551,8 @@ class ItemWindow(QMainWindow):
     def edit_catalog_item(self, item, *, parent=None):
         if self.model is None or self.workspace is None or self.studio.task is not None:
             return False
-        dialog = ItemDialog(parent if parent is not None else self, self.model, item, self.studio.connection.path)
+        dialog = ItemDialog(parent if parent is not None else self, self.model, item, self.studio.connection.path,
+                            backups=self.studio.backup_folder() if item.family == 120 else None)
         accepted = dialog.exec() == QDialog.DialogCode.Accepted
         result = dialog.result_edits
         dialog.deleteLater()
@@ -904,6 +906,8 @@ class Window(QMainWindow):
     def make_catalog_node(self, parent, path, status="", *, kind=None):
         extension = path.suffix.casefold()
         kind = kind or MODEL_EDITORS.get(extension) or SDATA_EDITORS.get(path.name.casefold())
+        if kind is None and path.name.casefold() == "duallayerclothes.sdata":
+            kind = "costumes"
         if kind is None and self.legacy and binary_schema(path.name):
             kind = "ep8_table"
         if kind is None and client_model_type(path) is not None:
@@ -1101,6 +1105,8 @@ class Window(QMainWindow):
             self.starter_window.open()
         elif kind.startswith("defs_"):
             self.defs_windows[kind[5:]].open()
+        elif kind == "costumes":
+            self.open_costumes(Path(item.data(0, PATH_ROLE)))
         elif kind == "ep8_table":
             self.open_binary_sdata(Path(item.data(0, PATH_ROLE)))
         elif kind == "client_model":
@@ -1134,6 +1140,17 @@ class Window(QMainWindow):
         self.item_window.raise_()
         self.item_window.activateWindow()
 
+    def open_costumes(self, path):
+        try:
+            catalog = CostumeCatalog.open(path)
+            dialog = CostumeDialog(self, path, catalog, self.client_data or path.parent.parent, self.backup_folder())
+        except (OSError, ValueError) as error:
+            QMessageBox.warning(self, "Open DualLayerClothes", str(error))
+            return
+        dialog.exec()
+        dialog.deleteLater()
+        self.update_catalog_nodes()
+
     def open_data_path(self, path, database=None):
         if self.legacy:
             database = None
@@ -1144,7 +1161,9 @@ class Window(QMainWindow):
                 self.open_binary_sdata(path)
                 return
         filename = path.name.casefold()
-        if filename == "cash.sdata":
+        if filename == "duallayerclothes.sdata":
+            self.open_costumes(path)
+        elif filename == "cash.sdata":
             self.open_cash(path, database)
         elif filename == "skill.sdata":
             self.open_skills(path, database)
