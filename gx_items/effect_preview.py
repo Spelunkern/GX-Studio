@@ -87,7 +87,8 @@ class EffectLibrary:
 
 def read_eft(data):
     reader = Cursor(data)
-    if len(data) > 16 * 1024 * 1024 or reader.take(3) != b"EFT":
+    signature = reader.take(3) if len(data) <= 16 * 1024 * 1024 else b""
+    if signature not in (b"EFT", b"EF2", b"EF3"):
         raise ModelFormatError("Expected a GX EFT file")
     meshes, textures = reader.names(), reader.names()
     emitters = []
@@ -97,6 +98,8 @@ def read_eft(data):
         vectors = np.array(reader.unpack(VECTORS), dtype=np.float32).reshape(5, 3)
         base, drift, attract, *attractor = reader.unpack(PHYSICS)
         strength, random_spin, spin_enabled, spin, spin_axis = reader.unpack(ROTATION)
+        if signature == b"EF3":
+            reader.take(8)  # two floats of the EP6 layout
         colors, velocity, sizes = (read_keys(reader, count) for count in (5, 2, 3))
         mirror, tilt_axis, tilt_min, tilt_max = reader.unpack(MATERIAL)
         frames = tuple(reader.unpack(I32)[0] for _ in range(reader.count(4)))
