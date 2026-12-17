@@ -43,6 +43,7 @@ from .legacy_archive import LegacySource, new_output_folder
 from .legacy_conversion import (
     CONVERSION_EPISODES, TARGET_CATALOGS, attach_ep8_quest_translation, convert_catalog, inspect_catalog, inspect_source,
 )
+from .mipmap_view import MipmapDialog
 from .mon_catalog import MonCatalog
 from .mon_view import MonWindow
 from .monster_data import MonsterCatalog, read_monster_db
@@ -721,6 +722,7 @@ class Window(QMainWindow):
         self.open_skill_editor = edit.addAction("Open Skill.SData", self.open_client_skills)
         self.open_npc_skill_editor = edit.addAction("Open NpcSkill.SData", lambda: self.open_client_skills(npc=True))
         self.open_quest_editor = edit.addAction("Open NpcQuest.SData", self.open_client_npcquest)
+        self.mipmap_action = edit.addAction("Check Model Mipmaps…", self.check_mipmaps)
         self.add_theme_menu()
         views = self.menuBar().addMenu("&Views")
         self.open_database = views.addAction("Select SQLite…", self.choose_database)
@@ -1720,6 +1722,12 @@ class Window(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(self, "Open Client NpcQuest.SData", initial, "SData (*.sdata *.SData)")
         if path:
             self.open_npcquest(Path(path))
+
+    def check_mipmaps(self):
+        if self.client_data is None:
+            QMessageBox.information(self, "Model Mipmaps", "Open a client data folder first.")
+            return
+        MipmapDialog(self, self.client_data, self.backup_folder()).exec()
 
     def choose_mon_source(self):
         initial = str(self.legacy_open_directory()) if self.legacy else str(self.client_data or "")

@@ -276,6 +276,18 @@ GX Studio supports a subset of client `.wld` and GX World catalog layouts.
 A source with an unrecognized layout may be unavailable for editing. Keep
 the original files to compare results after saving.
 
+## Model mipmaps
+
+**Edit → Check Model Mipmaps…** scans the model textures of the open client
+data (`Character`, `Monster`, `Npc`, `Vehicle`, `Item` and cloak cloth DDS) and
+lists the ones whose mip chain is incomplete, with the missing levels and the
+bytes each fix adds. Untick any file you want to leave alone, press **Fix
+selected**, and confirm the list. Each original is copied to
+`backups/Mipmaps/<date>/` before it is replaced. Missing levels are box-filtered
+from the last stored level and encoded in the texture's own format (DXT1, DXT3,
+DXT5 or 24/32-bit uncompressed), like the GX client's offline tool. Other
+formats are skipped.
+
 ## Client world layouts
 
 In a GX workspace, use **File → Open World Layout** for a loose `.wld`, or
