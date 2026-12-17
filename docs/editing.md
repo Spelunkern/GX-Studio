@@ -93,8 +93,8 @@ applies it to the client table and SQLite, and Revert item undoes it before.
 Cash.SData opens in **Small Icons** and remembers the view. Select a product
 to edit its text, code, price, icon and up to 24 item ID/quantity pairs.
 Choose a bundle slot and use **Browse Items…** to find an item. Hidden
-category-zero entries are preserved. GX uses one active price. Each product belongs to one of five sections, matching the five Item Mall
-tabs of Shaiya GX. The last one, **Costumes**, accepts any
+category-zero entries are preserved. GX uses one active price. Each product belongs to one of six sections, matching the six Item Mall
+tabs of Shaiya GX. The last two, **Costumes** and **Pets**, accept any
 product. The section is stored in Cash.SData only; the SQLite product list
 has no section column.
 

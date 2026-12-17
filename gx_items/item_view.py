@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
 from .catalog import Edits, Item, Scalar
 from .consumable_fields import CONSUMABLES, resolved_skill_id
+from .pet_view import PetStrip
 from .costume_view import CostumeItemPreview
 from .equipment_fields import HIDDEN_EQUIPMENT_FIELDS, REQUIREMENTS, choices_for, profile, rows_for
 from .equipment_models import ARMOR_TYPES, ModelAssets, has_equipment_durability, model_kind
@@ -53,6 +54,7 @@ HEADINGS = {
     **{name: f"Class{i}" for i, (_, name) in enumerate(CLASSES, 1)},
 }
 SPECIAL_ICON_SHEETS = {
+    120: ("pets.png", 16),
     150: ("icon_duallayer_dds.png", 16),
     **dict.fromkeys((25, 38, 41, 42, 43, 44, 94), ("icon_somo_dds.png", 16)),
     **dict.fromkeys((78, 79, 80), ("icon_somo1_dds.png", 16)),
@@ -73,6 +75,7 @@ PAGES = (
     ("Mounts", frozenset((42,)),
      ("TypeID", "Name", "Faction", "Icon", "MountModel", "MinLevel", "MountSeats", "MountCooldown"), ()),
     ("Consumables", CONSUMABLES, BASE + ("Icon", "Slot", "Faction", "MinLevel", "SkillID", "Special"), ()),
+    ("Pets", frozenset((120,)), BASE + ("Icon", "Model", "MinLevel", "Faction"), ()),
     ("Costumes", frozenset((150,)), BASE + ("Icon", "Model", "MinLevel", "Faction", "Grade"), ()),
     ("Grades", frozenset(), (), ()),
     (ALL_ITEMS, frozenset(), BASE + ("Icon", "Model", "MinLevel", "Faction", "Slot"), ()),
@@ -386,7 +389,7 @@ class ItemDialog(QDialog):
                 (ACCESSORIES, "Accessory Editor"), (CONSUMABLES, "Goods Editor"),
                 ({24, 39}, "Cape Editor"), ({30, 98}, "Lapis Editor"), ({95}, "Lapisia Editor"),
                 ({42}, "Mount Editor"),
-                ({150}, "Costume Editor"),
+                ({120}, "Pet Editor"), ({150}, "Costume Editor"),
             ) if family in types), "Item Definition",
         )
         self.setWindowTitle("Accessory Editor" if self.equipment_profile == "accessory" else title)
@@ -434,7 +437,7 @@ class ItemDialog(QDialog):
         first.addWidget(self.icon, 0, 0, 2, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         identity = (("Name", "Name:"),)
         if self.model_kind or family in (120, 150):
-            identity += ((self.model_field, "DualLayer ID:" if family == 150 else "Model:"),)
+            identity += ((self.model_field, "DualLayer ID:" if family == 150 else "pet.MON record:" if family == 120 else "Model:"),)
         identity += (("ReqDex", "Color:"),)
         for row, (name, label) in enumerate(identity):
             first.addWidget(QLabel(label), row, 1)
@@ -512,6 +515,12 @@ class ItemDialog(QDialog):
             outer.addLayout(self.labeled_rows(tuple(
                 tuple((label, name) for label, name in row if name not in hidden) for row in PRICE_ROWS
             )))
+
+        self.pet_visual = None
+        if family == 120 and backups is not None:
+            self.pet_visual = PetStrip(model.assets, self.controls["Model"], backups, self)
+            content.addWidget(self.pet_visual, 0, Qt.AlignmentFlag.AlignTop)
+            self.finished.connect(self.pet_visual.stop)
 
         if family == 150:
             self.costume_visual = CostumeItemPreview(model.assets, self.controls["Model"], self)
@@ -808,5 +817,7 @@ class ItemDialog(QDialog):
                     control.setFocus()
                     return
                 result["AttackAdd"] = variance
+        if self.pet_visual is not None and not self.pet_visual.save():
+            return
         self.result_edits = result
         super().accept()
