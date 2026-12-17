@@ -109,7 +109,8 @@ class AnimationClip:
 
 
 def read_animation(data: bytes) -> AnimationClip:
-    reader = Cursor(data)
+    # EP6 clips carry an ANI_V2 signature before the EP5 layout.
+    reader = Cursor(data.removeprefix(b"ANI_V2"))
     start, end, count = reader.unpack(ANI_HEADER)
     if count > 512:
         raise ModelFormatError("Invalid ANI bone count")
@@ -254,6 +255,10 @@ class PreviewRenderer:
         positions = pose_cloth(positions, surface, bones)
         if surface.visual_scale != 1 or any(surface.translation):
             positions = positions * surface.visual_scale + np.asarray(surface.translation, dtype=np.float32)
+        if surface.matrix is not None:
+            matrix = np.asarray(surface.matrix, dtype=np.float32).reshape(4, 4)
+            positions = positions @ matrix[:3, :3] + matrix[3, :3]
+            normals = normals @ matrix[:3, :3]
         uv = mesh.vertices["uv"]
         if not (np.isfinite(positions).all() and np.isfinite(uv).all()):
             raise ModelFormatError(f"Invalid geometry: {surface.mesh}")
