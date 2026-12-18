@@ -299,14 +299,14 @@ class ItemCatalogTest(unittest.TestCase):
 
 
 class CashSectionTests(unittest.TestCase):
-    def test_cash_sections_reject_removed_categories(self):
+    def test_costumes_and_pets_sections_accept_any_product(self):
         from gx_items.cash_catalog import BAGS, EMPTY_BUNDLE, Product, validate_products
-        self.assertEqual(len(BAGS), 5)
+        self.assertEqual(BAGS[5:], ("Costumes", "Pets"))
         bundle = ((100001, 1),) + EMPTY_BUNDLE[1:]
-        validate_products((Product(1, 4, 0, 10, bundle, "Any", "ANY", ""),), for_database=True)
         for bag in (5, 6):
-            with self.assertRaises(ValueError):
-                validate_products((Product(1, bag, 0, 10, bundle, "Any", "ANY", ""),))
+            validate_products((Product(1, bag, 0, 10, bundle, "Any", "ANY", ""),), for_database=True)
+        with self.assertRaises(ValueError):
+            validate_products((Product(1, 7, 0, 10, bundle, "Any", "ANY", ""),))
 
 
 class NullifyItemTests(unittest.TestCase):

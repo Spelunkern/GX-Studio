@@ -5,7 +5,9 @@ from struct import Struct
 from . import seed
 from .catalog import Cursor, MAX_BYTES, WORD, decode_text, read_file
 
-BAGS = ("Hidden", "EXP & More", "Buffs", "Character & Fun", "Gear & Upgrades")
+# Item Mall sections (Cash.SData category); 5 and 6 are the Costumes and
+# Pets tabs, which accept any product.
+BAGS = ("Hidden", "EXP & More", "Buffs", "Character & Fun", "Gear & Upgrades", "Costumes", "Pets")
 SLOTS = 24
 HEADER = Struct("<4I")
 SLOT = Struct("<IB")
