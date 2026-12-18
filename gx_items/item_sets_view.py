@@ -1,23 +1,23 @@
 """GX Studio editor for item set bonuses (server and client together)."""
 
+from dataclasses import replace
+
 from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtWidgets import (
-    QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow,
+    QDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow,
     QMessageBox, QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from .gx_connection import read_catalog
 from .item_sets import FILE_NAME, KEYS, LABELS, MAX_SETS, MAX_TIERS, NO_BONUS, ItemSet, encode, parse, read, save
 from .item_view import find_child
+from .pickers import ItemEntry, ItemPicker
 
 
-def members(database):
-    found = {}
-    if database is not None:
-        for identity, item in read_catalog(database).items():
-            if number := item.get("Drop") or 0:
-                found.setdefault(number, []).append((identity, str(item.get("ItemName") or "").strip()))
-    return found
+def item_names(database):
+    if database is None:
+        return {}
+    return {identity: str(item.get("ItemName") or "").strip() for identity, item in read_catalog(database).items()}
 
 
 class ItemSetsWindow(QMainWindow):
@@ -25,7 +25,7 @@ class ItemSetsWindow(QMainWindow):
         super().__init__(studio, Qt.WindowType.Window)
         self.studio = studio
         self.paths = self.before = None
-        self.sets, self.saved, self.members = {}, {}, {}
+        self.sets, self.saved, self.names = {}, {}, {}
         self.out_of_sync = False
         self.setWindowTitle("Item Sets")
         self.resize(1180, 620)
@@ -53,9 +53,19 @@ class ItemSetsWindow(QMainWindow):
         self.table.resizeColumnsToContents()
         self.table.itemChanged.connect(self.edit_bonus)
         form.addWidget(self.table, 3)
-        form.addWidget(QLabel("Pieces (assign with the item's “Item set” field in the item editor):"))
+        form.addWidget(QLabel("Pieces"))
         self.pieces = QListWidget()
+        self.pieces.itemSelectionChanged.connect(self.update_actions)
         form.addWidget(self.pieces, 1)
+        buttons = QHBoxLayout()
+        self.add_piece_button = QPushButton("Add piece…")
+        self.remove_piece_button = QPushButton("Remove piece")
+        self.add_piece_button.clicked.connect(self.add_piece)
+        self.remove_piece_button.clicked.connect(self.remove_piece)
+        buttons.addWidget(self.add_piece_button)
+        buttons.addWidget(self.remove_piece_button)
+        buttons.addStretch()
+        form.addLayout(buttons)
         columns.addWidget(detail)
         columns.setStretchFactor(1, 1)
         columns.setSizes([260, 900])
@@ -94,6 +104,8 @@ class ItemSetsWindow(QMainWindow):
         self.remove_button.setEnabled(selected)
         self.name.setEnabled(selected)
         self.table.setEnabled(selected)
+        self.add_piece_button.setEnabled(selected and bool(self.names))
+        self.remove_piece_button.setEnabled(selected and bool(self.pieces.selectedItems()))
         self.reload_button.setEnabled(self.studio.task is None)
         self.save_button.setEnabled(ready and (self.changed() or self.out_of_sync))
 
@@ -119,10 +131,10 @@ class ItemSetsWindow(QMainWindow):
         def load():
             before = [read(path) for path in paths]
             # The server copy is authoritative; a lone client copy seeds it.
-            return before, parse(before[0] or before[1] or b""), members(database)
+            return before, parse(before[0] or before[1] or b""), item_names(database)
 
         def loaded(result):
-            self.before, sets, self.members = result
+            self.before, sets, self.names = result
             self.paths, self.sets, self.saved = paths, sets, dict(sets)
             self.out_of_sync = self.before[0] != self.before[1]
             note = "\nThe two copies differ: saving writes the server's to both." if self.out_of_sync else ""
@@ -133,7 +145,7 @@ class ItemSetsWindow(QMainWindow):
         self.studio.run_task("Loading item sets…", load, loaded)
 
     def title(self, number):
-        count = len(self.members.get(number, ()))
+        count = len(self.sets[number].items)
         return f"{number:3}  {self.sets[number].name or '(unnamed)'}  · {count} pieces"
 
     def refresh(self, selection=None):
@@ -163,12 +175,15 @@ class ItemSetsWindow(QMainWindow):
                 for col, value in enumerate(bonus):
                     self.table.setItem(row, col, QTableWidgetItem(str(value) if value else ""))
         self.pieces.clear()
-        self.pieces.addItems([f"{i // 1000}-{i % 1000}  {name}" for i, name in sorted(self.members.get(number, ()))])
+        for identity in item_set.items:
+            piece = QListWidgetItem(f"{identity // 1000}-{identity % 1000}  {self.names.get(identity, 'Unknown item')}")
+            piece.setData(Qt.ItemDataRole.UserRole, identity)
+            self.pieces.addItem(piece)
         self.update_actions()
 
     def rename(self, text):
         if (number := self.number()) is not None:
-            self.sets[number] = ItemSet(text, self.sets[number].tiers)
+            self.sets[number] = replace(self.sets[number], name=text)
             self.list.currentItem().setText(self.title(number))
             self.update_actions()
 
@@ -184,8 +199,29 @@ class ItemSetsWindow(QMainWindow):
         item_set = self.sets[number]
         tiers = [list(bonus) for bonus in item_set.tiers]
         tiers[cell.row()][cell.column()] = int(text)
-        self.sets[number] = ItemSet(item_set.name, tuple(map(tuple, tiers)))
+        self.sets[number] = replace(item_set, tiers=tuple(map(tuple, tiers)))
         self.update_actions()
+
+    def add_piece(self):
+        number = self.number()
+        if number is None:
+            return
+        taken = {item for item_set in self.sets.values() for item in item_set.items}
+        entries = [ItemEntry(identity, name or "Unnamed item") for identity, name in sorted(self.names.items())
+                   if identity not in taken]
+        dialog = ItemPicker(self, entries, 0)
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.selected_id:
+            item_set = self.sets[number]
+            self.sets[number] = replace(item_set, items=(*item_set.items, dialog.selected_id))
+            self.refresh(number)
+
+    def remove_piece(self):
+        number = self.number()
+        selected = {piece.data(Qt.ItemDataRole.UserRole) for piece in self.pieces.selectedItems()}
+        if number is not None and selected:
+            item_set = self.sets[number]
+            self.sets[number] = replace(item_set, items=tuple(i for i in item_set.items if i not in selected))
+            self.refresh(number)
 
     def add(self):
         free = next((n for n in range(1, MAX_SETS + 1) if n not in self.sets), None)
@@ -199,7 +235,7 @@ class ItemSetsWindow(QMainWindow):
     def remove(self):
         number = self.number()
         if number is not None and QMessageBox.question(
-                self, "Remove set", f"Remove set {number}? Its pieces keep the number but grant nothing."
+                self, "Remove set", f"Remove set {number}? Its pieces become ordinary items."
         ) == QMessageBox.StandardButton.Yes:
             del self.sets[number]
             self.refresh()

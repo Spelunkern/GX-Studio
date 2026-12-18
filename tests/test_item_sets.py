@@ -8,7 +8,7 @@ from gx_items.item_sets import NO_BONUS, ItemSet, encode, parse, read, save
 def sample():
     tiers = [NO_BONUS] * 13
     tiers[1] = (20,) + NO_BONUS[1:]
-    return {7: ItemSet("Dread", tuple(tiers))}
+    return {7: ItemSet("Dread", tuple(tiers), (22200, 23200))}
 
 
 class ItemSetTests(unittest.TestCase):

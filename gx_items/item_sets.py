@@ -22,6 +22,18 @@ NO_BONUS = (0,) * len(KEYS)
 class ItemSet:
     name: str = ""
     tiers: tuple = (NO_BONUS,) * MAX_TIERS
+    items: tuple = ()
+
+
+def _items(sections, section):
+    result = []
+    for text in sections.get(section, {}).get("ITEMS", "").split(","):
+        if not (text := text.strip()):
+            continue
+        if not re.fullmatch(r"[0-9]+", text) or not (1 <= int(text) // 1000 <= 255 and 1 <= int(text) % 1000 <= 255):
+            raise ValueError(f"[{section}] Items: {text!r} is not an item id.")
+        result.append(int(text))
+    return tuple(result)
 
 
 def _fields(text):
@@ -62,8 +74,12 @@ def parse(raw: bytes):
             tuple(_number(sections, f"{main}_{number}_{sub}_{tier + 1}", key, 0xffff) for key in KEYS)
             if tier < used else NO_BONUS for tier in range(MAX_TIERS)
         )
-        if name or any(bonus != NO_BONUS for bonus in tiers):
-            sets[number] = ItemSet(name, tiers)
+        items = _items(sections, f"{main}_{number}")
+        if name or items or any(bonus != NO_BONUS for bonus in tiers):
+            sets[number] = ItemSet(name, tiers, items)
+    pieces = [item for item_set in sets.values() for item in item_set.items]
+    if len(pieces) != len(set(pieces)):
+        raise ValueError("An item can belong to one set only.")
     return sets
 
 
@@ -77,8 +93,12 @@ def encode(sets) -> bytes:
         name = item_set.name.strip()
         if any(token in name for token in (";", "//", "/*", "\n", "\r", "\0")):
             raise ValueError(f"Set {number}: the name cannot contain ; // /* or line breaks.")
-        if name:
-            lines += ["", f"[SetItem_{number}]", f"Name = {name}"]
+        if name or item_set.items:
+            lines += ["", f"[SetItem_{number}]"]
+            if name:
+                lines.append(f"Name = {name}")
+            if item_set.items:
+                lines.append("Items = " + ",".join(map(str, item_set.items)))
         for tier, bonus in enumerate(item_set.tiers, 1):
             if bonus == NO_BONUS:
                 continue
@@ -87,8 +107,8 @@ def encode(sets) -> bytes:
             lines += ["", f"[SetItem_{number}_Effect_{tier}]"]
             lines += [f"{key} = {value}" for key, value in zip(KEYS, bonus) if value]
     raw = ("\r\n".join(lines) + "\r\n").encode("utf-8")
-    kept = {n: ItemSet(s.name.strip(), s.tiers) for n, s in sets.items()
-            if s.name.strip() or any(b != NO_BONUS for b in s.tiers)}
+    kept = {n: ItemSet(s.name.strip(), s.tiers, s.items) for n, s in sets.items()
+            if s.name.strip() or s.items or any(b != NO_BONUS for b in s.tiers)}
     if parse(raw) != kept:
         raise ValueError("Could not verify the staged item sets.")
     return raw
