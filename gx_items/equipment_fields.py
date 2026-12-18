@@ -11,7 +11,7 @@ POOLS = (("HP", "RecoveryHP"), ("SP", "RecoverySP"), ("MP", "RecoveryMP"))
 PRICES = (("Buy", "BuyPrice"), ("Sell", "SellPrice"), ("Restrict.", "ReqOG"))
 CRAFT = (("OJ rolls", "Server"), ("OJ max", "ReqWis"), ("Drop group", "Grade"))
 ACCESSORIES = (22, 23, 37, 38, 40, 41)
-HIDDEN_EQUIPMENT_FIELDS = frozenset(("Count", "Drop", "Quality", "Special"))
+HIDDEN_EQUIPMENT_FIELDS = frozenset(("Count", "Quality", "Special"))
 ATTACK_SPEED_NAMES = (
     "None", "Ext. Slow", "Very Slow", "Slow", "A Bit Slow",
     "Normal", "A Bit Fast", "Fast", "Very Fast", "Ext. Fast",

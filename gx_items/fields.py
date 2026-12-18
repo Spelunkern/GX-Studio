@@ -97,7 +97,7 @@ FIELDS = (
     Field("BuyPrice", "Buy price", OTHER, 67, 4, "Buy", 2147483647),
     Field("SellPrice", "Sell price", OTHER, 71, 4, "Sell", 2147483647),
     Field("Grade", "Loot group", OTHER, 75, 2, "Grade"),
-    Field("Drop", "Loot limit selector", OTHER, 77, 2, "Drop"),
+    Field("Drop", "Item set / loot limit", OTHER, 77, 2, "Drop"),
     Field("Server", "Server flag", OTHER, 79, 1, "Server"),
     Field("Count", "Native stack flag", OTHER, 80, 1, "Count"),
 )

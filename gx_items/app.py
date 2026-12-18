@@ -23,6 +23,7 @@ from .cash_view import CashWindow
 from .catalog import MAX_BYTES, Catalog, Edits, Item, read_file
 from .client_model_view import AUX_FILTER, ClientModelWindow, client_model_type
 from .world_drops_view import WorldDropsWindow
+from .item_sets_view import ItemSetsWindow
 from .drops_view import DropsWindow
 from .starter_items_view import StarterItemsWindow
 from .defs_tables import SPECS as DEFS_SPECS
@@ -654,6 +655,7 @@ class Window(QMainWindow):
         self.starter_window = StarterItemsWindow(self)
         self.defs_windows = {kind: DefsTableWindow(self, spec) for kind, spec in DEFS_SPECS.items()}
         self.world_drops_window = WorldDropsWindow(self)
+        self.item_sets_window = ItemSetsWindow(self)
         self.asset_window = AssetWindow(self)
         self.model_tables = {
             "mon": (self.mon_window, MonCatalog),
@@ -678,6 +680,7 @@ class Window(QMainWindow):
             ("windows/starterItemsSize", self.starter_window),
             *((f"windows/{kind}DefsSize", w) for kind, w in self.defs_windows.items()),
             ("windows/worldDropsSize", self.world_drops_window),
+            ("windows/itemSetsSize", self.item_sets_window),
             ("windows/assetSize", self.asset_window),
             ("windows/sqliteSize", self.sqlite_window),
         )
@@ -783,7 +786,7 @@ class Window(QMainWindow):
     def file_tree_icon(self, extension: str, kind: str) -> QIcon:
         if kind == "sqlite" or extension in (".db", ".sqlite", ".sqlite3"):
             return self.tree_icon("database")
-        if extension == ".sdata" or kind in ("ep8_table", "world_drops", "server_quest"):
+        if extension == ".sdata" or kind in ("ep8_table", "world_drops", "item_sets", "server_quest"):
             return self.tree_icon("table")
         if extension in (".wld", ".svmap"):
             return self.tree_icon("map")
@@ -1056,6 +1059,8 @@ class Window(QMainWindow):
             path = find_child(find_child(self.server_data, "game"), "WorldDrops.ini")
             if path.is_file():
                 self.make_catalog_node(node, path, kind="world_drops")
+            if self.client_data is not None and (folder := find_child(self.server_data, "game")).is_dir():
+                self.make_catalog_node(node, find_child(folder, "SetItem.ini"), kind="item_sets")
         if self.server_data and (maps := find_child(self.server_data, "maps")).is_dir():
             self.set_folder(QTreeWidgetItem(node, (maps.name,)), maps)
         node.setExpanded(expanded)
@@ -1101,6 +1106,8 @@ class Window(QMainWindow):
             self.open_monsters(Path(item.data(0, PATH_ROLE)))
         elif kind == "world_drops":
             self.world_drops_window.open()
+        elif kind == "item_sets":
+            self.item_sets_window.open()
         elif kind == "drops":
             self.drops_window.open()
         elif kind == "starter_items":
@@ -1288,6 +1295,8 @@ class Window(QMainWindow):
             window.update_actions()
         self.world_drops_window.setEnabled(not busy)
         self.world_drops_window.update_actions()
+        self.item_sets_window.setEnabled(not busy)
+        self.item_sets_window.update_actions()
         if not busy and self.legacy_source:
             episode = f"EP{self.legacy_episode} · " if self.legacy_episode else ""
             self.statusBar().showMessage(f"{episode}{self.legacy_source.path}")
@@ -1300,7 +1309,7 @@ class Window(QMainWindow):
             editor.changed() for editor in (
                 self.cash_window, self.skill_window, self.npc_skill_window, self.quest_window,
                 self.mon_window, self.itm_window, self.mlt_window, self.client_model_window, self.monster_window,
-                self.asset_window, self.drops_window, self.world_drops_window, self.starter_window,
+                self.asset_window, self.drops_window, self.world_drops_window, self.item_sets_window, self.starter_window,
                 *self.defs_windows.values(),
             )
         )):
@@ -2801,6 +2810,7 @@ class Window(QMainWindow):
             for window in self.defs_windows.values():
                 window.close()
             self.world_drops_window.close()
+            self.item_sets_window.close()
             self.asset_window.clear()
             self.asset_window.close()
             self.sqlite_window.close()
