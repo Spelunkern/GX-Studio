@@ -354,7 +354,8 @@ class ModelAssets:
     def weapon_choices(self, family: int) -> dict[int, ModelChoice]:
         filename = f"Item/{family:02d}.ITM"
         if self.resolve(filename) is None:
-            filename = f"Item/{WEAPON_TYPES[family]:02d}.ITM"
+            # Union of Fury shields share the 34.ITM models.
+            filename = "Item/34.ITM" if family in (84, 90) else f"Item/{WEAPON_TYPES[family]:02d}.ITM"
         rows = table_rows(self.read(filename), "weapon")
         return {
             index: ModelChoice(mesh, (Surface(f"Item/3DO/{mesh}", f"Item/DDS/{dds_name(texture)}", "rigid", cut),),
