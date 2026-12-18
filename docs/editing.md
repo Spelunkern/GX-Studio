@@ -331,6 +331,22 @@ type next to the Time Damage values. Type 12 uses those values for the first
 pulse after two seconds and doubles each subsequent pulse to a cap of
 30,000 per pool. The Mob Skill Editor exposes the same periodic damage selector.
 
+## Auras
+
+Item type 125 is an aura, a cosmetic effect at the character's feet. Its
+**Model** is a section of `Item/Auras.ini`, whose `Effect` names an `.eft` file
+of the client's `Effect` folder:
+
+```ini
+[Aura_1]
+Effect = Aura1.EFT
+```
+
+The Aura Editor plays that effect on a reference character, lets you choose
+another one and saves only that line. `Auras.ini` also opens from the client
+shortcuts, where new sections can be added. Stats, price and icon
+(`interface/icon/auras.png`, 16 columns) are edited like any other item.
+
 ## Wings
 
 Item type 121 is a wing. Its **Model** is a record of `Character/Wing/wing.MON`,

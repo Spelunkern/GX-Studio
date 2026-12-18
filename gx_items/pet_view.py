@@ -111,7 +111,7 @@ class PetStrip(QWidget):
             return
         if self.editor is not None:
             if self.editor.changed() and QMessageBox.question(
-                    self, "Change record", "Discard the size edit for this record?") != QMessageBox.StandardButton.Yes:
+                    self, "Change record", "Discard the unsaved edit for this record?") != QMessageBox.StandardButton.Yes:
                 self.model_control.setText(str(self.editor.offset))
                 return
             self.editor.preview.stop()

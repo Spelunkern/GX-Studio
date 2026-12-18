@@ -41,6 +41,7 @@ from .itm_view import ItmWindow
 from .mlt_catalog import MltCatalog
 from .mlt_view import MltWindow
 from .costume_view import CostumeCatalog, CostumeDialog
+from .aura_view import AuraDialog
 from .lapis_fields import LAPIS_DEBUFF_FAMILIES
 from .legacy_archive import LegacySource, new_output_folder
 from .legacy_conversion import (
@@ -78,7 +79,7 @@ SDATA_EDITORS = {
 KNOWN_SDATA = {*SDATA_EDITORS, "guildhouse.sdata"}
 MODEL_EDITORS = {".mon": "mon", ".itm": "itm", ".it2": "itm", ".mlt": "mlt"}
 CLIENT_SHORTCUTS = (
-    ("Character", "Skill.SData"), ("Item", "Item.SData"), ("Item", "Costumes.ini"),
+    ("Character", "Skill.SData"), ("Item", "Item.SData"), ("Item", "Costumes.ini"), ("Item", "Auras.ini"),
     ("Item", "SetItem.SData"), ("Monster", "Monster.mon"), ("Monster", "pet.MON"), ("Character/Wing", "wing.MON"), ("Monster", "Monster.SData"),
     ("Monster", "NpcSkill.SData"), ("Npc", "Npc.mon"), ("Npc", "NpcQuest.SData"),
 )
@@ -556,7 +557,7 @@ class ItemWindow(QMainWindow):
         if self.model is None or self.workspace is None or self.studio.task is not None:
             return False
         dialog = ItemDialog(parent if parent is not None else self, self.model, item, self.studio.connection.path,
-                            backups=self.studio.backup_folder() if item.family in (120, 121) else None)
+                            backups=self.studio.backup_folder() if item.family in (120, 121, 125) else None)
         accepted = dialog.exec() == QDialog.DialogCode.Accepted
         result = dialog.result_edits
         dialog.deleteLater()
@@ -919,6 +920,8 @@ class Window(QMainWindow):
         kind = kind or MODEL_EDITORS.get(extension) or SDATA_EDITORS.get(path.name.casefold())
         if kind is None and path.name.casefold() == "costumes.ini":
             kind = "costumes"
+        if kind is None and path.name.casefold() == "auras.ini":
+            kind = "auras"
         if kind is None and self.legacy and binary_schema(path.name):
             kind = "ep8_table"
         if kind is None and client_model_type(path) is not None:
@@ -1127,6 +1130,8 @@ class Window(QMainWindow):
             self.starter_window.open()
         elif kind.startswith("defs_"):
             self.defs_windows[kind[5:]].open()
+        elif kind == "auras":
+            self.open_auras(Path(item.data(0, PATH_ROLE)))
         elif kind == "costumes":
             self.open_costumes(Path(item.data(0, PATH_ROLE)))
         elif kind == "ep8_table":
@@ -1162,6 +1167,15 @@ class Window(QMainWindow):
         self.item_window.raise_()
         self.item_window.activateWindow()
 
+    def open_auras(self, path):
+        try:
+            dialog = AuraDialog(self, self.client_data or path.parent.parent, self.backup_folder())
+        except (OSError, ValueError) as error:
+            QMessageBox.warning(self, "Open Auras", str(error))
+            return
+        dialog.exec()
+        dialog.deleteLater()
+
     def open_costumes(self, path):
         try:
             catalog = CostumeCatalog.open(path)
@@ -1183,6 +1197,9 @@ class Window(QMainWindow):
                 self.open_binary_sdata(path)
                 return
         filename = path.name.casefold()
+        if filename == "auras.ini":
+            self.open_auras(path)
+            return
         if filename == "costumes.ini":
             self.open_costumes(path)
         elif filename == "cash.sdata":
