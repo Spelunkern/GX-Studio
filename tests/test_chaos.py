@@ -29,7 +29,7 @@ class ChaoticSquareTests(unittest.TestCase):
 
     def test_limits(self):
         recipe = sample()[102001][0]
-        for squares in ({102001: (recipe,) * 41}, {102001: (Recipe(80, 30006, 1, ()),)},
+        for squares in ({102001: (recipe,) * 11}, {102001: (Recipe(80, 30006, 1, ()),)},
                         {102001: (Recipe(80, 0, 1, ((30005, 1),)),)}):
             with self.assertRaises(ValueError):
                 encode(squares)

@@ -10,7 +10,7 @@ from .install import replace_file, sync_folder
 FILE_NAME = "ChaoticSquare.ini"
 SQUARE_EFFECT = 99  # Items.Special of a Chaotic Square
 CELLS = 24
-MAX_RECIPES = 40
+MAX_RECIPES = 10
 
 
 @dataclass(frozen=True, slots=True)
