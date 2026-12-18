@@ -7,7 +7,7 @@ from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QApplication, QMainWindow
 
 from gx_items.chaos import Recipe, encode, parse, read, save
-from gx_items.chaos_view import ChaoticSquareWindow
+from gx_items.chaos_view import ChaoticSquareWindow, grouped
 
 
 def sample():
@@ -26,6 +26,11 @@ class ChaoticSquareTests(unittest.TestCase):
             self.assertEqual((backup / "ChaoticSquare.ini").read_bytes(), b"; old")
             with self.assertRaises(ValueError):
                 save(path, b"; old", raw, root / "backups")
+
+    def test_grouped_by_square_keeping_window_order(self):
+        a, b = sample()
+        later = Recipe(102001, 10, 30007, 1, ((30006, 1),))
+        self.assertEqual(grouped((b, a, later)), (a, later, b))
 
     def test_positional_lists_like_the_server(self):
         recipes = parse(b"[a]\nItemID=102001\nSuccessRate=80\nMaterialType=30,0\nMaterialTypeID=5,0\n"
