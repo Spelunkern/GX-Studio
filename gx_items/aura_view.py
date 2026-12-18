@@ -68,6 +68,7 @@ class AuraPreview(CostumePreview):
     def __init__(self, assets, parent):
         super().__init__(assets, parent)
         self.renderer = MonPreviewRenderer(assets, assets.root)
+        self.renderer.loop_action = True
         self.action = ""
 
     def effect_options(self):

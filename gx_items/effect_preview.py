@@ -364,6 +364,8 @@ PARTICLE_SEEDS = np.random.default_rng(0).random((8, 8)).astype(np.float32)
 
 
 class EffectPreviewRenderer(PreviewRenderer):
+    loop_action = False  # auras play on instead of restarting like a skill
+
     def __init__(self, assets, effect_root):
         super().__init__(assets)
         self.effects = PreviewRenderer(ModelAssets(effect_root))
@@ -501,7 +503,7 @@ class MonPreviewRenderer(EffectPreviewRenderer):
             )
             problems += notices
         if placements:
-            action_time = elapsed % max(1.5, duration + .3)
+            action_time = elapsed if self.loop_action else elapsed % max(1.5, duration + .3)
             streams = [p.particles(elapsed if i < bone_count else action_time, axes, frame)
                        for i, p in enumerate(placements)]
             result = self.compose(canvas, depth, streams)
