@@ -1,5 +1,6 @@
 """ChaoticSquare.ini, the synthesis recipes GX World reads for each square."""
 
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -15,6 +16,7 @@ MAX_RECIPES = 10
 
 @dataclass(frozen=True, slots=True)
 class Recipe:
+    square: int = 0  # ItemID, the Chaotic Square that lists it
     rate: int = 80
     product: int = 0
     count: int = 1
@@ -26,7 +28,7 @@ def valid_item(identity):
 
 
 def parse(raw: bytes):
-    """Recipes by square item id, in file order. Mirrors the game's reader."""
+    """Every recipe, in file order. Mirrors the game's reader."""
     sections, section = [], None
     for line in raw.decode("utf-8-sig", "replace").split("\n"):
         line = line.strip()
@@ -36,7 +38,7 @@ def parse(raw: bytes):
         elif section is not None and "=" in line and not line.startswith(";"):
             key, value = line.split("=", 1)
             section[1][key.strip().lower()] = value.strip()
-    squares = {}
+    recipes, listed = [], Counter()
     for name, keys in sections:
         def number(text, low, high):
             text = text.strip()
@@ -59,39 +61,37 @@ def parse(raw: bytes):
                           if kind and identity and count)
         if not materials:
             raise ValueError(f"[{name}] has no materials.")
-        recipes = squares.setdefault(square, [])
-        if len(recipes) == MAX_RECIPES:
+        if listed[square] == MAX_RECIPES:
             raise ValueError(f"[{name}] Square {square} already has {MAX_RECIPES} recipes.")
-        recipes.append(Recipe(number(keys.get("successrate", ""), 1, 100), product,
+        listed[square] += 1
+        recipes.append(Recipe(square, number(keys.get("successrate", ""), 1, 100), product,
                               number(keys.get("createcount", ""), 1, 255), materials))
-    return {square: tuple(recipes) for square, recipes in squares.items()}
+    return tuple(recipes)
 
 
-def encode(squares) -> bytes:
-    """A square without recipes is left out."""
+def encode(recipes) -> bytes:
     lines = ["; Chaotic Square recipes read by GX World. Edit with GX Studio."]
-    number = 0
-    for square, recipes in sorted(squares.items()):
-        if len(recipes) > MAX_RECIPES:
-            raise ValueError(f"Square {square} lists more than {MAX_RECIPES} recipes.")
-        for position, recipe in enumerate(recipes, 1):
-            where = f"Square {square}, recipe {position}"
-            if not valid_item(square) or not valid_item(recipe.product):
-                raise ValueError(f"{where}: choose the product.")
-            if not 1 <= len(recipe.materials) <= CELLS:
-                raise ValueError(f"{where}: use from 1 to {CELLS} material cells.")
-            if not 1 <= recipe.rate <= 100 or not 1 <= recipe.count <= 255 or any(
-                    not valid_item(item) or not 1 <= count <= 255 for item, count in recipe.materials):
-                raise ValueError(f"{where}: check the success rate, items and counts.")
-            lines += ["", f"[ItemSynthesis_{number}]", f"ItemID={square}", f"SuccessRate={recipe.rate}",
-                      "MaterialType=" + ",".join(str(item // 1000) for item, _ in recipe.materials),
-                      "MaterialTypeID=" + ",".join(str(item % 1000) for item, _ in recipe.materials),
-                      "MaterialCount=" + ",".join(str(count) for _, count in recipe.materials),
-                      f"CreateType={recipe.product // 1000}", f"CreateTypeID={recipe.product % 1000}",
-                      f"CreateCount={recipe.count}"]
-            number += 1
+    listed = Counter()
+    for number, recipe in enumerate(recipes):
+        where = f"Recipe {number + 1}"
+        listed[recipe.square] += 1
+        if listed[recipe.square] > MAX_RECIPES:
+            raise ValueError(f"{where}: square {recipe.square} lists more than {MAX_RECIPES} recipes.")
+        if not valid_item(recipe.square) or not valid_item(recipe.product):
+            raise ValueError(f"{where}: choose the square and the product.")
+        if not 1 <= len(recipe.materials) <= CELLS:
+            raise ValueError(f"{where}: use from 1 to {CELLS} material cells.")
+        if not 1 <= recipe.rate <= 100 or not 1 <= recipe.count <= 255 or any(
+                not valid_item(item) or not 1 <= count <= 255 for item, count in recipe.materials):
+            raise ValueError(f"{where}: check the success rate, items and counts.")
+        lines += ["", f"[ItemSynthesis_{number}]", f"ItemID={recipe.square}", f"SuccessRate={recipe.rate}",
+                  "MaterialType=" + ",".join(str(item // 1000) for item, _ in recipe.materials),
+                  "MaterialTypeID=" + ",".join(str(item % 1000) for item, _ in recipe.materials),
+                  "MaterialCount=" + ",".join(str(count) for _, count in recipe.materials),
+                  f"CreateType={recipe.product // 1000}", f"CreateTypeID={recipe.product % 1000}",
+                  f"CreateCount={recipe.count}"]
     raw = ("\r\n".join(lines) + "\r\n").encode("utf-8")
-    if parse(raw) != {square: tuple(recipes) for square, recipes in squares.items() if recipes}:
+    if parse(raw) != tuple(recipes):
         raise ValueError("Could not verify the staged recipes.")
     return raw
 

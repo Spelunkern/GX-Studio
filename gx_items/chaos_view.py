@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from .chaos import CELLS, FILE_NAME, MAX_RECIPES, SQUARE_EFFECT, Recipe, encode, parse, read, save
+from .chaos import CELLS, FILE_NAME, SQUARE_EFFECT, Recipe, encode, parse, read, save
 from .gx_connection import read_catalog
 from .item_view import find_child
 from .pickers import ItemEntry, ItemPicker
@@ -28,7 +28,7 @@ class ChaoticSquareWindow(QMainWindow):
         super().__init__(studio, Qt.WindowType.Window)
         self.studio = studio
         self.path = self.before = None
-        self.squares, self.saved, self.items = {}, {}, {}
+        self.recipes, self.saved, self.items = (), (), {}
         self.setWindowTitle("Chaotic Squares")
         self.resize(1080, 600)
         page = QWidget()
@@ -57,22 +57,19 @@ class ChaoticSquareWindow(QMainWindow):
             columns.addWidget(box)
             return buttons
 
-        self.square_list = QListWidget()
-        self.square_list.currentItemChanged.connect(lambda *_: self.show_recipes())
-        self.add_square_button, self.remove_square_button, self.copy_button = column(
-            "Squares", self.square_list, ("Add square…", self.add_square), ("Remove square", self.remove_square),
-            ("Copy recipes to…", self.copy_recipes))
         self.recipe_list = QListWidget()
         self.recipe_list.currentRowChanged.connect(lambda *_: self.show_recipe())
         self.add_button, self.duplicate_button, self.remove_button, self.up_button, self.down_button = column(
-            "Recipes, in window order", self.recipe_list, ("Add recipe…", self.add_recipe),
-            ("Duplicate", self.duplicate), ("Remove", self.remove_recipe), ("Move up", lambda: self.move_recipe(-1)),
+            "Recipes", self.recipe_list, ("Add recipe…", self.add_recipe), ("Duplicate", self.duplicate),
+            ("Remove", self.remove_recipe), ("Move up", lambda: self.move_recipe(-1)),
             ("Move down", lambda: self.move_recipe(1)))
 
         self.detail = QWidget()
         form = QVBoxLayout(self.detail)
         form.setContentsMargins(0, 0, 0, 0)
         fields = QFormLayout()
+        self.square = QPushButton()
+        self.square.clicked.connect(self.pick_square)
         self.product = QPushButton()
         self.product.clicked.connect(self.pick_product)
         self.count = QSpinBox()
@@ -82,6 +79,7 @@ class ChaoticSquareWindow(QMainWindow):
         self.rate.setSuffix(" %")
         self.count.valueChanged.connect(lambda value: self.change(count=value))
         self.rate.valueChanged.connect(lambda value: self.change(rate=value))
+        fields.addRow("Chaotic Square", self.square)
         fields.addRow("Product", self.product)
         fields.addRow("Quantity", self.count)
         fields.addRow("Success rate", self.rate)
@@ -107,8 +105,8 @@ class ChaoticSquareWindow(QMainWindow):
             row.addWidget(button)
         form.addLayout(row)
         columns.addWidget(self.detail)
-        columns.setStretchFactor(2, 1)
-        columns.setSizes([250, 250, 580])
+        columns.setStretchFactor(1, 1)
+        columns.setSizes([420, 660])
         layout.addWidget(columns, 1)
         row = QHBoxLayout()
         self.reload_button = QPushButton("Reload")
@@ -123,7 +121,7 @@ class ChaoticSquareWindow(QMainWindow):
         self.update_actions()
 
     def changed(self):
-        return self.path is not None and self.squares != self.saved
+        return self.path is not None and self.recipes != self.saved
 
     def configured_path(self):
         server = self.studio.server_data
@@ -153,8 +151,8 @@ class ChaoticSquareWindow(QMainWindow):
             return before, parse(before or b""), item_index(database)
 
         def loaded(result):
-            self.before, squares, self.items = result
-            self.path, self.squares, self.saved = path, squares, dict(squares)
+            self.before, recipes, self.items = result
+            self.path, self.recipes, self.saved = path, recipes, recipes
             note = "" if self.items else "\nConnect the database to name and add items."
             self.source.setText(f"Server: {path}\nThe client receives the recipes from GX World. A square's window "
                                 f"art is its Variant field in Items.{note}")
@@ -164,47 +162,33 @@ class ChaoticSquareWindow(QMainWindow):
         self.studio.run_task("Loading Chaotic Squares…", load, loaded)
 
     # --- selection -----------------------------------------------------
-    def square(self):
-        if item := self.square_list.currentItem():
-            return item.data(Qt.ItemDataRole.UserRole)
-
     def recipe(self):
-        recipes = self.squares.get(self.square(), ())
         row = self.recipe_list.currentRow()
-        return recipes[row] if 0 <= row < len(recipes) else None
+        return self.recipes[row] if 0 <= row < len(self.recipes) else None
 
     def name(self, identity):
         name = self.items.get(identity, ("Unknown item", 0))[0]
         return f"{identity // 1000}-{identity % 1000}  {name}"
 
-    def refresh(self, square=None, row=None):
-        square = square or self.square()
-        row = self.recipe_list.currentRow() if row is None else row
-        with QSignalBlocker(self.square_list):
-            self.square_list.clear()
-            for identity in sorted(self.squares):
-                item = QListWidgetItem(f"{self.name(identity)}  · {len(self.squares[identity])}")
-                item.setData(Qt.ItemDataRole.UserRole, identity)
-                self.square_list.addItem(item)
-                if identity == square:
-                    self.square_list.setCurrentItem(item)
-            if self.square_list.currentItem() is None:
-                self.square_list.setCurrentRow(0)
-        self.show_recipes(row)
+    def title(self, recipe):
+        square = self.items.get(recipe.square, (str(recipe.square), 0))[0]
+        product = self.items.get(recipe.product, ("Unknown item", 0))[0]
+        return f"{product}  · {recipe.rate}%  · {square}"
 
-    def show_recipes(self, row=0):
+    def refresh(self, row=None):
+        row = self.recipe_list.currentRow() if row is None else row
         with QSignalBlocker(self.recipe_list):
             self.recipe_list.clear()
-            for recipe in self.squares.get(self.square(), ()):
-                self.recipe_list.addItem(f"{self.name(recipe.product)}  · {recipe.rate}%")
-            if self.recipe_list.count():
-                self.recipe_list.setCurrentRow(max(0, min(row or 0, self.recipe_list.count() - 1)))
+            self.recipe_list.addItems([self.title(recipe) for recipe in self.recipes])
+            if self.recipes:
+                self.recipe_list.setCurrentRow(max(0, min(row, len(self.recipes) - 1)))
         self.show_recipe()
 
     def show_recipe(self, cell=None):
         recipe = self.recipe()
         cell = self.materials.currentRow() if cell is None else cell
         with QSignalBlocker(self.count), QSignalBlocker(self.rate), QSignalBlocker(self.materials):
+            self.square.setText(self.name(recipe.square) if recipe else "")
             self.product.setText(self.name(recipe.product) if recipe else "")
             self.count.setValue(recipe.count if recipe else 1)
             self.rate.setValue(recipe.rate if recipe else 80)
@@ -219,20 +203,17 @@ class ChaoticSquareWindow(QMainWindow):
 
     def update_actions(self):
         ready = self.path is not None and self.studio.task is None and self.path == self.configured_path()
-        square = ready and self.square() is not None
-        recipe = square and self.recipe() is not None
+        recipe = ready and self.recipe() is not None
         named = bool(self.items)
-        amount = len(self.squares.get(self.square(), ())) if square else 0
+        position = self.recipe_list.currentRow()
         cells = len(self.recipe().materials) if recipe else 0
         row = self.materials.currentRow()
         selected = recipe and 0 <= row < cells
         for button, enabled in (
-            (self.add_square_button, ready and named), (self.remove_square_button, square),
-            (self.copy_button, square and len(self.squares) + named > 0),
-            (self.add_button, square and named and amount < MAX_RECIPES),
-            (self.duplicate_button, recipe and amount < MAX_RECIPES), (self.remove_button, recipe and amount > 1),
-            (self.up_button, recipe and self.recipe_list.currentRow() > 0),
-            (self.down_button, recipe and self.recipe_list.currentRow() < amount - 1),
+            (self.add_button, ready and named),
+            (self.duplicate_button, recipe), (self.remove_button, recipe),
+            (self.up_button, recipe and position > 0),
+            (self.down_button, recipe and position < len(self.recipes) - 1),
             (self.add_cell_button, recipe and named and cells < CELLS), (self.fill_button, selected and cells < CELLS),
             (self.change_cell_button, selected and named), (self.cell_count_button, selected),
             (self.remove_cell_button, selected and cells > 1), (self.reload_button, self.studio.task is None),
@@ -253,71 +234,46 @@ class ChaoticSquareWindow(QMainWindow):
         return {identity for identity, (_, effect) in self.items.items() if effect == SQUARE_EFFECT}
 
     def set_recipes(self, recipes, row):
-        self.squares[self.square()] = tuple(recipes)
-        self.refresh(row=row)
+        self.recipes = tuple(recipes)
+        self.refresh(row)
 
     def change(self, cell=None, **values):
-        recipe = self.recipe()
-        if recipe is None:
+        if (recipe := self.recipe()) is None:
             return
         row = self.recipe_list.currentRow()
-        recipes = list(self.squares[self.square()])
-        recipes[row] = replace(recipe, **values)
-        self.squares[self.square()] = tuple(recipes)
-        self.recipe_list.item(row).setText(f"{self.name(recipes[row].product)}  · {recipes[row].rate}%")
+        changed = replace(recipe, **values)
+        self.recipes = (*self.recipes[:row], changed, *self.recipes[row + 1:])
+        self.recipe_list.item(row).setText(self.title(changed))
         self.show_recipe(cell)
 
-    def add_square(self):
-        identity = self.pick(allowed=self.square_items() - set(self.squares))
-        if identity and (first := self.first_recipe()):
-            self.squares[identity] = (first,)
-            self.refresh(identity, 0)
-
-    def remove_square(self):
-        square = self.square()
-        if square is not None and QMessageBox.question(
-                self, "Remove square", f"Remove every recipe of {self.name(square)}?"
-        ) == QMessageBox.StandardButton.Yes:
-            del self.squares[square]
-            self.refresh(row=0)
-
-    def copy_recipes(self):
-        source = self.square()
-        targets = sorted((set(self.squares) | self.square_items()) - {source})
-        if source is None or not targets:
-            return
-        labels = ["All other squares", *(self.name(identity) for identity in targets)]
-        label, ok = QInputDialog.getItem(self, "Copy recipes", "Replace the recipes of", labels, 0, False)
-        if ok:
-            for identity in targets if label == labels[0] else [targets[labels.index(label) - 1]]:
-                self.squares[identity] = self.squares[source]
-            self.refresh()
-
-    def first_recipe(self):
-        """A recipe from its product and one material."""
-        if product := self.pick():
-            if material := self.pick():
-                return Recipe(product=product, materials=((material, 1),))
-
     def add_recipe(self):
-        if recipe := self.first_recipe():
-            recipes = [*self.squares[self.square()], recipe]
-            self.set_recipes(recipes, len(recipes) - 1)
+        squares = self.square_items()
+        current = self.recipe()
+        if not (square := self.pick(current.square if current else 0, squares)):
+            return
+        if (product := self.pick()) and (material := self.pick()):
+            recipe = Recipe(square, product=product, materials=((material, 1),))
+            self.set_recipes((*self.recipes, recipe), len(self.recipes))
 
     def duplicate(self):
-        recipes, row = list(self.squares[self.square()]), self.recipe_list.currentRow()
+        recipes, row = list(self.recipes), self.recipe_list.currentRow()
         recipes.insert(row + 1, recipes[row])
         self.set_recipes(recipes, row + 1)
 
     def remove_recipe(self):
-        recipes, row = list(self.squares[self.square()]), self.recipe_list.currentRow()
+        recipes, row = list(self.recipes), self.recipe_list.currentRow()
         del recipes[row]
         self.set_recipes(recipes, row)
 
     def move_recipe(self, step):
-        recipes, row = list(self.squares[self.square()]), self.recipe_list.currentRow()
+        recipes, row = list(self.recipes), self.recipe_list.currentRow()
         recipes[row], recipes[row + step] = recipes[row + step], recipes[row]
         self.set_recipes(recipes, row + step)
+
+    def pick_square(self):
+        if (recipe := self.recipe()) and self.items and (
+                identity := self.pick(recipe.square, self.square_items())):
+            self.change(square=identity)
 
     def pick_product(self):
         if (recipe := self.recipe()) and self.items and (identity := self.pick(recipe.product)):
@@ -365,18 +321,17 @@ class ChaoticSquareWindow(QMainWindow):
     def save(self):
         if not self.save_button.isEnabled():
             return
-        path, before, squares = self.path, self.before, dict(self.squares)
+        path, before, recipes = self.path, self.before, self.recipes
         backups = self.studio.backup_folder()
 
         def write():
-            raw = encode(squares)
+            raw = encode(recipes)
             return raw, save(path, before, raw, backups)
 
         def saved(result):
             raw, backup = result
             self.before = raw
-            self.squares = parse(raw)
-            self.saved = dict(self.squares)
+            self.recipes = self.saved = parse(raw)
             self.refresh()
             self.statusBar().showMessage(f"Saved. Restart GX World to apply. Backup {backup}")
 
