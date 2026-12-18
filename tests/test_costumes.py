@@ -1,17 +1,15 @@
-from struct import pack
 import unittest
 
 from gx_items.costume_view import CostumeCatalog
 
 
 class CostumeCatalogTest(unittest.TestCase):
-    def test_explicit_id_and_untouched_face_round_trip(self):
-        raw = pack("<I14H", 2, 7, 12, 13, 14, 15, 432, 16, 3, 0, 2, 4, 6, 8, 10)
+    def test_round_trip(self):
+        raw = b"; c\r\n[Costume_7]\r\nUpper = 1\r\nHands = 2\r\nLower = 3\r\nFeet = 4\r\nHelmet = 5\r\n"
         catalog = CostumeCatalog(raw)
-        edited = dict(catalog.rows)
-        edited[7] = (7, 300, 13, 14, 15, catalog.rows[7][5], 16)
-        reopened = CostumeCatalog(catalog.encode(edited))
-        self.assertEqual(reopened.rows, edited)
-        self.assertEqual(reopened.rows[7][5], 432)
-        with self.assertRaises(ValueError):
-            CostumeCatalog(raw[:-1])
+        self.assertEqual(catalog.rows, {7: (7, 1, 2, 3, 4, 5)})
+        edited = {**catalog.rows, 9: (9, 300, 0, 0, 0, 6)}
+        self.assertEqual(CostumeCatalog(catalog.encode(edited)).rows, edited)
+        for bad in (b"[Costume_1]\nUpper = 1\n", raw + raw, b"Upper = 1\n"):
+            with self.assertRaises(ValueError):
+                CostumeCatalog(bad)

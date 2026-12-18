@@ -73,10 +73,10 @@ SDATA_EDITORS = {
     "item.sdata": "items", "cash.sdata": "cash", "skill.sdata": "skills",
     "npcskill.sdata": "npc_skills", "npcquest.sdata": "npc_quest", "monster.sdata": "monsters",
 }
-KNOWN_SDATA = {*SDATA_EDITORS, "guildhouse.sdata", "duallayerclothes.sdata"}
+KNOWN_SDATA = {*SDATA_EDITORS, "guildhouse.sdata"}
 MODEL_EDITORS = {".mon": "mon", ".itm": "itm", ".it2": "itm", ".mlt": "mlt"}
 CLIENT_SHORTCUTS = (
-    ("Character", "Skill.SData"), ("Item", "Item.SData"), ("Item", "DualLayerClothes.SData"),
+    ("Character", "Skill.SData"), ("Item", "Item.SData"), ("Item", "Costumes.ini"),
     ("Item", "SetItem.SData"), ("Monster", "Monster.mon"), ("Monster", "pet.MON"), ("Monster", "Monster.SData"),
     ("Monster", "NpcSkill.SData"), ("Npc", "Npc.mon"), ("Npc", "NpcQuest.SData"),
 )
@@ -911,7 +911,7 @@ class Window(QMainWindow):
     def make_catalog_node(self, parent, path, status="", *, kind=None):
         extension = path.suffix.casefold()
         kind = kind or MODEL_EDITORS.get(extension) or SDATA_EDITORS.get(path.name.casefold())
-        if kind is None and path.name.casefold() == "duallayerclothes.sdata":
+        if kind is None and path.name.casefold() == "costumes.ini":
             kind = "costumes"
         if kind is None and self.legacy and binary_schema(path.name):
             kind = "ep8_table"
@@ -1154,7 +1154,7 @@ class Window(QMainWindow):
             catalog = CostumeCatalog.open(path)
             dialog = CostumeDialog(self, path, catalog, self.client_data or path.parent.parent, self.backup_folder())
         except (OSError, ValueError) as error:
-            QMessageBox.warning(self, "Open DualLayerClothes", str(error))
+            QMessageBox.warning(self, "Open Costumes", str(error))
             return
         dialog.exec()
         dialog.deleteLater()
@@ -1170,7 +1170,7 @@ class Window(QMainWindow):
                 self.open_binary_sdata(path)
                 return
         filename = path.name.casefold()
-        if filename == "duallayerclothes.sdata":
+        if filename == "costumes.ini":
             self.open_costumes(path)
         elif filename == "cash.sdata":
             self.open_cash(path, database)

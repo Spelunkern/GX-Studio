@@ -1,42 +1,60 @@
 from functools import lru_cache
 from pathlib import Path
-from struct import Struct
+import re
 
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout
 from PySide6.QtWidgets import QInputDialog, QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget
 
-from . import seed
-from .catalog import WORD, read_file
+from .catalog import read_file
 from .equipment_models import BODIES, ModelAssets, ModelChoice, armor_choice, armor_pose, table_rows
 from .equipment_preview import AnimatedPreview
 from .install import save_model_table
 from .model_render import PreviewRenderer
 
-RECORD = Struct("<7H")
+# (label, MLT part, column of a row)
 PARTS = (("Upper", "upper", 1), ("Hands", "hand", 2), ("Lower", "lower", 3),
-         ("Feet", "foot", 4), ("Helmet", "helmet", 6))
+         ("Feet", "foot", 4), ("Helmet", "helmet", 5))
+KEYS = {"upper": "Upper", "hand": "Hands", "lower": "Lower", "foot": "Feet", "helmet": "Helmet"}
 
 
 class CostumeCatalog:
+    """Costumes.ini. Rows are (ID, upper, hands, lower, feet, helmet)."""
     read = staticmethod(read_file)
+    writable = True
 
     def __init__(self, raw):
         self.raw = raw
-        plain, self.writable = seed.decode(raw)
-        if len(plain) < WORD.size or len(plain) != WORD.size + WORD.unpack_from(plain)[0] * RECORD.size:
-            raise ValueError("Invalid DualLayerClothes.SData record count.")
-        records = tuple(RECORD.iter_unpack(plain[WORD.size:]))
-        self.rows = {row[0]: row for row in records}
-        if len(self.rows) != len(records):
-            raise ValueError("Duplicate costume IDs in DualLayerClothes.SData.")
+        self.rows = {}
+        row = None
+        for line in raw.decode("utf-8-sig").splitlines():
+            line = line.strip()
+            if not line or line.startswith((";", "//", "#")):
+                continue
+            if section := re.fullmatch(r"\[Costume_([0-9]+)\]", line, re.I):
+                key = int(section[1])
+                if key > 255 or key in self.rows:
+                    raise ValueError(f"Invalid or duplicate costume ID {key} in Costumes.ini.")
+                row = self.rows[key] = [key, None, None, None, None, None]
+                continue
+            name, _, value = (part.strip() for part in line.partition("="))
+            index = next((i for i, (_, part, _) in enumerate(PARTS, 1) if KEYS[part] == name.title()), None)
+            if row is None or index is None or not re.fullmatch(r"[0-9]+", value) or int(value) > 0xffff:
+                raise ValueError(f"Invalid Costumes.ini line: {line}")
+            row[PARTS[index - 1][2]] = int(value)
+        if any(None in row for row in self.rows.values()):
+            raise ValueError("Every costume needs Upper, Hands, Lower, Feet and Helmet.")
+        self.rows = {key: tuple(row) for key, row in self.rows.items()}
 
     @classmethod
     def open(cls, path):
         return cls(cls.read(path))
 
     def encode(self, rows):
-        plain = WORD.pack(len(rows)) + b"".join(RECORD.pack(*row) for row in rows.values())
-        return seed.encode_like(self.raw, plain)
+        lines = ["; Costume appearance by item Model: MLT record of each part."]
+        for key, row in sorted(rows.items()):
+            lines += ["", f"[Costume_{key}]"]
+            lines += [f"{KEYS[part]} = {row[index]}" for _, part, index in PARTS]
+        return ("\r\n".join(lines) + "\r\n").encode()
 
 
 class CostumePreview(AnimatedPreview):
@@ -92,12 +110,12 @@ class CostumeItemPreview(QWidget):
     def __init__(self, assets, model_control, parent):
         super().__init__(parent)
         self.model_control = model_control
-        path = assets.resolve("Item/DualLayerClothes.SData")
+        path = assets.resolve("Item/Costumes.ini")
         self.catalog = None
         self.problem = ""
         try:
             if path is None:
-                raise ValueError("Missing Item/DualLayerClothes.SData.")
+                raise ValueError("Missing Item/Costumes.ini.")
             self.catalog = CostumeCatalog.open(path)
         except (OSError, ValueError) as error:
             self.problem = str(error)
@@ -134,12 +152,12 @@ class CostumeItemPreview(QWidget):
         if self.problem:
             self.preview.pane.display(self.problem)
         elif row is None:
-            self.preview.pane.display("No costume for this DualLayer ID.")
+            self.preview.pane.display("No costume with this ID.")
 
 class CostumeDialog(QDialog):
     def __init__(self, parent, source: Path, catalog: CostumeCatalog, data: Path, backups: Path):
         super().__init__(parent)
-        self.setWindowTitle("DualLayerClothes.SData")
+        self.setWindowTitle("Costumes.ini")
         self.source, self.catalog, self.backups = source, catalog, backups
         self.rows = dict(catalog.rows)
         self.selection = QComboBox()
@@ -219,7 +237,7 @@ class CostumeDialog(QDialog):
         if key in self.rows:
             QMessageBox.warning(self, "New costume", f"Costume ID {key} is already in use.")
             return
-        self.rows[key] = (key, 0, 0, 0, 0, 0, 0)
+        self.rows[key] = (key, 0, 0, 0, 0, 0)
         self.selection.addItem(str(key), key)
         self.selection.setCurrentIndex(self.selection.count() - 1)
 
@@ -227,12 +245,12 @@ class CostumeDialog(QDialog):
         try:
             raw = self.catalog.encode(self.rows)
             self.catalog, backup = save_model_table(self.source, self.catalog, raw, self.backups,
-                                                     format_name="DualLayerClothes", read=CostumeCatalog.read)
+                                                     format_name="Costumes", read=CostumeCatalog.read)
         except (OSError, ValueError) as error:
-            QMessageBox.warning(self, "Save DualLayerClothes", str(error))
+            QMessageBox.warning(self, "Save Costumes", str(error))
             return
         self.save_button.setEnabled(False)
-        QMessageBox.information(self, "DualLayerClothes saved", f"Backup: {backup}")
+        QMessageBox.information(self, "Costumes saved", f"Backup: {backup}")
 
     def reject(self):
         if self.rows != self.catalog.rows and QMessageBox.question(

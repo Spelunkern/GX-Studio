@@ -55,7 +55,7 @@ HEADINGS = {
 }
 SPECIAL_ICON_SHEETS = {
     120: ("pets.png", 16),
-    150: ("icon_duallayer_dds.png", 16),
+    150: ("costumes.png", 16),
     **dict.fromkeys((25, 38, 41, 42, 43, 44, 94), ("icon_somo_dds.png", 16)),
     **dict.fromkeys((78, 79, 80), ("icon_somo1_dds.png", 16)),
     **dict.fromkeys((100, 101), ("icon_somo2_dds.png", 16)),
@@ -437,7 +437,7 @@ class ItemDialog(QDialog):
         first.addWidget(self.icon, 0, 0, 2, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         identity = (("Name", "Name:"),)
         if self.model_kind or family in (120, 150):
-            identity += ((self.model_field, "DualLayer ID:" if family == 150 else "pet.MON record:" if family == 120 else "Model:"),)
+            identity += ((self.model_field, "Costume ID:" if family == 150 else "pet.MON record:" if family == 120 else "Model:"),)
         identity += (("ReqDex", "Color:"),)
         for row, (name, label) in enumerate(identity):
             first.addWidget(QLabel(label), row, 1)

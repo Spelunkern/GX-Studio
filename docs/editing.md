@@ -333,15 +333,14 @@ pulse after two seconds and doubles each subsequent pulse to a cap of
 
 ## Costumes
 
-Type 150 items use their Model field as the ID in `Item/DualLayerClothes.SData`.
+Type 150 items use their Model field as the ID in `Item/Costumes.ini`.
 Open that table from the client data tree to edit the torso, hands, legs,
-boots and helmet MLT indices and preview the result on a selected body and sex.
-The **Show helmet** control affects only the preview. Studio preserves the
-native face value and uses the character's own face and hair in the preview.
+boots and helmet MLT indices (saved as readable INI) and preview the result on a selected body and sex.
+The **Show helmet** control affects only the preview. Studio uses the character's own face and hair in the preview.
 An incomplete set of compatible models displays an unavailable message.
 
-Use the **Costumes** item tab to edit the DualLayer ID, attributes and
-recreation settings. Inventory icons come from `interface/icon/icon_duallayer_dds.png`.
+Use the **Costumes** item tab to edit the costume ID, attributes and
+recreation settings. Inventory icons come from `interface/icon/costumes.png`.
 
 The **Costumes** item editor shows the linked costume on a character
 beside its fields. The preview can switch body, sex and helmet visibility.
