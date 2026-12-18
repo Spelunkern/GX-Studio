@@ -1,4 +1,4 @@
-"""SetItem.ini, the item set bonuses read by GX World and by the client."""
+"""Synergy.ini, the item set bonuses read by GX World and by the client."""
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -8,7 +8,7 @@ from tempfile import mkdtemp
 
 from .install import replace_file, sync_folder
 
-FILE_NAME = "SetItem.ini"
+FILE_NAME = "Synergy.ini"
 MAX_SETS = 200
 MAX_TIERS = 13
 KEYS = ("STR", "DEX", "REC", "INT", "WIS", "LUC", "HP", "MP", "SP",
@@ -122,9 +122,9 @@ def read(path: Path):
 def save(paths, before, raw: bytes, backups: Path) -> Path:
     """Write the server and client copies together; a failure restores both."""
     if [read(path) for path in paths] != list(before):
-        raise ValueError("SetItem.ini changed on disk. Reload before saving.")
+        raise ValueError("Synergy.ini changed on disk. Reload before saving.")
     backups.mkdir(mode=0o700, parents=True, exist_ok=True)
-    folder = Path(mkdtemp(prefix=datetime.now().strftime("%Y%m%d-%H%M%S-SetItem-"), dir=backups))
+    folder = Path(mkdtemp(prefix=datetime.now().strftime("%Y%m%d-%H%M%S-Synergy-"), dir=backups))
     for label, original in zip(("server", "client"), before):
         if original is not None:
             replace_file(folder / f"{label}-{FILE_NAME}", original, allow_create=True)

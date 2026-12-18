@@ -1060,7 +1060,7 @@ class Window(QMainWindow):
             if path.is_file():
                 self.make_catalog_node(node, path, kind="world_drops")
             if self.client_data is not None and (folder := find_child(self.server_data, "game")).is_dir():
-                self.make_catalog_node(node, find_child(folder, "SetItem.ini"), kind="item_sets")
+                self.make_catalog_node(node, find_child(folder, "Synergy.ini"), kind="item_sets")
         if self.server_data and (maps := find_child(self.server_data, "maps")).is_dir():
             self.set_folder(QTreeWidgetItem(node, (maps.name,)), maps)
         node.setExpanded(expanded)

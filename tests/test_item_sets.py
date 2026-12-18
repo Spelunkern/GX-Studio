@@ -21,7 +21,7 @@ class ItemSetTests(unittest.TestCase):
             backup = save(paths, [b"old", None], raw, root / "backups")
             self.assertEqual([read(p) for p in paths], [raw, raw])
             self.assertEqual(parse(raw), sample())
-            self.assertEqual((backup / "server-SetItem.ini").read_bytes(), b"old")
+            self.assertEqual((backup / "server-Synergy.ini").read_bytes(), b"old")
             with self.assertRaises(ValueError):
                 save(paths, [b"old", None], raw, root / "backups")
 
