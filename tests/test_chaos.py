@@ -1,8 +1,13 @@
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from PySide6.QtCore import QPoint
+from PySide6.QtWidgets import QApplication, QMainWindow
+
 from gx_items.chaos import Recipe, encode, parse, read, save
+from gx_items.chaos_view import ChaoticSquareWindow
 
 
 def sample():
@@ -33,6 +38,20 @@ class ChaoticSquareTests(unittest.TestCase):
                         {102001: (Recipe(80, 0, 1, ((30005, 1),)),)}):
             with self.assertRaises(ValueError):
                 encode(squares)
+
+
+class ChaoticSquareWindowTests(unittest.TestCase):
+    def test_window_opens_like_the_studio_shows_it(self):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+        studio = QMainWindow()
+        studio.task = studio.server_data = None
+        window = ChaoticSquareWindow(studio)
+        window.move(QPoint(10, 10))  # show_editor positions it
+        window.show()
+        app.processEvents()
+        self.assertTrue(window.isVisible())
+        window.close()
 
 
 if __name__ == "__main__":

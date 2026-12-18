@@ -66,8 +66,8 @@ class ChaoticSquareWindow(QMainWindow):
         self.recipe_list.currentRowChanged.connect(lambda *_: self.show_recipe())
         self.add_button, self.duplicate_button, self.remove_button, self.up_button, self.down_button = column(
             "Recipes, in window order", self.recipe_list, ("Add recipe…", self.add_recipe),
-            ("Duplicate", self.duplicate), ("Remove", self.remove_recipe), ("Move up", lambda: self.move(-1)),
-            ("Move down", lambda: self.move(1)))
+            ("Duplicate", self.duplicate), ("Remove", self.remove_recipe), ("Move up", lambda: self.move_recipe(-1)),
+            ("Move down", lambda: self.move_recipe(1)))
 
         self.detail = QWidget()
         form = QVBoxLayout(self.detail)
@@ -314,7 +314,7 @@ class ChaoticSquareWindow(QMainWindow):
         del recipes[row]
         self.set_recipes(recipes, row)
 
-    def move(self, step):
+    def move_recipe(self, step):
         recipes, row = list(self.squares[self.square()]), self.recipe_list.currentRow()
         recipes[row], recipes[row + step] = recipes[row + step], recipes[row]
         self.set_recipes(recipes, row + step)
