@@ -732,7 +732,7 @@ class Window(QMainWindow):
         self.open_skill_editor = edit.addAction("Open Skill.SData", self.open_client_skills)
         self.open_npc_skill_editor = edit.addAction("Open NpcSkill.SData", lambda: self.open_client_skills(npc=True))
         self.open_quest_editor = edit.addAction("Open NpcQuest.SData", self.open_client_npcquest)
-        self.mipmap_action = edit.addAction("Check Model Mipmaps…", self.check_mipmaps)
+        self.mipmap_action = edit.addAction("Check Texture Mipmaps…", self.check_mipmaps)
         self.add_theme_menu()
         views = self.menuBar().addMenu("&Views")
         self.open_database = views.addAction("Select SQLite…", self.choose_database)
@@ -1769,7 +1769,7 @@ class Window(QMainWindow):
 
     def check_mipmaps(self):
         if self.client_data is None:
-            QMessageBox.information(self, "Model Mipmaps", "Open a client data folder first.")
+            QMessageBox.information(self, "Texture Mipmaps", "Open a client data folder first.")
             return
         MipmapDialog(self, self.client_data, self.backup_folder()).exec()
 

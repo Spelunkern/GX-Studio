@@ -10,12 +10,12 @@ from . import mipmaps
 
 
 class MipmapDialog(QDialog):
-    """Lists model textures with an incomplete mip chain and fixes the checked ones."""
+    """Lists model and scenery textures with an incomplete mip chain and fixes the checked ones."""
 
     def __init__(self, parent, data: Path, backups: Path):
         super().__init__(parent)
         self.data, self.backups, self.fixed = data, backups, []
-        self.setWindowTitle("Model Mipmaps")
+        self.setWindowTitle("Texture Mipmaps")
         self.resize(760, 520)
         layout = QVBoxLayout(self)
         self.summary = QLabel()
@@ -61,7 +61,7 @@ class MipmapDialog(QDialog):
             self.tree.addTopLevelItem(item)
         self.tree.blockSignals(False)
         note = f" {len(skipped)} unsupported file(s) were skipped." if skipped else ""
-        self.summary.setText(f"Checked {checked} model textures: {len(missing)} lack part of their mip chain.{note}\n"
+        self.summary.setText(f"Checked {checked} textures: {len(missing)} lack part of their mip chain.{note}\n"
                              "Missing levels are generated like the GX client tool, in each texture's own format.")
         self.update_buttons()
 

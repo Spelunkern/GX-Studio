@@ -1,4 +1,4 @@
-"""Find model DDS textures that lack part of their mip chain and complete them.
+"""Find model and scenery DDS textures that lack part of their mip chain and complete them.
 
 Mirrors the GX client's offline tool (tools/complete-model-mips.sh): the last
 declared level is repeatedly box-filtered, re-encoded in the texture's own
@@ -17,10 +17,17 @@ HEADER = 128
 DDSD_MIPMAPCOUNT, CAPS_MIP, CAPS_COMPLEX = 0x20000, 0x400000, 0x8
 
 
-def is_model_dds(parts: tuple[str, ...]) -> bool:
+def is_mipmapped_dds(parts: tuple[str, ...]) -> bool:
+    """Textures the GX client draws with mipmaps: models and scenery.
+
+    Effect, sky and interface textures are drawn with the levels they have, so
+    adding some would change how they look.
+    """
     parts = tuple(part.casefold() for part in parts)
     if not parts or not parts[-1].endswith(".dds"):
         return False
+    if parts[0] in ("entity", "terrain", "world"):
+        return True
     if parts[0] == "character":
         return len(parts) == 4 and parts[2] == "dds"
     if parts[0] in ("monster", "npc", "vehicle", "item"):
@@ -260,7 +267,7 @@ def scan(data: Path):
         if not path.is_file():
             continue
         parts = path.relative_to(data).parts
-        if not is_model_dds(parts):
+        if not is_mipmapped_dds(parts):
             continue
         checked += 1
         try:
