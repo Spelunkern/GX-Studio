@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QLabel
 from PySide6.QtWidgets import QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton, QSpinBox, QTableView, QTableWidget
 from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QTableWidgetItem, QVBoxLayout, QWidget
 
+from .apptext import apptext
 from .catalog import decode_text
 from .effect_preview import MonPreviewRenderer
 from .equipment_models import ModelAssets, basename, is_vehicle_mon, mon_model_choice
@@ -64,9 +65,9 @@ class MonPreview(AnimatedPreview):
         self.layout().insertWidget(3, self.missing)
         self.zoom = QComboBox()
         self.zoom.setAccessibleName("Mount zoom")
-        self.zoom.setToolTip("Zoom with the mouse wheel over the mount.")
+        self.zoom.setToolTip(apptext("zoom_with_the_mouse_wheel_over_the_mount"))
         for scale in (.5, .75, 1, 1.25, 1.5, 2, 3, 4):
-            self.zoom.addItem("Fit" if scale == 1 else f"{scale:.0%}", scale)
+            self.zoom.addItem(apptext("fit") if scale == 1 else f"{scale:.0%}", scale)
         self.zoom.setCurrentIndex(self.zoom.findData(1))
         self.zoom.currentIndexChanged.connect(self.queue)
         self.zoom.hide()
@@ -115,7 +116,7 @@ class MonPreview(AnimatedPreview):
                         missing.append(part.texture)
                     surfaces.append(part)
             self.choice = replace(self.choice, surfaces=tuple(surfaces)) if surfaces else None
-        self.missing.setText(f"{len(set(missing))} missing mesh or texture files" if missing else "")
+        self.missing.setText(apptext("0_missing_mesh_or_texture_files", f'{len(set(missing))}') if missing else "")
         self.missing.setToolTip("\n".join(sorted(set(missing))))
         attachments = record.bone_effects if record is not None else ()
         actions = tuple(slot_text(effect) for effect in record.effects[:len(EFFECTS)]) if record is not None else ()
@@ -149,17 +150,17 @@ class MonPreview(AnimatedPreview):
     def update_effect_modes(self, selected):
         with QSignalBlocker(self.effect_mode):
             self.effect_mode.clear()
-            self.effect_mode.addItem("Bone Effects", BONE_EFFECTS)
+            self.effect_mode.addItem(apptext("bone_effects"), BONE_EFFECTS)
             for index, name in enumerate(self.actions):
                 if name:
-                    self.effect_mode.addItem(f"Effect Preview: {EFFECTS[index]}", index)
-            self.effect_mode.addItem("Effects Off", NO_EFFECTS)
+                    self.effect_mode.addItem(apptext("effect_preview_0", f'{EFFECTS[index]}'), index)
+            self.effect_mode.addItem(apptext("effects_off"), NO_EFFECTS)
             self.effect_mode.setCurrentIndex(max(0, self.effect_mode.findData(selected)))
 
 class VertexTextureDialog(QDialog):
     def __init__(self, parent, folder, pair):
         super().__init__(parent)
-        self.setWindowTitle("MON Vertex-Texture Editor")
+        self.setWindowTitle(apptext("mon_vertex_texture_editor"))
         self.folder = folder
         self.before = pair
         self.controls = []
@@ -184,13 +185,13 @@ class VertexTextureDialog(QDialog):
 
     def browse(self, field, directory, filter):
         folder = find_child(self.folder, directory)
-        filename, _ = QFileDialog.getOpenFileName(self, "Select Model File", str(folder), filter)
+        filename, _ = QFileDialog.getOpenFileName(self, apptext("select_model_file"), str(folder), filter)
         if filename:
             path = Path(filename)
             if path.parent.resolve() == folder.resolve():
                 field.setText(path.name)
             else:
-                QMessageBox.warning(self, "Select Model File", f"Select a file from\n{folder}")
+                QMessageBox.warning(self, apptext("select_model_file"), apptext("select_a_file_from_0", f'{folder}'))
 
     def accept(self):
         try:
@@ -198,7 +199,7 @@ class VertexTextureDialog(QDialog):
                 raise ValueError("Enter both a vertices file and a texture file.")
             self.pair = tuple(text_bytes(field.text(), raw) for field, raw in zip(self.controls, self.before))
         except ValueError as error:
-            QMessageBox.warning(self, "MON Vertex-Texture Editor", str(error))
+            QMessageBox.warning(self, apptext("mon_vertex_texture_editor"), str(error))
             return
         super().accept()
 
@@ -221,20 +222,20 @@ class BoneEffectsDialog(QDialog):
 
     def __init__(self, parent, attachments):
         super().__init__(parent)
-        self.setWindowTitle("Bone Effects")
+        self.setWindowTitle(apptext("bone_effects"))
         self.resize(405, 310)
         layout = QVBoxLayout(self)
         self.body = QHBoxLayout()
         layout.addLayout(self.body, 1)
         editor = QVBoxLayout()
         self.body.addLayout(editor, 1)
-        editor.addWidget(QLabel("Emitter indices refer to Monster.EFT."))
+        editor.addWidget(QLabel(apptext("emitter_indices_refer_to_monster_eft")))
         self.table = QTableWidget(0, 2)
         configure_table(self.table)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked
                                    | QAbstractItemView.EditTrigger.EditKeyPressed
                                    | QAbstractItemView.EditTrigger.AnyKeyPressed)
-        self.table.setHorizontalHeaderLabels(("Bone Index", "Emitter Index"))
+        self.table.setHorizontalHeaderLabels((apptext("bone_index"), apptext("emitter_index")))
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         delegate = SignedIndexEditor(self.table)
         self.table.setItemDelegate(delegate)
@@ -245,10 +246,10 @@ class BoneEffectsDialog(QDialog):
         delegate.closeEditor.connect(lambda *_: self.effects_changed.emit(self.pairs()))
         self.table.cellChanged.connect(lambda *_: self.effects_changed.emit(self.pairs()))
         actions = QHBoxLayout()
-        add = QPushButton("Add")
+        add = QPushButton(apptext("add"))
         add.clicked.connect(self.add_attachment)
         actions.addWidget(add)
-        self.remove = QPushButton("Remove")
+        self.remove = QPushButton(apptext("remove"))
         self.remove.setEnabled(False)
         self.remove.clicked.connect(self.remove_attachment)
         self.table.currentCellChanged.connect(lambda row, *_: self.remove.setEnabled(row >= 0))
@@ -264,7 +265,7 @@ class BoneEffectsDialog(QDialog):
             item = QTableWidgetItem()
             item.setData(Qt.ItemDataRole.EditRole, value)
             item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            item.setToolTip("Negative values leave this attachment inactive in GX.")
+            item.setToolTip(apptext("negative_values_leave_this_attachment_inactive_in_gx"))
             self.table.setItem(index, column, item)
         return index
 
@@ -296,7 +297,7 @@ class BoneEffectsDialog(QDialog):
         editor = next((spin for spin in self.table.findChildren(QSpinBox) if spin.isVisible()), None)
         if self.table.state() == QAbstractItemView.State.EditingState and editor is not None:
             if not editor.hasAcceptableInput():
-                QMessageBox.warning(self, "Bone Effects", "Enter an index between −2,147,483,648 and 2,147,483,647.")
+                QMessageBox.warning(self, apptext("bone_effects"), apptext("enter_an_index_between_2_147_483_648_and"))
                 return
             editor.interpretText()
             self.table.commitData(editor)
@@ -309,7 +310,7 @@ class MonEditor(SkillSizedDialog):
         self.seat_key = parent.seat_key(index)
         show_preview = parent.preview_action.isChecked() or self.seat_key is not None
         super().__init__(parent, parent.settings, "mon-editor-preview" if show_preview else "mon-editor")
-        self.setWindowTitle("MON Editor")
+        self.setWindowTitle(apptext("mon_editor"))
         self.window = parent
         self.record = record
         self.parts = list(record.parts)
@@ -322,9 +323,9 @@ class MonEditor(SkillSizedDialog):
         self.body.addLayout(form, 1)
         header = QFormLayout()
         self.name = QLineEdit(record.display_name)
-        header.addRow("Name:", self.name)
+        header.addRow(apptext("name"), self.name)
         self.meshes = QTableWidget(0, 4)
-        self.meshes.setHorizontalHeaderLabels(("Index", "Vertices", "Textures", "Format"))
+        self.meshes.setHorizontalHeaderLabels((apptext("index"), apptext("vertices"), apptext("textures"), apptext("format")))
         configure_table(self.meshes)
         self.meshes.setMinimumHeight(144)
         for column, width in enumerate((46, 138, 138, 52)):
@@ -337,7 +338,7 @@ class MonEditor(SkillSizedDialog):
         form.addLayout(header)
 
         row = QHBoxLayout()
-        row.addWidget(QLabel("Height:"))
+        row.addWidget(QLabel(apptext("height")))
         height = record.height
         places = 4 if height < 1 else 3 if height < 100 else 2 if height < 1000 else 1
         self.height_display = f"{height:.{places}f}" if isfinite(height) else str(height)
@@ -347,11 +348,11 @@ class MonEditor(SkillSizedDialog):
         self.height_edit.setToolTip(str(height))
         row.addWidget(self.height_edit)
         row.addSpacing(10)
-        row.addWidget(QLabel("Unkn:"))
+        row.addWidget(QLabel(apptext("unkn")))
         self.flags = QSpinBox(maximum=255, value=record.flags)
         row.addWidget(self.flags)
         row.addStretch()
-        add = QPushButton("Add files")
+        add = QPushButton(apptext("add_files"))
         add.clicked.connect(self.add_part)
         row.addWidget(add)
         form.addLayout(row)
@@ -390,8 +391,8 @@ class MonEditor(SkillSizedDialog):
         self.seat_fields = []
         for name, color, bone in zip(("Rider", "Passenger"), ("cyan", "gold"),
                                      (seats.rider, seats.passenger) if seats else (-1, -1)):
-            label = QLabel(f"{name} bone")
-            label.setToolTip(f"Highlighted in {color} on the mount.")
+            label = QLabel(apptext("0_bone", f'{name}'))
+            label.setToolTip(apptext("highlighted_in_0_on_the_mount", f'{color}'))
             layout.addWidget(label)
             field = QSpinBox(minimum=-1, maximum=1023, value=bone)
             field.setSpecialValueText("None")
@@ -402,7 +403,7 @@ class MonEditor(SkillSizedDialog):
             self.seat_fields.append(field)
         layout.addStretch()
         form.addLayout(layout)
-        self.bone_map = QCheckBox("Show bone map", checked=True)
+        self.bone_map = QCheckBox(apptext("show_bone_map"), checked=True)
         self.bone_map.toggled.connect(self.update_seat_preview)
         self.preview.layout().insertWidget(1, self.bone_map)
         self.bone_picker = QComboBox()
@@ -427,10 +428,10 @@ class MonEditor(SkillSizedDialog):
         bone = self.bone_picker.currentData()
         with QSignalBlocker(self.bone_picker):
             self.bone_picker.clear()
-            self.bone_picker.addItem(f"Bone map · {len(parents)} bones" if parents else "Idle skeleton unavailable", -1)
+            self.bone_picker.addItem(apptext("bone_map_0_bones", f'{len(parents)}') if parents else apptext("idle_skeleton_unavailable"), -1)
             for index, parent in enumerate(parents):
-                self.bone_picker.addItem(f"Bone {index} · Parent {parent}" if 0 <= parent < len(parents)
-                                         else f"Bone {index} · Root", index)
+                self.bone_picker.addItem(apptext("bone_0_parent_1", f'{index}', f'{parent}') if 0 <= parent < len(parents)
+                                         else apptext("bone_0_root", f'{index}'), index)
             self.bone_picker.setCurrentIndex(max(0, self.bone_picker.findData(bone)))
         self.bone_picker.setEnabled(bool(parents))
 
@@ -449,23 +450,23 @@ class MonEditor(SkillSizedDialog):
         for index, control in enumerate(self.effect_fields):
             control.editingFinished.connect(lambda slot=index: self.refresh_preview(action=slot))
             action = control.addAction(icon, QLineEdit.ActionPosition.TrailingPosition)
-            action.setToolTip("Browse for an EFT file")
+            action.setToolTip(apptext("browse_for_an_eft_file"))
             action.triggered.connect(lambda checked=False, slot=index: self.choose_effect(slot))
-        self.effect_fields[-1].setToolTip("Attach is available in MO4.")
+        self.effect_fields[-1].setToolTip(apptext("attach_is_available_in_mo4"))
 
     def choose_effect(self, index):
         folder = find_child(self.window.preview.effects_root, "Effect")
-        filename, _ = QFileDialog.getOpenFileName(self, "Select an EFT File", str(folder), "Effects (*.eft *.EFT)")
+        filename, _ = QFileDialog.getOpenFileName(self, apptext("select_an_eft_file"), str(folder), "Effects (*.eft *.EFT)")
         if filename:
             path = Path(filename)
             if not folder.is_dir() or path.parent.resolve() == folder.resolve():
                 self.effect_fields[index].setText(path.name)
                 self.refresh_preview(action=index)
             else:
-                QMessageBox.warning(self, "Select an EFT File", f"Select a file from\n{folder}")
+                QMessageBox.warning(self, apptext("select_an_eft_file"), apptext("select_a_file_from_0", f'{folder}'))
 
     def update_bone_button(self):
-        self.bone_button.setText(f"Bone Effects… ({len(self.bone_effects)})")
+        self.bone_button.setText(apptext("bone_effects_0", f'{len(self.bone_effects)}'))
 
     def edit_bone_effects(self):
         dialog = BoneEffectsDialog(self, self.bone_effects)
@@ -524,9 +525,9 @@ class MonEditor(SkillSizedDialog):
         index = self.meshes.indexAt(point)
         menu = QMenu(self.meshes)
         if index.isValid():
-            menu.addAction("Edit files…", lambda: self.edit_part(index.row()))
-            menu.addAction("Remove", lambda: self.remove_part(index.row()))
-        menu.addAction("Add files…", self.add_part)
+            menu.addAction(apptext("edit_files"), lambda: self.edit_part(index.row()))
+            menu.addAction(apptext("remove"), lambda: self.remove_part(index.row()))
+        menu.addAction(apptext("add_files_2"), self.add_part)
         menu.exec(self.meshes.viewport().mapToGlobal(point))
 
     def add_part(self):
@@ -540,7 +541,7 @@ class MonEditor(SkillSizedDialog):
         pairing.deleteLater()
 
     def remove_part(self, row):
-        if QMessageBox.question(self, "Remove 3D Files", "Remove this mesh and texture pair from the model?") == QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, apptext("remove_3d_files"), apptext("remove_this_mesh_and_texture_pair_from_the_model")) == QMessageBox.StandardButton.Yes:
             self.parts.pop(row)
             self.update_parts(row)
 
@@ -590,7 +591,7 @@ class MonEditor(SkillSizedDialog):
                 bone_effects=self.bone_effects,
             )
         except ValueError as error:
-            QMessageBox.warning(self, "MON Editor", str(error))
+            QMessageBox.warning(self, apptext("mon_editor"), str(error))
             return
         super().accept()
 
@@ -659,29 +660,29 @@ class MonWindow(QMainWindow):
         self.bones_error = ""
         self.seats = {}
         self.resize(990, 510)
-        file = self.menuBar().addMenu("&File")
-        self.save_action = file.addAction("&Save", "Ctrl+S", self.save)
-        self.export_action = file.addAction("Export Copy…", self.export)
-        self.reload_action = file.addAction("&Reload…", self.reload)
-        self.format_menu = file.addMenu("MON Format")
+        file = self.menuBar().addMenu(apptext("file"))
+        self.save_action = file.addAction(apptext("save"), "Ctrl+S", self.save)
+        self.export_action = file.addAction(apptext("export_copy"), self.export)
+        self.reload_action = file.addAction(apptext("reload"), self.reload)
+        self.format_menu = file.addMenu(apptext("mon_format"))
         self.formats = {fmt: self.format_menu.addAction(label, lambda checked=False, fmt=fmt: self.set_format(fmt))
                         for fmt, label in ((b"MO2", "MO2"), (b"MO4", "MO4"))}
         for action in self.formats.values():
             action.setCheckable(True)
         file.addSeparator()
-        file.addAction("&Close", "Ctrl+W", self.close)
-        edit = self.menuBar().addMenu("&Edit")
-        self.edit_action = edit.addAction("Edit Model…", "Return", self.edit_record)
-        self.add_action = edit.addAction("New Model…", "Ctrl+N", self.add_record)
-        self.copy_action = edit.addAction("Copy Model", "Ctrl+C", self.copy_record)
-        self.paste_action = edit.addAction("Paste Model…", "Ctrl+V", self.paste_record)
-        self.duplicate_action = edit.addAction("Duplicate Model…", self.duplicate)
-        self.clear_action = edit.addAction("Clear Model…", self.clear_record)
-        self.remove_action = edit.addAction("Delete Last Model…", "Delete", self.remove_record)
-        self.up_action = edit.addAction("Move Up…", lambda: self.move_record(-1))
-        self.down_action = edit.addAction("Move Down…", lambda: self.move_record(1))
-        view = self.menuBar().addMenu("&Views")
-        self.preview_action = view.addAction("3D Preview")
+        file.addAction(apptext("close"), "Ctrl+W", self.close)
+        edit = self.menuBar().addMenu(apptext("edit"))
+        self.edit_action = edit.addAction(apptext("edit_model"), "Return", self.edit_record)
+        self.add_action = edit.addAction(apptext("new_model"), "Ctrl+N", self.add_record)
+        self.copy_action = edit.addAction(apptext("copy_model"), "Ctrl+C", self.copy_record)
+        self.paste_action = edit.addAction(apptext("paste_model"), "Ctrl+V", self.paste_record)
+        self.duplicate_action = edit.addAction(apptext("duplicate_model_2"), self.duplicate)
+        self.clear_action = edit.addAction(apptext("clear_model"), self.clear_record)
+        self.remove_action = edit.addAction(apptext("delete_last_model"), "Delete", self.remove_record)
+        self.up_action = edit.addAction(apptext("move_up"), lambda: self.move_record(-1))
+        self.down_action = edit.addAction(apptext("move_down"), lambda: self.move_record(1))
+        view = self.menuBar().addMenu(apptext("views"))
+        self.preview_action = view.addAction(apptext("3d_preview"))
         self.preview_action.setCheckable(True)
         self.preview_action.setChecked(self.settings.value("mon/preview", True, type=bool))
 
@@ -710,7 +711,7 @@ class MonWindow(QMainWindow):
         self.table.customContextMenuRequested.connect(self.context_menu)
         table_column.addWidget(self.table, 1)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Find by name or index")
+        self.search.setPlaceholderText(apptext("find_by_name_or_index"))
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self.proxy.setFilterFixedString)
         self.search.textChanged.connect(self.update_actions)
@@ -821,7 +822,7 @@ class MonWindow(QMainWindow):
             status = self.bones_error or f"{self.signature.decode()}   ·   {len(self.records):,} models   ·   {self.source}"
             self.statusBar().showMessage(status)
         else:
-            self.setWindowTitle("MON Models")
+            self.setWindowTitle(apptext("mon_models"))
             self.statusBar().clearMessage()
 
     def context_menu(self, point):
@@ -864,7 +865,7 @@ class MonWindow(QMainWindow):
         try:
             record, = MonCatalog(bytes(payload)).records
         except ValueError as error:
-            QMessageBox.warning(self, "Paste Model", str(error))
+            QMessageBox.warning(self, apptext("paste_model_2"), str(error))
             return
         self.open_editor(len(self.records), record)
 
@@ -908,7 +909,7 @@ class MonWindow(QMainWindow):
             return
         other = selected + delta
         if self.bones is not None and {selected, other} == {255, 256} and (self.race, 255) in self.seats:
-            QMessageBox.warning(self, "Move Model", "A vehicle with seat bindings must stay within models 0–255.")
+            QMessageBox.warning(self, apptext("move_model"), apptext("a_vehicle_with_seat_bindings_must_stay_within_models"))
             return
         if 0 <= other < len(self.records) and self.confirm(
                 "Move Model", f"Swap indices {selected} and {other}? Other GX files may refer to these indices."):
@@ -929,10 +930,10 @@ class MonWindow(QMainWindow):
         save_seats = self.bones is not None and self.seats != self.bones.values
         files = f"{self.source}\n{self.bones_path}" if save_seats else str(self.source)
         title = "Save Vehicle Tables" if save_seats else "Save MON"
-        box = QMessageBox(QMessageBox.Icon.Question, title, "Save the staged model edits?", parent=self)
+        box = QMessageBox(QMessageBox.Icon.Question, title, apptext("save_the_staged_model_edits"), parent=self)
         box.setTextFormat(Qt.TextFormat.PlainText)
         backups = self.studio.backup_folder()
-        box.setInformativeText(f"{files}\n\nDated backups\n{backups}")
+        box.setInformativeText(apptext("0_dated_backups_1", f'{files}', f'{backups}'))
         box.setStandardButtons(QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(QMessageBox.StandardButton.Cancel)
         if box.exec() != QMessageBox.StandardButton.Save:
@@ -946,32 +947,32 @@ class MonWindow(QMainWindow):
             ModelAssets.choices.cache_clear()
             self.studio.update_catalog_nodes()
             detail = f"{source.name} and bones.ini" if save_seats else source.name
-            QMessageBox.information(self, title, f"Saved {detail}.\n\nBackup\n{backup}")
+            QMessageBox.information(self, title, apptext("saved_0_backup_1", f'{detail}', f'{backup}'))
 
         if save_seats:
             path, bones, seats = self.bones_path, self.bones, dict(self.seats)
-            self.studio.run_task("Saving vehicle tables…",
+            self.studio.run_task(apptext("saving_vehicle_tables"),
                                  lambda: save_vehicle_tables(source, catalog, records, signature, path, bones, seats, backups),
                                  saved)
         else:
-            self.studio.run_task("Saving MON…", lambda: save_mon(source, catalog, records, signature, backups), saved)
+            self.studio.run_task(apptext("saving_mon"), lambda: save_mon(source, catalog, records, signature, backups), saved)
 
     def export(self):
         if not self.export_action.isEnabled() or not self.confirm_format():
             return
         filename, _ = QFileDialog.getSaveFileName(
-            self, "Export MON Copy", str(self.source.with_name(self.source.stem + "-copy.MON")), "MON files (*.mon *.MON)",
+            self, apptext("export_mon_copy"), str(self.source.with_name(self.source.stem + "-copy.MON")), "MON files (*.mon *.MON)",
         )
         if not filename:
             return
         destination = Path(filename).resolve()
         if destination == self.source or (destination.exists() and self.source.exists() and self.source.samefile(destination)):
-            QMessageBox.warning(self, "Export MON Copy", "Select a separate file for the copy.")
+            QMessageBox.warning(self, apptext("export_mon_copy"), apptext("select_a_separate_file_for_the_copy"))
             return
         catalog, records, signature = self.catalog, tuple(self.records), self.signature
-        self.studio.run_task("Exporting MON…",
+        self.studio.run_task(apptext("exporting_mon"),
                              lambda: replace_file(destination, catalog.encode(records, signature), allow_create=True),
-                             lambda _: QMessageBox.information(self, "Export MON Copy", f"Exported to\n{destination}"))
+                             lambda _: QMessageBox.information(self, apptext("export_mon_copy"), apptext("exported_to_0", f'{destination}')))
 
     def reload(self):
         if self.source is not None:

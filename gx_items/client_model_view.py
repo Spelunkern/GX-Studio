@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QPushButton, QStackedWidget, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget,
 )
 
+from .apptext import apptext
 from .asset_models import AssetRenderer, ViewerAssets, animation_scenes, cloak_scenes, ctl_names, read_asset
 from .asset_view import AssetPreview, ImageView
 from .image_assets import read_image
@@ -56,22 +57,22 @@ class ClientRecordDialog(SkillSizedDialog):
     def __init__(self, parent, number, record):
         super().__init__(parent, parent.settings, f"{parent.kind}-editor")
         self.catalog, self.window, self.before = parent.catalog, parent, record
-        self.setWindowTitle(f"{parent.kind.upper()} Editor — Record {number}")
+        self.setWindowTitle(apptext("0_editor_record_1", f'{parent.kind.upper()}', f'{number}'))
         layout = QVBoxLayout(self)
         self.layout_fields = QFormLayout()
         layout.addLayout(self.layout_fields)
         if isinstance(record, AltRecord):
-            self.name = self.file_field("ANI File", find_child(parent.source.parent, "ANI"), "*.ani *.ANI",
+            self.name = self.file_field(apptext("ani_file"), find_child(parent.source.parent, "ANI"), "*.ani *.ANI",
                                         decode_text(record.name))
             mode, next_action, *metadata = record.values()
-            self.mode = self.field("Mode (0–255)", mode & 255)
-            self.flags = [self.field(f"Parameter byte {i} (0–255)", (mode >> (8 * i)) & 255) for i in range(1, 4)]
-            self.next = self.field("Next action (0–4,294,967,295)", next_action)
+            self.mode = self.field(apptext("mode_0_255"), mode & 255)
+            self.flags = [self.field(apptext("parameter_byte_0_0_255", f'{i}'), (mode >> (8 * i)) & 255) for i in range(1, 4)]
+            self.next = self.field(apptext("next_action_0_4_294_967_295"), next_action)
             self.keys = [self.field(label, f"{value:.9g}") for label, value in
                          zip(("First key", "End key", "Phase key 1", "Phase key 2"), metadata)]
         elif isinstance(self.catalog, TextureCatalog):
             maximum = self.catalog.record_size - 1
-            self.name = self.file_field(f"DDS File (max {maximum} UTF-8 bytes)", parent.texture_folder(), "*.dds *.DDS",
+            self.name = self.file_field(apptext("dds_file_max_0_utf_8_bytes", f'{maximum}'), parent.texture_folder(), "*.dds *.DDS",
                                         decode_text(record))
         else:
             self.build_cloak(layout)
@@ -85,14 +86,14 @@ class ClientRecordDialog(SkillSizedDialog):
 
     def file_field(self, label, folder, filters, value):
         line = QLineEdit(value)
-        browse = QPushButton("Browse…")
+        browse = QPushButton(apptext("browse"))
 
         def pick():
             path, _ = QFileDialog.getOpenFileName(self, label, str(folder), f"Files ({filters})")
             if path:
                 path = Path(path)
                 if path.parent.resolve() != folder.resolve():
-                    QMessageBox.warning(self, label, f"Select a resource in\n{folder}")
+                    QMessageBox.warning(self, label, apptext("select_a_resource_in_0", f'{folder}'))
                 else:
                     line.setText(path.name)
 
@@ -117,8 +118,8 @@ class ClientRecordDialog(SkillSizedDialog):
     def build_cloak(self, layout):
         body, texture, mode, shoulder, columns, rows = cloak_values(self.before)
         parent = self.window
-        self.body = self.asset_combo("Cloth 3DC", CloakCatalog.names(parent.bodies), body, parent.source.parent / "3DC")
-        self.shoulder = self.asset_combo("Shoulder 3DC", CloakCatalog.names(parent.shoulders), shoulder,
+        self.body = self.asset_combo(apptext("cloth_3dc"), CloakCatalog.names(parent.bodies), body, parent.source.parent / "3DC")
+        self.shoulder = self.asset_combo(apptext("shoulder_3dc"), CloakCatalog.names(parent.shoulders), shoulder,
                                          parent.source.parent / "3DC" / "Static")
         self.texture = QComboBox()
         textures = parent.texture_names()
@@ -126,17 +127,17 @@ class ClientRecordDialog(SkillSizedDialog):
             self.texture.addItem(f"{index} · {name}", index)
         current = self.texture.findData(texture)
         if current < 0:
-            self.texture.addItem(f"{texture} · Texture unavailable", texture)
+            self.texture.addItem(apptext("0_texture_unavailable", f'{texture}'), texture)
             current = self.texture.count() - 1
         self.texture.setCurrentIndex(current)
-        self.layout_fields.addRow("Texture index (CTL)", self.texture)
-        self.mode = self.field("Cloak mode (0–1)", mode)
-        self.columns = self.field("Grid columns (2–32)", columns + 1)
-        self.rows = self.field("Grid rows (2–128)", rows + 1)
+        self.layout_fields.addRow(apptext("texture_index_ctl"), self.texture)
+        self.mode = self.field(apptext("cloak_mode_0_1"), mode)
+        self.columns = self.field(apptext("grid_columns_2_32"), columns + 1)
+        self.rows = self.field(apptext("grid_rows_2_128"), rows + 1)
         tabs = QTabWidget()
         layout.addWidget(tabs, 1)
         self.pins = QTableWidget(20, 6)
-        self.pins.setHorizontalHeaderLabels(("Active", "Vertex", "Bone", "X", "Y", "Z"))
+        self.pins.setHorizontalHeaderLabels((apptext("active"), apptext("vertex"), apptext("bone"), "X", "Y", "Z"))
         self.pin_values = cloak_pins(self.before)
         for row, pin in enumerate(self.pin_values):
             for col, value in enumerate(pin):
@@ -147,7 +148,7 @@ class ClientRecordDialog(SkillSizedDialog):
                 else:
                     item = QTableWidgetItem(f"{value:.9g}" if col >= 3 else str(value))
                 self.pins.setItem(row, col, item)
-        tabs.addTab(self.pins, "Bone Pins")
+        tabs.addTab(self.pins, apptext("bone_pins"))
         emblem = QWidget()
         form = QFormLayout(emblem)
         self.emblem = []
@@ -155,7 +156,7 @@ class ClientRecordDialog(SkillSizedDialog):
             field = QLineEdit(str(value))
             self.emblem.append(field)
             form.addRow(label, field)
-        tabs.addTab(emblem, "Emblem")
+        tabs.addTab(emblem, apptext("emblem"))
 
     def alt_record(self):
         name = text_bytes(self.name.text(), self.before.name)
@@ -207,7 +208,7 @@ class ClientRecordDialog(SkillSizedDialog):
                 self.catalog.name(self.name.text(), self.before) if isinstance(self.catalog, TextureCatalog) else self.cloak_record()
             )
         except (ValueError, StructError, OverflowError) as error:
-            QMessageBox.warning(self, "Edit Record", str(error))
+            QMessageBox.warning(self, apptext("edit_record_2"), str(error))
             return
         super().accept()
 
@@ -221,15 +222,15 @@ class ClientModelWindow(QMainWindow):
         self.bodies = self.shoulders = None
         self.kind = ""
         self.resize(775, 495)
-        file = self.menuBar().addMenu("&File")
-        self.save_action = file.addAction("&Save", "Ctrl+S", self.save)
-        self.export_action = file.addAction("Export Copy…", self.export)
-        self.reload_action = file.addAction("Reload…", self.reload)
-        file.addAction("&Close", "Ctrl+W", self.close)
-        edit = self.menuBar().addMenu("&Edit")
-        self.edit_action = edit.addAction("Edit Record…", "Return", self.edit)
-        self.add_action = edit.addAction("Append Record…", "Ctrl+N", self.add)
-        self.preview_action = edit.addAction("Open Read-only Viewer", self.open_viewer)
+        file = self.menuBar().addMenu(apptext("file"))
+        self.save_action = file.addAction(apptext("save"), "Ctrl+S", self.save)
+        self.export_action = file.addAction(apptext("export_copy"), self.export)
+        self.reload_action = file.addAction(apptext("reload_3"), self.reload)
+        file.addAction(apptext("close"), "Ctrl+W", self.close)
+        edit = self.menuBar().addMenu(apptext("edit"))
+        self.edit_action = edit.addAction(apptext("edit_record"), "Return", self.edit)
+        self.add_action = edit.addAction(apptext("append_record"), "Ctrl+N", self.add)
+        self.preview_action = edit.addAction(apptext("open_read_only_viewer"), self.open_viewer)
 
         body = QWidget()
         layout = QHBoxLayout(body)
@@ -336,7 +337,7 @@ class ClientModelWindow(QMainWindow):
                 if path:
                     self.images.set_image(read_image(Path(path)))
                 else:
-                    self.statusBar().showMessage("Texture unavailable.")
+                    self.statusBar().showMessage(apptext("texture_unavailable"))
             else:
                 raw = self.encode((record,))
                 variants = animation_scenes(self.source, raw) if self.kind == "alt" else cloak_scenes(self.source, self.assets, raw)
@@ -357,7 +358,7 @@ class ClientModelWindow(QMainWindow):
         if self.kind == "emblem":
             can_add = len(self.records) < EmblemCatalog.max_records
         self.add_action.setEnabled(loaded and can_add)
-        self.setWindowTitle((self.source.name + (" *" if self.changed() else "")) if self.source else "Animation and Cloak Tables")
+        self.setWindowTitle((self.source.name + (" *" if self.changed() else "")) if self.source else apptext("animation_and_cloak_tables"))
 
     def edit(self, *_):
         index = self.table.currentRow()
@@ -388,7 +389,7 @@ class ClientModelWindow(QMainWindow):
         if not self.save_action.isEnabled():
             return
         title = f"Save {self.kind.upper()}"
-        if QMessageBox.question(self, title, f"Save the client file with a dated backup?\n\n{self.source}") != QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, title, apptext("save_the_client_file_with_a_dated_backup_0", f'{self.source}')) != QMessageBox.StandardButton.Yes:
             return
         index = self.table.currentRow()
         source, catalog, backups = self.source, self.catalog, self.studio.backup_folder()
@@ -400,9 +401,9 @@ class ClientModelWindow(QMainWindow):
             self.load(source, saved, index)
             ModelAssets.choices.cache_clear()
             self.studio.update_catalog_nodes()
-            self.statusBar().showMessage(f"Saved · Backup {backup}")
+            self.statusBar().showMessage(apptext("saved_backup_0", f'{backup}'))
 
-        self.studio.run_task(f"Saving {tag}…", lambda: save_model_table(source, catalog, raw, backups,
+        self.studio.run_task(apptext("saving_0", f'{tag}'), lambda: save_model_table(source, catalog, raw, backups,
                              format_name=tag, read=type(catalog).read), complete)
 
     def export(self):
@@ -410,7 +411,7 @@ class ClientModelWindow(QMainWindow):
             return
         default = self.source.with_stem(self.source.stem + "-copy")
         suffix = self.source.suffix
-        file, _ = QFileDialog.getSaveFileName(self, "Export Copy", str(default),
+        file, _ = QFileDialog.getSaveFileName(self, apptext("export_copy_2"), str(default),
                                               f"Files (*{suffix.lower()} *{suffix.upper()})")
         if not file:
             return
@@ -419,11 +420,11 @@ class ClientModelWindow(QMainWindow):
             path = path.with_suffix(self.source.suffix)
         path = path.resolve()
         if path.suffix.casefold() != self.source.suffix.casefold() or path == self.source:
-            QMessageBox.warning(self, "Export Copy", "Choose a separate file with the original extension.")
+            QMessageBox.warning(self, apptext("export_copy_2"), apptext("choose_a_separate_file_with_the_original_extension"))
             return
         raw = self.encode(self.records)
-        self.studio.run_task("Exporting client table…", lambda: replace_file(path, raw, allow_create=True),
-                             lambda _: self.statusBar().showMessage(f"Exported to {path}"))
+        self.studio.run_task(apptext("exporting_client_table"), lambda: replace_file(path, raw, allow_create=True),
+                             lambda _: self.statusBar().showMessage(apptext("exported_to_0_2", f'{path}')))
 
     def reload(self):
         if self.source:

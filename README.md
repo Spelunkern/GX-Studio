@@ -56,6 +56,17 @@ distribution. Each release publishes
 The package contains the editor and its dependencies. Point it at your own
 Shaiya GX data and GX Server installation.
 
+## Interface language
+
+Open **Languages** next to **Views** and select English (default), Spanish,
+Brazilian Portuguese, German, French, Turkish, or Russian. Restart GX Studio
+to apply the selection. The interface language is saved in `studio.ini`.
+
+Interface strings live in the UTF-8 JSON file `gx_items/resources/apptext`.
+Each stable ID maps to an English string and its translations. Preserve the
+numbered placeholders in translations, and use English as the fallback for
+new entries until their translations are ready.
+
 ## Workspace
 
 | Source | Choose | Purpose |

@@ -3,6 +3,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QComboBox, QDialogButtonBox, QGridLayout, QHBoxLayout, QLabel
 from PySide6.QtWidgets import QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 
+from .apptext import apptext
 from .pickers import IconPicker
 from .skill_catalog import SKILL_FIELDS_BY_NAME, SkillEdits, SkillKey
 from .skill_sheet import SkillSizedDialog
@@ -25,7 +26,7 @@ class MobSkillDialog(SkillSizedDialog):
         self.edits: SkillEdits = {}
         self.controls = {}
         self.initial = {}
-        self.setWindowTitle("Mob Skill Editor")
+        self.setWindowTitle(apptext("mob_skill_editor"))
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(15, 12, 15, 10)
@@ -44,7 +45,7 @@ class MobSkillDialog(SkillSizedDialog):
             form.addWidget(QLabel(label), row, 1)
             form.addWidget(self.control(name), row, 2)
         identifiers = QHBoxLayout()
-        identifiers.addWidget(QLabel(f"ID  {key[0]}"))
+        identifiers.addWidget(QLabel(apptext("id_0", f'{key[0]}')))
         identifiers.addSpacing(8)
         self.rank = QComboBox()
         for _, rank in editor.groups[key[0]]:
@@ -57,7 +58,7 @@ class MobSkillDialog(SkillSizedDialog):
         form.addLayout(identifiers, 2, 1, 1, 2)
         layout.addLayout(form)
 
-        layout.addWidget(QLabel("Description:"))
+        layout.addWidget(QLabel(apptext("description_2")))
         description = QPlainTextEdit()
         description.setMinimumHeight(66)
         description.setReadOnly(not self.editable)
@@ -105,7 +106,7 @@ class MobSkillDialog(SkillSizedDialog):
         layout.addWidget(self.form_row)
 
         damage = QGridLayout()
-        damage.addWidget(QLabel("Damage / Heal:"), 0, 0)
+        damage.addWidget(QLabel(apptext("damage_heal")), 0, 0)
         for row, pool in enumerate(("HP", "SP", "MP"), 1):
             damage.addWidget(QLabel(pool + ":"), row, 0, alignment=Qt.AlignmentFlag.AlignRight)
         for col, (label, prefix) in enumerate(DAMAGE_COLUMNS, 1):
@@ -114,7 +115,7 @@ class MobSkillDialog(SkillSizedDialog):
                 damage.addWidget(self.control(prefix + pool), row, col, alignment=Qt.AlignmentFlag.AlignHCenter)
         layout.addLayout(damage)
 
-        layout.addWidget(QLabel("Abilities:"))
+        layout.addWidget(QLabel(apptext("abilities")))
         abilities = QGridLayout()
         for index in range(1, 4):
             field_type = self.control(f"AbilityType{index}")
@@ -148,7 +149,7 @@ class MobSkillDialog(SkillSizedDialog):
             if isinstance(control, QComboBox):
                 if (index := control.findData(value)) < 0:
                     if name.startswith("AbilityType"):
-                        control.setPlaceholderText(f"Legacy ({value})")
+                        control.setPlaceholderText(apptext("legacy_0", f'{value}'))
                         control.setProperty("legacyValue", value)
                     else:
                         control.addItem(str(value), value)
@@ -206,7 +207,7 @@ class MobSkillDialog(SkillSizedDialog):
                     else:
                         patch[name] = value
         except ValueError as error:
-            QMessageBox.warning(self, "Mob Skill Editor", str(error))
+            QMessageBox.warning(self, apptext("mob_skill_editor"), str(error))
             return False
         if self.icon_value != self.editor.value(self.active, "Icon"):
             patch["Icon"] = self.icon_value

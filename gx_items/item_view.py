@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, Q
 from PySide6.QtWidgets import QHBoxLayout, QInputDialog, QLabel, QLayout, QLineEdit, QMessageBox, QPlainTextEdit
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
+from .apptext import apptext
 from .catalog import Edits, Item, Scalar
 from .consumable_fields import CONSUMABLES, resolved_skill_id
 from .pet_view import PetStrip
@@ -398,7 +399,7 @@ class ItemDialog(QDialog):
                 ({120}, "Pet Editor"), ({121}, "Wing Editor"), ({125}, "Aura Editor"), ({150}, "Costume Editor"),
             ) if family in types), "Item Definition",
         )
-        self.setWindowTitle("Accessory Editor" if self.equipment_profile == "accessory" else title)
+        self.setWindowTitle(apptext("accessory_editor") if self.equipment_profile == "accessory" else title)
         self.setObjectName("itemEditor")  # styled by the current theme
         layout = QVBoxLayout(self)
         layout.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
@@ -449,7 +450,7 @@ class ItemDialog(QDialog):
             first.addWidget(QLabel(label), row, 1)
             first.addWidget(self.control(name), row, 2)
         outer.addLayout(first)
-        outer.addWidget(QLabel("Description:"))
+        outer.addWidget(QLabel(apptext("description_2")))
         description = self.control("Description")
         lines = 2 if compact_armor else 3
         description.setFixedHeight(lines * self.fontMetrics().lineSpacing() + 8)
@@ -457,7 +458,7 @@ class ItemDialog(QDialog):
 
         if self.equipment_profile:
             outer.addSpacing(3)
-            outer.addWidget(self.section_label("Can be equipped by:"))
+            outer.addWidget(self.section_label(apptext("can_be_equipped_by")))
             classes = QGridLayout()
             classes.setHorizontalSpacing(8)
             classes.setVerticalSpacing(1)
@@ -493,7 +494,7 @@ class ItemDialog(QDialog):
             self.add_lapis_sections(outer)
         elif family in CONSUMABLES:
             outer.addLayout(self.labeled_rows(((("Used by", "Country"), ("Level", "MinLevel")),), compact=True))
-            outer.addWidget(self.section_label("Stats boost:"))
+            outer.addWidget(self.section_label(apptext("stats_boost")))
             outer.addLayout(self.labeled_rows((HP_ROW, *PRIMARY_ROWS[3:]), compact=True, stat_width=61))
             quest_fields = (("Quest Item", "Slot"),)
             if "Quality" not in hidden:
@@ -509,14 +510,14 @@ class ItemDialog(QDialog):
                 group.addWidget(label)
                 group.addLayout(self.labeled_rows((fields,), compact=True), 1)
                 outer.addLayout(group)
-            outer.addWidget(self.section_label("Other Info:"))
+            outer.addWidget(self.section_label(apptext("other_info")))
             outer.addLayout(self.labeled_rows((
                 (("Spell group", "ReqIg"), ("Drop group", "Grade"), ("Stack", "Count")),
                 PRICE_ROWS[1],
             )))
         else:
             if title != "Item Definition":
-                outer.addWidget(self.section_label("Characteristics:"))
+                outer.addWidget(self.section_label(apptext("characteristics")))
                 outer.addLayout(self.labeled_rows((REQUIREMENTS,), compact=True))
             outer.addLayout(self.labeled_rows(tuple(
                 tuple((label, name) for label, name in row if name not in hidden) for row in PRICE_ROWS
@@ -588,7 +589,7 @@ class ItemDialog(QDialog):
 
     def add_lapis_sections(self, outer: QVBoxLayout):
         lapisia = self.item.family == LAPISIA
-        outer.addWidget(self.section_label("Can be used on:" if lapisia else "Can be linked to:"))
+        outer.addWidget(self.section_label(apptext("can_be_used_on") if lapisia else apptext("can_be_linked_to")))
         targets = QGridLayout()
         targets.setVerticalSpacing(1)
         for row, fields in enumerate(TARGET_ROWS):
@@ -596,20 +597,20 @@ class ItemDialog(QDialog):
                 targets.addWidget(self.control(name, checkbox=label), row, column)
         outer.addLayout(targets)
         if lapisia:
-            outer.addWidget(self.section_label("Characteristics:"))
+            outer.addWidget(self.section_label(apptext("characteristics")))
             outer.addLayout(self.labeled_rows(((("Cost", "ReqIg"),), (("Upgrade success (Special)", "Special"),)), compact=True))
             misc = PRICE_ROWS[:1]
         else:
             outer.addLayout(self.labeled_rows((
                 (("Legacy level", "ReqInt"), ("Uses", "Slot"), ("Cost / Base %", "ReqIg")),
             ), compact=True))
-            outer.addWidget(self.section_label("Stats:"))
+            outer.addWidget(self.section_label(apptext("stats")))
             outer.addLayout(self.labeled_rows(STAT_ROWS, compact=True, stat_width=58))
-            outer.addWidget(self.section_label("Attack:"))
+            outer.addWidget(self.section_label(apptext("attack")))
             outer.addLayout(self.labeled_rows((
                 (("Base atk +", "Attack"), ("Max atk +", "AttackAdd"), ("Range +", "Range"), ("Atk speed +", "AttackTime")),
             ), compact=True))
-            outer.addWidget(self.section_label("Special:"))
+            outer.addWidget(self.section_label(apptext("special")))
             outer.addLayout(self.labeled_rows(((("Move speed +", "Speed"), ("Debuff", "Special")),), compact=True))
             misc = ((*PRICE_ROWS[0], ("Elem.", "Attribute")),)
         outer.addLayout(self.labeled_rows(misc, compact=True))
@@ -653,7 +654,7 @@ class ItemDialog(QDialog):
                 control.addItem(label, code)
             index = control.findData(value)
             if index < 0:
-                control.addItem(f"{value} · Original", value)
+                control.addItem(apptext("0_original", f'{value}'), value)
                 index = control.count() - 1
             control.setCurrentIndex(index)
             if name == "ReqOG":
@@ -661,7 +662,7 @@ class ItemDialog(QDialog):
         else:
             control = QLineEdit(str(value))
             if name == "Range" and self.has_skill_id:
-                control.setToolTip("GX skill ID. Item.SData stores the low byte for known aliases.")
+                control.setToolTip(apptext("gx_skill_id_item_sdata_stores_the_low_byte"))
             if field.size:
                 control.setAlignment(Qt.AlignmentFlag.AlignRight)
                 control.setMaxLength(10)
@@ -694,7 +695,7 @@ class ItemDialog(QDialog):
                 if isinstance(control, QLineEdit):
                     control.setFixedWidth(68 if name in ("BuyPrice", "SellPrice") else 55 if name == "ReqLuc" else 40)
                 if name == "ReqLuc":
-                    browse = QPushButton("Browse…")
+                    browse = QPushButton(apptext("browse"))
                     browse.setMaximumHeight(self.field_height)
                     browse.setEnabled(control.isEnabled())
                     browse.clicked.connect(self.pick_material)
@@ -755,7 +756,7 @@ class ItemDialog(QDialog):
             and (number == current or not is_blank_icon(pixmap))
         ]
         if not icons:
-            number, accepted = QInputDialog.getInt(self, "Select Inventory Icon", "Icon ID:", current, 0, 255)
+            number, accepted = QInputDialog.getInt(self, apptext("select_inventory_icon"), apptext("icon_id"), current, 0, 255)
             if accepted:
                 control.setText(str(number))
             return
@@ -816,7 +817,7 @@ class ItemDialog(QDialog):
                         text = str(skill & 0xff)
                 result[name] = FIELDS_BY_NAME[name].parse(text)
             except ValueError as error:
-                QMessageBox.warning(self, "Invalid value", f"{name}: {error}")
+                QMessageBox.warning(self, apptext("invalid_value"), f"{name}: {error}")
                 control.setFocus()
                 return
         if self.attack_as_max:
@@ -829,7 +830,7 @@ class ItemDialog(QDialog):
                     minimum = int(result.get("Attack", self.model.value(self.item, "Attack")))
                     variance = FIELDS_BY_NAME["AttackAdd"].parse(str(int(maximum) - minimum))
                 except ValueError as error:
-                    QMessageBox.warning(self, "Invalid Attack Range", str(error))
+                    QMessageBox.warning(self, apptext("invalid_attack_range"), str(error))
                     control.setFocus()
                     return
                 result["AttackAdd"] = variance

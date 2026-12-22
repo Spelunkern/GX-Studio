@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QTreeWidget, QTreeWidgetItem, QVBoxLayout,
 )
 
+from .apptext import apptext
 from . import utf8_text
 
 PREVIEW_LIMIT = 300
@@ -18,14 +19,14 @@ class Utf8Dialog(QDialog):
         super().__init__(parent)
         self.data, self.backups, self.server_quest = data, backups, server_quest
         self.files, self.converted = [], []
-        self.setWindowTitle("Convert Text to UTF-8")
+        self.setWindowTitle(apptext("convert_text_to_utf_8_2"))
         self.resize(820, 560)
         layout = QVBoxLayout(self)
         self.summary = QLabel()
         self.summary.setWordWrap(True)
         layout.addWidget(self.summary)
         row = QHBoxLayout()
-        row.addWidget(QLabel("Original language:"))
+        row.addWidget(QLabel(apptext("original_language")))
         self.language = QComboBox()
         for name, page in utf8_text.LANGUAGES:
             self.language.addItem(name, page)
@@ -33,7 +34,7 @@ class Utf8Dialog(QDialog):
         row.addWidget(self.language, 1)
         layout.addLayout(row)
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(("File and converted text", "Read as"))
+        self.tree.setHeaderLabels((apptext("file_and_converted_text"), apptext("read_as")))
         self.tree.setUniformRowHeights(True)
         self.tree.header().setStretchLastSection(False)
         self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -41,8 +42,8 @@ class Utf8Dialog(QDialog):
         self.tree.itemChanged.connect(self.update_buttons)
         layout.addWidget(self.tree)
         buttons = QDialogButtonBox()
-        self.rescan_button = buttons.addButton("Rescan", QDialogButtonBox.ButtonRole.ResetRole)
-        self.apply_button = buttons.addButton("Convert selected…", QDialogButtonBox.ButtonRole.AcceptRole)
+        self.rescan_button = buttons.addButton(apptext("rescan"), QDialogButtonBox.ButtonRole.ResetRole)
+        self.apply_button = buttons.addButton(apptext("convert_selected"), QDialogButtonBox.ButtonRole.AcceptRole)
         buttons.addButton(QDialogButtonBox.StandardButton.Close)
         self.rescan_button.clicked.connect(self.scan)
         self.apply_button.clicked.connect(self.confirm)
@@ -63,12 +64,12 @@ class Utf8Dialog(QDialog):
             node.setFlags(node.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             node.setCheckState(0, Qt.CheckState.Checked)
             texts = list(dict.fromkeys(file.legacy()))
-            node.setText(0, f"{file.name} — {len(texts):,} different text(s)")
+            node.setText(0, apptext("0_1_different_text_s", f'{file.name}', f'{len(texts):,}'))
             for text in texts[:PREVIEW_LIMIT]:
                 child = QTreeWidgetItem(node)
                 child.setData(0, Qt.ItemDataRole.UserRole, text)
             if len(texts) > PREVIEW_LIMIT:
-                QTreeWidgetItem(node, (f"… {len(texts) - PREVIEW_LIMIT:,} more",))
+                QTreeWidgetItem(node, (apptext("0_more", f'{len(texts) - PREVIEW_LIMIT:,}'),))
         self.tree.blockSignals(False)
         if len(self.files) == 1:
             self.tree.topLevelItem(0).setExpanded(True)
@@ -108,7 +109,7 @@ class Utf8Dialog(QDialog):
         count = len(self.selected())
         self.language.setEnabled(bool(self.files))
         self.apply_button.setEnabled(count > 0)
-        self.apply_button.setText(f"Convert selected ({count})…" if count else "Convert selected…")
+        self.apply_button.setText(apptext("convert_selected_0", f'{count}') if count else apptext("convert_selected"))
 
     def confirm(self):
         files = self.selected()
@@ -117,9 +118,8 @@ class Utf8Dialog(QDialog):
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Question)
         box.setWindowTitle(self.windowTitle())
-        box.setText(f"Convert the text of {len(files)} file(s) to UTF-8?")
-        box.setInformativeText(f"Original language: {self.language.currentText()}\n\n"
-                               f"Originals are copied to\n{self.backups}\nbefore any file is replaced.")
+        box.setText(apptext("convert_the_text_of_0_file_s_to_utf", f'{len(files)}'))
+        box.setInformativeText(apptext("original_language_0_originals_are_copied_to_1_before", f'{self.language.currentText()}', f'{self.backups}'))
         box.setDetailedText("\n".join(file.name for file in files))
         box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(QMessageBox.StandardButton.Cancel)
@@ -139,5 +139,5 @@ class Utf8Dialog(QDialog):
             QMessageBox.warning(self, self.windowTitle(), failure)
         else:
             self.converted += [file.name for file in files]
-            QMessageBox.information(self, self.windowTitle(), f"Converted {len(files)} file(s).\nBackups: {folder}")
+            QMessageBox.information(self, self.windowTitle(), apptext("converted_0_file_s_backups_1", f'{len(files)}', f'{folder}'))
         self.scan()

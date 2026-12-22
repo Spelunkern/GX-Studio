@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from .apptext import apptext
 from .mon_view import MonPreview, configure_table
 from .safe_zones import SafeZone
 from .svmap import BOUNDS, MONSTER, NAMED, PATROL, POINT, PORTAL, MonsterArea, NPC, SpawnArea
@@ -81,7 +82,7 @@ class MobPreview(MonPreview):
         record = self.models[model] if isinstance(model, int) and 0 <= model < len(self.models) else None
         self.set_record(record, "monster.MON", reset_angle=True)
         if not self.choice:
-            self.missing.setText("Monster model unavailable" if mob_id is not None else "")
+            self.missing.setText(apptext("monster_model_unavailable") if mob_id is not None else "")
 
 
 class MobSelector(QWidget):
@@ -96,7 +97,7 @@ class MobSelector(QWidget):
             if row["Name"] and row.get("Level"):
                 search.addItem(f"{mob_id} · {row['Name']}", mob_id)
         search.setCurrentIndex(-1)
-        search.lineEdit().setPlaceholderText("Search by monster name or ID")
+        search.lineEdit().setPlaceholderText(apptext("search_by_monster_name_or_id"))
         completer = QCompleter(search.model(), search)
         completer.setFilterMode(Qt.MatchFlag.MatchContains)
         completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
@@ -256,17 +257,18 @@ def edit_map_record(data, title, index, operation, parent, *, drawn=None, mob_co
 class SafeZoneDialog(QDialog):
     def __init__(self, zone, parent):
         super().__init__(parent)
-        self.setWindowTitle("Safe Zone")
+        self.setWindowTitle(apptext("safe_zone"))
         self.zone = zone
         layout = QVBoxLayout(self)
         form = QFormLayout()
         layout.addLayout(form)
         self.name = QLineEdit(zone.name)
         self.faction = QComboBox()
-        self.faction.addItems(("Light", "Fury", "Both"))
-        self.faction.setCurrentText(zone.faction)
-        form.addRow("Name", self.name)
-        form.addRow("Protected faction", self.faction)
+        for faction in ("light", "fury", "both"):
+            self.faction.addItem(apptext(faction), apptext(faction, locale="en"))
+        self.faction.setCurrentIndex(self.faction.findData(zone.faction))
+        form.addRow(apptext("name_2"), self.name)
+        form.addRow(apptext("protected_faction"), self.faction)
         self.fields = []
         for index, point in enumerate(zone.points, 1):
             row = QHBoxLayout()
@@ -275,7 +277,7 @@ class SafeZoneDialog(QDialog):
                 field = QLineEdit(input_text(value))
                 self.fields.append(field)
                 row.addWidget(field)
-            form.addRow(f"Vertex {index}", row)
+            form.addRow(apptext("vertex_0", f'{index}'), row)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -285,8 +287,8 @@ class SafeZoneDialog(QDialog):
         try:
             values = parse_fields(Struct("<8f"), ("X", "Z") * 4, self.fields)
             points = tuple(zip(values[::2], values[1::2]))
-            self.zone = SafeZone(self.name.text(), self.zone.map_id, self.faction.currentText(), points).validated()
+            self.zone = SafeZone(self.name.text(), self.zone.map_id, self.faction.currentData(), points).validated()
         except ValueError as error:
-            QMessageBox.warning(self, "Safe Zone", str(error))
+            QMessageBox.warning(self, apptext("safe_zone"), str(error))
             return
         super().accept()

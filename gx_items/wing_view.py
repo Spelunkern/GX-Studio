@@ -4,6 +4,7 @@ import numpy as np
 
 from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QVBoxLayout, QWidget
 
+from .apptext import apptext
 from .costume_view import CostumePreview
 from .equipment_models import BODIES, HUMAN, ModelChoice, armor_pose, mon_model_choice
 from .mon_catalog import MonCatalog
@@ -38,15 +39,15 @@ class WingVisualEditor(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         form = QFormLayout()
         layout.addLayout(form)
-        form.addRow(QLabel(f"Item Model {offset} → wing.MON record {offset} · {self.record.display_name}"))
+        form.addRow(QLabel(apptext("item_model_0_wing_mon_record_1_2", f'{offset}', f'{offset}', f'{self.record.display_name}')))
         self.reference = QComboBox()
         for body in BODIES:
             self.reference.addItem(body.label, body)
         self.reference.setCurrentIndex(self.reference.findData(HUMAN))
         self.sex = QComboBox()
-        self.sex.addItems(("Male", "Female"))
-        form.addRow("Reference character", self.reference)
-        form.addRow("Reference sex", self.sex)
+        self.sex.addItems((apptext("male"), apptext("female")))
+        form.addRow(apptext("reference_character"), self.reference)
+        form.addRow(apptext("reference_sex"), self.sex)
         self.note = QLabel()
         self.note.setWordWrap(True)
         layout.addWidget(self.note)
@@ -66,7 +67,7 @@ class WingVisualEditor(QWidget):
         pose = self.preview.renderer.pose(f"Character/{body.race}/{armor_pose(body.archetype(female))}")
         matrix = None if pose is None else wing_matrix(pose, FAMILIES[body.race], body.jobs[0], int(female))
         if matrix is None:
-            self.note.setText("The original wing table has no row for this character.")
+            self.note.setText(apptext("the_original_wing_table_has_no_row_for_this"))
             self.note.show()
             self.preview.choice = reference
             self.preview.queue()

@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
+from .apptext import apptext
 from .catalog import Catalog
 from .fields import FIELDS_BY_NAME, MAX_LOOT_GRADE
 from .gx_connection import read_catalog
@@ -52,11 +53,11 @@ class GradeBrowser(QWidget):
         self.filter.setSpecialValueText("All grades")
         self.filter.setAccessibleName("Search by grade")
         self.filter.valueChanged.connect(self.refresh)
-        search.addWidget(QLabel("Grade"))
+        search.addWidget(QLabel(apptext("grade")))
         search.addWidget(self.filter, 1)
         layout.addLayout(search)
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(("Grade / Item", "Item ID"))
+        self.tree.setHeaderLabels((apptext("grade_item"), apptext("item_id")))
         self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         self.tree.setIconSize(QSize(23, 23))
@@ -83,15 +84,15 @@ class GradeBrowser(QWidget):
         folder = self.style().standardIcon(QStyle.StandardPixmap.SP_DirIcon)
         for number in grades:
             entries = self.groups[number]
-            node = QTreeWidgetItem(self.tree, (f"Grade {number} ({len(entries):,})",))
+            node = QTreeWidgetItem(self.tree, (apptext("grade_0_1", f'{number}', f'{len(entries):,}'),))
             node.setData(0, Qt.ItemDataRole.UserRole, number)
             node.setIcon(0, folder)
             node.setChildIndicatorPolicy(QTreeWidgetItem.ChildIndicatorPolicy.ShowIndicator)
             self.nodes[number] = node
         if grades:
-            self.status.setText(f"{len(self.groups[grade]):,} items" if grade else f"{len(grades):,} grades")
+            self.status.setText(apptext("0_items", f'{len(self.groups[grade]):,}') if grade else apptext("0_grades", f'{len(grades):,}'))
         else:
-            self.status.setText("No items in this grade." if grade else "No item grades available. Connect GX SQLite and reload.")
+            self.status.setText(apptext("no_items_in_this_grade") if grade else apptext("no_item_grades_available_connect_gx_sqlite_and_reload"))
         if grade in self.nodes:
             self.reveal(grade)
 
@@ -121,7 +122,7 @@ class WorldDropDialog(QDialog):
         super().__init__(parent)
         self.editor = parent
         self.rule = rule
-        self.setWindowTitle(f"World Drop {rule.index}")
+        self.setWindowTitle(apptext("world_drop_0", f'{rule.index}'))
         self.resize(450, 230)
         layout = QVBoxLayout(self)
         form = QFormLayout()
@@ -133,20 +134,20 @@ class WorldDropDialog(QDialog):
         self.chance = QLineEdit(rule.chance)
         grade_row = QHBoxLayout()
         grade_row.addWidget(self.grade)
-        picker = QPushButton("Find Item Grade…")
+        picker = QPushButton(apptext("find_item_grade"))
         picker.setEnabled(bool(parent.entries))
         if not parent.entries:
-            picker.setToolTip("Connect GX SQLite and reopen World Drops to browse item grades.")
+            picker.setToolTip(apptext("connect_gx_sqlite_and_reopen_world_drops_to_browse"))
         picker.clicked.connect(self.pick_grade)
         grade_row.addWidget(picker)
         grade_row.addStretch()
         self.members = QLabel()
-        form.addRow("Description", self.description)
-        form.addRow("Grade", grade_row)
+        form.addRow(apptext("description"), self.description)
+        form.addRow(apptext("grade"), grade_row)
         form.addRow("", self.members)
-        form.addRow("Minimum monster level", self.min_level)
-        form.addRow("Maximum monster level", self.max_level)
-        form.addRow("Drop chance (%)", self.chance)
+        form.addRow(apptext("minimum_monster_level"), self.min_level)
+        form.addRow(apptext("maximum_monster_level"), self.max_level)
+        form.addRow(apptext("drop_chance_2"), self.chance)
         self.grade.valueChanged.connect(self.show_members)
         self.show_members()
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
@@ -163,11 +164,11 @@ class WorldDropDialog(QDialog):
     def show_members(self):
         if self.editor.entries:
             count = sum(entry.grade == self.grade.value() for entry in self.editor.entries)
-            self.members.setText(f"Drop pool size: {count:,}")
+            self.members.setText(apptext("drop_pool_size_0", f'{count:,}'))
 
     def pick_grade(self):
         picker = ItemPicker(self, self.editor.entries, 0, self.editor.item_icon, max_grade=MAX_LOOT_GRADE)
-        picker.setWindowTitle("Find Item Grade")
+        picker.setWindowTitle(apptext("find_item_grade_2"))
         if picker.exec() == QDialog.DialogCode.Accepted and (entry := picker.selected()):
             self.grade.setValue(entry.grade)
 
@@ -177,7 +178,7 @@ class WorldDropDialog(QDialog):
         try:
             rule.values()
         except ValueError as error:
-            QMessageBox.warning(self, "Invalid World Drop", str(error))
+            QMessageBox.warning(self, apptext("invalid_world_drop"), str(error))
             return
         self.rule = rule
         super().accept()
@@ -190,7 +191,7 @@ class WorldDropsWindow(QMainWindow):
         self.path = self.catalog = self.sources = self.icons = None
         self.rules = {}
         self.entries, self.codes = [], {}
-        self.setWindowTitle("World Drops")
+        self.setWindowTitle(apptext("world_drops"))
         self.resize(1080, 520)
         page = QWidget()
         layout = QVBoxLayout(page)
@@ -198,7 +199,7 @@ class WorldDropsWindow(QMainWindow):
         self.source.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.source)
         self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(("Rule", "Description", "Grade", "Min level", "Max level", "Chance (%)"))
+        self.table.setHorizontalHeaderLabels((apptext("rule"), apptext("description"), apptext("grade"), apptext("min_level"), apptext("max_level"), apptext("chance_2")))
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -216,11 +217,11 @@ class WorldDropsWindow(QMainWindow):
         columns.setSizes([640, 420])
         layout.addWidget(columns, 1)
         row = QHBoxLayout()
-        self.add_button = QPushButton("Add")
-        self.edit_button = QPushButton("Edit")
-        self.remove_button = QPushButton("Remove")
-        self.reload_button = QPushButton("Reload")
-        self.save_button = QPushButton("Save WorldDrops.ini")
+        self.add_button = QPushButton(apptext("add"))
+        self.edit_button = QPushButton(apptext("edit_3"))
+        self.remove_button = QPushButton(apptext("remove"))
+        self.reload_button = QPushButton(apptext("reload_2"))
+        self.save_button = QPushButton(apptext("save_worlddrops_ini"))
         self.add_button.clicked.connect(self.add)
         self.edit_button.clicked.connect(self.edit)
         self.remove_button.clicked.connect(self.remove)
@@ -255,7 +256,7 @@ class WorldDropsWindow(QMainWindow):
             return
         path = self.configured_path()
         if path is None or not path.is_file():
-            QMessageBox.warning(self.studio, "World Drops", "Select Server Data with game/WorldDrops.ini.")
+            QMessageBox.warning(self.studio, apptext("world_drops"), apptext("select_server_data_with_game_worlddrops_ini"))
             return
         connection = self.studio.connection
         database = connection.path if connection.connected else None
@@ -268,7 +269,7 @@ class WorldDropsWindow(QMainWindow):
             load_catalog = False
         else:
             if self.changed() and QMessageBox.question(
-                self, "Unsaved World Drops", "Discard staged edits and load the file?",
+                self, apptext("unsaved_world_drops"), apptext("discard_staged_edits_and_load_the_file"),
                 QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
                 QMessageBox.StandardButton.Cancel,
             ) != QMessageBox.StandardButton.Discard:
@@ -293,7 +294,7 @@ class WorldDropsWindow(QMainWindow):
                 self.select_rule()
             self.studio.show_editor(self)
 
-        self.studio.run_task("Loading world drops…", read, loaded)
+        self.studio.run_task(apptext("loading_world_drops"), read, loaded)
 
     def refresh(self, selection=None):
         with QSignalBlocker(self.table):
@@ -342,7 +343,7 @@ class WorldDropsWindow(QMainWindow):
 
     def remove(self):
         if self.remove_button.isEnabled() and (rule := self.current()):
-            if QMessageBox.question(self, "Remove World Drop", f"Remove rule {rule.index} from the staged file?") == QMessageBox.StandardButton.Yes:
+            if QMessageBox.question(self, apptext("remove_world_drop"), apptext("remove_rule_0_from_the_staged_file", f'{rule.index}')) == QMessageBox.StandardButton.Yes:
                 del self.rules[rule.index]
                 self.refresh()
 
@@ -355,6 +356,6 @@ class WorldDropsWindow(QMainWindow):
         def saved(result):
             self.catalog, backup = result
             self.update_actions()
-            self.statusBar().showMessage(f"Saved. Restart GX World to apply. Backup {backup}")
+            self.statusBar().showMessage(apptext("saved_restart_gx_world_to_apply_backup_0", f'{backup}'))
 
-        self.studio.run_task("Saving world drops…", lambda: catalog.save(path, rules, backups), saved)
+        self.studio.run_task(apptext("saving_world_drops"), lambda: catalog.save(path, rules, backups), saved)

@@ -5,6 +5,7 @@ import re
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout
 from PySide6.QtWidgets import QInputDialog, QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget
 
+from .apptext import apptext
 from .catalog import read_file
 from .equipment_models import BODIES, ModelAssets, ModelChoice, armor_choice, armor_pose, table_rows
 from .equipment_preview import AnimatedPreview
@@ -124,14 +125,14 @@ class CostumeItemPreview(QWidget):
         for body in BODIES:
             self.body.addItem(body.label, body)
         self.sex = QComboBox()
-        self.sex.addItems(("Male", "Female"))
-        self.helmet = QCheckBox("Show helmet")
+        self.sex.addItems((apptext("male"), apptext("female")))
+        self.helmet = QCheckBox(apptext("show_helmet"))
         self.helmet.setChecked(True)
         self.preview = CostumePreview(assets, self)
 
         controls = QFormLayout()
-        controls.addRow("Character body", self.body)
-        controls.addRow("Sex", self.sex)
+        controls.addRow(apptext("character_body"), self.body)
+        controls.addRow(apptext("sex"), self.sex)
         controls.addRow(self.helmet)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -157,7 +158,7 @@ class CostumeItemPreview(QWidget):
 class CostumeDialog(QDialog):
     def __init__(self, parent, source: Path, catalog: CostumeCatalog, data: Path, backups: Path):
         super().__init__(parent)
-        self.setWindowTitle("Costumes.ini")
+        self.setWindowTitle(apptext("costumes_ini"))
         self.source, self.catalog, self.backups = source, catalog, backups
         self.rows = dict(catalog.rows)
         self.selection = QComboBox()
@@ -167,8 +168,8 @@ class CostumeDialog(QDialog):
         for body in BODIES:
             self.body.addItem(body.label, body)
         self.sex = QComboBox()
-        self.sex.addItems(("Male", "Female"))
-        self.helmet = QCheckBox("Show helmet")
+        self.sex.addItems((apptext("male"), apptext("female")))
+        self.helmet = QCheckBox(apptext("show_helmet"))
         self.helmet.setChecked(True)
         self.preview = CostumePreview(ModelAssets(data), self)
         self.finished.connect(self.preview.stop)
@@ -176,7 +177,7 @@ class CostumeDialog(QDialog):
         layout = QHBoxLayout(self)
         fields = QVBoxLayout()
         form = QFormLayout()
-        form.addRow("Costume ID (Item Model)", self.selection)
+        form.addRow(apptext("costume_id_item_model"), self.selection)
         self.parts = {}
         for label, _, index in PARTS:
             control = QSpinBox()
@@ -184,18 +185,18 @@ class CostumeDialog(QDialog):
             control.setEnabled(catalog.writable)
             control.valueChanged.connect(self.update_row)
             self.parts[index] = control
-            form.addRow(f"{label} MLT index", control)
-        form.addRow("Character body", self.body)
-        form.addRow("Sex", self.sex)
+            form.addRow(apptext("0_mlt_index", f'{label}'), control)
+        form.addRow(apptext("character_body"), self.body)
+        form.addRow(apptext("sex"), self.sex)
         form.addRow(self.helmet)
         fields.addLayout(form)
         fields.addStretch()
-        add = QPushButton("Add costume…")
+        add = QPushButton(apptext("add_costume"))
         add.setEnabled(catalog.writable)
         add.clicked.connect(self.add_row)
-        self.save_button = QPushButton("Save")
+        self.save_button = QPushButton(apptext("save_2"))
         self.save_button.clicked.connect(self.save)
-        close = QPushButton("Close")
+        close = QPushButton(apptext("close_2"))
         close.clicked.connect(self.reject)
         for button in (add, self.save_button, close):
             fields.addWidget(button)
@@ -231,11 +232,11 @@ class CostumeDialog(QDialog):
 
     def add_row(self):
         free = next((key for key in range(1, 256) if key not in self.rows), 0)
-        key, accepted = QInputDialog.getInt(self, "New costume", "Costume ID (Item Model)", free, 0, 255)
+        key, accepted = QInputDialog.getInt(self, apptext("new_costume"), apptext("costume_id_item_model"), free, 0, 255)
         if not accepted:
             return
         if key in self.rows:
-            QMessageBox.warning(self, "New costume", f"Costume ID {key} is already in use.")
+            QMessageBox.warning(self, apptext("new_costume"), apptext("costume_id_0_is_already_in_use", f'{key}'))
             return
         self.rows[key] = (key, 0, 0, 0, 0, 0)
         self.selection.addItem(str(key), key)
@@ -247,14 +248,14 @@ class CostumeDialog(QDialog):
             self.catalog, backup = save_model_table(self.source, self.catalog, raw, self.backups,
                                                      format_name="Costumes", read=CostumeCatalog.read)
         except (OSError, ValueError) as error:
-            QMessageBox.warning(self, "Save Costumes", str(error))
+            QMessageBox.warning(self, apptext("save_costumes"), str(error))
             return
         self.save_button.setEnabled(False)
-        QMessageBox.information(self, "Costumes saved", f"Backup: {backup}")
+        QMessageBox.information(self, apptext("costumes_saved"), apptext("backup_0", f'{backup}'))
 
     def reject(self):
         if self.rows != self.catalog.rows and QMessageBox.question(
-            self, "Unsaved costume changes", "Discard the unsaved changes?",
+            self, apptext("unsaved_costume_changes"), apptext("discard_the_unsaved_changes"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:

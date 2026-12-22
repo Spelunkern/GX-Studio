@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QSpinBox, QSplitter, QTabWidget, QTableView, QVBoxLayout, QWidget,
 )
 
+from .apptext import apptext
 from .wld import WorldLayout
 from .wld_draft import WorldDraft
 
@@ -126,10 +127,10 @@ class WorldLayoutView(QWidget):
         self.sections.currentTextChanged.connect(self.show_section)
         self.table = QTableView()
         self.table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
-        self.add = QPushButton("Add", clicked=lambda: self.edit_rows("add"))
-        self.duplicate = QPushButton("Duplicate", clicked=lambda: self.edit_rows("duplicate"))
-        self.remove = QPushButton("Remove", clicked=lambda: self.edit_rows("remove"))
-        self.add_sky = QPushButton("Add Dungeon Sky", clicked=self.enable_sky)
+        self.add = QPushButton(apptext("add"), clicked=lambda: self.edit_rows("add"))
+        self.duplicate = QPushButton(apptext("duplicate"), clicked=lambda: self.edit_rows("duplicate"))
+        self.remove = QPushButton(apptext("remove"), clicked=lambda: self.edit_rows("remove"))
+        self.add_sky = QPushButton(apptext("add_dungeon_sky"), clicked=self.enable_sky)
         records = QWidget()
         body = QVBoxLayout(records)
         body.addWidget(self.sections)
@@ -148,8 +149,8 @@ class WorldLayoutView(QWidget):
         self.minimap = TerrainImage()
         self.minimap.setMinimumSize(250, 250)
         self.minimap.picked.connect(self.pick)
-        self.minimap_tab = self.maps.addTab(self.minimap, "Minimap")
-        self.height_tab = self.maps.addTab(self.image, "Height grid")
+        self.minimap_tab = self.maps.addTab(self.minimap, apptext("minimap"))
+        self.height_tab = self.maps.addTab(self.image, apptext("height_grid"))
         pane.addWidget(self.maps, 1)
         form = QFormLayout()
         self.x, self.z, self.layer = (QSpinBox() for _ in range(3))
@@ -169,7 +170,7 @@ class WorldLayoutView(QWidget):
         sample_layout = QVBoxLayout(self.sample_form)
         sample_layout.setContentsMargins(0, 0, 0, 0)
         sample_layout.addLayout(form)
-        sample_layout.addWidget(QPushButton("Apply terrain sample", clicked=self.apply_sample))
+        sample_layout.addWidget(QPushButton(apptext("apply_terrain_sample"), clicked=self.apply_sample))
         pane.addWidget(self.sample_form)
 
         splitter = QSplitter()
@@ -227,7 +228,7 @@ class WorldLayoutView(QWidget):
             return
         previous = self.table.model()
         self.table.setModel(RecordModel(self))
-        self.table.setToolTip("Use Portals in Live 3D View to edit the paired WLD and SVMAP."
+        self.table.setToolTip(apptext("use_portals_in_live_3d_view_to_edit_the")
                               if name == "Portals" else "")
         if previous is not None:
             previous.deleteLater()
@@ -272,7 +273,7 @@ class WorldLayoutView(QWidget):
             self.edited.emit()
 
     def error(self, error):
-        QMessageBox.warning(self, "World Layout", str(error))
+        QMessageBox.warning(self, apptext("world_layout"), str(error))
 
     def edit_rows(self, action):
         if self.section.name == "Portals":

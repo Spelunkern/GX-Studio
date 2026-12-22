@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QSizePolicy, QWidget,
 )
 
+from .apptext import apptext
 from .equipment_models import ModelAssets
 from .svmap import read_area_text
 
@@ -41,17 +42,17 @@ class RegionTools(QWidget):
         form = QFormLayout(self)
         form.setContentsMargins(0, 0, 0, 0)
         self.category = QComboBox()
-        self.category.addItems(("Sound spheres", "Music boxes", "Sound boxes"))
+        self.category.addItems((apptext("sound_spheres"), apptext("music_boxes"), apptext("sound_boxes")))
         self.category.currentIndexChanged.connect(self.refresh)
         if not labels:
             form.addRow(self.category)
         self.area = QComboBox()
         self.limit_combo(self.area)
         self.area.currentIndexChanged.connect(self.show_record)
-        form.addRow("Region", self.area)
+        form.addRow(apptext("region"), self.area)
         self.coordinates = []
-        self.minimum_header = QLabel("Min / Center")
-        self.maximum_header = QLabel("Max")
+        self.minimum_header = QLabel(apptext("min_center"))
+        self.maximum_header = QLabel(apptext("max"))
         headings = QHBoxLayout()
         headings.addWidget(self.minimum_header)
         headings.addWidget(self.maximum_header)
@@ -64,13 +65,13 @@ class RegionTools(QWidget):
                 self.coordinates.append(control)
             form.addRow(axis, row)
         self.radius = self.number()
-        self.radius_label = QLabel("Radius")
+        self.radius_label = QLabel(apptext("radius"))
         form.addRow(self.radius_label, self.radius)
         self.mode = QComboBox()
-        self.mode.addItem("Localized text", 0)
-        self.mode.addItem("Banner image", 2)
+        self.mode.addItem(apptext("localized_text"), 0)
+        self.mode.addItem(apptext("banner_image"), 2)
         if labels:
-            form.addRow("Label type", self.mode)
+            form.addRow(apptext("label_type"), self.mode)
             self.mode.currentIndexChanged.connect(self.show_label_reference)
         self.asset = QComboBox(editable=True)
         self.asset.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
@@ -83,7 +84,7 @@ class RegionTools(QWidget):
         self.reference.setFixedHeight(62)
         self.reference.setMaximumWidth(226)
         self.reference.hide()
-        self.asset_label = QLabel("File")
+        self.asset_label = QLabel(apptext("file_2"))
         form.addRow(self.asset_label, self.asset)
         form.addRow(self.reference)
         self.link_row = QWidget()
@@ -95,13 +96,13 @@ class RegionTools(QWidget):
         links.addWidget(QPushButton("−", clicked=self.remove_link))
         links.addWidget(QPushButton("+", clicked=self.add_link))
         form.addRow(self.link_row)
-        apply = QPushButton("Apply", clicked=self.apply)
+        apply = QPushButton(apptext("apply"), clicked=self.apply)
         form.addRow(apply)
         self.apply_button = apply
-        self.goto = QPushButton("Go to region", clicked=self.go_to_region)
+        self.goto = QPushButton(apptext("go_to_region"), clicked=self.go_to_region)
         form.addRow(self.goto)
-        self.add = QPushButton("Add here", clicked=self.add_at_listener)
-        self.add.setToolTip("Create a region at the map-audio listener below the viewport camera.")
+        self.add = QPushButton(apptext("add_here"), clicked=self.add_at_listener)
+        self.add.setToolTip(apptext("create_a_region_at_the_map_audio_listener_below"))
         if not labels:
             form.addRow(self.add)
         self.add.setEnabled(False)
@@ -182,7 +183,7 @@ class RegionTools(QWidget):
         self.radius.setVisible(kind in (1, 2, 4))
         self.radius_label.setVisible(kind in (1, 2, 4))
         # Music boxes turn about their first corner; the value is not a range.
-        self.radius_label.setText("Yaw (radians)" if kind == 2 else "Radius")
+        self.radius_label.setText(apptext("yaw_radians") if kind == 2 else apptext("radius"))
         self.link_row.setVisible(kind == 3)
         self.show_record()
 
@@ -221,7 +222,7 @@ class RegionTools(QWidget):
                 with QSignalBlocker(self.mode):
                     target = self.mode.findData(row[9])
                     if target == -1:
-                        self.mode.addItem(f"Mode {row[9]}", row[9])
+                        self.mode.addItem(apptext("mode_0", f'{row[9]}'), row[9])
                         target = self.mode.count() - 1
                     self.mode.setCurrentIndex(target)
                 self.asset.setCurrentText(row[7])

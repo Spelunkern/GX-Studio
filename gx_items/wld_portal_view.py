@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
     QAbstractSpinBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QSizePolicy, QSpinBox, QTabWidget, QWidget,
 )
 
+from .apptext import apptext
 from .wld_portals import PortalPair, matching_svmap
 from .wld_regions import RegionTools
 
@@ -33,13 +34,13 @@ class PortalTools(QWidget):
         RegionTools.limit_combo(self.area)
         self.area.currentIndexChanged.connect(self.show_record)
         form.addRow(self.area)
-        self.add = QPushButton("New", clicked=self.prepare_add)
-        self.place = QPushButton("Reposition", clicked=self.toggle_place)
-        self.goto = QPushButton("Go to", clicked=self.go_to)
+        self.add = QPushButton(apptext("new"), clicked=self.prepare_add)
+        self.place = QPushButton(apptext("reposition"), clicked=self.toggle_place)
+        self.goto = QPushButton(apptext("go_to"), clicked=self.go_to)
         form.addRow(self.row(self.add, self.place, self.goto))
         self.fields = QTabWidget()
         self.fields.setUsesScrollButtons(False)
-        geometry = self.tab("Box")
+        geometry = self.tab(apptext("box"))
         self.size = self.vector(geometry, "Width X / Height Y / Depth Z")
         for field in self.size:
             field.setRange(.01, 2000000)
@@ -47,37 +48,37 @@ class PortalTools(QWidget):
             field.valueChanged.connect(self.resize_box)
         self.hint = QLabel(wordWrap=True)
         geometry.addRow(self.hint)
-        exact = self.tab("XYZ")
+        exact = self.tab(apptext("xyz"))
         low = self.vector(exact, "Client minimum XYZ", arrows=False)
         high = self.vector(exact, "Client maximum XYZ", arrows=False)
         self.bounds = [*low, *high]
         for field in self.bounds:
             field.valueChanged.connect(self.bounds_changed)
 
-        settings = self.tab("Server")
+        settings = self.tab(apptext("server"))
         self.position = self.vector(settings, "Trigger", inline=True, arrows=False)
         self.destination = self.vector(settings, "Arrival", inline=True, arrows=False)
         self.target = QSpinBox()
         self.target.setRange(-1, 65535)
         self.target.setSpecialValueText("Choose…")
-        settings.addRow("Target map", self.target)
+        settings.addRow(apptext("target_map"), self.target)
         self.access = QSpinBox()
         self.access.setRange(-2147483648, 2147483647)
-        self.access.setToolTip("0 = unrestricted, 1/2 = faction, other IDs may be event-controlled.")
-        settings.addRow("Faction / ID", self.access)
+        self.access.setToolTip(apptext("0_unrestricted_1_2_faction_other_ids_may_be"))
+        settings.addRow(apptext("faction_id"), self.access)
         self.minimum, self.maximum = QSpinBox(), QSpinBox()
         for field in (self.minimum, self.maximum):
             field.setRange(0, 65535)
-        settings.addRow("Level range", self.row(self.minimum, self.maximum))
+        settings.addRow(apptext("level_range"), self.row(self.minimum, self.maximum))
         # Use each page's own preferred height. Hidden pages must not size the small sidebar.
         self.fields.currentChanged.connect(self.fit_tab)
         form.addRow(self.fields)
-        self.apply = QPushButton("Apply", clicked=lambda: self.update("apply"))
-        self.cancel = QPushButton("Cancel edit", clicked=self.show_record)
+        self.apply = QPushButton(apptext("apply"), clicked=lambda: self.update("apply"))
+        self.cancel = QPushButton(apptext("cancel_edit"), clicked=self.show_record)
         form.addRow(self.row(self.apply, self.cancel))
         self.up = QPushButton("↑", clicked=lambda: self.update("up"))
         self.down = QPushButton("↓", clicked=lambda: self.update("down"))
-        self.remove = QPushButton("Delete", clicked=self.delete)
+        self.remove = QPushButton(apptext("delete"), clicked=self.delete)
         form.addRow(self.row(self.up, self.down, self.remove))
         self.fit_tab(0)
 
@@ -172,7 +173,7 @@ class PortalTools(QWidget):
             self.area.clear()
             for i in range(section.count):
                 suffix = f" → Map {self.server.portals[i][6]}" if self.server is not None else ""
-                self.area.addItem(f"Portal {i}{suffix}")
+                self.area.addItem(apptext("portal_0_1", f'{i}', f'{suffix}'))
             if section.count:
                 self.area.setCurrentIndex(max(0, min(previous, section.count-1)))
         self.show_record()
@@ -196,7 +197,7 @@ class PortalTools(QWidget):
         self.apply.setEnabled(enabled)
         self.cancel.hide()
         self.place.setEnabled(enabled)
-        self.place.setText("Reposition")
+        self.place.setText(apptext("reposition"))
         self.up.setEnabled(enabled and index > 0)
         self.down.setEnabled(enabled and index + 1 < self.area.count())
         self.remove.setEnabled(enabled)
@@ -264,8 +265,8 @@ class PortalTools(QWidget):
         self.placing = True
         self.apply.setEnabled(False)
         self.fields.setCurrentIndex(0)
-        self.place.setText("Picking…")
-        self.hint.setText("Click a surface to place the box.")
+        self.place.setText(apptext("picking"))
+        self.hint.setText(apptext("click_a_surface_to_place_the_box"))
         self.hint.show()
         self.fit_tab(0)
         self.cancel.show()
@@ -282,7 +283,7 @@ class PortalTools(QWidget):
             field.setValue(field.value()+delta)
         self.placing = False
         self.apply.setEnabled(True)
-        self.place.setText("Reposition")
+        self.place.setText(apptext("reposition"))
         self.hint.clear()
         self.hint.hide()
         self.fit_tab(0)
@@ -298,7 +299,7 @@ class PortalTools(QWidget):
         self.navigate.emit(*((lo+hi)/2 for lo, hi in zip(box[:3], box[3:6])))
 
     def delete(self):
-        if QMessageBox.question(self, "Delete Portal", "Delete this portal from both maps?") == QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, apptext("delete_portal"), apptext("delete_this_portal_from_both_maps")) == QMessageBox.StandardButton.Yes:
             self.update("remove")
 
     def update(self, operation):

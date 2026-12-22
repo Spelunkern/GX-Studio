@@ -5,6 +5,7 @@ from PySide6.QtCore import QObject, QRunnable, QSize, QThreadPool, QTimer, Qt, S
 from PySide6.QtGui import QImage, QIntValidator, QMouseEvent, QPixmap
 from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
+from .apptext import apptext
 from .equipment_models import ARMOR_TYPES, GLOW_NAMES, HUMAN, WEAPON_TYPES, Body, ModelAssets, ModelChoice, eligible_bodies
 from .model_render import PreviewRenderer
 
@@ -265,7 +266,7 @@ class EquipmentPreview(QWidget):
         self.body = QComboBox()
         self.body.setMaximumWidth(155)
         self.sex = QComboBox()
-        self.sex.addItems(("Male", "Female"))
+        self.sex.addItems((apptext("male"), apptext("female")))
         self.fit = QComboBox()
         self.fit.addItems([str(i) for i in range(1, 9)])
         layout = QVBoxLayout(self)
@@ -273,12 +274,12 @@ class EquipmentPreview(QWidget):
         layout.setSpacing(3)
         options = QFormLayout()
         if kind in ("armor", "cape"):
-            options.addRow("Body:", self.body)
+            options.addRow(apptext("body"), self.body)
         elif kind == "mount":
-            options.addRow("Race:", self.body)
+            options.addRow(apptext("race"), self.body)
         if kind == "cape":
-            options.addRow("Body model:", self.sex)
-            options.addRow("Chest fit:", self.fit)
+            options.addRow(apptext("body_model"), self.sex)
+            options.addRow(apptext("chest_fit"), self.fit)
         if options.rowCount():
             layout.addLayout(options)
         self.panes = []

@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QMessageBox, QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from .apptext import apptext
 from .gx_connection import read_catalog
 from .item_sets import FILE_NAME, KEYS, LABELS, MAX_SETS, MAX_TIERS, NO_BONUS, ItemSet, encode, parse, read, save
 from .item_view import find_child
@@ -27,7 +28,7 @@ class ItemSetsWindow(QMainWindow):
         self.paths = self.before = None
         self.sets, self.saved, self.names = {}, {}, {}
         self.out_of_sync = False
-        self.setWindowTitle("Item Sets")
+        self.setWindowTitle(apptext("item_sets"))
         self.resize(1180, 620)
         page = QWidget()
         layout = QVBoxLayout(page)
@@ -43,23 +44,23 @@ class ItemSetsWindow(QMainWindow):
         form = QVBoxLayout(detail)
         form.setContentsMargins(0, 0, 0, 0)
         self.name = QLineEdit()
-        self.name.setPlaceholderText("Set name shown in the tooltip")
+        self.name.setPlaceholderText(apptext("set_name_shown_in_the_tooltip"))
         self.name.textEdited.connect(self.rename)
         form.addWidget(self.name)
-        form.addWidget(QLabel("Bonus by equipped pieces. Each row states the total; only the highest one reached applies."))
+        form.addWidget(QLabel(apptext("bonus_by_equipped_pieces_each_row_states_the_total")))
         self.table = QTableWidget(MAX_TIERS, len(KEYS))
         self.table.setHorizontalHeaderLabels(LABELS)
         self.table.setVerticalHeaderLabels([f"{n} pieces" for n in range(1, MAX_TIERS + 1)])
         self.table.resizeColumnsToContents()
         self.table.itemChanged.connect(self.edit_bonus)
         form.addWidget(self.table, 3)
-        form.addWidget(QLabel("Pieces"))
+        form.addWidget(QLabel(apptext("pieces")))
         self.pieces = QListWidget()
         self.pieces.itemSelectionChanged.connect(self.update_actions)
         form.addWidget(self.pieces, 1)
         buttons = QHBoxLayout()
-        self.add_piece_button = QPushButton("Add piece…")
-        self.remove_piece_button = QPushButton("Remove piece")
+        self.add_piece_button = QPushButton(apptext("add_piece"))
+        self.remove_piece_button = QPushButton(apptext("remove_piece"))
         self.add_piece_button.clicked.connect(self.add_piece)
         self.remove_piece_button.clicked.connect(self.remove_piece)
         buttons.addWidget(self.add_piece_button)
@@ -71,10 +72,10 @@ class ItemSetsWindow(QMainWindow):
         columns.setSizes([260, 900])
         layout.addWidget(columns, 1)
         row = QHBoxLayout()
-        self.add_button = QPushButton("Add set")
-        self.remove_button = QPushButton("Remove set")
-        self.reload_button = QPushButton("Reload")
-        self.save_button = QPushButton("Save server and client")
+        self.add_button = QPushButton(apptext("add_set"))
+        self.remove_button = QPushButton(apptext("remove_set"))
+        self.reload_button = QPushButton(apptext("reload_2"))
+        self.save_button = QPushButton(apptext("save_server_and_client"))
         self.add_button.clicked.connect(self.add)
         self.remove_button.clicked.connect(self.remove)
         self.reload_button.clicked.connect(lambda: self.open(reload=True))
@@ -114,7 +115,7 @@ class ItemSetsWindow(QMainWindow):
             return
         paths = self.configured_paths()
         if paths is None or not paths[0].parent.is_dir() or not paths[1].parent.is_dir():
-            QMessageBox.warning(self.studio, "Item Sets", "Select both Client Data and Server Data.")
+            QMessageBox.warning(self.studio, apptext("item_sets"), apptext("select_both_client_data_and_server_data"))
             return
         connection = self.studio.connection
         database = connection.path if connection.connected else None
@@ -122,7 +123,7 @@ class ItemSetsWindow(QMainWindow):
             self.studio.show_editor(self)
             return
         if reload and self.changed() and QMessageBox.question(
-            self, "Unsaved Item Sets", "Discard staged edits and load the files?",
+            self, apptext("unsaved_item_sets"), apptext("discard_staged_edits_and_load_the_files"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
@@ -138,11 +139,11 @@ class ItemSetsWindow(QMainWindow):
             self.paths, self.sets, self.saved = paths, sets, dict(sets)
             self.out_of_sync = self.before[0] != self.before[1]
             note = "\nThe two copies differ: saving writes the server's to both." if self.out_of_sync else ""
-            self.source.setText(f"Server: {paths[0]}\nClient: {paths[1]}{note}")
+            self.source.setText(apptext("server_0_client_1_2", f'{paths[0]}', f'{paths[1]}', f'{note}'))
             self.refresh()
             self.studio.show_editor(self)
 
-        self.studio.run_task("Loading item sets…", load, loaded)
+        self.studio.run_task(apptext("loading_item_sets"), load, loaded)
 
     def title(self, number):
         count = len(self.sets[number].items)
@@ -193,7 +194,7 @@ class ItemSetsWindow(QMainWindow):
             return
         text = cell.text().strip() or "0"
         if not text.isascii() or not text.isdigit() or int(text) > 0xffff:
-            QMessageBox.warning(self, "Item Sets", "Enter a whole number from 0 to 65535.")
+            QMessageBox.warning(self, apptext("item_sets"), apptext("enter_a_whole_number_from_0_to_65535"))
             self.show_set()
             return
         item_set = self.sets[number]
@@ -227,7 +228,7 @@ class ItemSetsWindow(QMainWindow):
         free = next((n for n in range(1, MAX_SETS + 1) if n not in self.sets), None)
         if free is None:
             return
-        number, ok = QInputDialog.getInt(self, "Add set", "Set number", free, 1, MAX_SETS)
+        number, ok = QInputDialog.getInt(self, apptext("add_set"), apptext("set_number"), free, 1, MAX_SETS)
         if ok:
             self.sets.setdefault(number, ItemSet(f"Set {number}", (NO_BONUS,) * MAX_TIERS))
             self.refresh(number)
@@ -235,7 +236,7 @@ class ItemSetsWindow(QMainWindow):
     def remove(self):
         number = self.number()
         if number is not None and QMessageBox.question(
-                self, "Remove set", f"Remove set {number}? Its pieces become ordinary items."
+                self, apptext("remove_set"), apptext("remove_set_0_its_pieces_become_ordinary_items", f'{number}')
         ) == QMessageBox.StandardButton.Yes:
             del self.sets[number]
             self.refresh()
@@ -256,6 +257,6 @@ class ItemSetsWindow(QMainWindow):
             self.sets = parse(raw)
             self.saved = dict(self.sets)
             self.refresh()
-            self.statusBar().showMessage(f"Saved. Restart GX World and the client to apply. Backup {backup}")
+            self.statusBar().showMessage(apptext("saved_restart_gx_world_and_the_client_to_apply", f'{backup}'))
 
-        self.studio.run_task("Saving item sets…", write, saved)
+        self.studio.run_task(apptext("saving_item_sets"), write, saved)

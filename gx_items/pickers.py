@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QAbstractItemView, QDialog, QDialogButtonBox, QFra
 from PySide6.QtWidgets import QSpinBox, QLabel, QLineEdit, QPlainTextEdit, QStyle, QStyledItemDelegate
 from PySide6.QtWidgets import QTableView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
+from .apptext import apptext
 from . import themes
 
 DISPLAY = Qt.ItemDataRole.DisplayRole
@@ -81,7 +82,7 @@ class ItemPicker(QDialog):
     ):
         super().__init__(parent)
         self.item_label = "material" if materials_only else "item"
-        self.setWindowTitle("Select Enchant Material" if materials_only else "Select Item")
+        self.setWindowTitle(apptext("select_enchant_material") if materials_only else apptext("select_item"))
         self.resize(555, 460)
         self.selected_id: int | None = None
         self.model = ItemTable(entries, icon_for, self, materials_only=materials_only, show_grade=bool(max_grade))
@@ -90,7 +91,7 @@ class ItemPicker(QDialog):
         self.proxy.setFilterKeyColumn(-1)
         self.proxy.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         self.search = QLineEdit()
-        self.search.setPlaceholderText(f"Search {'consumables' if materials_only else 'items'} by name or ID")
+        self.search.setPlaceholderText(apptext("search_0_by_name_or_id", f"{('consumables' if materials_only else 'items')}"))
         self.search.textChanged.connect(self.filter)
         self.search.returnPressed.connect(self.accept)
         self.table = QTableView()
@@ -114,8 +115,8 @@ class ItemPicker(QDialog):
         self.description.setFixedHeight(85)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.select_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
-        self.select_button.setText("Select")
-        clear = buttons.addButton(f"Clear {self.item_label.title()}", QDialogButtonBox.ButtonRole.ResetRole)
+        self.select_button.setText(apptext("select"))
+        clear = buttons.addButton(apptext("clear_0", f'{self.item_label.title()}'), QDialogButtonBox.ButtonRole.ResetRole)
         clear.setVisible(not max_grade)
         clear.setEnabled(current != 0)
         clear.clicked.connect(self.clear_item)
@@ -168,7 +169,7 @@ class ItemPicker(QDialog):
         row = self.selected()
         self.select_button.setEnabled(row is not None)
         message = f"Choose {'a material' if self.item_label == 'material' else 'an item'}" if self.proxy.rowCount() else "No matches"
-        self.title.setText(f"{row.name} · Item ID {row.item_id}" if row else message)
+        self.title.setText(apptext("0_item_id_1", f'{row.name}', f'{row.item_id}') if row else message)
         self.description.setPlainText((row.plain_description or "No description available.") if row else "")
 
     def clear_item(self):

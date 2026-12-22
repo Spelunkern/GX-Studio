@@ -9,6 +9,7 @@ from PySide6.QtCore import QSize, QSignalBlocker, Qt, QUrl, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QComboBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy, QWidget
 
+from .apptext import apptext
 from .equipment_models import ModelAssets, basename
 from .image_assets import read_image
 from .wld_regions import file_choices
@@ -49,13 +50,13 @@ class TerrainTools(QWidget):
         form.setContentsMargins(0, 0, 0, 0)
         self.layers = self.combo()
         self.layers.currentIndexChanged.connect(self.show_texture)
-        form.addRow("Layer", self.layers)
+        form.addRow(apptext("layer"), self.layers)
         self.texture = self.combo()
         self.texture.activated.connect(self.replace_texture)
-        form.addRow("Texture", self.texture)
+        form.addRow(apptext("texture"), self.texture)
         self.tile_size = QLineEdit()
         self.tile_size.editingFinished.connect(lambda: self.apply_layer_value(1, self.tile_size.text()))
-        form.addRow("Tile size", self.tile_size)
+        form.addRow(apptext("tile_size"), self.tile_size)
         self.footstep = self.combo()
         self.footstep.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.footstep.setEditable(True)
@@ -64,31 +65,32 @@ class TerrainTools(QWidget):
         self.footstep.lineEdit().editingFinished.connect(
             lambda: self.apply_layer_value(2, self.footstep.currentText()))
         self.footstep.editTextChanged.connect(self.update_footstep_preview)
-        self.play_footstep = QPushButton("Play", clicked=self.preview_footstep)
+        self.play_footstep = QPushButton(apptext("play"), clicked=self.preview_footstep)
         self.play_footstep.setFixedWidth(48)
         self.play_footstep.setEnabled(False)
         sound = QHBoxLayout()
         sound.addWidget(self.footstep, 1)
         sound.addWidget(self.play_footstep)
-        form.addRow("Footstep", sound)
-        self.add = QPushButton("Add texture layer", checkable=True)
+        form.addRow(apptext("footstep"), sound)
+        self.add = QPushButton(apptext("add_texture_layer"), checkable=True)
         self.add.toggled.connect(self.select_new_layer)
         form.addRow(self.add)
         self.mode = self.combo()
-        self.mode.addItems(("Paint", "Raise", "Lower", "Smooth", "Flatten"))
+        for mode in ("paint", "raise", "lower", "smooth", "flatten"):
+            self.mode.addItem(apptext(mode), apptext(mode, locale="en"))
         self.mode.currentTextChanged.connect(self.update_mode)
-        form.addRow("Brush", self.mode)
+        form.addRow(apptext("brush"), self.mode)
         self.radius = self.number(2, 256, 32, 0)
         self.radius.valueChanged.connect(lambda _: self.brush_changed.emit())
         self.hardness = self.number(0, 1, .35, 2)
         self.strength = self.number(.01, 1, .65, 2)
         self.level = self.number(-200, 1110.7, 0, 2)
-        form.addRow("Radius", self.radius)
-        form.addRow("Hardness", self.hardness)
-        form.addRow("Strength", self.strength)
-        form.addRow("Target Y", self.level)
+        form.addRow(apptext("radius"), self.radius)
+        form.addRow(apptext("hardness"), self.hardness)
+        form.addRow(apptext("strength"), self.strength)
+        form.addRow(apptext("target_y"), self.level)
         self.level.setEnabled(False)
-        self.hint = QLabel("Fields only.")
+        self.hint = QLabel(apptext("fields_only"))
         self.hint.setWordWrap(True)
         outer = QFormLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -130,9 +132,9 @@ class TerrainTools(QWidget):
         self.layer_names = None
         with QSignalBlocker(self.add):
             self.add.setChecked(False)
-            self.add.setText("Add texture layer")
+            self.add.setText(apptext("add_texture_layer"))
         self.texture.clear()
-        self.texture.addItem("Choose texture…", None)
+        self.texture.addItem(apptext("choose_texture"), None)
         if workspace is not None:
             assets = self.assets
             for name in sorted(file_choices(assets, "Terrain/Detail", {".dds"}), key=str.casefold):
@@ -155,7 +157,7 @@ class TerrainTools(QWidget):
         data = self.document.data
         field = data is not None and data.kind == b"FLD"
         self.fields.setVisible(field)
-        self.hint.setText("Fields only.")
+        self.hint.setText(apptext("fields_only"))
         self.hint.setVisible(not field)
         if not field:
             self.show_layer_values()
@@ -189,12 +191,12 @@ class TerrainTools(QWidget):
             return
         if slot < 0:
             self.texture.setCurrentIndex(0)
-            self.hint.setText("Add a texture layer before painting.")
-            self.hint.setVisible(self.mode.currentText() == "Paint")
+            self.hint.setText(apptext("add_a_texture_layer_before_painting"))
+            self.hint.setVisible(self.mode.currentData() == "Paint")
             return
         name = data.record(data.sections["Terrain layers"], slot)[0]
-        self.hint.setText("Choose a textured layer before painting.")
-        self.hint.setVisible(not name and self.mode.currentText() == "Paint")
+        self.hint.setText(apptext("choose_a_textured_layer_before_painting"))
+        self.hint.setVisible(not name and self.mode.currentData() == "Paint")
         key = self.texture_key(name)
         index = next((i for i in range(1, self.texture.count()) if self.texture.itemData(i).casefold() == key), 0)
         self.texture.setCurrentIndex(index)
@@ -230,7 +232,7 @@ class TerrainTools(QWidget):
     def update_footstep_preview(self, sound):
         self.footstep_file = footstep_preview_file(self.assets, sound) if self.assets is not None else None
         self.play_footstep.setEnabled(self.footstep.isEnabled() and self.footstep_file is not None)
-        self.play_footstep.setToolTip(self.footstep_file.name if self.footstep_file else "No matching footstep file")
+        self.play_footstep.setToolTip(self.footstep_file.name if self.footstep_file else apptext("no_matching_footstep_file"))
 
     def preview_footstep(self):
         if self.footstep_file is None:
@@ -252,7 +254,7 @@ class TerrainTools(QWidget):
             self.footstep_player.stop()
 
     def update_mode(self):
-        mode = self.mode.currentText()
+        mode = self.mode.currentData()
         self.level.setEnabled(mode == "Flatten")
         self.strength.setMaximum(20 if mode in ("Raise", "Lower") else 1)
         self.show_texture()
@@ -272,7 +274,7 @@ class TerrainTools(QWidget):
             self.show_texture()
 
     def select_new_layer(self, adding):
-        self.add.setText("Cancel new layer" if adding else "Add texture layer")
+        self.add.setText(apptext("cancel_new_layer") if adding else apptext("add_texture_layer"))
         if adding:
             self.show_layer_values()
             self.texture.setCurrentIndex(0)
@@ -311,7 +313,7 @@ class TerrainTools(QWidget):
         if self.base is None:
             return
         data = self.document.data
-        mode = self.mode.currentText()
+        mode = self.mode.currentData()
         radius, strength, hardness = self.radius.value(), self.strength.value(), self.hardness.value()
         slot = self.layers.currentIndex()
         if mode == "Paint" and (slot < 0 or not data.record(data.sections["Terrain layers"], slot)[0]):

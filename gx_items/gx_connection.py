@@ -8,6 +8,7 @@ from tempfile import mkdtemp
 
 import psutil
 
+from .apptext import apptext
 from .catalog import Scalar
 from .fields import FIELDS, Field
 from .install import backup_sqlite, sync_folder
@@ -27,6 +28,18 @@ class DatabaseStatus:
     status: str
     detail: str
     editable: bool = False
+
+    @property
+    def display_status(self) -> str:
+        return apptext({
+            "Client only": "client_only",
+            "Connected": "connected",
+            "Detecting…": "detecting",
+            "Disconnected": "disconnected",
+            "Read-only": "read_only",
+            "Select database": "select_database",
+            "Unavailable": "unavailable",
+        }[self.status])
 
     @property
     def connected(self) -> bool:
@@ -153,15 +166,15 @@ def connect_gx(manual: Path | None = None, server_folder: Path | None = None) ->
         names = " + ".join(service_names[service] for service in sorted(services, reverse=True))
         return probe(path, f"Detected from {names}")
     if paths:
-        return DatabaseStatus(None, "Select database", "Multiple GX runtime databases detected.")
+        return DatabaseStatus(None, "Select database", apptext("multiple_gx_runtime_databases_detected"))
     if server_folder is not None:
         candidate = server_database_path(server_folder)
         if candidate.is_file():
             return probe(candidate, "Runtime database in the selected GX Server folder")
-        return DatabaseStatus(None, "Disconnected", f"No SQLite runtime database found for the selected Server Data.\n{candidate}")
+        return DatabaseStatus(None, "Disconnected", apptext("no_sqlite_runtime_database_found_for_the_selected_server", f'{candidate}'))
     if environ.get(OVERRIDE):
         return probe(Path(environ[OVERRIDE]), f"Configured by {OVERRIDE}")
-    return DatabaseStatus(None, "Disconnected", "No running GX process with an identifiable SQLite database.")
+    return DatabaseStatus(None, "Disconnected", apptext("no_running_gx_process_with_an_identifiable_sqlite_database"))
 
 
 def detect_server_data(database: Path | None) -> Path | None:

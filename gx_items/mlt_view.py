@@ -3,6 +3,7 @@ from dataclasses import replace
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QComboBox, QFormLayout, QHBoxLayout, QMessageBox, QVBoxLayout
 
+from .apptext import apptext
 from .catalog import decode_text
 from .equipment_models import BODIES, ModelAssets, armor_choice, armor_pose, basename
 from .equipment_preview import AnimatedPreview
@@ -36,7 +37,7 @@ class MltEditor(SkillSizedDialog):
     def __init__(self, parent, index, record):
         show_preview = parent.preview_action.isChecked()
         super().__init__(parent, parent.settings, "mlt-editor-preview" if show_preview else "mlt-editor")
-        self.setWindowTitle(f"MLT Editor — Model {index}")
+        self.setWindowTitle(apptext("mlt_editor_model_0", f'{index}'))
         self.original = record
         layout = QVBoxLayout(self)
         body = QHBoxLayout()
@@ -58,9 +59,9 @@ class MltEditor(SkillSizedDialog):
         for value, label in enumerate(ALPHA_MODES):
             self.alpha.addItem(label, value)
         if not 0 <= record.alpha < len(ALPHA_MODES):
-            self.alpha.addItem(f"{record.alpha} · No Cutout", record.alpha)
+            self.alpha.addItem(apptext("0_no_cutout", f'{record.alpha}'), record.alpha)
         self.alpha.setCurrentIndex(self.alpha.findData(record.alpha))
-        form.addRow("Alpha Channel:", self.alpha)
+        form.addRow(apptext("alpha_channel"), self.alpha)
 
         self.preview = MltPreview(self, 240, 285)
         self.preview.renderer = parent.preview.renderer
@@ -82,7 +83,7 @@ class MltEditor(SkillSizedDialog):
             self.meshes, mesh = reference(parent.meshes, self.original.mesh, self.mesh.text())
             self.textures, texture = reference(parent.textures, self.original.texture, self.texture.text())
         except ValueError as error:
-            QMessageBox.warning(self, "MLT Editor", str(error))
+            QMessageBox.warning(self, apptext("mlt_editor"), str(error))
             return
         self.result_record = MltRecord(mesh, texture, self.alpha.currentData())
         super().accept()

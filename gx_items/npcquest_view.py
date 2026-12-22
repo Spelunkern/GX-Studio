@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMai
 from PySide6.QtWidgets import QPushButton, QScrollArea, QSizePolicy, QSpinBox, QTabBar, QTableView, QTreeWidget, QTreeWidgetItem
 from PySide6.QtWidgets import QToolButton, QVBoxLayout, QWidget
 
+from .apptext import apptext
 from . import themes
 from .catalog import Catalog
 from .equipment_models import ModelAssets
@@ -245,7 +246,7 @@ class QuestForm(SkillSizedDialog):
         form = QFormLayout()
         controls = [self.line(", ".join(map(str, ids))) for ids in links]
         for title, control in zip(("Start quest IDs:", "End quest IDs:"), controls):
-            control.setPlaceholderText("Quest IDs separated by commas")
+            control.setPlaceholderText(apptext("quest_ids_separated_by_commas"))
             form.addRow(title, control)
         return form, controls
 
@@ -333,11 +334,11 @@ class NPCDialog(QuestForm):
             self.addAction(self.preview_action)
         link_layout, self.links = self.link_fields(npc.links)
         self.native_dialog = QDialog(self)
-        self.native_dialog.setWindowTitle("NPC Details")
+        self.native_dialog.setWindowTitle(apptext("npc_details"))
         native_layout = QVBoxLayout(self.native_dialog)
         if group == 1:
             model_form = QFormLayout()
-            model_form.addRow("Model's name:", model)
+            model_form.addRow(apptext("model_s_name_2"), model)
             native_layout.addLayout(model_form)
         schema = tuple((name, codec) for name, codec in NPC_FIELDS if name not in self.fields)
         grid, extra = self.values(schema, npc.fields)
@@ -351,7 +352,7 @@ class NPCDialog(QuestForm):
         self.setMinimumHeight(self.preview.height() + margins.top() + margins.bottom())
         box = buttons(self, layout if group == 1 else profile)
         ok = box.button(QDialogButtonBox.StandardButton.Ok)
-        ok.setText("Ok")
+        ok.setText(apptext("ok"))
         ok.setDefault(True)
         default_size = {1: QSize(710, 524), 2: QSize(460, 374)}.get(group, QSize(450, 304))
         self.restore_size(default_size)
@@ -372,23 +373,23 @@ class NPCDialog(QuestForm):
         header.addLayout(identity)
         self.avatar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         identity.addWidget(self.avatar, 0, 0, 2, 1, Qt.AlignmentFlag.AlignTop)
-        identity.addWidget(QLabel("Name:"), 0, 1)
+        identity.addWidget(QLabel(apptext("name")), 0, 1)
         identity.addWidget(self.name, 0, 2, 1, 3)
-        identity.addWidget(QLabel("Faction:"), 1, 1)
+        identity.addWidget(QLabel(apptext("faction")), 1, 1)
         factions.setMinimumContentsLength(5)
         if self.group == 2:
             identity.addWidget(factions, 1, 2, Qt.AlignmentFlag.AlignLeft)
         else:
             family_row = QHBoxLayout()
             family_row.addWidget(factions)
-            family_row.addWidget(QLabel("Family:"))
+            family_row.addWidget(QLabel(apptext("family")))
             family = self.field("NPCType", {0: "", **STANDARD_FAMILIES} if self.group == 0 else STANDARD_FAMILIES)
             family.setFixedSize(123, 22)
             family.setEnabled(self.editable and self.group == 0)
             family_row.addWidget(family)
             family_row.addStretch()
             identity.addLayout(family_row, 1, 2, 1, 3)
-        caption = QLabel("Model's name:  ")
+        caption = QLabel(apptext("model_s_name"))
         identity.addWidget(caption, 2, 0, 1, 2, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         if isinstance(model, QComboBox):
             model.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
@@ -399,13 +400,13 @@ class NPCDialog(QuestForm):
         for control in (self.name, factions, model, self.expand):
             control.setFixedHeight(22)
         profile.addSpacing(2)
-        profile.addWidget(QLabel("Welcome Msg:"))
+        profile.addWidget(QLabel(apptext("welcome_msg")))
         self.welcome.setFixedHeight(54 if self.group == 2 else 108)
         profile.addWidget(self.welcome)
 
     def build_destinations(self, profile):
         profile.addSpacing(9)
-        heading = QLabel("Destinations:")
+        heading = QLabel(apptext("destinations"))
         font = heading.font()
         font.setBold(True)
         heading.setFont(font)
@@ -469,7 +470,7 @@ class NPCDialog(QuestForm):
             control.setFixedHeight(22)
             identity.addWidget(QLabel(caption), row, 1)
             identity.addWidget(control, row, 2)
-        profile.addWidget(QLabel("Welcome Msg:"))
+        profile.addWidget(QLabel(apptext("welcome_msg")))
         self.welcome.setFixedHeight(66)
         profile.addWidget(self.welcome)
         stock = QVBoxLayout()
@@ -521,11 +522,11 @@ class NPCDialog(QuestForm):
         self.stock.addAction(find)
         self.stock.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
 
-        profile.addWidget(self.shop_heading("Sold Items:"))
+        profile.addWidget(self.shop_heading(apptext("sold_items")))
         profile.addWidget(self.sold, 1)
         self.sold_description = self.shop_description()
         profile.addWidget(self.sold_description)
-        stock.addWidget(self.shop_heading("Available Items"))
+        stock.addWidget(self.shop_heading(apptext("available_items")))
         self.stock_type = QComboBox()
         self.stock_class = QComboBox()
         filters = QGridLayout()
@@ -543,7 +544,7 @@ class NPCDialog(QuestForm):
         stock.addSpacing(4)
         stock.addWidget(self.stock, 1)
         self.stock_search = QLineEdit()
-        self.stock_search.setPlaceholderText("Find by name or item ID")
+        self.stock_search.setPlaceholderText(apptext("find_by_name_or_item_id"))
         self.stock_search.setAccessibleName("Find available items")
         self.stock_search.setClearButtonEnabled(True)
         self.stock_search.textChanged.connect(self.stock_proxy.find_items)
@@ -595,7 +596,7 @@ class NPCDialog(QuestForm):
         self.stock_type.blockSignals(False)
         self.stock_class.blockSignals(True)
         self.stock_class.clear()
-        self.stock_class.addItem("All", None)
+        self.stock_class.addItem(apptext("all"), None)
         if profession in (1, 2):
             for slots, title in enumerate(MERCHANT_CLASSES):
                 self.stock_class.addItem(title, slots)
@@ -668,12 +669,12 @@ class NPCDialog(QuestForm):
         self.update_products(len(self.sold_slots))
 
     def product_by_id(self):
-        value, ok = QInputDialog.getInt(self, "Add Sold Item", "Item ID", 1001, 1001, 255255)
+        value, ok = QInputDialog.getInt(self, apptext("add_sold_item"), apptext("item_id"), 1001, 1001, 255255)
         if not ok:
             return
         family, item = divmod(value, 1000)
         if not 1 <= item <= 255:
-            QMessageBox.warning(self, self.windowTitle(), "Item TypeID must be between 1 and 255.")
+            QMessageBox.warning(self, self.windowTitle(), apptext("item_typeid_must_be_between_1_and_255"))
             return
         self.insert_products([(family, item)])
 
@@ -721,7 +722,7 @@ class NPCDialog(QuestForm):
         icons = [(key, pixmap) for key, pixmap in icons if not pixmap.isNull()]
         if not icons:
             return
-        picker = IconPicker(self.avatar, model.currentData(), icons, 10, title="NPC portraits", include_empty=False)
+        picker = IconPicker(self.avatar, model.currentData(), icons, 10, title=apptext("npc_portraits"), include_empty=False)
         picker.iconSelected.connect(lambda key: model.setCurrentIndex(model.findData(key)))
         picker.show()
 
@@ -815,7 +816,7 @@ class QuestDialog(QuestForm):
         QShortcut(QKeySequence("Ctrl+Shift+A"), self, activated=self.additional_fields.exec)
         box = buttons(self, layout)
         ok = box.button(QDialogButtonBox.StandardButton.Ok)
-        ok.setText("Ok")
+        ok.setText(apptext("ok"))
         ok.setDefault(True)
         self.restore_size(QSize(820, 835 if self.tall else 745))
 
@@ -832,7 +833,7 @@ class QuestDialog(QuestForm):
         self.name = self.line(self.quest.name)
         self.name.setFixedHeight(20)
         self.name.setAccessibleName("Name of Quest")
-        name_label = QLabel("Name of Quest:")
+        name_label = QLabel(apptext("name_of_quest"))
         name_label.setFixedWidth(95)
         name_label.setBuddy(self.name)
         bold = name_label.font()
@@ -840,7 +841,7 @@ class QuestDialog(QuestForm):
         name_label.setFont(bold)
         left.addLayout(self.control_row(name_label, self.name))
 
-        kind_label = QLabel("Type of quest:")
+        kind_label = QLabel(apptext("type_of_quest"))
         kind_label.setFixedWidth(95)
         self.objective = self.field("EndType", END_TYPES, width=55)
         kind_label.setBuddy(self.objective)
@@ -855,9 +856,9 @@ class QuestDialog(QuestForm):
         for title, prefix in (("Received items", "Start"), ("Items to farm", "Farm")):
             rows = [tuple(f"{prefix}Item{slot}{suffix}" for suffix in ("Type", "ID", "Count")) for slot in (1, 2, 3)]
             objectives.addLayout(self.objectives_grid(title, ("Type", "TypeID", "Count"), rows))
-        monsters = self.objectives_grid("Mobs to fight", ("Type", "Count"),
+        monsters = self.objectives_grid(apptext("mobs_to_fight"), ("Type", "Count"),
                                         (("Mob1ID", "Mob1Count"), ("Mob2ID", "Mob2Count")), numbered=False)
-        pvp_label = QLabel("PvP kills")
+        pvp_label = QLabel(apptext("pvp_kills"))
         monsters.addWidget(pvp_label, 4, 0)
         monsters.addWidget(self.field("PVPKills"), 4, 1)
         objectives.addLayout(monsters)
@@ -866,7 +867,7 @@ class QuestDialog(QuestForm):
         self.enable_objectives()
         left.addStretch()
 
-        quest_id = QLabel(f"Quest ID:    {row}")
+        quest_id = QLabel(apptext("quest_id_0", f'{row}'))
         quest_id.setFont(bold)
         quest_id.setFixedHeight(20)
         right.addWidget(quest_id)
@@ -882,7 +883,7 @@ class QuestDialog(QuestForm):
         right.addLayout(classes_row)
 
         delay = self.field("MaxMinutes", width=48)
-        delay.setToolTip("Maximum quest duration in minutes (MaxMinutes)")
+        delay.setToolTip(apptext("maximum_quest_duration_in_minutes_maxminutes"))
         right.addLayout(self.control_row("Level:", self.field("MinLevel", width=40), "–",
                                          self.field("MaxLevel", width=40), "Delay:", delay, "(0: no limit)"))
         right.addLayout(self.control_row("Given by:", self.field("StartNPCType", width=37),
@@ -890,9 +891,9 @@ class QuestDialog(QuestForm):
                                          self.field("EndNPCType", width=37), self.field("EndNPCID", width=45)))
         refs = [self.field(name, width=45) for name in ("PrevQuest", "HG", "VG")]
         for field, name in zip(refs, ("PrevQuest", "HG", "VG")):
-            field.setToolTip(f"Alternative prerequisite quest ID ({name})")
-        repeat = self.flag("TickReceive", "Repeatable")
-        repeat.setToolTip("Allow this quest to be accepted again after completion (TickReceive)")
+            field.setToolTip(apptext("alternative_prerequisite_quest_id_0", f'{name}'))
+        repeat = self.flag("TickReceive", apptext("repeatable"))
+        repeat.setToolTip(apptext("allow_this_quest_to_be_accepted_again_after_completion"))
         right.addLayout(self.control_row("Requires:", *refs, repeat))
         right.addStretch()
         return layout
@@ -933,7 +934,7 @@ class QuestDialog(QuestForm):
         rewards.setHorizontalSpacing(5)
         rewards.setVerticalSpacing(3)
         headings = ("", "Mob Counter", "Item Counter", "Gold", "XP", "Type", "TypeID", "Count", "Unlock")
-        title = QLabel("Rewards")
+        title = QLabel(apptext("rewards"))
         bold = title.font()
         bold.setBold(True)
         title.setFont(bold)
@@ -947,7 +948,7 @@ class QuestDialog(QuestForm):
             rewards.addWidget(QLabel(f"{slot}:"), row, 0)
             for column, (target, choices) in enumerate((("Mob", ("—", "1", "2")), ("Item", ("—", "1", "2", "3"))), 1):
                 selector = self.field(prefix + f"Need{target}ID", choices, width=42)
-                selector.setToolTip(f"Select the {target.lower()} objective slot for reward {slot}")
+                selector.setToolTip(apptext("select_the_0_objective_slot_for_reward_1", f'{target.lower()}', f'{slot}'))
                 count = self.field(prefix + f"Need{target}Count", width=40)
                 selector.currentIndexChanged.connect(
                     lambda _, control=count, combo=selector: self.toggle_counter(combo, control)
@@ -959,7 +960,7 @@ class QuestDialog(QuestForm):
             item_count = self.line("")
             item_count.setReadOnly(True)
             item_count.setFixedSize(44, 20)
-            item_count.setToolTip("GX awards one item per reward variant")
+            item_count.setToolTip(apptext("gx_awards_one_item_per_reward_variant"))
             item_count.setAccessibleName(f"Reward {slot} item count")
 
             def update_count(widget=item_count, kind=item_type, ident=item_id):
@@ -979,7 +980,7 @@ class QuestDialog(QuestForm):
         rewards.setColumnStretch(len(headings), 1)
         content.addLayout(rewards)
         if self.quest.fields["ResultType"] in (0, 1):
-            default = self.flag("ResultType", "Give default reward")
+            default = self.flag("ResultType", apptext("give_default_reward"))
         else:
             default = self.field("ResultType", OPTIONS["ResultType"])
         self.reward_choices = self.field("UserSelect", REWARD_CHOICES, width=280)
@@ -994,7 +995,7 @@ class QuestDialog(QuestForm):
 
     def build_additional_fields(self):
         dialog = QDialog(self)
-        dialog.setWindowTitle("Additional Quest Fields")
+        dialog.setWindowTitle(apptext("additional_quest_fields"))
         dialog.resize(615, 385)
         layout = QVBoxLayout(dialog)
         remaining = [(name, codec) for name, codec in QUEST_FIELDS if name not in self.fields]
@@ -1100,10 +1101,10 @@ class ItemLinksDialog(QuestForm):
             fields = QFormLayout()
             self.item_id = QSpinBox()
             self.item_id.setRange(1001, 255255)
-            fields.addRow("Item ID:", self.item_id)
+            fields.addRow(apptext("item_id_2"), self.item_id)
             layout.addLayout(fields)
         else:
-            layout.addWidget(QLabel(f"Item ID  {key[0] * 1000 + key[1]}"))
+            layout.addWidget(QLabel(apptext("item_id_0", f'{key[0] * 1000 + key[1]}')))
         links, self.controls = self.link_fields(self.original)
         layout.addLayout(links)
         buttons(self, layout)
@@ -1192,20 +1193,20 @@ class NPCQuestWindow(QMainWindow):
         self.rules_differ = False
         self.resize(810, 475)
 
-        menu = self.menuBar().addMenu("&File")
-        menu.addAction("&Close", "Ctrl+W", self.close)
-        self.save = menu.addAction("&Save", "Ctrl+S", studio.save_npcquest)
-        self.install = menu.addAction("&Install Rules to Server…", studio.install_npcquest)
+        menu = self.menuBar().addMenu(apptext("file"))
+        menu.addAction(apptext("close"), "Ctrl+W", self.close)
+        self.save = menu.addAction(apptext("save"), "Ctrl+S", studio.save_npcquest)
+        self.install = menu.addAction(apptext("install_rules_to_server"), studio.install_npcquest)
         self.install.setVisible(not studio.legacy)
-        self.export = menu.addAction("Export Client Copy…", studio.export_npcquest)
-        self.export_quest_sentences = menu.addAction("Export Sentences of a Quest…", self.export_sentences)
-        self.reload = menu.addAction("&Reload…", studio.reload_npcquest)
-        edit = self.menuBar().addMenu("&Edit")
-        self.edit = edit.addAction("Edit Entry…", "Return", self.edit_selected)
-        self.add = edit.addAction("New Entry…", "Ctrl+N", self.add_entry)
-        self.remove = edit.addAction("Delete Entry…", "Delete", self.remove_entry)
+        self.export = menu.addAction(apptext("export_client_copy"), studio.export_npcquest)
+        self.export_quest_sentences = menu.addAction(apptext("export_sentences_of_a_quest"), self.export_sentences)
+        self.reload = menu.addAction(apptext("reload"), studio.reload_npcquest)
+        edit = self.menuBar().addMenu(apptext("edit"))
+        self.edit = edit.addAction(apptext("edit_entry"), "Return", self.edit_selected)
+        self.add = edit.addAction(apptext("new_entry"), "Ctrl+N", self.add_entry)
+        self.remove = edit.addAction(apptext("delete_entry"), "Delete", self.remove_entry)
         edit.addSeparator()
-        self.item_links = edit.addAction("Item Links…", self.open_item_links)
+        self.item_links = edit.addAction(apptext("item_links"), self.open_item_links)
 
         central = QWidget()
         layout = QVBoxLayout(central)
@@ -1214,7 +1215,7 @@ class NPCQuestWindow(QMainWindow):
         self.server_info = QLabel()
         for info in (self.client_info, self.server_info):
             info.setTextFormat(Qt.TextFormat.PlainText)
-        self.choose_server = QPushButton("Select Server File…")
+        self.choose_server = QPushButton(apptext("select_server_file"))
         self.choose_server.clicked.connect(studio.choose_npcquest_server)
 
         self.tabs = QTabBar()
@@ -1240,7 +1241,7 @@ class NPCQuestWindow(QMainWindow):
         self.table.selectionModel().currentChanged.connect(self.update_actions)
         layout.addWidget(self.table)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Find by name or ID")
+        self.search.setPlaceholderText(apptext("find_by_name_or_id"))
         self.search.textChanged.connect(self.proxy.setFilterFixedString)
         self.search.textChanged.connect(self.update_actions)
         self.search.hide()
@@ -1424,14 +1425,14 @@ class NPCQuestWindow(QMainWindow):
         self.export.setEnabled(loaded and getattr(self.catalog, "legacy_episode", None) != "8")
         self.export_quest_sentences.setEnabled(loaded and selected and self.tabs.currentIndex() == QUESTS)
         self.reload.setEnabled(loaded)
-        self.choose_server.setText("Server Data Settings…" if self.source == self.studio.client_quests else "Select Server File…")
+        self.choose_server.setText(apptext("server_data_settings") if self.source == self.studio.client_quests else apptext("select_server_file"))
         self.choose_server.setEnabled(loaded)
         self.item_links.setEnabled(loaded)
         self.edit.setEnabled(loaded and selected)
         self.add.setEnabled(editable)
         self.remove.setEnabled(editable and selected)
-        self.setWindowTitle(f"NpcQuest.SData{' *' if self.changed() else ''}")
-        self.client_info.setText(f"Client · {self.encryption(self.catalog)}" if self.catalog else "")
+        self.setWindowTitle(apptext("npcquest_sdata_0", f"{(' *' if self.changed() else '')}"))
+        self.client_info.setText(apptext("client_0", f'{self.encryption(self.catalog)}') if self.catalog else "")
         self.client_info.setToolTip(str(self.source) if self.source else "")
         if self.server:
             rules = "Different rules" if self.rules_differ else "Rules in sync"
@@ -1442,7 +1443,7 @@ class NPCQuestWindow(QMainWindow):
         self.server_info.setToolTip(self.server_error or (str(self.server_path) if self.server_path else ""))
         note = " · Read-only preview" if getattr(self.catalog, "legacy_preview", False) else ""
         note += getattr(self.catalog, "legacy_text_status", "")
-        self.statusBar().showMessage(f"{self.proxy.rowCount():,} entries{note}")
+        self.statusBar().showMessage(apptext("0_entries_1", f'{self.proxy.rowCount():,}', f'{note}'))
 
     @staticmethod
     def encryption(catalog):
@@ -1451,11 +1452,11 @@ class NPCQuestWindow(QMainWindow):
 
     def open_item_links(self):
         dialog = QDialog(self)
-        dialog.setWindowTitle("Item Quest Links")
+        dialog.setWindowTitle(apptext("item_quest_links"))
         dialog.resize(665, 410)
         layout = QVBoxLayout(dialog)
         listing = QTreeWidget()
-        listing.setHeaderLabels(("Item ID", "Type", "TypeID", "Start quests", "End quests"))
+        listing.setHeaderLabels((apptext("item_id"), apptext("type"), apptext("typeid"), apptext("start_quests"), apptext("end_quests")))
         listing.setRootIsDecorated(False)
         listing.setUniformRowHeights(True)
         for column, width in enumerate((80, 60, 65, 200)):
@@ -1463,9 +1464,9 @@ class NPCQuestWindow(QMainWindow):
         layout.addWidget(listing, 1)
         box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         box.rejected.connect(dialog.accept)
-        add = box.addButton("New Link…", QDialogButtonBox.ButtonRole.ActionRole)
-        edit = box.addButton("Edit…", QDialogButtonBox.ButtonRole.ActionRole)
-        remove = box.addButton("Delete", QDialogButtonBox.ButtonRole.ActionRole)
+        add = box.addButton(apptext("new_link"), QDialogButtonBox.ButtonRole.ActionRole)
+        edit = box.addButton(apptext("edit_2"), QDialogButtonBox.ButtonRole.ActionRole)
+        remove = box.addButton(apptext("delete"), QDialogButtonBox.ButtonRole.ActionRole)
         add.setEnabled(self.catalog.writable)
         layout.addWidget(box)
 
@@ -1534,18 +1535,18 @@ class NPCQuestWindow(QMainWindow):
             return
         quest = self.draft.quests[row]
         filename, _ = QFileDialog.getSaveFileName(
-            self, "Export Quest Sentences", str(self.source.with_name(f"Quest-{row}.txt")), "Text files (*.txt)",
+            self, apptext("export_quest_sentences"), str(self.source.with_name(f"Quest-{row}.txt")), "Text files (*.txt)",
         )
         if not filename:
             return
         destination = Path(filename).resolve()
         if any(path == destination or (destination.exists() and path.exists() and path.samefile(destination))
                for path in (self.source, self.server_path) if path is not None):
-            QMessageBox.warning(self, "Export Quest Sentences", "Select a separate text file for the export.")
+            QMessageBox.warning(self, apptext("export_quest_sentences"), apptext("select_a_separate_text_file_for_the_export"))
             return
         raw = ("\n".join((quest.name, *quest.texts)) + "\n").encode("utf-8")
-        self.studio.run_task("Exporting quest sentences…", lambda: replace_file(destination, raw, allow_create=True),
-                             lambda _: QMessageBox.information(self, "Export Quest Sentences", f"Exported to\n{destination}"))
+        self.studio.run_task(apptext("exporting_quest_sentences"), lambda: replace_file(destination, raw, allow_create=True),
+                             lambda _: QMessageBox.information(self, apptext("export_quest_sentences"), apptext("exported_to_0", f'{destination}')))
 
     def edit_entry(self, key, new=None):
         page = self.tabs.currentIndex()
@@ -1601,9 +1602,9 @@ class NPCQuestWindow(QMainWindow):
                          for quest in self.draft.quests.values() for prefix in ("Start", "End"))
             allowed = key == max(k for k in records if k[0] == key[0]) and not linked
         if not allowed:
-            QMessageBox.warning(self, "Delete Entry", "Only the last unreferenced row can be removed. GX uses row numbers as IDs.")
+            QMessageBox.warning(self, apptext("delete_entry_2"), apptext("only_the_last_unreferenced_row_can_be_removed_gx"))
             return
-        answer = QMessageBox.question(self, "Delete Entry", "Remove the selected entry from the draft?",
+        answer = QMessageBox.question(self, apptext("delete_entry_2"), apptext("remove_the_selected_entry_from_the_draft"),
                                       QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
                                       QMessageBox.StandardButton.Cancel)
         if answer == QMessageBox.StandardButton.Yes:

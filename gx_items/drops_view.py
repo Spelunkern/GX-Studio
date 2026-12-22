@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QVBoxLayout, QWidget,
 )
 
+from .apptext import apptext
 from .catalog import Catalog
 from .equipment_models import ModelAssets
 from .fields import FIELDS_BY_NAME
@@ -82,19 +83,19 @@ class DropsWindow(QMainWindow):
         self.groups = ()
         self.map_path = None
         self.previewed_mob = None
-        self.setWindowTitle("Drops Editor")
+        self.setWindowTitle(apptext("drops_editor_2"))
         self.resize(1110, 650)
 
         page = QWidget()
         layout = QVBoxLayout(page)
         path_row = QHBoxLayout()
-        self.source = QLabel("Select a GX SQLite database to edit drops.")
+        self.source = QLabel(apptext("select_a_gx_sqlite_database_to_edit_drops"))
         self.source.setTextFormat(Qt.TextFormat.PlainText)
         path_row.addWidget(self.source, 1)
-        self.reload_button = QPushButton("Reload")
+        self.reload_button = QPushButton(apptext("reload_2"))
         self.reload_button.clicked.connect(lambda: self.open(reload=True))
         path_row.addWidget(self.reload_button)
-        self.save_button = QPushButton("Save SQLite Drops")
+        self.save_button = QPushButton(apptext("save_sqlite_drops"))
         self.save_button.clicked.connect(self.save)
         path_row.addWidget(self.save_button)
         layout.addLayout(path_row)
@@ -118,7 +119,7 @@ class DropsWindow(QMainWindow):
         self.mobs.itemSelectionChanged.connect(self.selection_changed)
         self.mobs.currentItemChanged.connect(self.refresh_preview)
         left.addWidget(self.mobs, 1)
-        select_all = QPushButton("Select Visible")
+        select_all = QPushButton(apptext("select_visible"))
         select_all.clicked.connect(self.mobs.selectAll)
         left.addWidget(select_all)
         self.selection = QLabel()
@@ -132,7 +133,7 @@ class DropsWindow(QMainWindow):
         self.preview = MonPreview(280, 315, page)
         preview_col.addWidget(self.preview)
         preview_col.addStretch(1)
-        self.info = QLabel("Drops belong to a MobID and apply everywhere that monster spawns.")
+        self.info = QLabel(apptext("drops_belong_to_a_mobid_and_apply_everywhere_that"))
         self.info.setWordWrap(True)
         preview_col.addWidget(self.info)
 
@@ -167,14 +168,14 @@ class DropsWindow(QMainWindow):
         if self.studio.task is not None:
             return
         if not connection.connected:
-            QMessageBox.warning(self.studio, "Drops Editor", "Select a connected GX SQLite database first.")
+            QMessageBox.warning(self.studio, apptext("drops_editor_2"), apptext("select_a_connected_gx_sqlite_database_first"))
             return
         database, client, server = connection.path, self.studio.client_data, self.studio.server_data
         if not reload and (database, client, server) == (self.database, self.client, self.server):
             self.studio.show_editor(self)
             return
         if self.changed() and QMessageBox.question(
-            self, "Unsaved Drops", "Discard the staged drop edits and reload?",
+            self, apptext("unsaved_drops"), apptext("discard_the_staged_drop_edits_and_reload"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
@@ -195,7 +196,7 @@ class DropsWindow(QMainWindow):
             self.fill_maps()
             self.studio.show_editor(self)
 
-        self.studio.run_task("Loading SQLite drops…", lambda: load_sources(database, client), loaded)
+        self.studio.run_task(apptext("loading_sqlite_drops"), lambda: load_sources(database, client), loaded)
 
     def clear(self):
         self.close()
@@ -207,7 +208,7 @@ class DropsWindow(QMainWindow):
         self.panel.items = {}
         self.previewed_mob = None
         self.preview.set_assets(None, "npc")
-        self.source.setText("Select a GX SQLite database to edit drops.")
+        self.source.setText(apptext("select_a_gx_sqlite_database_to_edit_drops"))
         self.fill_maps()
 
     def fill_maps(self):
@@ -216,9 +217,9 @@ class DropsWindow(QMainWindow):
         paths.sort(key=lambda p: (not p.stem.isdecimal(), int(p.stem) if p.stem.isdecimal() else p.stem.casefold()))
         with QSignalBlocker(self.maps):
             self.maps.clear()
-            self.maps.addItem("All SQLite monsters", None)
+            self.maps.addItem(apptext("all_sqlite_monsters"), None)
             for path in paths:
-                self.maps.addItem(f"Map {path.stem}", path)
+                self.maps.addItem(apptext("map_0", f'{path.stem}'), path)
         self.show_groups(None, ())
 
     def change_map(self, *_):
@@ -228,16 +229,16 @@ class DropsWindow(QMainWindow):
             return
         # Clear the prior list immediately so it cannot be edited under a new map label.
         self.show_groups(path, ())
-        self.studio.run_task(f"Reading {path.name}…", lambda: spawn_groups(ServerMap.open(path)),
+        self.studio.run_task(apptext("reading_0", f'{path.name}'), lambda: spawn_groups(ServerMap.open(path)),
                              lambda groups: self.show_groups(path, groups))
 
     def show_groups(self, path, groups):
         self.map_path, self.groups = path, groups
         with QSignalBlocker(self.areas):
             self.areas.clear()
-            self.areas.addItem("All spawn areas", None)
+            self.areas.addItem(apptext("all_spawn_areas"), None)
             for index, ids in groups:
-                self.areas.addItem(f"Area {index} · {len(ids)} monster types", ids)
+                self.areas.addItem(apptext("area_0_1_monster_types", f'{index}', f'{len(ids)}'), ids)
             self.areas.setEnabled(path is not None and bool(groups))
         self.refresh_list()
 
@@ -272,7 +273,7 @@ class DropsWindow(QMainWindow):
         mobs = self.selected_mobs()
         stored, mixed = selection_slots(mobs, self.baseline, self.edits)
         self.panel.load_slots(stored if mobs else None, self.can_write() and self.studio.task is None, mixed)
-        self.selection.setText(f"{len(mobs)} selected · {self.mobs.count()} visible")
+        self.selection.setText(apptext("0_selected_1_visible", f'{len(mobs)}', f'{self.mobs.count()}'))
         self.refresh_preview()
         self.update_actions()
 
@@ -281,7 +282,7 @@ class DropsWindow(QMainWindow):
         item = self.mobs.currentItem()
         if item not in selected:
             item = selected[0] if selected else None
-        self.preview_name.setText(item.text() if item is not None else "Monster preview")
+        self.preview_name.setText(item.text() if item is not None else apptext("monster_preview"))
         mob = item.data(USER) if item is not None else -1
         if self.previewed_mob == mob:
             return
@@ -291,7 +292,7 @@ class DropsWindow(QMainWindow):
         record = self.models[model] if 0 <= model < len(self.models) else None
         self.preview.set_record(record, "monster.MON", reset_angle=True, action=NO_EFFECTS)
         if record is None and mob >= 0:
-            self.preview.missing.setText("Client model unavailable for this MobID.")
+            self.preview.missing.setText(apptext("client_model_unavailable_for_this_mobid"))
 
     def item_icon(self, item_id):
         if self.icons is not None and item_id in self.icon_codes:
@@ -311,14 +312,14 @@ class DropsWindow(QMainWindow):
             if not patch:
                 self.edits.pop(mob, None)
         self.update_actions()
-        self.statusBar().showMessage(f"{sum(map(len, self.edits.values()))} staged slots across {len(self.edits)} monsters")
+        self.statusBar().showMessage(apptext("0_staged_slots_across_1_monsters", f'{sum(map(len, self.edits.values()))}', f'{len(self.edits)}'))
 
     def save(self):
         if not self.can_write() or not self.changed() or self.studio.task is not None:
             return
         count = sum(map(len, self.edits.values()))
-        if QMessageBox.question(self, "Save SQLite Drops",
-                                f"Save {count} drop slots across {len(self.edits)} monsters to SQLite?",
+        if QMessageBox.question(self, apptext("save_sqlite_drops"),
+                                apptext("save_0_drop_slots_across_1_monsters_to_sqlite", f'{count}', f'{len(self.edits)}'),
                                 QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
                                 QMessageBox.StandardButton.Cancel) != QMessageBox.StandardButton.Save:
             return
@@ -330,8 +331,8 @@ class DropsWindow(QMainWindow):
             (self.rows, self.baseline), backup = result
             self.edits.clear()
             self.selection_changed()
-            self.statusBar().showMessage(f"SQLite drops saved · Backup {backup}")
+            self.statusBar().showMessage(apptext("sqlite_drops_saved_backup_0", f'{backup}'))
 
-        self.studio.run_task("Saving SQLite drops…",
+        self.studio.run_task(apptext("saving_sqlite_drops"),
                              lambda: save_mobs(path, rows, {}, backups, drop_baseline=baseline, drop_edits=edits),
                              saved)

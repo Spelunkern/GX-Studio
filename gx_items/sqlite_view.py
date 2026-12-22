@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QAbstractItemView, QComboBox, QDialog, QDialogButt
 from PySide6.QtWidgets import QMainWindow, QMessageBox, QPushButton, QTableView, QTableWidget, QTableWidgetItem
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
+from .apptext import apptext
 from .catalog import Scalar
 from .consumable_fields import CONSUMABLES
 from .equipment_fields import HIDDEN_EQUIPMENT_FIELDS, choices_for, editable_fields
@@ -83,7 +84,7 @@ class SQLiteItemDialog(QDialog):
             and (field.name not in HIDDEN_EQUIPMENT_FIELDS or not has_equipment_durability(self.family))
         )
         self.table = QTableWidget(len(self.fields), 2)
-        self.table.setHorizontalHeaderLabels(("Column", "SQLite value"))
+        self.table.setHorizontalHeaderLabels((apptext("column"), apptext("sqlite_value")))
         self.table.setColumnWidth(0, 175)
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.verticalHeader().hide()
@@ -140,7 +141,7 @@ class SQLiteItemDialog(QDialog):
                 self.table.setCellWidget(row, 1, combo)
             elif enchant and editable and pick_material:
                 self.enchant_id = QLineEdit(value.text())
-                browse = QPushButton("Browse…")
+                browse = QPushButton(apptext("browse"))
                 browse.clicked.connect(lambda: self.browse_enchant(pick_material))
                 cell = QWidget()
                 selection = QHBoxLayout(cell)
@@ -195,7 +196,7 @@ class SQLiteItemDialog(QDialog):
                 if self.family == 42 and column == "Range" and not 0 <= parsed <= 255:
                     raise ValueError("A mount model index must be between 0 and 255.")
             except ValueError as error:
-                QMessageBox.warning(self, "Invalid SQLite Value", f"{column}: {error}")
+                QMessageBox.warning(self, apptext("invalid_sqlite_value"), f"{column}: {error}")
                 self.table.setCurrentCell(row, 1)
                 return
             if parsed != original:
@@ -214,7 +215,7 @@ class SQLiteWindow(QMainWindow):
         server_quest: Callable[[], Path | None] | None = None,
     ):
         super().__init__(parent, Qt.WindowType.Window)
-        self.setWindowTitle(f"{TABLE} · SQLite")
+        self.setWindowTitle(apptext("0_sqlite", f'{TABLE}'))
         self.resize(810, 510)
         self.save = save
         self.client_descriptions = client_descriptions
@@ -231,7 +232,7 @@ class SQLiteWindow(QMainWindow):
         self.path.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.path.setWordWrap(True)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Find item by ID or name")
+        self.search.setPlaceholderText(apptext("find_item_by_id_or_name"))
         self.search.textChanged.connect(self.proxy.setFilterFixedString)
         self.view = QTableView()
         self.view.setModel(self.proxy)
@@ -243,8 +244,8 @@ class SQLiteWindow(QMainWindow):
         self.view.setShowGrid(False)
         self.view.setSortingEnabled(True)
         self.view.doubleClicked.connect(lambda _: self.edit_selected())
-        self.menuBar().addMenu("&File").addAction("&Refresh", "F5", refresh)
-        self.menuBar().addMenu("&Edit").addAction("Open item…", "Return", self.edit_selected)
+        self.menuBar().addMenu(apptext("file")).addAction(apptext("refresh"), "F5", refresh)
+        self.menuBar().addMenu(apptext("edit")).addAction(apptext("open_item"), "Return", self.edit_selected)
         widget = QWidget()
         layout = QVBoxLayout(widget)
         layout.setContentsMargins(4, 4, 4, 0)
@@ -256,7 +257,7 @@ class SQLiteWindow(QMainWindow):
     def load(self, connection: DatabaseStatus, rows: dict[int, Row], *, activate: bool = True):
         previous = self.model
         self.connection = connection
-        self.path.setText(f"{connection.status} · {connection.path}")
+        self.path.setText(f"{connection.display_status} · {connection.path}")
         self.model = SQLiteItems(rows, self)
         self.proxy.setSourceModel(self.model)
         for column, width in enumerate((75, 68, 76, 220, 75, 60, 95, 95)):
@@ -266,7 +267,7 @@ class SQLiteWindow(QMainWindow):
         self.view.sortByColumn(0, Qt.SortOrder.AscendingOrder)
         if previous is not None:
             previous.deleteLater()
-        self.statusBar().showMessage(f"{len(rows):,} items")
+        self.statusBar().showMessage(apptext("0_items", f'{len(rows):,}'))
         if activate:
             self.showNormal()
             self.raise_()
@@ -288,9 +289,8 @@ class SQLiteWindow(QMainWindow):
             return
         columns = ", ".join(dialog.changes)
         answer = QMessageBox.question(
-            self, "Save directly to SQLite",
-            f"Update item {item_id} in:\n{path}\n\n"
-            f"Columns: {columns}\n\nGX World loads item definitions when it starts.",
+            self, apptext("save_directly_to_sqlite"),
+            apptext("update_item_0_in_1_columns_2_gx_world", f'{item_id}', f'{path}', f'{columns}'),
             QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         )
@@ -315,4 +315,4 @@ class SQLiteWindow(QMainWindow):
         self.model.rows[item_id].update(changes)
         row = self.model.ids.index(item_id)
         self.model.dataChanged.emit(self.model.index(row, 0), self.model.index(row, len(COLUMNS) - 1))
-        self.statusBar().showMessage(f"Item {item_id} saved to SQLite", 5000)
+        self.statusBar().showMessage(apptext("item_0_saved_to_sqlite", f'{item_id}'), 5000)

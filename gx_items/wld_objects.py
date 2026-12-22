@@ -7,6 +7,7 @@ from struct import Struct
 from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSizePolicy, QSpinBox, QTabWidget, QWidget
 
+from .apptext import apptext
 from .asset_models import open_model
 from .equipment_models import ModelAssets
 from .equipment_preview import AnimatedPreview
@@ -78,7 +79,7 @@ class ObjectPreview(AnimatedPreview):
         super().__init__(204, 106, parent)
         self.effect_status.setMaximumWidth(204)
         self.valid = False
-        self.pane.setToolTip("Drag to rotate the model preview.")
+        self.pane.setToolTip(apptext("drag_to_rotate_the_model_preview"))
 
     def select(self, path):
         if self.choice == path:
@@ -139,22 +140,22 @@ class ObjectTools(QWidget):
         RegionTools.limit_combo(self.area)
         self.area.currentIndexChanged.connect(self.selection)
         placed.addRow(self.area)
-        self.move = QPushButton("Move", clicked=lambda: self.start("move"))
-        self.go = QPushButton("Go to", clicked=self.go_to)
-        self.remove = QPushButton("Delete", clicked=self.delete)
+        self.move = QPushButton(apptext("move"), clicked=lambda: self.start("move"))
+        self.go = QPushButton(apptext("go_to"), clicked=self.go_to)
+        self.remove = QPushButton(apptext("delete"), clicked=self.delete)
         placed.addRow(EffectTools.row(self.move, self.go, self.remove))
         self.height = RegionTools.number()
         self.height.editingFinished.connect(self.apply_height)
-        placed.addRow("Position Y", self.height)
+        placed.addRow(apptext("position_y"), self.height)
         self.axis = QComboBox()
-        self.axis.addItems(("Yaw", "Pitch", "Roll"))
+        self.axis.addItems((apptext("yaw"), apptext("pitch"), apptext("roll")))
         self.angle = RegionTools.number()
         self.angle.setRange(1, 180)
         self.angle.setDecimals(1)
         self.angle.setValue(15)
-        placed.addRow("Rotate °", EffectTools.row(self.axis, self.angle))
-        self.left = QPushButton("− Rotate", clicked=lambda: self.rotate(-1))
-        self.right = QPushButton("+ Rotate", clicked=lambda: self.rotate(1))
+        placed.addRow(apptext("rotate"), EffectTools.row(self.axis, self.angle))
+        self.left = QPushButton(apptext("rotate_2"), clicked=lambda: self.rotate(-1))
+        self.right = QPushButton(apptext("rotate_3"), clicked=lambda: self.rotate(1))
         placed.addRow(EffectTools.row(self.left, self.right))
         self.search = QLineEdit(placeholderText=f"Search {self.folder.lower()} models")
         self.search.textChanged.connect(self.filter_catalog)
@@ -168,7 +169,7 @@ class ObjectTools(QWidget):
         self.building.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.building.currentIndexChanged.connect(self.selection)
         if self.is_mani:
-            catalog.addRow("Building", self.building)
+            catalog.addRow(apptext("building"), self.building)
         self.preview = ObjectPreview(self)
         self.preview.ready.connect(self.selection)
         catalog.addRow(self.preview)
@@ -180,17 +181,17 @@ class ObjectTools(QWidget):
         self.radius.setRange(.5, 100)
         self.radius.setValue(radius)
         if not self.is_dungeon:
-            catalog.addRow("Count / radius", EffectTools.row(self.quantity, self.radius))
-        self.stagger = QCheckBox("Vary group yaw")
+            catalog.addRow(apptext("count_radius"), EffectTools.row(self.quantity, self.radius))
+        self.stagger = QCheckBox(apptext("vary_group_yaw"))
         if not self.is_dungeon:
             catalog.addRow(self.stagger)
-        self.add = QPushButton("Place one", clicked=lambda: self.start("add"))
-        self.many = QPushButton("Place group", clicked=lambda: self.start("group"))
+        self.add = QPushButton(apptext("place_one"), clicked=lambda: self.start("add"))
+        self.many = QPushButton(apptext("place_group"), clicked=lambda: self.start("group"))
         if self.is_dungeon:
             catalog.addRow(self.add)
         else:
             catalog.addRow(EffectTools.row(self.add, self.many))
-        self.cancel = QPushButton("Cancel", clicked=self.cancel_placement)
+        self.cancel = QPushButton(apptext("cancel"), clicked=self.cancel_placement)
         outer.addRow(self.cancel)
         self.cancel.hide()
         self.hint = QLabel(wordWrap=True)
@@ -224,7 +225,7 @@ class ObjectTools(QWidget):
             except (OSError, ValueError) as error:
                 self.problem = str(error)
             if self.problem:
-                self.hint.setText(f"{self.problem} Ladders cannot be edited without it.")
+                self.hint.setText(apptext("0_ladders_cannot_be_edited_without_it", f'{self.problem}'))
         self.assets = ModelAssets(workspace) if workspace is not None else None
         self.names = self.displayed = self.list_key = None
         self.action = None
@@ -333,7 +334,7 @@ class ObjectTools(QWidget):
         self.token += 1
         self.action = action
         self.preview.set_paused(True)
-        self.hint.setText("Click a surface to move." if action == "move" else "Click to place the previewed positions.")
+        self.hint.setText(apptext("click_a_surface_to_move") if action == "move" else apptext("click_to_place_the_previewed_positions"))
         self.selection()
 
     def cancel_placement(self):
@@ -368,7 +369,7 @@ class ObjectTools(QWidget):
 
     def placement_edge(self, token):
         if self.action == "group" and token == self.token:
-            self.hint.setText("Aim where the whole group fits on the surface.")
+            self.hint.setText(apptext("aim_where_the_whole_group_fits_on_the_surface"))
 
     def place_group(self, token, placements):
         if self.action is None or token != self.token:
@@ -430,7 +431,7 @@ class ObjectTools(QWidget):
         self.navigate.emit(*self.record()[1:4])
 
     def delete(self):
-        if QMessageBox.question(self, "Delete object", "Delete the selected object from this map?") == QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, apptext("delete_object"), apptext("delete_the_selected_object_from_this_map")) == QMessageBox.StandardButton.Yes:
             data = self.document.data
             try:
                 self.document.modify(self.with_server(

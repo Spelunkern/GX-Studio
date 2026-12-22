@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+from .apptext import apptext
 from .catalog import Catalog
 from .fields import FIELDS_BY_NAME
 from .gx_connection import read_catalog
@@ -50,17 +51,17 @@ class StarterItemsWindow(QMainWindow):
         self.baseline, self.rows = [], []
         self.catalog, self.icon_codes, self.icons, self.caps = {}, {}, None, (si.DEFAULT_ENCHANT_CAP,) * 2
         self.loading = False
-        self.setWindowTitle("Starter Items")
+        self.setWindowTitle(apptext("starter_items_2"))
         self.resize(1240, 720)
 
         page = QWidget()
         layout = QVBoxLayout(page)
         top = QHBoxLayout()
-        self.source = QLabel("Select a GX SQLite database to edit starter items.")
+        self.source = QLabel(apptext("select_a_gx_sqlite_database_to_edit_starter_items"))
         self.source.setTextFormat(Qt.TextFormat.PlainText)
         top.addWidget(self.source, 1)
-        self.reload_button = QPushButton("Reload", clicked=lambda: self.open(reload=True))
-        self.save_button = QPushButton("Save Starter Items", clicked=self.save)
+        self.reload_button = QPushButton(apptext("reload_2"), clicked=lambda: self.open(reload=True))
+        self.save_button = QPushButton(apptext("save_starter_items"), clicked=self.save)
         top.addWidget(self.reload_button)
         top.addWidget(self.save_button)
         layout.addLayout(top)
@@ -83,7 +84,7 @@ class StarterItemsWindow(QMainWindow):
         middle = QVBoxLayout()
         columns.addLayout(middle, 3)
         self.table = QTableWidget(0, 5)
-        self.table.setHorizontalHeaderLabels(("Item", "Count", "Position", "Lapis", "Recreation / enchant"))
+        self.table.setHorizontalHeaderLabels((apptext("item"), apptext("count"), apptext("position"), apptext("lapis"), apptext("recreation_enchant")))
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -96,10 +97,10 @@ class StarterItemsWindow(QMainWindow):
         self.table.currentCellChanged.connect(lambda *_: self.show_row())
         middle.addWidget(self.table, 1)
         buttons = QHBoxLayout()
-        self.add_button = QPushButton("Add item…", clicked=self.add)
-        self.remove_button = QPushButton("Remove", clicked=self.remove)
-        self.up_button = QPushButton("Up", clicked=lambda: self.shift_row(-1))
-        self.down_button = QPushButton("Down", clicked=lambda: self.shift_row(1))
+        self.add_button = QPushButton(apptext("add_item"), clicked=self.add)
+        self.remove_button = QPushButton(apptext("remove"), clicked=self.remove)
+        self.up_button = QPushButton(apptext("up"), clicked=lambda: self.shift_row(-1))
+        self.down_button = QPushButton(apptext("down"), clicked=lambda: self.shift_row(1))
         for button in (self.add_button, self.remove_button, self.up_button, self.down_button):
             buttons.addWidget(button)
         buttons.addStretch(1)
@@ -112,22 +113,22 @@ class StarterItemsWindow(QMainWindow):
         self.editor.setMinimumWidth(330)
         columns.addWidget(self.editor, 2)
         side = QVBoxLayout(self.editor)
-        item_box = QGroupBox("Item")
+        item_box = QGroupBox(apptext("item"))
         form = QFormLayout(item_box)
-        self.item_button = QPushButton("Choose…", clicked=self.choose_item)
+        self.item_button = QPushButton(apptext("choose"), clicked=self.choose_item)
         form.addRow(self.item_button)
         self.count = QSpinBox()
         self.count.setRange(1, 65535)
         self.count.valueChanged.connect(self.edit_count)
-        form.addRow("Count", self.count)
+        form.addRow(apptext("count"), self.count)
         self.mode = QComboBox()
         self.mode.addItems(POSITIONS)
         self.mode.currentIndexChanged.connect(self.edit_position)
-        form.addRow("Position", self.mode)
+        form.addRow(apptext("position"), self.mode)
         self.equip_slot = QComboBox()
         self.equip_slot.addItems(si.EQUIPMENT_SLOTS)
         self.equip_slot.currentIndexChanged.connect(self.edit_position)
-        form.addRow("Slot", self.equip_slot)
+        form.addRow(apptext("slot"), self.equip_slot)
         self.bag = QSpinBox()
         self.bag.setRange(1, si.BAGS)
         self.bag.valueChanged.connect(self.edit_position)
@@ -140,14 +141,14 @@ class StarterItemsWindow(QMainWindow):
         self.bag_row = QWidget()
         self.bag_row.setLayout(place)
         place.setContentsMargins(0, 0, 0, 0)
-        form.addRow("Bag / slot", self.bag_row)
+        form.addRow(apptext("bag_slot"), self.bag_row)
         self.item_form = form
         self.position_note = QLabel()
         self.position_note.setWordWrap(True)
         form.addRow(self.position_note)
         side.addWidget(item_box)
 
-        gem_box = QGroupBox("Lapis")
+        gem_box = QGroupBox(apptext("lapis"))
         grid = QGridLayout(gem_box)
         self.gem_buttons = []
         for index in range(6):
@@ -161,7 +162,7 @@ class StarterItemsWindow(QMainWindow):
         grid.addWidget(self.socket_note, 3, 0, 1, 4)
         side.addWidget(gem_box)
 
-        craft_box = QGroupBox("Recreation and enchant")
+        craft_box = QGroupBox(apptext("recreation_and_enchant"))
         craft = QGridLayout(craft_box)
         self.stat_spins = []
         for index, name in enumerate(si.STATS):
@@ -172,7 +173,7 @@ class StarterItemsWindow(QMainWindow):
             self.stat_spins.append(spin)
         self.enchant = QSpinBox()
         self.enchant.valueChanged.connect(lambda _v: self.edit_craft())
-        craft.addWidget(QLabel("Enchant level"), 6, 0)
+        craft.addWidget(QLabel(apptext("enchant_level")), 6, 0)
         craft.addWidget(self.enchant, 6, 1)
         self.craft_note = QLabel()
         self.craft_note.setWordWrap(True)
@@ -234,14 +235,14 @@ class StarterItemsWindow(QMainWindow):
         if self.studio.task is not None:
             return
         if not connection.connected:
-            QMessageBox.warning(self.studio, "Starter Items", "Select a connected GX SQLite database first.")
+            QMessageBox.warning(self.studio, apptext("starter_items_2"), apptext("select_a_connected_gx_sqlite_database_first"))
             return
         database, client, server = connection.path, self.studio.client_data, self.studio.server_data
         if not reload and (database, client, server) == (self.database, self.client, self.server):
             self.studio.show_editor(self)
             return
         if self.changed() and QMessageBox.question(
-            self, "Unsaved Starter Items", "Discard the staged starter-item edits and reload?",
+            self, apptext("unsaved_starter_items"), apptext("discard_the_staged_starter_item_edits_and_reload"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
@@ -262,13 +263,13 @@ class StarterItemsWindow(QMainWindow):
             self.show_combo()
             self.studio.show_editor(self)
 
-        self.studio.run_task("Loading starter items…", lambda: load_sources(database, client, server), loaded)
+        self.studio.run_task(apptext("loading_starter_items"), lambda: load_sources(database, client, server), loaded)
 
     def clear(self):
         self.close()
         self.database = self.client = self.server = None
         self.baseline, self.rows, self.catalog, self.icon_codes, self.icons = [], [], {}, {}, None
-        self.source.setText("Select a GX SQLite database to edit starter items.")
+        self.source.setText(apptext("select_a_gx_sqlite_database_to_edit_starter_items"))
         self.refresh_combos()
         self.show_combo()
 
@@ -304,7 +305,7 @@ class StarterItemsWindow(QMainWindow):
                         cell.setIcon(QIcon(self.pixmap(row.item_id)))
                     if line in problems and column == 2:
                         cell.setForeground(QColor(themes.current().bad))
-                        cell.setToolTip(f"{problems[line]} The server carries it in the first free bag slot.")
+                        cell.setToolTip(apptext("0_the_server_carries_it_in_the_first_free", f'{problems[line]}'))
                     self.table.setItem(line, column, cell)
             if indexes:
                 self.table.setCurrentCell(max(0, min(keep, len(indexes) - 1)), 0)
@@ -333,7 +334,7 @@ class StarterItemsWindow(QMainWindow):
             blocked = [QSignalBlocker(w) for w in (self.count, self.mode, self.equip_slot, self.bag, self.bag_slot,
                                                    self.enchant, *self.stat_spins)]
             if index is None:
-                self.item_button.setText("Choose…")
+                self.item_button.setText(apptext("choose"))
                 self.preview.setText("")
                 for button, clear in self.gem_buttons:
                     button.setText("")
@@ -381,8 +382,8 @@ class StarterItemsWindow(QMainWindow):
             button.setEnabled(bool(usable))
             clear.setEnabled(bool(gem_id))
         used = capacity - si.sockets_left(item, gems, self.catalog) if single else 0
-        self.socket_note.setText(f"Sockets {used}/{capacity}" if capacity and single else
-                                 "Stacks carry no lapis." if not single else "This item has no sockets.")
+        self.socket_note.setText(apptext("sockets_0_1", f'{used}', f'{capacity}') if capacity and single else
+                                 apptext("stacks_carry_no_lapis") if not single else apptext("this_item_has_no_sockets"))
         limits = si.craft_limits(row.type, item, *self.caps)
         pairs = si.parse_craft(si.valid_craft(row.type, item, row.craft, *self.caps)) or [0] * 10
         usable = limits.recreatable and single
@@ -396,23 +397,21 @@ class StarterItemsWindow(QMainWindow):
         self.enchant.setValue(pairs[9] if enchant_ok else 0)
         self.enchant.setEnabled(bool(enchant_ok))
         if not single:
-            self.craft_note.setText("Stacks carry no recreation or enchant.")
+            self.craft_note.setText(apptext("stacks_carry_no_recreation_or_enchant"))
         elif not limits.recreatable:
-            self.craft_note.setText("This item takes no recreation or enchant.")
+            self.craft_note.setText(apptext("this_item_takes_no_recreation_or_enchant"))
         else:
-            self.craft_note.setText(f"Up to {limits.maximum} per stat, {limits.distinct} stats at most, "
-                                    f"{'weapons and jewelry roll the first six' if limits.stats == 6 else 'nine stats'}; "
-                                    f"enchant up to +{limits.enchant_high}.")
+            self.craft_note.setText(apptext("up_to_0_per_stat_1_stats_at_most", f'{limits.maximum}', f'{limits.distinct}', f"{('weapons and jewelry roll the first six' if limits.stats == 6 else 'nine stats')}", f'{limits.enchant_high}'))
         problems = si.placement_problems([self.rows[i] for i in self.combo_indexes()])
         message = problems.get(self.table.currentRow(), "")
-        self.position_note.setText(f"{message} The server carries it in the first free bag slot." if message else "")
+        self.position_note.setText(apptext("0_the_server_carries_it_in_the_first_free", f'{message}') if message else "")
 
     def update_preview(self):
         parts = []
         for index in self.combo_indexes():
             row = self.rows[index]
             parts.append(f"{self.position_text(row)}: {self.item_name(row)}" + (f" ×{row.count}" if row.count > 1 else ""))
-        self.preview.setText("Granted in this order — " + " | ".join(parts) if parts else "No starter items.")
+        self.preview.setText("Granted in this order — " + " | ".join(parts) if parts else apptext("no_starter_items"))
 
     # --- edits ---
 
@@ -424,7 +423,7 @@ class StarterItemsWindow(QMainWindow):
         self.show_combo()
         self.refresh_combos()
         self.update_actions()
-        self.statusBar().showMessage("Starter items edited; Save writes them to SQLite")
+        self.statusBar().showMessage(apptext("starter_items_edited_save_writes_them_to_sqlite"))
 
     def edit_count(self, value):
         index = self.current_index()
@@ -538,7 +537,7 @@ class StarterItemsWindow(QMainWindow):
         problems = [si.placement_problems([r for r in self.rows if (r.family, r.job) == key])
                     for key in {(r.family, r.job) for r in self.rows}]
         warning = "\n\nSome rows do not fit their position; the server will carry them in the bag." if any(problems) else ""
-        if QMessageBox.question(self, "Save Starter Items", "Save the starter items to SQLite?" + warning,
+        if QMessageBox.question(self, apptext("save_starter_items"), "Save the starter items to SQLite?" + warning,
                                 QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
                                 QMessageBox.StandardButton.Cancel) != QMessageBox.StandardButton.Save:
             return
@@ -549,7 +548,7 @@ class StarterItemsWindow(QMainWindow):
             self.baseline, self.rows = rows, list(rows)
             self.refresh_combos()
             self.show_combo()
-            self.statusBar().showMessage(f"Starter items saved · Backup {folder}")
+            self.statusBar().showMessage(apptext("starter_items_saved_backup_0", f'{folder}'))
 
-        self.studio.run_task("Saving starter items…",
+        self.studio.run_task(apptext("saving_starter_items"),
                              lambda: si.save_starter_rows(path, baseline, edited, backups), saved)

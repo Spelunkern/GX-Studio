@@ -6,6 +6,7 @@ from struct import Struct
 
 from PySide6.QtWidgets import QDialog, QPushButton
 
+from .apptext import apptext
 from .svmap import SpawnArea
 from .svmap_edit import MapRecordDialog
 from .wld_actors import ActorTools
@@ -25,9 +26,9 @@ class RespawnTools(ActorTools):
     def __init__(self, document):
         super().__init__(document)
         self.kind = 9
-        self.edit.setText("XYZ")
-        self.add.setToolTip("Pick a new respawn on the map.")
-        self.add_manual = QPushButton("New XYZ", clicked=lambda: self.update("add"))
+        self.edit.setText(apptext("xyz"))
+        self.add.setToolTip(apptext("pick_a_new_respawn_on_the_map"))
+        self.add_manual = QPushButton(apptext("new_xyz"), clicked=lambda: self.update("add"))
         self.layout().addRow(self.add_manual)
 
     def selection(self):

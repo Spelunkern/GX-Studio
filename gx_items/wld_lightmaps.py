@@ -10,6 +10,7 @@ from PySide6.QtCore import Qt, QSignalBlocker, Signal
 from PySide6.QtGui import QColor, QImage, QPixmap
 from PySide6.QtWidgets import QColorDialog, QComboBox, QFileDialog, QFormLayout, QLabel, QPushButton, QWidget
 
+from .apptext import apptext
 from .wld import WorldLayout
 from .wld_terrain import MaskSource, encode_mask, falloff
 from .wld_terrain_view import TerrainTools
@@ -88,16 +89,16 @@ class LightmapTools(QWidget):
         form = QFormLayout(self)
         form.setContentsMargins(0, 0, 0, 0)
         self.color_button = QPushButton(clicked=self.choose_color)
-        form.addRow("Brush RGB", self.color_button)
+        form.addRow(apptext("brush_rgb"), self.color_button)
         self.update_swatch()
         self.radius = TerrainTools.number(2, 256, 32, 0)
         self.opacity = TerrainTools.number(.01, 1, .65, 2)
         self.radius.valueChanged.connect(lambda _: self.brush_changed.emit())
-        form.addRow("Radius", self.radius)
-        form.addRow("Opacity", self.opacity)
+        form.addRow(apptext("radius"), self.radius)
+        form.addRow(apptext("opacity"), self.opacity)
         self.sector = QComboBox()
         self.sector.currentIndexChanged.connect(self.show_sector)
-        form.addRow("Sector", self.sector)
+        form.addRow(apptext("sector"), self.sector)
         self.preview = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.preview.setFixedHeight(108)
         form.addRow(self.preview)
@@ -108,8 +109,8 @@ class LightmapTools(QWidget):
             control.setKeyboardTracking(False)
             control.valueChanged.connect(self.draw_preview)
             form.addRow(label, control)
-        self.apply = QPushButton("Apply adjustment", clicked=self.apply_adjustment)
-        self.import_image = QPushButton("Import lightmap…", clicked=self.import_lightmap)
+        self.apply = QPushButton(apptext("apply_adjustment"), clicked=self.apply_adjustment)
+        self.import_image = QPushButton(apptext("import_lightmap"), clicked=self.import_lightmap)
         form.addRow(self.apply)
         form.addRow(self.import_image)
         self.status = QLabel(wordWrap=True)
@@ -211,7 +212,7 @@ class LightmapTools(QWidget):
 
     def draw_preview(self):
         if self.image is None:
-            self.preview.setText("No lightmap")
+            self.preview.setText(apptext("no_lightmap"))
         else:
             thumb = ImageEnhance.Brightness(self.thumb).enhance(self.brightness.value())
             thumb = ImageEnhance.Contrast(thumb).enhance(self.contrast.value())
@@ -223,7 +224,7 @@ class LightmapTools(QWidget):
         self.apply.setEnabled(self.image is not None and (self.brightness.value(), self.contrast.value()) != (1, 1))
 
     def import_lightmap(self):
-        name, _ = QFileDialog.getOpenFileName(self, "Import field lightmap", "", "Images (*.dds *.png *.tga *.bmp *.jpg *.jpeg)")
+        name, _ = QFileDialog.getOpenFileName(self, apptext("import_field_lightmap"), "", "Images (*.dds *.png *.tga *.bmp *.jpg *.jpeg)")
         if not name:
             return
         try:

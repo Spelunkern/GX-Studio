@@ -5,6 +5,7 @@ from PySide6.QtGui import QActionGroup, QIcon
 from PySide6.QtWidgets import QAbstractItemView, QDialog, QHBoxLayout, QLabel, QLineEdit
 from PySide6.QtWidgets import QMainWindow, QMenu, QTabBar, QTableView, QVBoxLayout, QWidget
 
+from .apptext import apptext
 from . import themes
 from .catalog import Scalar
 from .equipment_models import ModelAssets
@@ -105,19 +106,19 @@ class SkillWindow(QMainWindow):
         stored_class = self.settings.value(self.setting("class"), "", type=str)
         self.class_field = stored_class if stored_class in CLASS_FIELDS else None
 
-        file_menu = self.menuBar().addMenu("&File")
-        file_menu.addAction("&Close", "Ctrl+W", self.close)
-        self.save = file_menu.addAction("&Save", "Ctrl+S", lambda: studio.review_skills(self))
-        self.install = file_menu.addAction("&Install…", lambda: studio.install_skills(self))
+        file_menu = self.menuBar().addMenu(apptext("file"))
+        file_menu.addAction(apptext("close"), "Ctrl+W", self.close)
+        self.save = file_menu.addAction(apptext("save"), "Ctrl+S", lambda: studio.review_skills(self))
+        self.install = file_menu.addAction(apptext("install"), lambda: studio.install_skills(self))
         self.install.setVisible(not studio.legacy)
-        self.reload = file_menu.addAction("&Reload…", lambda: studio.reload_skills(self))
-        edit = self.menuBar().addMenu("&Edit")
-        self.edit_skill = edit.addAction("Edit Skill…", "Return", self.open_selected)
-        self.revert = edit.addAction("Revert skill", self.revert_selected)
+        self.reload = file_menu.addAction(apptext("reload"), lambda: studio.reload_skills(self))
+        edit = self.menuBar().addMenu(apptext("edit"))
+        self.edit_skill = edit.addAction(apptext("edit_skill"), "Return", self.open_selected)
+        self.revert = edit.addAction(apptext("revert_skill"), self.revert_selected)
         self.class_menu = None
         if not npc:
-            views = self.menuBar().addMenu("&Views")
-            self.class_menu = views.addMenu("Class")
+            views = self.menuBar().addMenu(apptext("views"))
+            self.class_menu = views.addMenu(apptext("class"))
             classes = QActionGroup(self)
             for field, title in ((None, "All Classes"), *zip(CLASS_FIELDS, (
                 f"{light} / {dark}" for light, dark in zip(LIGHT_CLASSES, DARK_CLASSES)
@@ -167,16 +168,16 @@ class SkillWindow(QMainWindow):
         self.table.doubleClicked.connect(lambda _: self.open_selected())
         self.search = QLineEdit()
         self.search.setMaximumWidth(265)
-        self.search.setPlaceholderText("Name or ID")
+        self.search.setPlaceholderText(apptext("name_or_id"))
         self.search.textChanged.connect(self.filter_text)
-        edit.addAction("&Find…", "Ctrl+F", self.show_search)
+        edit.addAction(apptext("find"), "Ctrl+F", self.show_search)
         self.search_box = QWidget()
         find = QHBoxLayout(self.search_box)
         find.setContentsMargins(4, 2, 4, 2)
-        close = QLabel(f'<a href="close" style="color:{themes.current().link};text-decoration:none">×</a>')
+        close = QLabel(apptext("a_href_close_style_color_0_text_decoration_none", f'{themes.current().link}'))
         close.linkActivated.connect(self.hide_search)
         find.addWidget(close)
-        find.addWidget(QLabel("Find:"))
+        find.addWidget(QLabel(apptext("find_2")))
         find.addWidget(self.search)
         find.addStretch()
         self.search_box.hide()

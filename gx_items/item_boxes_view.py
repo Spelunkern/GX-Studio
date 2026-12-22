@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from .apptext import apptext
 from .chaos_view import icon_codes
 from .gx_connection import read_catalog
 from .item_boxes import (
@@ -37,7 +38,7 @@ class ItemBoxesWindow(QMainWindow):
         self.path = self.before = None
         self.boxes, self.saved, self.items, self.grades, self.openers = (), (), {}, {}, {}
         self.icons, self.icon_codes = None, {}
-        self.setWindowTitle("Item Boxes")
+        self.setWindowTitle(apptext("item_boxes"))
         self.resize(1080, 620)
         page = QWidget()
         layout = QVBoxLayout(page)
@@ -50,7 +51,7 @@ class ItemBoxesWindow(QMainWindow):
         left = QWidget()
         column = QVBoxLayout(left)
         column.setContentsMargins(0, 0, 0, 0)
-        column.addWidget(QLabel("Boxes"))
+        column.addWidget(QLabel(apptext("boxes")))
         self.box_list = QListWidget()
         self.box_list.setIconSize(QSize(32, 32))
         self.box_list.currentRowChanged.connect(lambda *_: self.show_box())
@@ -82,18 +83,18 @@ class ItemBoxesWindow(QMainWindow):
         self.description = QLineEdit()
         self.description.textEdited.connect(lambda text: self.change(description=text))
         self.box_type = QComboBox()
-        self.box_type.addItem("One reward, by weight", WEIGHTED)
-        self.box_type.addItem("Each reward rolls its own chance", INDEPENDENT)
+        self.box_type.addItem(apptext("one_reward_by_weight"), WEIGHTED)
+        self.box_type.addItem(apptext("each_reward_rolls_its_own_chance"), INDEPENDENT)
         self.box_type.activated.connect(lambda: self.set_box_type(self.box_type.currentData()))
         self.item_type = QComboBox()
-        self.item_type.addItem("Items", DIRECT)
-        self.item_type.addItem("Item grades (one random item of the grade)", GRADE)
+        self.item_type.addItem(apptext("items"), DIRECT)
+        self.item_type.addItem(apptext("item_grades_one_random_item_of_the_grade"), GRADE)
         self.item_type.activated.connect(lambda: self.set_item_type(self.item_type.currentData()))
-        fields.addRow("Box number", self.number)
-        fields.addRow("Opened by", self.opened_by)
-        fields.addRow("Description", self.description)
-        fields.addRow("Draw", self.box_type)
-        fields.addRow("Rewards are", self.item_type)
+        fields.addRow(apptext("box_number"), self.number)
+        fields.addRow(apptext("opened_by"), self.opened_by)
+        fields.addRow(apptext("description"), self.description)
+        fields.addRow(apptext("draw"), self.box_type)
+        fields.addRow(apptext("rewards_are"), self.item_type)
         form.addLayout(fields)
         self.rewards = QTableWidget(0, 3)
         self.rewards.setIconSize(QSize(32, 32))
@@ -111,8 +112,8 @@ class ItemBoxesWindow(QMainWindow):
         columns.setSizes([380, 700])
         layout.addWidget(columns, 1)
         row = QHBoxLayout()
-        self.reload_button = QPushButton("Reload")
-        self.save_button = QPushButton("Save server")
+        self.reload_button = QPushButton(apptext("reload_2"))
+        self.save_button = QPushButton(apptext("save_server"))
         self.reload_button.clicked.connect(lambda: self.open(reload=True))
         self.save_button.clicked.connect(self.save)
         row.addWidget(self.reload_button)
@@ -144,7 +145,7 @@ class ItemBoxesWindow(QMainWindow):
             return
         path = self.configured_path()
         if path is None or not path.parent.is_dir():
-            QMessageBox.warning(self.studio, "Item Boxes", "Select Server Data.")
+            QMessageBox.warning(self.studio, apptext("item_boxes"), apptext("select_server_data_2"))
             return
         connection = self.studio.connection
         database = connection.path if connection.connected else None
@@ -152,7 +153,7 @@ class ItemBoxesWindow(QMainWindow):
             self.studio.show_editor(self)
             return
         if reload and self.changed() and QMessageBox.question(
-            self, "Unsaved boxes", "Discard staged edits and load the file?",
+            self, apptext("unsaved_boxes"), apptext("discard_staged_edits_and_load_the_file"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
@@ -169,12 +170,11 @@ class ItemBoxesWindow(QMainWindow):
             self.icons = ItemIcons(client) if self.icon_codes else None
             self.path, self.boxes, self.saved = path, boxes, boxes
             note = "" if self.items else "\nConnect the database to name and add items."
-            self.source.setText(f"Server: {path}\nA box item (effect {BOX_EFFECT}) opens the box whose number "
-                                f"is its ReqVg.{note}")
+            self.source.setText(apptext("server_0_a_box_item_effect_1_opens_the", f'{path}', f'{BOX_EFFECT}', f'{note}'))
             self.refresh()
             self.studio.show_editor(self)
 
-        self.studio.run_task("Loading item boxes…", load, loaded)
+        self.studio.run_task(apptext("loading_item_boxes"), load, loaded)
 
     # --- display -------------------------------------------------------
     def box(self):
@@ -236,7 +236,7 @@ class ItemBoxesWindow(QMainWindow):
             self.box_type.setCurrentIndex(self.box_type.findData(box.box_type) if box else 0)
             self.item_type.setCurrentIndex(self.item_type.findData(box.item_type) if box else 0)
             weighted = bool(box) and box.box_type == WEIGHTED
-            self.rewards.setHorizontalHeaderLabels(["Reward", "Weight" if weighted else "Chance", "Odds"])
+            self.rewards.setHorizontalHeaderLabels([apptext("reward"), apptext("weight") if weighted else apptext("chance"), apptext("odds")])
             rewards = box.rewards if box else ()
             total = sum(chance for _, chance in rewards)
             self.rewards.setRowCount(len(rewards))
@@ -277,10 +277,10 @@ class ItemBoxesWindow(QMainWindow):
 
     def pick_reward(self, item_type, current=0):
         if item_type == GRADE:
-            grade, ok = QInputDialog.getInt(self, "Grade", "Item grade", current or min(self.grades, default=1),
+            grade, ok = QInputDialog.getInt(self, apptext("grade"), apptext("item_grade"), current or min(self.grades, default=1),
                                             1, MAX_GRADE)
             if ok and grade not in self.grades:
-                QMessageBox.warning(self, "Grade", f"No item has grade {grade}.")
+                QMessageBox.warning(self, apptext("grade"), apptext("no_item_has_grade_0", f'{grade}'))
                 return None
             return grade if ok else None
         entries = [ItemEntry(identity, fields[0] or "Unnamed item") for identity, fields in sorted(self.items.items())]
@@ -289,9 +289,9 @@ class ItemBoxesWindow(QMainWindow):
             return dialog.selected_id
 
     def ask_number(self, title, current):
-        number, ok = QInputDialog.getInt(self, title, "Box number (the box item's ReqVg)", current, 1, MAX_INDEX)
+        number, ok = QInputDialog.getInt(self, title, apptext("box_number_the_box_item_s_reqvg"), current, 1, MAX_INDEX)
         if ok and any(box.index == number for box in self.boxes):
-            QMessageBox.warning(self, title, f"Box {number} already exists.")
+            QMessageBox.warning(self, title, apptext("box_0_already_exists", f'{number}'))
             return None
         return number if ok else None
 
@@ -319,7 +319,7 @@ class ItemBoxesWindow(QMainWindow):
 
     def remove_box(self):
         box = self.box()
-        if QMessageBox.question(self, "Remove box", f"Remove box {box.index}? Its items will not open."
+        if QMessageBox.question(self, apptext("remove_box"), apptext("remove_box_0_its_items_will_not_open", f'{box.index}')
                                 ) == QMessageBox.StandardButton.Yes:
             row = self.box_list.currentRow()
             self.boxes = (*self.boxes[:row], *self.boxes[row + 1:])
@@ -352,7 +352,7 @@ class ItemBoxesWindow(QMainWindow):
         if box is None or box.item_type == item_type:
             return
         reward = None
-        if QMessageBox.question(self, "Rewards", "Changing this replaces the box's rewards. Continue?"
+        if QMessageBox.question(self, apptext("rewards"), apptext("changing_this_replaces_the_box_s_rewards_continue")
                                 ) == QMessageBox.StandardButton.Yes:
             reward = self.pick_reward(item_type)
         if reward:
@@ -382,16 +382,16 @@ class ItemBoxesWindow(QMainWindow):
         box = self.box()
         current = box.rewards[self.rewards.currentRow()][1]
         if box.box_type == WEIGHTED:
-            weight, ok = QInputDialog.getInt(self, "Weight", "Weight (0–1000)", current, 0, MAX_WEIGHT)
+            weight, ok = QInputDialog.getInt(self, apptext("weight"), apptext("weight_0_1000"), current, 0, MAX_WEIGHT)
             if ok:
                 self.edit_reward(chance=weight)
             return
-        text, ok = QInputDialog.getText(self, "Chance", "Percentage", text=percent(current))
+        text, ok = QInputDialog.getText(self, apptext("chance"), apptext("percentage"), text=percent(current))
         if ok:
             try:
                 self.edit_reward(chance=units(text))
             except ValueError as error:
-                QMessageBox.warning(self, "Chance", str(error))
+                QMessageBox.warning(self, apptext("chance"), str(error))
 
     def remove_reward(self):
         rewards, row = list(self.box().rewards), self.rewards.currentRow()
@@ -413,6 +413,6 @@ class ItemBoxesWindow(QMainWindow):
             self.before = raw
             self.boxes = self.saved = parse(raw)
             self.refresh()
-            self.statusBar().showMessage(f"Saved. Restart GX World to apply. Backup {backup}")
+            self.statusBar().showMessage(apptext("saved_restart_gx_world_to_apply_backup_0", f'{backup}'))
 
-        self.studio.run_task("Saving item boxes…", write, saved)
+        self.studio.run_task(apptext("saving_item_boxes"), write, saved)

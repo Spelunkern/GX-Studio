@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+from .apptext import apptext
 from .mon_view import configure_table
 from .safe_zones import SafeZone
 from .svmap_edit import SPECS, MobPreview, SafeZoneDialog, edit_map_record
@@ -366,9 +367,9 @@ class MapLayerPage(QWidget):
 
         if edit is not None:
             toolbar = QHBoxLayout()
-            edit_button = QPushButton("Edit…")
-            remove = QPushButton("Remove")
-            for button, operation in ((edit_button, "edit"), (QPushButton("Add…"), "add"), (remove, "remove")):
+            edit_button = QPushButton(apptext("edit_2"))
+            remove = QPushButton(apptext("remove"))
+            for button, operation in ((edit_button, "edit"), (QPushButton(apptext("add_2")), "add"), (remove, "remove")):
                 button.clicked.connect(lambda _, operation=operation: edit(self, operation))
                 toolbar.addWidget(button)
             selection_buttons = [edit_button, remove]
@@ -452,7 +453,7 @@ class ServerMapView(QWidget):
         self.canvas = MapCanvas(self.coordinates, self)
         map_layout.addWidget(self.canvas, 1)
         tools = QHBoxLayout()
-        fit = QPushButton("Fit")
+        fit = QPushButton(apptext("fit"))
         fit.clicked.connect(self.canvas.fit_map)
         tools.addWidget(fit)
         tools.addStretch(1)
@@ -478,7 +479,7 @@ class ServerMapView(QWidget):
         self.map_id = map_id
         self.zones = self.safe_config.for_map(map_id) if self.safe_config is not None else ()
         self.canvas.load(data, minimap)
-        self.minimap_status.setText("" if minimap is not None else "Client minimap unavailable")
+        self.minimap_status.setText("" if minimap is not None else apptext("client_minimap_unavailable"))
         self.build_tabs()
 
     def changed(self):
@@ -511,7 +512,7 @@ class ServerMapView(QWidget):
             ("Count of spawn points", sum(len(group.boxes) for group in data.spawns)),
         ):
             summary.addRow(title, QLabel(f"{value:,}"))
-        self.tabs.addTab(general, "General")
+        self.tabs.addTab(general, apptext("general"))
         for layer in map_layers(data, monsters, npcs, self.zones, names):
             safe = layer.title == "Safe Areas"
             editable = layer.title in SPECS or (safe and self.safe_config is not None)
@@ -524,7 +525,7 @@ class ServerMapView(QWidget):
             context = self.mob_context if layer.title in ("Monsters", "Monster Areas") else None
             page = MapLayerPage(layer, hint, self.edit_layer if editable else None, draw, context)
             if safe and editable:
-                self.safe_save = QPushButton("Save SafeZones.INI")
+                self.safe_save = QPushButton(apptext("save_safezones_ini"))
                 self.safe_save.setEnabled(self.safe_changed())
                 self.safe_save.clicked.connect(self.save_zones_requested)
                 page.layout().addWidget(self.safe_save)
@@ -544,14 +545,14 @@ class ServerMapView(QWidget):
         if operation.startswith("draw-"):
             self.canvas.capture_map("rectangle",
                                     lambda bounds: self.edit_layer(page, operation.removeprefix("draw-"), bounds))
-            self.minimap_status.setText("Drag a rectangle · Shift for square · Esc to cancel")
+            self.minimap_status.setText(apptext("drag_a_rectangle_shift_for_square_esc_to_cancel"))
             return
         if operation == "move":
             self.move_spawn(page, row)
             return
         self.minimap_status.clear()
         if operation == "remove" and QMessageBox.question(
-            self, "Remove Map Record", "Remove the selected record?",
+            self, apptext("remove_map_record"), apptext("remove_the_selected_record"),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Yes:
             return
@@ -575,7 +576,7 @@ class ServerMapView(QWidget):
         if index < 0 and len(group.boxes) == 1:
             index = 0
         if not 0 <= index < len(group.boxes):
-            QMessageBox.information(self, "Move Spawn", "Select a spawn box in the lower list first.")
+            QMessageBox.information(self, apptext("move_spawn"), apptext("select_a_spawn_box_in_the_lower_list_first"))
             return
 
         def clicked(point):
@@ -584,7 +585,7 @@ class ServerMapView(QWidget):
             x1, y1, z1, x2, y2, z2 = group.boxes[index]
             dx, dz = x - (x1 + x2) / 2, z - (z1 + z2) / 2
             if QMessageBox.question(
-                self, "Move Spawn", f"Move the selected spawn box to X {x:.2f}, Z {z:.2f}?",
+                self, apptext("move_spawn"), apptext("move_the_selected_spawn_box_to_x_0_z", f'{x:.2f}', f'{z:.2f}'),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
             ) != QMessageBox.StandardButton.Yes:
                 return
@@ -595,7 +596,7 @@ class ServerMapView(QWidget):
             self.apply_map_edit(replace(self.data, spawns=tuple(groups)), row)
 
         self.canvas.capture_map("point", clicked)
-        self.minimap_status.setText("Click the new spawn center · Esc to cancel")
+        self.minimap_status.setText(apptext("click_the_new_spawn_center_esc_to_cancel"))
 
     def edit_safe_zone(self, row, operation, drawn):
         zones = list(self.zones)
@@ -624,7 +625,7 @@ class ServerMapView(QWidget):
         try:
             self.safe_config.encode_map(self.map_id, zones)
         except ValueError as error:
-            QMessageBox.warning(self, "Safe Zone", str(error))
+            QMessageBox.warning(self, apptext("safe_zone"), str(error))
             return
         self.zones = tuple(zones)
         self.build_tabs(self.tabs.currentIndex(), row)

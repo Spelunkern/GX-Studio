@@ -3,6 +3,7 @@
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSortFilterProxyModel, Qt
 from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QTableView, QVBoxLayout
 
+from .apptext import apptext
 from .mon_view import configure_table
 
 
@@ -54,7 +55,7 @@ class BinaryTableDialog(QDialog):
         view.horizontalHeader().setSortIndicator(-1, Qt.SortOrder.AscendingOrder)
         layout.addWidget(view, 1)
         footer = QHBoxLayout()
-        footer.addWidget(QLabel(f"{table.count:,} rows · EP8 · Read-only"), 1)
+        footer.addWidget(QLabel(apptext("0_rows_ep8_read_only", f'{table.count:,}')), 1)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
         footer.addWidget(buttons)

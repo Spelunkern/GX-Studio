@@ -13,6 +13,8 @@ from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QLi
 from PySide6.QtWidgets import QPlainTextEdit, QProxyStyle, QStackedWidget, QStyle, QStyleFactory, QTabBar, QTableView, QToolButton, QTreeView, QTreeWidget
 from PySide6.QtWidgets import QTreeWidgetItem, QVBoxLayout, QWidget
 
+from .apptext import apptext
+from .apptext import LANGUAGE_KEY, LANGUAGES, RESOURCES, apptext, language_code, set_language
 from . import themes, utf8_text
 from .asset_models import AUDIO_EXTENSIONS, FONT_EXTENSIONS, IMAGE_EXTENSIONS, MODEL_EXTENSIONS
 from .asset_view import ASSET_EXTENSIONS, ASSET_FILTER, AssetWindow, read_document
@@ -201,22 +203,22 @@ class ItemWindow(QMainWindow):
         self.model: ItemModel | None = None
         self.edits: Edits = {}
 
-        file = self.menuBar().addMenu("&File")
-        file.addAction("&Close", "Ctrl+W", self.close)
-        self.save = file.addAction("&Save", "Ctrl+S", parent.review)
-        self.install = file.addAction("&Install…", parent.install_items)
+        file = self.menuBar().addMenu(apptext("file"))
+        file.addAction(apptext("close"), "Ctrl+W", self.close)
+        self.save = file.addAction(apptext("save"), "Ctrl+S", parent.review)
+        self.install = file.addAction(apptext("install"), parent.install_items)
         self.install.setVisible(not parent.legacy)
-        self.reload = file.addAction("&Reload…", parent.reload_items)
-        edit = self.menuBar().addMenu("&Edit")
-        self.edit_item = edit.addAction("Edit item…", "Return", self.open_selected)
-        self.reset = edit.addAction("Revert item", self.revert_selected)
-        self.nullify = edit.addAction("Nullify item…", self.nullify_selected)
+        self.reload = file.addAction(apptext("reload"), parent.reload_items)
+        edit = self.menuBar().addMenu(apptext("edit"))
+        self.edit_item = edit.addAction(apptext("edit_item"), "Return", self.open_selected)
+        self.reset = edit.addAction(apptext("revert_item"), self.revert_selected)
+        self.nullify = edit.addAction(apptext("nullify_item"), self.nullify_selected)
         edit.addSeparator()
-        edit.addAction("&Find…", "Ctrl+F", self.show_search)
-        edit.addAction("Find &Next", "F3", self.next_match)
-        tools = self.menuBar().addMenu("&Tools")
-        tools.addAction("Link SQLite for Export…", parent.choose_export_database).setVisible(not parent.legacy)
-        self.show_empty = tools.addAction("Show empty items")
+        edit.addAction(apptext("find"), "Ctrl+F", self.show_search)
+        edit.addAction(apptext("find_next"), "F3", self.next_match)
+        tools = self.menuBar().addMenu(apptext("tools"))
+        tools.addAction(apptext("link_sqlite_for_export_2"), parent.choose_export_database).setVisible(not parent.legacy)
+        self.show_empty = tools.addAction(apptext("show_empty_items"))
         self.show_empty.setCheckable(True)
         self.show_empty.toggled.connect(self.refilter)
 
@@ -280,11 +282,11 @@ class ItemWindow(QMainWindow):
         self.search_box = QWidget()
         search_layout = QHBoxLayout(self.search_box)
         search_layout.setContentsMargins(4, 2, 4, 2)
-        close_search = QLabel(f'<a href="close" style="color:{themes.current().link};text-decoration:none">×</a>')
+        close_search = QLabel(apptext("a_href_close_style_color_0_text_decoration_none", f'{themes.current().link}'))
         close_search.linkActivated.connect(self.hide_search)
         self.search = QLineEdit()
         self.search.setMaximumWidth(265)
-        self.search.setPlaceholderText("Name, ID or Type/ID")
+        self.search.setPlaceholderText(apptext("name_id_or_type_id"))
         self.search_timer = QTimer(self)
         self.search_timer.setSingleShot(True)
         self.search_timer.setInterval(70)
@@ -292,7 +294,7 @@ class ItemWindow(QMainWindow):
         self.search.textChanged.connect(lambda _: self.search_timer.start())
         self.search.returnPressed.connect(self.next_match)
         search_layout.addWidget(close_search)
-        search_layout.addWidget(QLabel("Find:"))
+        search_layout.addWidget(QLabel(apptext("find_2")))
         search_layout.addWidget(self.search)
         search_layout.addStretch()
         self.search_box.hide()
@@ -375,7 +377,7 @@ class ItemWindow(QMainWindow):
             return
         self.grades.setCurrentIndex(index)
         menu = QMenu(self)
-        empty = menu.addAction("Empty grade…")
+        empty = menu.addAction(apptext("empty_grade"))
         empty.setEnabled(self.workspace.catalog.writable and self.studio.task is None)
         if menu.exec(self.grades.viewport().mapToGlobal(point)) is empty:
             self.empty_grade(grade)
@@ -388,12 +390,11 @@ class ItemWindow(QMainWindow):
         if not items:
             return
         if workspace.database_path is not None and any(item.item_id not in workspace.sql_rows for item in items):
-            QMessageBox.warning(self, "Empty grade", "Some items in this grade have no unique row in the linked SQLite database.")
+            QMessageBox.warning(self, apptext("empty_grade_2"), apptext("some_items_in_this_grade_have_no_unique_row"))
             return
         answer = QMessageBox.question(
-            self, "Empty grade",
-            f"Set the loot grade of all {len(items):,} items in grade {grade} to 0? "
-            "This includes items hidden by filters. Save or Install applies the pending changes.",
+            self, apptext("empty_grade_2"),
+            apptext("set_the_loot_grade_of_all_0_items_in", f'{len(items):,}', f'{grade}'),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
         if (answer != QMessageBox.StandardButton.Yes or self.model is not model
                 or self.studio.task is not None):
@@ -452,7 +453,7 @@ class ItemWindow(QMainWindow):
         for group, (title, choices) in enumerate(self.model.filter_groups()):
             menu.addSection(title)
             for choice, (label, _) in enumerate(choices):
-                action = menu.addAction(f"All ({title.lower()})" if choice == 0 else label)
+                action = menu.addAction(apptext("all_0", f'{title.lower()}') if choice == 0 else label)
                 action.setCheckable(True)
                 action.setChecked(choice == self.model.choice(group))
                 action.triggered.connect(lambda _=False, g=group, c=choice: self.choose_filter(g, c))
@@ -466,7 +467,7 @@ class ItemWindow(QMainWindow):
         groups = self.model.filter_groups()
         chosen = [choices[self.model.choice(group)][0]
                   for group, (_, choices) in enumerate(groups) if self.model.choice(group)]
-        self.filter_button.setText(f"Filter: {', '.join(chosen) or 'All'}  ")
+        self.filter_button.setText(apptext("filter_0", f"{', '.join(chosen) or 'All'}"))
         self.filter_button.setEnabled(bool(groups))
 
     def filter_values(self):
@@ -584,11 +585,8 @@ class ItemWindow(QMainWindow):
             return
         name = self.model.value(item, "Name")
         answer = QMessageBox.question(
-            self, "Nullify Item",
-            f"Nullify {name} ({item.item_id})?\n\nThe item is not deleted: it becomes a hidden placeholder "
-            f"named {PLACEHOLDER_NAME}, with no properties and every value set to 0, like the other free "
-            "entries of the table. Save or Install applies it to the client and the database; "
-            "Revert item undoes it before then.",
+            self, apptext("nullify_item_2"),
+            apptext("nullify_0_1_the_item_is_not_deleted_it", f'{name}', f'{item.item_id}', f'{PLACEHOLDER_NAME}'),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
         if answer != QMessageBox.StandardButton.Yes:
             return
@@ -618,7 +616,7 @@ class Window(QMainWindow):
         self.legacy_window: Window | None = None
         self.legacy_source = self.legacy_temp = self.legacy_episode = None
         self.legacy_layouts = {}
-        self.setWindowTitle("GX Studio — Legacy Data" if legacy else "GX Studio")
+        self.setWindowTitle(apptext("gx_studio_legacy_data") if legacy else apptext("gx_studio"))
         self.resize(731, 350)
         self.setMinimumWidth(570)
         self.setWindowIcon(QIcon(str(APP_ICON)))
@@ -649,7 +647,7 @@ class Window(QMainWindow):
             self.settings, DATABASE_KEY, self.studio_dir,
         )
         self.connection_request = None
-        self.connection = DatabaseStatus(None, "Client only" if legacy else "Detecting…", "" if legacy else "Looking for GX Server")
+        self.connection = DatabaseStatus(None, "Client only" if legacy else "Detecting…", "" if legacy else apptext("looking_for_gx_server"))
         self.item_window = ItemWindow(self)
         self.cash_window = CashWindow(self)
         self.skill_window = SkillWindow(self)
@@ -703,62 +701,63 @@ class Window(QMainWindow):
             if not saved_size.isEmpty():
                 window.resize(saved_size)
 
-        file = self.menuBar().addMenu("&File")
+        file = self.menuBar().addMenu(apptext("file"))
         self.open_workspace = file.addAction(
-            "Open Client &Folder…" if legacy else "&Open Workspace…", "Ctrl+O", self.choose_workspace,
+            apptext("open_client_folder") if legacy else apptext("open_workspace"), "Ctrl+O", self.choose_workspace,
         )
-        self.workspace_settings = file.addAction("Workspace &Settings…", lambda: self.configure_workspace())
+        self.workspace_settings = file.addAction(apptext("workspace_settings"), lambda: self.configure_workspace())
         if not legacy:
-            file.addAction("Open &Legacy Data…", self.open_legacy_workspace)
-        self.open_source = file.addAction("Open Item.SData…", "Ctrl+Shift+O", self.choose_source)
-        self.open_cash_source = file.addAction("Open Cash.SData…", self.choose_cash_source)
-        self.open_skill_source = file.addAction("Open Skill.SData…", self.choose_skill_source)
-        self.open_npc_skill_source = file.addAction("Open NpcSkill.SData…", lambda: self.choose_skill_source(npc=True))
-        self.open_quest_source = file.addAction("Open NpcQuest.SData…", self.choose_npcquest_source)
-        self.open_mon_source = file.addAction("Open MON…", self.choose_mon_source)
-        self.open_itm_source = file.addAction("Open ITM…", self.choose_itm_source)
-        self.open_mlt_source = file.addAction("Open MLT…", self.choose_mlt_source)
-        self.open_client_model_source = file.addAction("Open ALT, Cloak or Emblem Table…", self.choose_client_model)
-        self.open_monster_source = file.addAction("Open Monster.SData…", self.choose_monsters)
-        self.open_asset_source = file.addAction("Open Asset…", self.choose_asset_source)
-        self.open_world_layout = file.addAction("Open World Layout…", self.choose_world_layout)
+            file.addAction(apptext("open_legacy_data"), self.open_legacy_workspace)
+        self.open_source = file.addAction(apptext("open_item_sdata"), "Ctrl+Shift+O", self.choose_source)
+        self.open_cash_source = file.addAction(apptext("open_cash_sdata"), self.choose_cash_source)
+        self.open_skill_source = file.addAction(apptext("open_skill_sdata"), self.choose_skill_source)
+        self.open_npc_skill_source = file.addAction(apptext("open_npcskill_sdata"), lambda: self.choose_skill_source(npc=True))
+        self.open_quest_source = file.addAction(apptext("open_npcquest_sdata"), self.choose_npcquest_source)
+        self.open_mon_source = file.addAction(apptext("open_mon"), self.choose_mon_source)
+        self.open_itm_source = file.addAction(apptext("open_itm"), self.choose_itm_source)
+        self.open_mlt_source = file.addAction(apptext("open_mlt"), self.choose_mlt_source)
+        self.open_client_model_source = file.addAction(apptext("open_alt_cloak_or_emblem_table"), self.choose_client_model)
+        self.open_monster_source = file.addAction(apptext("open_monster_sdata"), self.choose_monsters)
+        self.open_asset_source = file.addAction(apptext("open_asset"), self.choose_asset_source)
+        self.open_world_layout = file.addAction(apptext("open_world_layout"), self.choose_world_layout)
         self.open_world_layout.setVisible(not legacy)
-        self.new_world_layout = file.addAction("New World Layout…", self.create_world_layout)
+        self.new_world_layout = file.addAction(apptext("new_world_layout"), self.create_world_layout)
         self.new_world_layout.setVisible(not legacy)
-        self.open_server_map_source = file.addAction("Open Server Map…", self.choose_server_map)
+        self.open_server_map_source = file.addAction(apptext("open_server_map"), self.choose_server_map)
         self.open_server_map_source.setVisible(not legacy)
         self.close_workspace = file.addAction(
-            "Close &Client Data" if legacy else "Close Client &Workspace", "Ctrl+W", self.close_current_workspace,
+            apptext("close_client_data") if legacy else apptext("close_client_workspace"), "Ctrl+W", self.close_current_workspace,
         )
         file.addSeparator()
-        file.addAction("E&xit", "Ctrl+Q", self.close)
-        edit = self.menuBar().addMenu("&Edit")
-        self.open_editor = edit.addAction("Open Item.SData", self.open_client_catalog)
-        self.open_cash_editor = edit.addAction("Open Cash.SData", self.open_client_cash)
-        self.open_skill_editor = edit.addAction("Open Skill.SData", self.open_client_skills)
-        self.open_npc_skill_editor = edit.addAction("Open NpcSkill.SData", lambda: self.open_client_skills(npc=True))
-        self.open_quest_editor = edit.addAction("Open NpcQuest.SData", self.open_client_npcquest)
-        self.mipmap_action = edit.addAction("Check Texture Mipmaps…", self.check_mipmaps)
-        self.utf8_action = edit.addAction("Convert Text to UTF-8…", self.convert_utf8)
+        file.addAction(apptext("e_xit"), "Ctrl+Q", self.close)
+        edit = self.menuBar().addMenu(apptext("edit"))
+        self.open_editor = edit.addAction(apptext("open_item_sdata_2"), self.open_client_catalog)
+        self.open_cash_editor = edit.addAction(apptext("open_cash_sdata_2"), self.open_client_cash)
+        self.open_skill_editor = edit.addAction(apptext("open_skill_sdata_2"), self.open_client_skills)
+        self.open_npc_skill_editor = edit.addAction(apptext("open_npcskill_sdata_2"), lambda: self.open_client_skills(npc=True))
+        self.open_quest_editor = edit.addAction(apptext("open_npcquest_sdata_2"), self.open_client_npcquest)
+        self.mipmap_action = edit.addAction(apptext("check_texture_mipmaps"), self.check_mipmaps)
+        self.utf8_action = edit.addAction(apptext("convert_text_to_utf_8"), self.convert_utf8)
         self.utf8_action.setVisible(not legacy)
         self.add_theme_menu()
-        views = self.menuBar().addMenu("&Views")
-        self.open_database = views.addAction("Select SQLite…", self.choose_database)
-        self.detect_database = views.addAction("Detect GX Database", "F5", self.detect_automatically)
-        self.edit_database = views.addAction("Open SQLite Items", self.show_sqlite)
+        views = self.menuBar().addMenu(apptext("views"))
+        self.open_database = views.addAction(apptext("select_sqlite"), self.choose_database)
+        self.detect_database = views.addAction(apptext("detect_gx_database"), "F5", self.detect_automatically)
+        self.edit_database = views.addAction(apptext("open_sqlite_items"), self.show_sqlite)
+        self.add_language_menu()
         if legacy:
             self.workspace_settings.setVisible(False)
-            self.reopen_legacy_action = self.make_legacy_action("Open Last Client Data", self.reopen_legacy)
+            self.reopen_legacy_action = self.make_legacy_action(apptext("open_last_client_data"), self.reopen_legacy)
             file.insertAction(self.open_source, self.reopen_legacy_action)
-            file.insertAction(self.open_source, self.make_legacy_action("Open Client Table…", self.choose_binary_sdata))
+            file.insertAction(self.open_source, self.make_legacy_action(apptext("open_client_table_2"), self.choose_binary_sdata))
             views.menuAction().setVisible(False)
-            file.insertAction(self.open_source, self.make_legacy_action("Open Client Archive…", self.choose_legacy_archive))
-            self.extract_legacy_action = self.make_legacy_action("Extract Client Data…", self.extract_legacy)
+            file.insertAction(self.open_source, self.make_legacy_action(apptext("open_client_archive_2"), self.choose_legacy_archive))
+            self.extract_legacy_action = self.make_legacy_action(apptext("extract_client_data"), self.extract_legacy)
             file.insertAction(self.open_source, self.extract_legacy_action)
-            self.convert_legacy_action = self.make_legacy_action("Convert Catalogs to EP5.4…", self.convert_legacy)
+            self.convert_legacy_action = self.make_legacy_action(apptext("convert_catalogs_to_ep5_4"), self.convert_legacy)
             file.insertAction(self.open_source, self.convert_legacy_action)
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(("Filename", "Size", "Date", "Status", "Encryption", "Format"))
+        self.tree.setHeaderLabels((apptext("filename"), apptext("size"), apptext("date"), apptext("status"), apptext("encryption"), apptext("format")))
         self.tree.setUniformRowHeights(True)
         self.tree.setIconSize(QSize(16, 16))
         self.tree_icons = {}
@@ -825,28 +824,28 @@ class Window(QMainWindow):
         self.catalog_nodes = {}
         self.standalone_nodes = []
         self.browser_catalogs = {}
-        self.client_node = QTreeWidgetItem(self.tree, ("Client",))
+        self.client_node = QTreeWidgetItem(self.tree, (apptext("client"),))
         self.client_node.setData(0, USER_ROLE, "client")
         self.client_node.setIcon(0, self.tree_icon("monitor"))
-        self.shortcuts_node = QTreeWidgetItem(self.client_node, ("Shortcuts",))
+        self.shortcuts_node = QTreeWidgetItem(self.client_node, (apptext("shortcuts"),))
         self.shortcuts_node.setIcon(0, self.tree_icon("shortcut"))
-        self.all_files_node = QTreeWidgetItem(self.client_node, ("All Files",))
+        self.all_files_node = QTreeWidgetItem(self.client_node, (apptext("all_files"),))
         self.all_files_node.setIcon(0, self.tree_icon("folder"))
-        self.server_node = QTreeWidgetItem(self.tree, ("Server Data",))
+        self.server_node = QTreeWidgetItem(self.tree, (apptext("server_data"),))
         self.server_node.setIcon(0, self.tree_icon("folder"))
         self.server_node.setData(0, USER_ROLE, "server")
         self.update_server_node()
-        self.database_node = QTreeWidgetItem(self.tree, ("SQLite",))
+        self.database_node = QTreeWidgetItem(self.tree, (apptext("sqlite"),))
         self.database_node.setIcon(0, self.file_tree_icon(".sqlite", "sqlite"))
         self.database_node.setData(0, USER_ROLE, "sqlite")
         self.update_database_node()
         self.server_node.setHidden(self.legacy)
         self.database_node.setHidden(self.legacy)
-        self.drops_node = QTreeWidgetItem(self.tree, ("Drops editor",))
+        self.drops_node = QTreeWidgetItem(self.tree, (apptext("drops_editor"),))
         self.drops_node.setData(0, USER_ROLE, "drops")
         self.drops_node.setIcon(0, self.tree_icon("table"))
         self.drops_node.setHidden(self.legacy)
-        self.starter_node = QTreeWidgetItem(self.tree, ("Starter items",))
+        self.starter_node = QTreeWidgetItem(self.tree, (apptext("starter_items"),))
         self.starter_node.setData(0, USER_ROLE, "starter_items")
         self.starter_node.setIcon(0, self.tree_icon("table"))
         self.starter_node.setHidden(self.legacy)
@@ -860,7 +859,7 @@ class Window(QMainWindow):
         if self.client_data is not None:
             self.client_node.setToolTip(0, str(self.client_data))
             available = self.client_data.is_dir()
-            self.client_node.setText(3, "Selected" if available else "Unavailable")
+            self.client_node.setText(3, apptext("selected") if available else apptext("unavailable"))
             self.client_node.setExpanded(True)
             if available:
                 self.set_folder(self.all_files_node, self.client_data)
@@ -874,7 +873,7 @@ class Window(QMainWindow):
                         node = self.make_catalog_node(self.shortcuts_node, path)
                         self.catalog_nodes[path.resolve()] = node
         else:
-            self.client_node.setText(3, "Select folder")
+            self.client_node.setText(3, apptext("select_folder"))
         self.shortcuts_node.setExpanded(True)
         self.update_catalog_nodes()
 
@@ -892,7 +891,7 @@ class Window(QMainWindow):
         try:
             entries = [(entry.is_dir(), entry) for entry in path.iterdir()]
         except OSError as error:
-            node.setText(3, "Unavailable")
+            node.setText(3, apptext("unavailable"))
             node.setToolTip(3, str(error))
             return
         node.setData(0, POPULATED_ROLE, True)
@@ -914,14 +913,14 @@ class Window(QMainWindow):
                 if entry.resolve() not in ancestors:
                     self.set_folder(child, entry)
                 else:
-                    child.setText(3, "Folder link")
+                    child.setText(3, apptext("folder_link"))
             else:
                 child = self.make_catalog_node(node, entry)
                 if child.data(0, USER_ROLE) not in ("file", "asset"):
                     resolved = entry.resolve()
                     self.browser_catalogs.setdefault(resolved, []).append(child)
                     if resolved in self.opened_catalogs().values():
-                        child.setText(3, "Loaded")
+                        child.setText(3, apptext("loaded"))
         node.setChildIndicatorPolicy(QTreeWidgetItem.ChildIndicatorPolicy.DontShowIndicatorWhenChildless)
 
     def make_catalog_node(self, parent, path, status="", *, kind=None):
@@ -946,7 +945,7 @@ class Window(QMainWindow):
         node.setData(0, USER_ROLE, kind)
         node.setData(0, PATH_ROLE, str(path))
         if kind == "ep8_table":
-            node.setText(5, "EP8")
+            node.setText(5, apptext("ep8"))
         if kind in SDATA_EDITORS.values():
             self.update_sdata_format(node, self.loaded_sdata().get(path.resolve()))
         return node
@@ -985,7 +984,7 @@ class Window(QMainWindow):
         text = self.catalog_format(catalog, path)
         rich = "<span" in text
         node.setText(5, "" if rich else text)
-        node.setToolTip(5, "EP5.4 (GX)" if rich else text)
+        node.setToolTip(5, apptext("ep5_4_gx") if rich else text)
         if not rich:
             if self.tree.itemWidget(node, 5) is not None:
                 self.tree.removeItemWidget(node, 5)
@@ -1028,7 +1027,7 @@ class Window(QMainWindow):
                 if node is None:
                     continue
                 kind = node.data(0, USER_ROLE)
-                node.setText(3, "Loaded" if opened.get(kind) == path else "")
+                node.setText(3, apptext("loaded") if opened.get(kind) == path else "")
                 for column, value in enumerate(file_metadata(path), 1):
                     node.setText(column, value)
                 self.update_encryption(node, path)
@@ -1039,7 +1038,7 @@ class Window(QMainWindow):
                 if kind in ("itm", "mlt", "client_model") or is_vehicle_mon(path):
                     continue
                 self.client_node.setExpanded(True)
-                self.standalone_nodes.append(self.make_catalog_node(self.shortcuts_node, path, "Loaded", kind=kind))
+                self.standalone_nodes.append(self.make_catalog_node(self.shortcuts_node, path, apptext("loaded"), kind=kind))
 
     def client_menu(self, position):
         node = self.tree.itemAt(position)
@@ -1049,7 +1048,7 @@ class Window(QMainWindow):
             if self.client_data is not None:
                 menu.addAction(self.close_workspace)
         elif node is self.server_node:
-            menu.addAction("Select Server Data…", lambda: self.configure_workspace("server"))
+            menu.addAction(apptext("select_server_data"), lambda: self.configure_workspace("server"))
         elif node is self.database_node:
             menu.addAction(self.open_database)
             menu.addAction(self.detect_database)
@@ -1062,11 +1061,11 @@ class Window(QMainWindow):
     def update_server_node(self):
         node = self.server_node
         folder = self.server_data or self.server_folder
-        status = ("Selected" if self.server_folder else "Detected") if self.server_data else (
-            "Unavailable" if self.server_folder else "Select folder"
+        status = (apptext("selected") if self.server_folder else apptext("detected")) if self.server_data else (
+            apptext("unavailable") if self.server_folder else apptext("select_folder")
         )
         node.setText(3, status)
-        detail = str(folder) if folder else "Select a GX Server folder in Workspace Settings."
+        detail = str(folder) if folder else apptext("select_gx_server_folder")
         node.setToolTip(0, detail)
         node.setToolTip(3, detail)
         expanded = node.isExpanded() or node.childCount() == 0
@@ -1089,7 +1088,7 @@ class Window(QMainWindow):
     def update_database_node(self):
         node = self.database_node
         connection = self.connection
-        node.setText(3, connection.status)
+        node.setText(3, connection.display_status)
         color = themes.current().connected if connection.editable else themes.current().read_only
         node.setForeground(3, QColor(color))
         tooltip = "\n".join(filter(None, (str(connection.path) if connection.path else "", connection.detail)))
@@ -1105,7 +1104,7 @@ class Window(QMainWindow):
             filename.setToolTip(0, tooltip)
             filename.setToolTip(3, tooltip)
             if connection.connected:
-                table = QTreeWidgetItem(filename, (TABLE, "", "", "Editable" if connection.editable else "Read-only"))
+                table = QTreeWidgetItem(filename, (TABLE, "", "", apptext("editable") if connection.editable else apptext("read_only")))
                 table.setIcon(0, self.file_tree_icon(".sdata", "table"))
                 table.setData(0, USER_ROLE, "sqlite")
                 filename.setExpanded(True)
@@ -1159,8 +1158,8 @@ class Window(QMainWindow):
             if self.client_quests is not None:
                 self.open_npcquest(self.client_quests)
             else:
-                QMessageBox.information(self, "Server NpcQuest.SData",
-                                        "Select Client Data with NpcQuest.SData to edit and synchronize the server rules.")
+                QMessageBox.information(self, apptext("server_npcquest_sdata"),
+                                        apptext("select_client_data_with_npcquest_sdata_to_edit_and"))
         elif kind == "sqlite":
             if self.connection.connected:
                 self.show_sqlite()
@@ -1180,7 +1179,7 @@ class Window(QMainWindow):
         try:
             dialog = AuraDialog(self, self.client_data or path.parent.parent, self.backup_folder())
         except (OSError, ValueError) as error:
-            QMessageBox.warning(self, "Open Auras", str(error))
+            QMessageBox.warning(self, apptext("open_auras"), str(error))
             return
         dialog.exec()
         dialog.deleteLater()
@@ -1190,7 +1189,7 @@ class Window(QMainWindow):
             catalog = CostumeCatalog.open(path)
             dialog = CostumeDialog(self, path, catalog, self.client_data or path.parent.parent, self.backup_folder())
         except (OSError, ValueError) as error:
-            QMessageBox.warning(self, "Open Costumes", str(error))
+            QMessageBox.warning(self, apptext("open_costumes"), str(error))
             return
         dialog.exec()
         dialog.deleteLater()
@@ -1345,7 +1344,7 @@ class Window(QMainWindow):
             self.statusBar().showMessage(f"{episode}{self.legacy_source.path}")
         elif not busy:
             directory = self.client_data or (self.data_root if self.workspace is not None else None)
-            self.statusBar().showMessage(str(directory) if directory else "Ready")
+            self.statusBar().showMessage(str(directory) if directory else apptext("ready"))
 
     def confirm_discard(self, *, items_only: bool = False) -> bool:
         if not self.item_window.edits and (items_only or not any(
@@ -1359,14 +1358,36 @@ class Window(QMainWindow):
         )):
             return True
         return QMessageBox.question(
-            self, "Unsaved Changes", "Discard changes to Item.SData?" if items_only else "Discard the current changes?",
+            self, apptext("unsaved_changes"), apptext("discard_changes_to_item_sdata") if items_only else apptext("discard_the_current_changes"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         ) == QMessageBox.StandardButton.Discard
 
+    def add_language_menu(self):
+        chosen = language_code(self.settings.value(LANGUAGE_KEY, "en", type=str))
+        country, _ = LANGUAGES[chosen]
+        flag = "".join(chr(0x1F1E6 + ord(letter) - ord("A")) for letter in country)
+        menu = self.languages_menu = QMenu(f"{flag} {apptext('languages')}", self)
+        self.menuBar().addMenu(menu)
+        group = QActionGroup(menu)
+        for code, (country, name) in LANGUAGES.items():
+            action = menu.addAction(QIcon(str(RESOURCES / f"flag-{country}.png")), apptext(name, locale=code))
+            action.setCheckable(True)
+            action.setChecked(code == chosen)
+            action.triggered.connect(lambda checked=False, code=code: self.choose_language(code))
+            group.addAction(action)
+
+    def choose_language(self, code):
+        previous = language_code(self.settings.value(LANGUAGE_KEY, "en", type=str))
+        if code == previous:
+            return
+        self.settings.setValue(LANGUAGE_KEY, code)
+        self.settings.sync()
+        QMessageBox.information(self, apptext("languages"), apptext("language_restart"))
+
     def add_theme_menu(self):
         """Global appearance: the chosen theme is remembered in studio.ini."""
-        menu = self.menuBar().addMenu("&Theme")
+        menu = self.menuBar().addMenu(apptext("theme"))
         group = QActionGroup(self)
         group.setExclusive(True)
         chosen = themes.resolve(self.settings.value(themes.THEME_KEY, themes.DEFAULT_THEME)).name
@@ -1382,7 +1403,7 @@ class Window(QMainWindow):
         self.settings.setValue(themes.THEME_KEY, name)
         self.settings.sync()
         self.update_database_node()
-        self.statusBar().showMessage(f"Theme: {name}", 4000)
+        self.statusBar().showMessage(apptext("theme_0", f'{name}'), 4000)
 
     def make_legacy_action(self, text, callback):
         action = QAction(text, self)
@@ -1391,7 +1412,7 @@ class Window(QMainWindow):
 
     def choose_legacy_archive(self):
         file, _ = QFileDialog.getOpenFileName(
-            self, "Open Client Archive", str(self.legacy_open_directory()), "SAH (*.sah *.SAH)",
+            self, apptext("open_client_archive"), str(self.legacy_open_directory()), "SAH (*.sah *.SAH)",
         )
         if file:
             self.open_legacy_client(Path(file))
@@ -1435,7 +1456,7 @@ class Window(QMainWindow):
             if old_temp is not None:
                 old_temp.cleanup()
 
-        self.run_task("Opening client data…", read, loaded)
+        self.run_task(apptext("opening_client_data"), read, loaded)
 
     def legacy_open_directory(self):
         if self.last_legacy_source is not None:
@@ -1463,7 +1484,7 @@ class Window(QMainWindow):
 
     def choose_binary_sdata(self):
         path, _ = QFileDialog.getOpenFileName(
-            self, "Open EP8 Client Table", str(self.legacy_open_directory()), "SData (*.sdata *.SData *.SDATA)",
+            self, apptext("open_ep8_client_table"), str(self.legacy_open_directory()), "SData (*.sdata *.SData *.SDATA)",
         )
         if path:
             self.open_binary_sdata(Path(path))
@@ -1480,7 +1501,7 @@ class Window(QMainWindow):
             dialog.exec()
             dialog.deleteLater()
 
-        self.run_task(f"Loading {source.name}…", lambda: BinarySData.open(source), loaded)
+        self.run_task(apptext("loading_0", f'{source.name}'), lambda: BinarySData.open(source), loaded)
 
     def read_client_catalog(self, path, parser):
         if not self.legacy:
@@ -1514,13 +1535,13 @@ class Window(QMainWindow):
     def extract_legacy(self):
         if self.task is not None or self.legacy_source is None:
             return
-        destination = self.choose_legacy_output("Choose a New Extraction Folder", "legacy-data")
+        destination = self.choose_legacy_output(apptext("choose_a_new_extraction_folder"), "legacy-data")
         if destination:
             source = self.legacy_source
             working_directory = self.client_data
-            self.run_task("Extracting client data…",
+            self.run_task(apptext("extracting_client_data"),
                           lambda: (LegacySource.open(working_directory) if source.archive else source).extract(destination),
-                          lambda count: self.statusBar().showMessage(f"Extracted {count:,} files to {destination}"))
+                          lambda count: self.statusBar().showMessage(apptext("extracted_0_files_to_1", f'{count:,}', f'{destination}')))
 
     def convert_legacy(self):
         if self.task is not None:
@@ -1553,26 +1574,26 @@ class Window(QMainWindow):
                     results.append((path, data, detail))
             return results
 
-        self.run_task("Checking catalogs for EP5.4 conversion…", prepare, self.review_legacy_conversion)
+        self.run_task(apptext("checking_catalogs_for_ep5_4_conversion"), prepare, self.review_legacy_conversion)
 
     def review_legacy_conversion(self, results):
         converted = [(path, data) for path, data, _ in results if data is not None]
         box = QMessageBox(self)
-        box.setWindowTitle("Convert to EP5.4 (GX)")
-        box.setText(f"{len(converted)} of {len(results)} catalogs can be written in GX EP5.4 format.")
+        box.setWindowTitle(apptext("convert_to_ep5_4_gx"))
+        box.setText(apptext("0_of_1_catalogs_can_be_written_in_gx", f'{len(converted)}', f'{len(results)}'))
         box.setDetailedText("\n\n".join(f"{path}\n{detail or '  Ready for EP5.4'}" for path, _, detail in results))
         if not converted:
             box.setIcon(QMessageBox.Icon.Warning)
             box.exec()
             return
         if any(detail for _, _, detail in results):
-            box.setInformativeText("Show Details lists values that will change and catalogs that could not be converted.")
-        save = box.addButton("Choose Output Folder…", QMessageBox.ButtonRole.AcceptRole)
+            box.setInformativeText(apptext("show_details_lists_values_that_will_change_and_catalogs"))
+        save = box.addButton(apptext("choose_output_folder"), QMessageBox.ButtonRole.AcceptRole)
         box.addButton(QMessageBox.StandardButton.Cancel)
         box.exec()
         if box.clickedButton() != save:
             return
-        destination = self.choose_legacy_output("Choose a New EP5.4 Output Folder", "gx-ep5.4")
+        destination = self.choose_legacy_output(apptext("choose_a_new_ep5_4_output_folder"), "gx-ep5.4")
         if destination:
             source = self.legacy_source
 
@@ -1586,8 +1607,8 @@ class Window(QMainWindow):
                         with output.open("xb") as file:
                             file.write(data)
 
-            self.run_task("Writing EP5.4 catalogs…", write,
-                          lambda _: self.statusBar().showMessage(f"Saved {len(converted)} catalogs to {destination}"))
+            self.run_task(apptext("writing_ep5_4_catalogs"), write,
+                          lambda _: self.statusBar().showMessage(apptext("saved_0_catalogs_to_1", f'{len(converted)}', f'{destination}')))
 
     def configure_workspace(self, focus="client"):
         if self.task is None:
@@ -1612,7 +1633,7 @@ class Window(QMainWindow):
             return
         initial = (self.legacy_open_directory() if self.legacy else
                    self.client_data if self.client_data and self.client_data.is_dir() else Path.home())
-        path = QFileDialog.getExistingDirectory(self, "Select Client Data Folder", str(initial))
+        path = QFileDialog.getExistingDirectory(self, apptext("select_client_data_folder"), str(initial))
         if not path:
             return
         if self.legacy:
@@ -1621,7 +1642,7 @@ class Window(QMainWindow):
         try:
             directory = self.resolve_client_data(Path(path))
         except (OSError, RuntimeError, ValueError) as error:
-            QMessageBox.warning(self, "Open Client Data" if self.legacy else "Open Workspace", str(error))
+            QMessageBox.warning(self, apptext("open_client_data") if self.legacy else apptext("open_workspace_2"), str(error))
             return
         if directory == self.client_data or self.confirm_discard():
             self.set_client_data(directory)
@@ -1635,7 +1656,7 @@ class Window(QMainWindow):
         remember_path(self.settings, DATABASE_KEY, database, self.studio_dir)
         if changed:
             self.server_data = server_data_folder(server) if server else None
-            self.connection = DatabaseStatus(None, "Detecting…", "Looking for GX SQLite")
+            self.connection = DatabaseStatus(None, "Detecting…", apptext("looking_for_gx_sqlite"))
             self.sqlite_window.hide()
         if client != self.client_data:
             self.set_client_data(client)
@@ -1751,36 +1772,36 @@ class Window(QMainWindow):
     def save_workspace_settings(self):
         self.settings.sync()
         if self.settings.status() != QSettings.Status.NoError:
-            QMessageBox.warning(self, "Workspace Settings", f"Could not save the workspace settings in\n{self.settings.fileName()}")
+            QMessageBox.warning(self, apptext("workspace_settings_2"), apptext("could_not_save_the_workspace_settings_in_0", f'{self.settings.fileName()}'))
 
     def choose_source(self):
         initial = str(self.legacy_open_directory()) if self.legacy else str(self.client_data or "")
-        path, _ = QFileDialog.getOpenFileName(self, "Open Item.SData", initial, "SData (*.sdata *.SData);;All Files (*)")
+        path, _ = QFileDialog.getOpenFileName(self, apptext("open_item_sdata_2"), initial, "SData (*.sdata *.SData);;All Files (*)")
         if path:
             self.open_catalog(Path(path))
 
     def choose_cash_source(self):
         initial = str(self.legacy_open_directory()) if self.legacy else str(self.client_data or "")
-        path, _ = QFileDialog.getOpenFileName(self, "Open Cash.SData", initial, "SData (*.sdata *.SData)")
+        path, _ = QFileDialog.getOpenFileName(self, apptext("open_cash_sdata_2"), initial, "SData (*.sdata *.SData)")
         if path:
             self.open_cash(Path(path))
 
     def choose_skill_source(self, *, npc: bool = False):
         initial = str(self.legacy_open_directory()) if self.legacy else str(self.client_data or "")
         filename = NPCSkillCatalog.filename if npc else SkillCatalog.filename
-        path, _ = QFileDialog.getOpenFileName(self, f"Open {filename}", initial, "SData (*.sdata *.SData)")
+        path, _ = QFileDialog.getOpenFileName(self, apptext("open_0", f'{filename}'), initial, "SData (*.sdata *.SData)")
         if path:
             self.open_skills(Path(path), npc=npc)
 
     def choose_npcquest_source(self):
         initial = str(self.legacy_open_directory()) if self.legacy else str(self.client_data or "")
-        path, _ = QFileDialog.getOpenFileName(self, "Open Client NpcQuest.SData", initial, "SData (*.sdata *.SData)")
+        path, _ = QFileDialog.getOpenFileName(self, apptext("open_client_npcquest_sdata"), initial, "SData (*.sdata *.SData)")
         if path:
             self.open_npcquest(Path(path))
 
     def check_mipmaps(self):
         if self.client_data is None:
-            QMessageBox.information(self, "Texture Mipmaps", "Open a client data folder first.")
+            QMessageBox.information(self, apptext("texture_mipmaps"), apptext("open_a_client_data_folder_first"))
             return
         MipmapDialog(self, self.client_data, self.backup_folder()).exec()
 
@@ -1788,10 +1809,10 @@ class Window(QMainWindow):
         """Close the client data, convert it and open it again."""
         data, title = self.client_data, "Convert Text to UTF-8"
         if data is None:
-            QMessageBox.information(self, title, "Open a client data folder first.")
+            QMessageBox.information(self, title, apptext("open_a_client_data_folder_first"))
             return
         if self.task is not None:
-            QMessageBox.information(self, title, "Wait for the current operation to finish.")
+            QMessageBox.information(self, title, apptext("wait_for_the_current_operation_to_finish"))
             return
         if not self.confirm_discard():
             return
@@ -1822,17 +1843,16 @@ class Window(QMainWindow):
             return
         box = self.text_prompt = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Information)
-        box.setWindowTitle("Text in an older encoding")
-        box.setText(f"{count} file(s) in this client data contain text that is not UTF-8.")
+        box.setWindowTitle(apptext("text_in_an_older_encoding"))
+        box.setText(apptext("0_file_s_in_this_client_data_contain_text", f'{count}'))
         box.setInformativeText(
-            "GX uses UTF-8, so names and dialogue may show wrong characters. Studio can close this data, "
-            "convert the text and open it again. You can preview the result first, and the originals are backed up."
+            apptext("gx_uses_utf_8_so_names_and_dialogue_may")
         )
-        convert = box.addButton("Convert…", QMessageBox.ButtonRole.AcceptRole)
-        box.setEscapeButton(box.addButton("Not now", QMessageBox.ButtonRole.RejectRole))
+        convert = box.addButton(apptext("convert"), QMessageBox.ButtonRole.AcceptRole)
+        box.setEscapeButton(box.addButton(apptext("not_now"), QMessageBox.ButtonRole.RejectRole))
         box.setDefaultButton(convert)
         # The message box does not keep the Python object of its checkbox alive.
-        self.text_prompt_ignore = QCheckBox("Do not ask again for this folder", box)
+        self.text_prompt_ignore = QCheckBox(apptext("do_not_ask_again_for_this_folder"), box)
         box.setCheckBox(self.text_prompt_ignore)
 
         self.text_prompt_folder = data
@@ -1859,7 +1879,7 @@ class Window(QMainWindow):
 
     def choose_mon_source(self):
         initial = str(self.legacy_open_directory()) if self.legacy else str(self.client_data or "")
-        path, _ = QFileDialog.getOpenFileName(self, "Open MON Model Table", initial, "MON files (*.mon *.MON)")
+        path, _ = QFileDialog.getOpenFileName(self, apptext("open_mon_model_table"), initial, "MON files (*.mon *.MON)")
         if path:
             self.open_mon(Path(path))
 
@@ -1868,7 +1888,7 @@ class Window(QMainWindow):
 
     def choose_itm_source(self):
         initial = str(find_child(self.client_data, "Item")) if self.client_data else ""
-        path, _ = QFileDialog.getOpenFileName(self, "Open ITM Model Table", initial, ItmWindow.file_filter)
+        path, _ = QFileDialog.getOpenFileName(self, apptext("open_itm_model_table"), initial, ItmWindow.file_filter)
         if path:
             self.open_itm(Path(path))
 
@@ -1877,7 +1897,7 @@ class Window(QMainWindow):
 
     def choose_mlt_source(self):
         initial = str(find_child(self.client_data, "Character")) if self.client_data else ""
-        path, _ = QFileDialog.getOpenFileName(self, "Open MLT Model Table", initial, MltWindow.file_filter)
+        path, _ = QFileDialog.getOpenFileName(self, apptext("open_mlt_model_table"), initial, MltWindow.file_filter)
         if path:
             self.open_mlt(Path(path))
 
@@ -1887,7 +1907,7 @@ class Window(QMainWindow):
     def choose_client_model(self):
         initial = self.client_model_window.source
         initial = str(initial.parent if initial else self.client_data or "")
-        path, _ = QFileDialog.getOpenFileName(self, "Open Animation or Cloak Table", initial, AUX_FILTER)
+        path, _ = QFileDialog.getOpenFileName(self, apptext("open_animation_or_cloak_table"), initial, AUX_FILTER)
         if path:
             self.open_client_model(Path(path))
 
@@ -1897,14 +1917,14 @@ class Window(QMainWindow):
         source = source.resolve()
         catalog_type = client_model_type(source)
         if catalog_type is None:
-            QMessageBox.warning(self, "Open Client Table", "Select an ALT, PC, CTL or cloak emblem table.")
+            QMessageBox.warning(self, apptext("open_client_table"), apptext("select_an_alt_pc_ctl_or_cloak_emblem_table"))
             return
         editor = self.client_model_window
         if source == editor.source and not reload:
             self.show_editor(editor)
             return
         if editor.changed() and QMessageBox.question(
-            editor, "Unsaved Changes", "Discard the staged client table edits?",
+            editor, apptext("unsaved_changes"), apptext("discard_the_staged_client_table_edits"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
             return
@@ -1915,11 +1935,11 @@ class Window(QMainWindow):
             self.update_catalog_nodes()
             self.show_editor(editor)
 
-        self.run_task(f"Loading {source.name}…", lambda: catalog_type.open(source), loaded)
+        self.run_task(apptext("loading_0", f'{source.name}'), lambda: catalog_type.open(source), loaded)
 
     def choose_monsters(self):
         initial = str(find_child(self.client_data, "Monster")) if self.client_data else ""
-        path, _ = QFileDialog.getOpenFileName(self, "Open Monster.SData", initial, "SData (*.sdata *.SData)")
+        path, _ = QFileDialog.getOpenFileName(self, apptext("open_monster_sdata_2"), initial, "SData (*.sdata *.SData)")
         if path:
             self.open_monsters(Path(path))
 
@@ -1933,7 +1953,7 @@ class Window(QMainWindow):
             self.show_editor(editor)
             return
         if (bool(editor.client_edits) if same else editor.changed()) and QMessageBox.question(
-            editor, "Unsaved Changes", "Discard staged client edits?" if same else "Discard the staged monster edits?",
+            editor, apptext("unsaved_changes"), apptext("discard_staged_client_edits") if same else apptext("discard_the_staged_monster_edits"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
             return
@@ -1974,7 +1994,7 @@ class Window(QMainWindow):
             if editor.database is None and not editor.database_status:
                 editor.reload_sqlite()
 
-        self.run_task("Loading Monster.SData…", read, loaded)
+        self.run_task(apptext("loading_monster_sdata"), read, loaded)
 
     def monster_references(self, folder, workspace):
         skill_names, grades = {}, {}
@@ -1998,7 +2018,7 @@ class Window(QMainWindow):
 
     def choose_asset_source(self):
         initial = str(self.asset_window.source.parent if self.asset_window.source else self.client_data or "")
-        path, _ = QFileDialog.getOpenFileName(self, "Open Client Asset" if self.legacy else "Open GX Asset", initial, ASSET_FILTER)
+        path, _ = QFileDialog.getOpenFileName(self, apptext("open_client_asset") if self.legacy else apptext("open_gx_asset"), initial, ASSET_FILTER)
         if path:
             self.open_asset(Path(path))
 
@@ -2006,7 +2026,7 @@ class Window(QMainWindow):
         if self.task is not None or self.legacy:
             return
         initial = find_child(self.client_data, "world") if self.client_data else Path.home()
-        path, _ = QFileDialog.getOpenFileName(self, "Open World Layout", str(initial), "World Layout (*.wld *.WLD)")
+        path, _ = QFileDialog.getOpenFileName(self, apptext("open_world_layout_2"), str(initial), "World Layout (*.wld *.WLD)")
         if path:
             self.open_asset(Path(path))
 
@@ -2017,17 +2037,17 @@ class Window(QMainWindow):
 
         if self.task is not None or self.legacy or not self.asset_window.confirm_discard():
             return
-        kind, ok = QInputDialog.getItem(self, "New World Layout", "Map type", ("Field", "Dungeon"), 0, False)
+        kind, ok = QInputDialog.getItem(self, apptext("new_world_layout_2"), apptext("map_type"), ("Field", "Dungeon"), 0, False)
         if not ok:
             return
         size = 1024
         if kind == "Field":
-            size, ok = QInputDialog.getInt(self, "New Field", "Even map size", size, 2, 8192, 2)
+            size, ok = QInputDialog.getInt(self, apptext("new_field"), apptext("even_map_size"), size, 2, 8192, 2)
             if not ok:
                 return
         initial = find_child(self.client_data, "world") if self.client_data else Path.home()
         path, _ = QFileDialog.getSaveFileName(
-            self, "New World Layout", str(initial), "World Layout (*.wld)", options=QFileDialog.Option.DontConfirmOverwrite,
+            self, apptext("new_world_layout_2"), str(initial), "World Layout (*.wld)", options=QFileDialog.Option.DontConfirmOverwrite,
         )
         if not path:
             return
@@ -2035,12 +2055,12 @@ class Window(QMainWindow):
         if source.suffix.casefold() != ".wld":
             source = source.with_suffix(".wld")
         if source.exists():
-            QMessageBox.warning(self, "New World Layout", "Choose a filename that does not exist.")
+            QMessageBox.warning(self, apptext("new_world_layout_2"), apptext("choose_a_filename_that_does_not_exist"))
             return
         try:
             data = WorldLayout.new(b"FLD" if kind == "Field" else b"DUN", size)
         except ValueError as error:
-            QMessageBox.warning(self, "New World Layout", str(error))
+            QMessageBox.warning(self, apptext("new_world_layout_2"), str(error))
             return
         self.asset_window.load(source.resolve(), ("world_layout", (data, True)))
         self.show_editor(self.asset_window)
@@ -2049,7 +2069,7 @@ class Window(QMainWindow):
         if self.task is not None or self.legacy:
             return
         initial = find_child(self.server_data, "maps") if self.server_data else Path.home()
-        path, _ = QFileDialog.getOpenFileName(self, "Open Server Map", str(initial), "Server Map (*.svmap *.SVMAP)")
+        path, _ = QFileDialog.getOpenFileName(self, apptext("open_server_map_2"), str(initial), "Server Map (*.svmap *.SVMAP)")
         if path:
             self.open_asset(Path(path))
 
@@ -2070,7 +2090,7 @@ class Window(QMainWindow):
             self.show_editor(viewer)
 
         server_data = self.server_data
-        self.run_task("Opening asset…", lambda: read_document(source, workspace, server_data), loaded)
+        self.run_task(apptext("opening_asset"), lambda: read_document(source, workspace, server_data), loaded)
 
     def open_model_table(self, source: Path, *, reload=False, kind=None):
         if self.task is not None:
@@ -2078,7 +2098,7 @@ class Window(QMainWindow):
         kind = kind or MODEL_EDITORS.get(source.suffix.casefold())
         source = source.resolve()
         if kind not in self.model_tables or (kind == "mlt" and source.suffix.casefold() != ".mlt"):
-            QMessageBox.warning(self, "Open Model Table", "Select a MON, ITM, IT2 or MLT file.")
+            QMessageBox.warning(self, apptext("open_model_table"), apptext("select_a_mon_itm_it2_or_mlt_file"))
             return
         editor, catalog_type = self.model_tables[kind]
         filename = kind.upper()
@@ -2086,7 +2106,7 @@ class Window(QMainWindow):
             self.show_editor(editor)
             return
         if editor.changed() and QMessageBox.question(
-            editor, "Unsaved Changes", f"Discard the current {filename} edits?",
+            editor, apptext("unsaved_changes"), apptext("discard_the_current_0_edits", f'{filename}'),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
             return
@@ -2096,7 +2116,7 @@ class Window(QMainWindow):
             self.update_catalog_nodes()
             self.show_editor(editor)
 
-        self.run_task(f"Loading {filename}…", lambda: catalog_type.open(source), loaded)
+        self.run_task(apptext("loading_0", f'{filename}'), lambda: catalog_type.open(source), loaded)
 
     def open_npcquest(self, source: Path, *, reload=False):
         if self.task is not None:
@@ -2107,7 +2127,7 @@ class Window(QMainWindow):
             self.show_editor(editor)
             return
         if editor.changed() and QMessageBox.question(
-            editor, "Unsaved Changes", "Discard changes to NpcQuest.SData?",
+            editor, apptext("unsaved_changes"), apptext("discard_changes_to_npcquest_sdata"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
             return
@@ -2125,7 +2145,7 @@ class Window(QMainWindow):
             self.update_catalog_nodes()
             self.show_editor(editor)
 
-        self.run_task("Loading NpcQuest.SData…", read, loaded)
+        self.run_task(apptext("loading_npcquest_sdata"), read, loaded)
 
     @staticmethod
     def quest_server_key(source: Path) -> str:
@@ -2169,7 +2189,7 @@ class Window(QMainWindow):
             self.quest_link_path = target
             editor.link_server(*result)
 
-        self.run_task("Reading server NpcQuest.SData…", lambda: self.read_quest_server(source, target), linked)
+        self.run_task(apptext("reading_server_npcquest_sdata"), lambda: self.read_quest_server(source, target), linked)
 
     def choose_npcquest_server(self):
         editor = self.quest_window
@@ -2180,7 +2200,7 @@ class Window(QMainWindow):
             return
         candidate = editor.server_path or self.quest_server_target(editor.source)
         path, _ = QFileDialog.getOpenFileName(
-            editor, "Select GX World NpcQuest.SData",
+            editor, apptext("select_gx_world_npcquest_sdata"),
             str(candidate.parent if candidate else editor.source.parent), "SData (*.sdata *.SData)",
         )
         if not path:
@@ -2197,7 +2217,7 @@ class Window(QMainWindow):
             self.quest_link_path = server_path
             editor.link_server(server_path, catalog)
 
-        self.run_task("Reading server NpcQuest.SData…", read, linked)
+        self.run_task(apptext("reading_server_npcquest_sdata"), read, linked)
 
     def reload_npcquest(self):
         if self.quest_window.source is not None:
@@ -2231,11 +2251,11 @@ class Window(QMainWindow):
         if server_path:
             details += (f"\n\nServer · {file_envelope(server_path)}\n{server_path}\n\n"
                         "Each file keeps its encryption format. The server keeps its existing dialogue.")
-        confirmation.setInformativeText(f"{details}\n\nDated backups\n{self.backup_folder()}")
+        confirmation.setInformativeText(apptext("0_dated_backups_1", f'{details}', f'{self.backup_folder()}'))
         confirmation.setStandardButtons(QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel)
         confirmation.setDefaultButton(QMessageBox.StandardButton.Cancel)
         if full:
-            confirmation.button(QMessageBox.StandardButton.Save).setText("Install")
+            confirmation.button(QMessageBox.StandardButton.Save).setText(apptext("install_2"))
         if confirmation.exec() != QMessageBox.StandardButton.Save:
             return
         backups = self.backup_folder()
@@ -2249,26 +2269,26 @@ class Window(QMainWindow):
             self.update_server_node()
             self.update_catalog_nodes()
             restart = "\n\nRestart GX World to load the updated server rules." if server_result and server_result.raw != server.raw else ""
-            QMessageBox.information(editor, title, f"Saved.\n\nBackups\n{backup}{restart}")
+            QMessageBox.information(editor, title, apptext("saved_backups_0_1", f'{backup}', f'{restart}'))
 
-        self.run_task("Writing NpcQuest files…", write, saved)
+        self.run_task(apptext("writing_npcquest_files"), write, saved)
 
     def export_npcquest(self):
         editor = self.quest_window
         if self.task is not None or editor.source is None:
             return
         filename, _ = QFileDialog.getSaveFileName(
-            editor, "Export Client NpcQuest Copy", str(editor.source.with_name("NpcQuest-copy.SData")), "SData (*.sdata *.SData)",
+            editor, apptext("export_client_npcquest_copy"), str(editor.source.with_name("NpcQuest-copy.SData")), "SData (*.sdata *.SData)",
         )
         if not filename:
             return
         destination, catalog, draft = Path(filename).resolve(), editor.catalog, editor.draft.draft()
         if any(destination == path or (destination.exists() and destination.samefile(path))
                for path in (editor.source, editor.server_path) if path is not None):
-            QMessageBox.warning(editor, "Export NpcQuest", "Choose a new path for the export. Use Save to update the linked files.")
+            QMessageBox.warning(editor, apptext("export_npcquest"), apptext("choose_a_new_path_for_the_export_use_save"))
             return
-        self.run_task("Exporting NpcQuest.SData…", lambda: replace_file(destination, catalog.encode(draft), allow_create=True),
-                      lambda _: QMessageBox.information(editor, "Export NpcQuest", f"Exported to\n{destination}"))
+        self.run_task(apptext("exporting_npcquest_sdata"), lambda: replace_file(destination, catalog.encode(draft), allow_create=True),
+                      lambda _: QMessageBox.information(editor, apptext("export_npcquest"), apptext("exported_to_0", f'{destination}')))
 
     def open_cash(self, source: Path, database: Path | None = None, *, reload: bool = False):
         if self.task is not None:
@@ -2278,7 +2298,7 @@ class Window(QMainWindow):
             self.show_cash()
             return
         if self.cash_window.changed() and QMessageBox.question(
-            self.cash_window, "Unsaved Changes", "Discard changes to Cash.SData?",
+            self.cash_window, apptext("unsaved_changes"), apptext("discard_changes_to_cash_sdata"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
             return
@@ -2292,7 +2312,7 @@ class Window(QMainWindow):
             self.update_catalog_nodes()
             self.show_cash()
 
-        self.run_task("Loading Cash.SData…", lambda: self.read_client_catalog(source, CashCatalog), loaded)
+        self.run_task(apptext("loading_cash_sdata"), lambda: self.read_client_catalog(source, CashCatalog), loaded)
 
     def show_cash(self):
         self.show_editor(self.cash_window)
@@ -2320,14 +2340,14 @@ class Window(QMainWindow):
         editor = self.npc_skill_window if npc else self.skill_window
         other = SkillCatalog.filename if npc else NPCSkillCatalog.filename
         if source.name.casefold() == other.casefold():
-            QMessageBox.warning(self, "Open Skill Catalog", f"Use Open {other} for this catalog.")
+            QMessageBox.warning(self, apptext("open_skill_catalog"), apptext("use_open_0_for_this_catalog", f'{other}'))
             return
         source = source.resolve()
         if editor.source == source and not reload:
             self.show_editor(editor)
             return
         if editor.changed() and QMessageBox.question(
-            editor, "Unsaved Changes", f"Discard changes to {editor.filename}?",
+            editor, apptext("unsaved_changes"), apptext("discard_changes_to_0", f'{editor.filename}'),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
             return
@@ -2341,7 +2361,7 @@ class Window(QMainWindow):
             self.update_catalog_nodes()
             self.show_editor(editor)
 
-        self.run_task(f"Loading {editor.filename}…", lambda: self.read_client_catalog(source, editor.catalog_type), loaded)
+        self.run_task(apptext("loading_0", f'{editor.filename}'), lambda: self.read_client_catalog(source, editor.catalog_type), loaded)
 
     def reload_skills(self, editor: SkillWindow | None = None):
         editor = editor or self.skill_window
@@ -2363,7 +2383,7 @@ class Window(QMainWindow):
             return
         directory = str(self.connection.path.parent) if self.connection.path else ""
         path, _ = QFileDialog.getOpenFileName(
-            self, "Select GX SQLite", directory, "SQLite (*.sqlite *.sqlite3 *.db);;All Files (*)",
+            self, apptext("select_gx_sqlite"), directory, "SQLite (*.sqlite *.sqlite3 *.db);;All Files (*)",
         )
         if path:
             self.apply_workspace(self.client_data, self.server_folder, Path(path).resolve())
@@ -2413,7 +2433,7 @@ class Window(QMainWindow):
                     self.sqlite_window.hide()
                 else:
                     self.sqlite_window.connection = result
-                    self.sqlite_window.path.setText(f"{result.status} · {result.path}")
+                    self.sqlite_window.path.setText(f"{result.display_status} · {result.path}")
         self.update_actions()
         editor = self.monster_window
         if changed and editor.source is not None:
@@ -2518,30 +2538,30 @@ class Window(QMainWindow):
             if self.connection.connected and self.connection.path == path:
                 self.sqlite_window.load(self.connection, rows, activate=activate)
 
-        self.run_task("Reading SQLite…", lambda: read_catalog(path), loaded)
+        self.run_task(apptext("reading_sqlite"), lambda: read_catalog(path), loaded)
 
     def save_sqlite(self, path, item_id, before, changes):
         if self.task is not None or not self.connection.editable or self.connection.path != path:
-            QMessageBox.warning(self.sqlite_window, "SQLite", "The database connection changed.")
+            QMessageBox.warning(self.sqlite_window, apptext("sqlite"), apptext("the_database_connection_changed"))
             return
 
         def saved(backup):
             self.sqlite_window.apply_changes(item_id, changes)
-            self.sqlite_window.statusBar().showMessage(f"SQLite saved · Backup {backup}")
+            self.sqlite_window.statusBar().showMessage(apptext("sqlite_saved_backup_0", f'{backup}'))
             if self.workspace and self.workspace.database_path == path and not self.item_window.edits:
                 row = self.workspace.sql_rows.get(item_id)
                 if row is not None:
                     row.update(changes)
 
         backups = self.backup_folder()
-        self.run_task("Saving to SQLite…", lambda: update_item(path, item_id, before, changes, backups=backups), saved)
+        self.run_task(apptext("saving_to_sqlite"), lambda: update_item(path, item_id, before, changes, backups=backups), saved)
 
     def choose_export_database(self):
         if self.workspace is None or self.task is not None:
             return
         directory = str(self.connection.path) if self.connection.connected else str(self.workspace.source.parent)
         path, _ = QFileDialog.getOpenFileName(
-            self.item_window, "Link SQLite for Export", directory,
+            self.item_window, apptext("link_sqlite_for_export"), directory,
             "SQLite (*.sqlite *.sqlite3 *.db);;All Files (*)",
         )
         if path and self.confirm_discard(items_only=True):
@@ -2565,7 +2585,7 @@ class Window(QMainWindow):
             if on_loaded is not None:
                 on_loaded(workspace)
 
-        self.run_task("Loading Item.SData…", lambda: Workspace(source, database, read_catalog=lambda path: self.read_client_catalog(path, Catalog)), loaded)
+        self.run_task(apptext("loading_item_sdata"), lambda: Workspace(source, database, read_catalog=lambda path: self.read_client_catalog(path, Catalog)), loaded)
 
     def run_task(self, message, operation, on_success):
         self.task = Task(operation)
@@ -2605,7 +2625,7 @@ class Window(QMainWindow):
         self.update_actions()
         self.clear_task_message()
         parent = next((window for _, window in self.sized_windows if window.isActiveWindow()), self)
-        QMessageBox.warning(parent, "GX Studio", message)
+        QMessageBox.warning(parent, apptext("gx_studio"), message)
 
     def install_database(self) -> Path | None:
         return self.connection.path if self.connection.editable else None
@@ -2614,15 +2634,15 @@ class Window(QMainWindow):
         return self.studio_dir / "backups"
 
     def confirm_install(self, parent, source, database, table, count, pending_edits):
-        box = QMessageBox(QMessageBox.Icon.Warning, "Install complete catalog", "", parent=parent)
+        box = QMessageBox(QMessageBox.Icon.Warning, apptext("install_complete_catalog"), "", parent=parent)
         box.setTextFormat(Qt.TextFormat.PlainText)
-        box.setText(f"Install all {count:,} records from {source.name} into {table.name}?")
+        box.setText(apptext("install_all_0_records_from_1_into_2", f'{count:,}', f'{source.name}', f'{table.name}'))
         edits = " Pending edits will also be saved to the client file." if pending_edits else ""
         box.setInformativeText(
             "Rows missing from this catalog will be removed from the table." + edits +
             f"\n\nClient file\n{source}\n\nSQLite database\n{database}\n\nDated backups\n{self.backup_folder()}"
         )
-        install = box.addButton("Install", QMessageBox.ButtonRole.AcceptRole)
+        install = box.addButton(apptext("install_2"), QMessageBox.ButtonRole.AcceptRole)
         cancel = box.addButton(QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(cancel)
         box.exec()
@@ -2659,7 +2679,7 @@ class Window(QMainWindow):
                 self.item_window.model.workspace = updated
             self.write_complete(self.item_window, database, ITEMS, backup, full)
 
-        self.run_task("Installing Item.SData…" if full else "Saving Item.SData and SQLite…", write, done)
+        self.run_task(apptext("installing_item_sdata") if full else apptext("saving_item_sdata_and_sqlite"), write, done)
 
     def install_cash(self):
         cash = self.cash_window
@@ -2689,7 +2709,7 @@ class Window(QMainWindow):
             cash.load(source, catalog, data, linked)
             self.write_complete(cash, database, PRODUCTS, backup, full)
 
-        self.run_task("Installing Cash.SData…" if full else "Saving Cash.SData and SQLite…", write, done)
+        self.run_task(apptext("installing_cash_sdata") if full else apptext("saving_cash_sdata_and_sqlite"), write, done)
 
     def install_skills(self, editor: SkillWindow | None = None):
         editor = editor or self.skill_window
@@ -2725,13 +2745,12 @@ class Window(QMainWindow):
             self.write_complete(editor, database, table, backup, full)
 
         filename = editor.filename
-        self.run_task(f"Installing {filename}…" if full else f"Saving {filename} and SQLite…", write, done)
+        self.run_task(apptext("installing_0", f'{filename}') if full else apptext("saving_0_and_sqlite", f'{filename}'), write, done)
 
     def write_complete(self, parent, database, table, backup, full):
         self.update_catalog_nodes()
         title = "Install" if full else "Save"
-        QMessageBox.information(parent, title, f"Verified {table.name} in:\n{database}\n\n"
-                                f"Verified backups:\n{backup}\n\nRestart the GX client and GX World to load the changes.")
+        QMessageBox.information(parent, title, apptext("verified_0_in_1_verified_backups_2_restart_the", f'{table.name}', f'{database}', f'{backup}'))
         if table == ITEMS and self.sqlite_window.isVisible() and self.connection.path == database:
             self.show_sqlite(activate=False)
 
@@ -2744,16 +2763,16 @@ class Window(QMainWindow):
         try:
             changes = workspace.changes(edits, include_sql=database == workspace.database_path)
         except ValueError as error:
-            QMessageBox.warning(self.item_window, "Save", str(error))
+            QMessageBox.warning(self.item_window, apptext("save_2"), str(error))
             return
         if not changes:
             return
         dialog = QDialog(self.item_window)
-        dialog.setWindowTitle("Save Item.SData")
+        dialog.setWindowTitle(apptext("save_item_sdata"))
         dialog.resize(700, 415)
         layout = QVBoxLayout(dialog)
-        label = QLabel(f"Save the listed changes to Item.SData and {database}." if database else
-                       "Export a new copy of Item.SData with the listed changes.")
+        label = QLabel(apptext("save_the_listed_changes_to_item_sdata_and_0", f'{database}') if database else
+                       apptext("export_a_new_copy_of_item_sdata_with_the"))
         label.setTextFormat(Qt.TextFormat.PlainText)
         label.setWordWrap(True)
         layout.addWidget(label)
@@ -2767,8 +2786,8 @@ class Window(QMainWindow):
         layout.addWidget(preview)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         if database is not None:
-            buttons.addButton("Save", QDialogButtonBox.ButtonRole.ActionRole).clicked.connect(lambda: dialog.done(2))
-        buttons.addButton("Export Copy…", QDialogButtonBox.ButtonRole.ActionRole).clicked.connect(dialog.accept)
+            buttons.addButton(apptext("save_2"), QDialogButtonBox.ButtonRole.ActionRole).clicked.connect(lambda: dialog.done(2))
+        buttons.addButton(apptext("export_copy"), QDialogButtonBox.ButtonRole.ActionRole).clicked.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
         result = dialog.exec()
@@ -2777,28 +2796,28 @@ class Window(QMainWindow):
             return
         if result != QDialog.DialogCode.Accepted:
             return
-        folder = QFileDialog.getExistingDirectory(self.item_window, "Choose Export Folder")
+        folder = QFileDialog.getExistingDirectory(self.item_window, apptext("choose_export_folder"))
         if folder:
-            self.run_task("Saving…", lambda: workspace.export(Path(folder), edits), self.export_done)
+            self.run_task(apptext("saving"), lambda: workspace.export(Path(folder), edits), self.export_done)
 
     def review_cash(self):
         cash = self.cash_window
         if cash.catalog is None or self.task is not None or not cash.changed():
             return
         database = self.install_database()
-        box = QMessageBox(QMessageBox.Icon.Question, "Save Cash.SData", "Save the edited cash products?", parent=cash)
+        box = QMessageBox(QMessageBox.Icon.Question, apptext("save_cash_sdata"), apptext("save_the_edited_cash_products"), parent=cash)
         box.setTextFormat(Qt.TextFormat.PlainText)
         save = None
         if database:
-            box.setInformativeText(f"Save changed fields to:\n{cash.source}\n\n{database}\n\nBackups: {self.backup_folder()}")
-            save = box.addButton("Save", QMessageBox.ButtonRole.AcceptRole)
-        export = box.addButton("Export Copy…", QMessageBox.ButtonRole.ActionRole)
+            box.setInformativeText(apptext("save_changed_fields_to_0_1_backups_2", f'{cash.source}', f'{database}', f'{self.backup_folder()}'))
+            save = box.addButton(apptext("save_2"), QMessageBox.ButtonRole.AcceptRole)
+        export = box.addButton(apptext("export_copy"), QMessageBox.ButtonRole.ActionRole)
         box.addButton(QMessageBox.StandardButton.Cancel)
         box.exec()
         if save is not None and box.clickedButton() is save:
             self.write_cash(database, full=False)
         elif box.clickedButton() is export:
-            folder = QFileDialog.getExistingDirectory(cash, "Choose Export Folder")
+            folder = QFileDialog.getExistingDirectory(cash, apptext("choose_export_folder"))
             if folder:
                 catalog, rows, data = cash.catalog, cash.rows.copy(), cash.icons.data
 
@@ -2813,9 +2832,9 @@ class Window(QMainWindow):
                     path, exported = result
                     cash.load(path, exported, data)
                     self.update_catalog_nodes()
-                    QMessageBox.information(cash, "Save", f"Verified export:\n{path}")
+                    QMessageBox.information(cash, apptext("save_2"), apptext("verified_export_0", f'{path}'))
 
-                self.run_task("Exporting Cash.SData…", write, done)
+                self.run_task(apptext("exporting_cash_sdata"), write, done)
 
     def review_skills(self, editor: SkillWindow | None = None):
         editor = editor or self.skill_window
@@ -2824,11 +2843,11 @@ class Window(QMainWindow):
         database = self.install_database()
         filename = editor.filename
         dialog = QDialog(editor)
-        dialog.setWindowTitle(f"Save {filename}")
+        dialog.setWindowTitle(apptext("save_0", f'{filename}'))
         dialog.resize(650, 390)
         layout = QVBoxLayout(dialog)
-        label = QLabel(f"Save the listed changes to {filename} and {database}." if database else
-                       f"Export a new copy of {filename} with the listed changes.")
+        label = QLabel(apptext("save_the_listed_changes_to_0_and_1", f'{filename}', f'{database}') if database else
+                       apptext("export_a_new_copy_of_0_with_the_listed", f'{filename}'))
         label.setTextFormat(Qt.TextFormat.PlainText)
         label.setWordWrap(True)
         layout.addWidget(label)
@@ -2844,15 +2863,15 @@ class Window(QMainWindow):
         layout.addWidget(preview)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         if database is not None:
-            buttons.addButton("Save", QDialogButtonBox.ButtonRole.ActionRole).clicked.connect(lambda: dialog.done(2))
-        buttons.addButton("Export Copy…", QDialogButtonBox.ButtonRole.ActionRole).clicked.connect(dialog.accept)
+            buttons.addButton(apptext("save_2"), QDialogButtonBox.ButtonRole.ActionRole).clicked.connect(lambda: dialog.done(2))
+        buttons.addButton(apptext("export_copy"), QDialogButtonBox.ButtonRole.ActionRole).clicked.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
         result = dialog.exec()
         if result == 2:
             self.write_skills(database, full=False, editor=editor)
         elif result == QDialog.DialogCode.Accepted:
-            folder = QFileDialog.getExistingDirectory(editor, "Choose Export Folder")
+            folder = QFileDialog.getExistingDirectory(editor, apptext("choose_export_folder"))
             if not folder:
                 return
             catalog, data = editor.catalog, editor.icons.assets.root
@@ -2871,12 +2890,12 @@ class Window(QMainWindow):
                 path, after = result
                 editor.load(path, after, data, None)
                 self.update_catalog_nodes()
-                QMessageBox.information(editor, "Save", f"Verified export:\n{path}")
+                QMessageBox.information(editor, apptext("save_2"), apptext("verified_export_0", f'{path}'))
 
-            self.run_task(f"Exporting {filename}…", write, done)
+            self.run_task(apptext("exporting_0", f'{filename}'), write, done)
 
     def export_done(self, destination: Path):
-        QMessageBox.information(self.item_window, "Save", f"Verified export:\n{destination}")
+        QMessageBox.information(self.item_window, apptext("save_2"), apptext("verified_export_0", f'{destination}'))
         database = destination / "rapture.sqlite"
         self.load(destination / "data" / "Item" / "Item.SData",
                   database if database.is_file() else None, keep_data=True)
@@ -2954,7 +2973,9 @@ def main() -> int:
     app.setDesktopFileName("gx-data-editor")
     app.setWindowIcon(QIcon(str(APP_ICON)))
     set_theme(app)
-    window = Window(arguments.sqlite, legacy=arguments.mode == "legacy")
+    settings = open_settings(studio_directory())
+    set_language(app, settings.value(LANGUAGE_KEY, "en", type=str))
+    window = Window(arguments.sqlite, settings=settings, legacy=arguments.mode == "legacy")
     themes.apply_theme(app, window.settings.value(themes.THEME_KEY, themes.DEFAULT_THEME))
     window.show()
     if arguments.check_startup:

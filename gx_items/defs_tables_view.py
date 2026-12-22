@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from .apptext import apptext
 from . import defs_tables as dt
 
 
@@ -21,7 +22,7 @@ class DefsTableWindow(QMainWindow):
         page = QWidget()
         layout = QVBoxLayout(page)
         top = QHBoxLayout()
-        self.source = QLabel(f"Select a GX SQLite database to edit {spec.title.lower()}.")
+        self.source = QLabel(apptext("select_a_gx_sqlite_database_to_edit_0", f'{spec.title.lower()}'))
         self.source.setTextFormat(Qt.TextFormat.PlainText)
         top.addWidget(self.source, 1)
         self.filter = QComboBox()
@@ -31,8 +32,8 @@ class DefsTableWindow(QMainWindow):
             top.addWidget(self.filter)
         else:
             self.filter.hide()
-        self.reload_button = QPushButton("Reload", clicked=lambda: self.open(reload=True))
-        self.save_button = QPushButton(f"Save {spec.title}", clicked=self.save)
+        self.reload_button = QPushButton(apptext("reload_2"), clicked=lambda: self.open(reload=True))
+        self.save_button = QPushButton(apptext("save_0", f'{spec.title}'), clicked=self.save)
         top.addWidget(self.reload_button)
         top.addWidget(self.save_button)
         layout.addLayout(top)
@@ -46,15 +47,15 @@ class DefsTableWindow(QMainWindow):
         self.table.itemChanged.connect(self.edited)
         layout.addWidget(self.table, 1)
         buttons = QHBoxLayout()
-        self.add_button = QPushButton("Add level", clicked=self.add)
-        self.remove_button = QPushButton("Remove last level", clicked=self.remove)
+        self.add_button = QPushButton(apptext("add_level"), clicked=self.add)
+        self.remove_button = QPushButton(apptext("remove_last_level"), clicked=self.remove)
         if spec.grows:
             buttons.addWidget(self.add_button)
             buttons.addWidget(self.remove_button)
         else:
             self.add_button.hide()
             self.remove_button.hide()
-        self.formula_button = QPushButton("Per-level formula…", clicked=self.formula)
+        self.formula_button = QPushButton(apptext("per_level_formula"), clicked=self.formula)
         if spec is dt.STATUS:
             buttons.addWidget(self.formula_button)
         else:
@@ -96,14 +97,14 @@ class DefsTableWindow(QMainWindow):
         if studio.task is not None:
             return
         if not studio.connection.connected:
-            QMessageBox.warning(studio, spec.title, "Select a connected GX SQLite database first.")
+            QMessageBox.warning(studio, spec.title, apptext("select_a_connected_gx_sqlite_database_first"))
             return
         database = studio.connection.path
         if not reload and database == self.database:
             studio.show_editor(self)
             return
         if self.changed() and QMessageBox.question(
-            self, f"Unsaved {spec.title}", f"Discard the staged {spec.title.lower()} edits and reload?",
+            self, apptext("unsaved_0", f'{spec.title}'), apptext("discard_the_staged_0_edits_and_reload", f'{spec.title.lower()}'),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
@@ -117,12 +118,12 @@ class DefsTableWindow(QMainWindow):
             self.fill()
             studio.show_editor(self)
 
-        studio.run_task(f"Loading {spec.title.lower()}…", lambda: dt.read_rows(database, spec), loaded)
+        studio.run_task(apptext("loading_0", f'{spec.title.lower()}'), lambda: dt.read_rows(database, spec), loaded)
 
     def clear(self):
         self.close()
         self.database, self.baseline, self.rows, self.shown = None, [], [], []
-        self.source.setText(f"Select a GX SQLite database to edit {self.spec.title.lower()}.")
+        self.source.setText(apptext("select_a_gx_sqlite_database_to_edit_0", f'{self.spec.title.lower()}'))
         self.fill()
 
     # --- table ---
@@ -156,7 +157,7 @@ class DefsTableWindow(QMainWindow):
             if not column.low <= value <= column.high:
                 raise ValueError
         except ValueError:
-            self.statusBar().showMessage(f"{column.label} must be a whole number from {column.low:,} to {column.high:,}.")
+            self.statusBar().showMessage(apptext("0_must_be_a_whole_number_from_1_to", f'{column.label}', f'{column.low:,}', f'{column.high:,}'))
             value = old
         row = list(self.rows[index])
         row[self.skip + col] = value
@@ -171,11 +172,11 @@ class DefsTableWindow(QMainWindow):
         group = self.group_value()
         sample = next((r for r in self.rows if self.group_of(r) == group and r[1] == 1), None)
         dialog = QDialog(self)
-        dialog.setWindowTitle("Per-level formula")
+        dialog.setWindowTitle(apptext("per_level_formula_2"))
         grid = QGridLayout(dialog)
-        grid.addWidget(QLabel("Stat"), 0, 0)
-        grid.addWidget(QLabel("Level 1 value"), 0, 1)
-        grid.addWidget(QLabel("Added per level"), 0, 2)
+        grid.addWidget(QLabel(apptext("stat")), 0, 0)
+        grid.addWidget(QLabel(apptext("level_1_value")), 0, 1)
+        grid.addWidget(QLabel(apptext("added_per_level")), 0, 2)
         controls = {}
         for line, (name, column) in enumerate((("HP", 3), ("SP", 4), ("MP", 5)), 1):
             use = QCheckBox(name)
@@ -192,10 +193,10 @@ class DefsTableWindow(QMainWindow):
             grid.addWidget(step, line, 2)
             controls[name] = (use, start, step)
         scope = QComboBox()
-        scope.addItems((f"Only {dt.JOBS[group]}", "All classes"))
-        grid.addWidget(QLabel("Apply to"), 4, 0)
+        scope.addItems((apptext("only_0", f'{dt.JOBS[group]}'), apptext("all_classes")))
+        grid.addWidget(QLabel(apptext("apply_to")), 4, 0)
         grid.addWidget(scope, 4, 1, 1, 2)
-        hint = QLabel("value = level 1 value + added per level × (level − 1), for every level of the chosen classes.")
+        hint = QLabel(apptext("value_level_1_value_added_per_level_level_1"))
         hint.setWordWrap(True)
         grid.addWidget(hint, 5, 0, 1, 3)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
@@ -250,7 +251,7 @@ class DefsTableWindow(QMainWindow):
         except ValueError as error:
             QMessageBox.warning(self, spec.title, str(error))
             return
-        if QMessageBox.question(self, f"Save {spec.title}", f"Save {spec.title.lower()} to SQLite?",
+        if QMessageBox.question(self, apptext("save_0", f'{spec.title}'), apptext("save_0_to_sqlite", f'{spec.title.lower()}'),
                                 QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
                                 QMessageBox.StandardButton.Cancel) != QMessageBox.StandardButton.Save:
             return
@@ -260,6 +261,6 @@ class DefsTableWindow(QMainWindow):
             folder, rows = result
             self.baseline, self.rows = rows, list(rows)
             self.fill()
-            self.statusBar().showMessage(f"{spec.title} saved · Backup {folder}")
+            self.statusBar().showMessage(apptext("0_saved_backup_1", f'{spec.title}', f'{folder}'))
 
-        self.studio.run_task(f"Saving {spec.title.lower()}…", lambda: dt.save_rows(path, spec, baseline, edited, backups), saved)
+        self.studio.run_task(apptext("saving_0", f'{spec.title.lower()}'), lambda: dt.save_rows(path, spec, baseline, edited, backups), saved)

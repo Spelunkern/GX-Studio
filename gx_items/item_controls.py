@@ -6,6 +6,7 @@ from PySide6.QtCore import QPoint, QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QIntValidator, QPainter, QPixmap
 from PySide6.QtWidgets import QComboBox, QLabel, QStyle, QToolTip
 
+from .apptext import apptext
 from .consumable_fields import REUSE_SECONDS, spell_group_label
 from .lapis_fields import NPC_EFFECT_NAMES, choices_for_lapis, cost_label
 from .npc_skills import NPCSkillAssets
@@ -73,12 +74,12 @@ class LapisiaSuccessCombo(QComboBox):
     def __init__(self, current: int | None):
         super().__init__()
         self.setAccessibleName("Upgrade success (Special)")
-        self.addItem("Standard rate (0)", 0)
-        self.addItem("Guaranteed 100% (71)", 71)
+        self.addItem(apptext("standard_rate_0"), 0)
+        self.addItem(apptext("guaranteed_100_71"), 71)
         index = self.findData(current) if current is not None else -1
         if index < 0:
             index = self.count()
-            self.addItem("Unset" if current is None else f"{current} · Original", current)
+            self.addItem(apptext("unset") if current is None else apptext("0_original", f'{current}'), current)
         self.setCurrentIndex(index)
 
 
@@ -91,7 +92,7 @@ class SpellGroupCombo(QComboBox):
         index = self.findData(current) if current is not None else -1
         if index < 0:
             index = self.count()
-            self.addItem("Unset" if current is None else spell_group_label(current), current)
+            self.addItem(apptext("unset") if current is None else spell_group_label(current), current)
         self.setCurrentIndex(index)
 
 
@@ -128,11 +129,11 @@ class DebuffCombo(QComboBox):
         index = self.findData(current) if current is not None else self.findData(0)
         if index < 0:
             index = self.count()
-            self.addItem(f"{current} · Original", current)
+            self.addItem(apptext("0_original", f'{current}'), current)
         self.setEditable(True)
         self.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.setValidator(QIntValidator(0, 255, self))
-        self.lineEdit().setPlaceholderText("NPC skill ID")
+        self.lineEdit().setPlaceholderText(apptext("npc_skill_id"))
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.setMinimumContentsLength(16)
         self.setCurrentIndex(index)
