@@ -3,7 +3,6 @@
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSortFilterProxyModel, Qt
 from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QTableView, QVBoxLayout
 
-from .appmessage import appmessage
 from .mon_view import configure_table
 
 
@@ -45,7 +44,7 @@ class BinaryTableDialog(QDialog):
         column.addItems(table.headers)
         column.currentIndexChanged.connect(proxy.setFilterKeyColumn)
         search.addWidget(column)
-        query = QLineEdit(placeholderText=appmessage("find_in_column"), clearButtonEnabled=True)
+        query = QLineEdit(placeholderText="Find in column", clearButtonEnabled=True)
         query.textChanged.connect(proxy.setFilterFixedString)
         search.addWidget(query, 1)
         view = QTableView()
@@ -55,7 +54,7 @@ class BinaryTableDialog(QDialog):
         view.horizontalHeader().setSortIndicator(-1, Qt.SortOrder.AscendingOrder)
         layout.addWidget(view, 1)
         footer = QHBoxLayout()
-        footer.addWidget(QLabel(appmessage("0_rows_ep8_read_only", f'{table.count:,}')), 1)
+        footer.addWidget(QLabel(f"{table.count:,} rows · EP8 · Read-only"), 1)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
         footer.addWidget(buttons)

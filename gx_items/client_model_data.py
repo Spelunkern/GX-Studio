@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 from struct import Struct
 
-from .appmessage import appmessage
 from .catalog import WORD, decode_text, read_file
 from .equipment_models import Cursor, PC_PIN, PC_ROW
 from .mon_catalog import text_bytes
@@ -36,7 +35,7 @@ class ClientModelCatalog:
     @staticmethod
     def verified(raw, expected, catalog_type):
         if catalog_type(raw).records != expected:
-            raise ValueError(appmessage("the_generated_file_failed_round_trip_verification"))
+            raise ValueError("The generated file failed round-trip verification.")
         return raw
 
 
@@ -54,7 +53,7 @@ class AltCatalog(ClientModelCatalog):
         self.raw = raw
         reader = Cursor(raw)
         if reader.take(3) != b"AL3":
-            raise ValueError(appmessage("expected_an_al3_animation_table"))
+            raise ValueError("Expected an AL3 animation table.")
         records = []
         for _ in range(reader.count(4)):
             name = reader.take(reader.count(1))
@@ -81,7 +80,7 @@ class TextureCatalog(ClientModelCatalog):
         reader = Cursor(raw)
         count = reader.count(self.record_size)
         if self.max_records is not None and count > self.max_records:
-            raise ValueError(appmessage("this_table_supports_at_most_0_entries", f'{self.max_records}'))
+            raise ValueError(f"This table supports at most {self.max_records} entries.")
         self.records = tuple(reader.take(self.record_size) for _ in range(count))
         reader.finish()
 
@@ -95,7 +94,7 @@ class TextureCatalog(ClientModelCatalog):
         if encoded is original:
             return original
         if len(encoded) >= cls.record_size:
-            raise ValueError(appmessage("the_texture_name_accepts_up_to_0_utf_8", f'{cls.record_size - 1}'))
+            raise ValueError(f"The texture name accepts up to {cls.record_size - 1} UTF-8 bytes.")
         return (encoded + b"\0").ljust(cls.record_size, cls.padding)
 
 
@@ -118,7 +117,7 @@ class CloakCatalog(ClientModelCatalog):
     def read_names(reader):
         entries = tuple(reader.take(132) for _ in range(reader.count(132)))
         if any(int.from_bytes(entry[:4], "little") >= len(entries) for entry in entries):
-            raise ValueError(appmessage("invalid_cloak_mesh_index"))
+            raise ValueError("Invalid cloak mesh index.")
         return entries
 
     @staticmethod
@@ -137,7 +136,7 @@ class CloakCatalog(ClientModelCatalog):
             return entries, names.index(text)
         encoded = text_bytes(text, b"")
         if not encoded or len(encoded) > 127:
-            raise ValueError(appmessage("a_cloak_mesh_name_must_contain_1_127_utf"))
+            raise ValueError("A cloak mesh name must contain 1–127 UTF-8 bytes.")
         return (*entries, WORD.pack(len(entries)) + encoded.ljust(128, b"\0")), len(entries)
 
     def encode(self, records, bodies=None, shoulders=None):
@@ -147,7 +146,7 @@ class CloakCatalog(ClientModelCatalog):
         raw = b"".join(WORD.pack(len(table)) + b"".join(table) for table in (bodies, records, shoulders))
         checked = CloakCatalog(raw)
         if (checked.bodies, checked.records, checked.shoulders) != (bodies, records, shoulders):
-            raise ValueError(appmessage("the_cloak_file_failed_round_trip_verification"))
+            raise ValueError("The cloak file failed round-trip verification.")
         return raw
 
 

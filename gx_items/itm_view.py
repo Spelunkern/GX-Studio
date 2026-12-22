@@ -7,7 +7,6 @@ from PySide6.QtCore import QSignalBlocker, QSize
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit
 from PySide6.QtWidgets import QMessageBox, QSpinBox, QVBoxLayout, QWidget
 
-from .appmessage import Message, appmessage, display_message
 from .equipment_models import GLOW_NAMES, WEAPON_TYPES, ModelAssets, ModelChoice, Surface, basename, dds_name
 from .equipment_preview import AnimatedPreview
 from .item_view import find_child
@@ -32,15 +31,15 @@ class ItmPreview(AnimatedPreview):
         self.item_type = 0
         self.kind = "weapon"
         self.enchant = QComboBox()
-        self.enchant.setAccessibleName(appmessage("enchant_preview_2"))
+        self.enchant.setAccessibleName("Enchant Preview")
         self.enchant.currentIndexChanged.connect(self.restart_effects)
-        self.show_fx = QCheckBox(appmessage("show_effects"), checked=True)
+        self.show_fx = QCheckBox("Show Effects", checked=True)
         self.show_fx.toggled.connect(self.restart_effects)
         self.controls = QWidget()
         options = QFormLayout(self.controls)
         options.setContentsMargins(0, 0, 0, 0)
         options.addRow(self.show_fx)
-        options.addRow(appmessage("enchant_preview"), self.enchant)
+        options.addRow("Enchant Preview:", self.enchant)
         self.layout().insertWidget(1, self.controls)
         self.controls.hide()
 
@@ -54,7 +53,7 @@ class ItmPreview(AnimatedPreview):
             self.enchant.addItem("+0", 0)
             if weapon_family(item_type):
                 for tier in range(5, 11):
-                    self.enchant.addItem(appmessage("0_seff_1", f'{tier}', f'{enchant_record(item_type, tier)}'), tier)
+                    self.enchant.addItem(f"+{tier}  ·  SEFF #{enchant_record(item_type, tier)}", tier)
             self.enchant.setCurrentIndex(max(0, self.enchant.findData(level)))
         self.controls.setVisible(bool(self.choice and weapon_family(self.item_type)))
         self.restart_effects()
@@ -78,7 +77,7 @@ class ItmPreview(AnimatedPreview):
 class ItmEditor(SkillSizedDialog):
     def __init__(self, parent, index, record):
         super().__init__(parent, parent.settings, "itm-editor")
-        self.setWindowTitle(appmessage("itm_editor_model_0", f'{index}'))
+        self.setWindowTitle(f"ITM Editor — Model {index}")
         self.window = parent
         self.original = record
         layout = QVBoxLayout(self)
@@ -101,22 +100,22 @@ class ItmEditor(SkillSizedDialog):
         ]
 
         self.glow = QComboBox()
-        for value, title in enumerate((Message("none"), *GLOW_NAMES), -1):
-            self.glow.addItem(display_message(title), value)
+        for value, title in enumerate(("None", *GLOW_NAMES), -1):
+            self.glow.addItem(title, value)
         glow = self.glow.findData(record.glow)
         if glow < 0:
             self.glow.addItem(str(record.glow), record.glow)
             glow = self.glow.count() - 1
         self.glow.setCurrentIndex(glow)
-        form.addRow(appmessage("glow"), self.glow)
+        form.addRow("Glow:", self.glow)
         self.parameter = self.signed(record.parameter)
         self.parameter2 = self.signed(record.parameter2)
         self.parameter2_label = QLabel()
-        form.addRow(appmessage("parameter"), self.parameter)
+        form.addRow("Parameter:", self.parameter)
         form.addRow(self.parameter2_label, self.parameter2)
 
-        self.extended = QCheckBox(appmessage("extended"), checked=bool(record.variant))
-        form.addRow(appmessage("format_2"), self.extended)
+        self.extended = QCheckBox("Extended", checked=bool(record.variant))
+        form.addRow("Format:", self.extended)
         rgba, rotation, scale, alpha_flag = EXTENDED.unpack(record.extended or DEFAULT_EXTENDED)
         self.color = QLineEdit(f"{rgba:08X}")
         self.rotation = QLineEdit(f"{rotation:.9g}")
@@ -126,10 +125,10 @@ class ItmEditor(SkillSizedDialog):
         self.extras = QWidget()
         extended_form = QFormLayout(self.extras)
         extended_form.setContentsMargins(0, 0, 0, 0)
-        extended_form.addRow(appmessage("rotation"), self.rotation)
-        extended_form.addRow(appmessage("scale"), self.scale)
-        extended_form.addRow(appmessage("rgba"), self.color)
-        extended_form.addRow(appmessage("alpha_test_flag"), self.extended_alpha)
+        extended_form.addRow("Rotation:", self.rotation)
+        extended_form.addRow("Scale:", self.scale)
+        extended_form.addRow("RGBA:", self.color)
+        extended_form.addRow("Alpha Test Flag:", self.extended_alpha)
         form.addRow(self.extras)
 
         self.preview = ItmPreview(self, 246, 330)
@@ -153,7 +152,7 @@ class ItmEditor(SkillSizedDialog):
     def update_extended(self, *_):
         enabled = self.extended.isChecked()
         self.extras.setEnabled(enabled)
-        self.parameter2_label.setText(appmessage("parameter_2") if enabled else appmessage("alpha_test_flag"))
+        self.parameter2_label.setText("Parameter 2:" if enabled else "Alpha Test Flag:")
         self.refresh_preview()
 
     def refresh_preview(self, *_):
@@ -182,7 +181,7 @@ class ItmEditor(SkillSizedDialog):
                         else:
                             value = float(fields[index])
                             if not isfinite(value):
-                                raise ValueError(appmessage("rotation_and_scale_must_be_finite"))
+                                raise ValueError("Rotation and scale must be finite.")
                             values.append(pack("<f", value))
                     values.append(fields[3].to_bytes(4, "little", signed=True))
                     extended = b"".join(values)
@@ -192,7 +191,7 @@ class ItmEditor(SkillSizedDialog):
                 parameter2=self.parameter2.value(), extended=extended,
             )
         except (ValueError, OverflowError, StructError) as error:
-            QMessageBox.warning(self, appmessage("itm_editor"), str(error))
+            QMessageBox.warning(self, "ITM Editor", str(error))
             return
         super().accept()
 
@@ -202,13 +201,13 @@ class ItmWindow(ModelTableWindow):
     file_filter = "Item model tables (*.itm *.ITM *.it2 *.IT2)"
     editor_type = ItmEditor
     initial_size = (1080, 510)
-    HEADERS = (Message("model"), Message("dds"), Message("3do"), Message("glow_2"), Message("parameter_3"), Message("alpha_test_flag_2"), Message("format"), Message("parameter_2_2"), Message("rgba_2"), Message("rot"), Message("scale_2"))
+    HEADERS = ("Model", "DDS", "3DO", "Glow", "Parameter", "Alpha Test Flag", "Format", "Parameter 2", "RGBA", "Rot°", "Scale")
     column_widths = (52, 105, 105, 48, 72, 88, 54, 78, 76, 42, 49)
     name_columns = (1, 2)
 
     def make_preview(self, layout):
         self.family = QComboBox()
-        self.family.addItem(appmessage("select_weapon_family"), 0)
+        self.family.addItem("Select Weapon Family…", 0)
         for number, name in WEAPON_NAMES.items():
             self.family.addItem(name, number)
         self.family.currentIndexChanged.connect(lambda: self.preview.set_family(self.family.currentData()))

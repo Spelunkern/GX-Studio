@@ -3,7 +3,6 @@ from math import isfinite
 from pathlib import Path
 from struct import Struct, error as StructError
 
-from .appmessage import appmessage
 from .catalog import Cursor, WORD, decode_text
 
 HEIGHT = Struct("<f")
@@ -25,7 +24,7 @@ def text_bytes(text: str, before: bytes, *, slot=False) -> bytes:
     if text == (slot_text(before) if slot else decode_text(before)):
         return before
     if "\0" in text:
-        raise ValueError(appmessage("text_cannot_contain_a_nul_character"))
+        raise ValueError("Text cannot contain a NUL character.")
     return ABSENT if slot and not text else text.encode("utf-8")
 
 
@@ -57,18 +56,18 @@ class MonRecord:
                 return HEIGHT.pack(height)
         except (ValueError, OverflowError, StructError):
             pass
-        raise ValueError(appmessage("height_must_be_a_finite_32_bit_number"))
+        raise ValueError("Height must be a finite 32-bit number.")
 
 
 class MonCatalog:
     def __init__(self, raw: bytes):
         if len(raw) > MAX_BYTES:
-            raise ValueError(appmessage("the_mon_file_exceeds_32_mib"))
+            raise ValueError("The MON file exceeds 32 MiB.")
         self.raw = raw
         reader = Cursor(raw, "MON")
         self.signature = reader.take(3)
         if self.signature not in FORMATS:
-            raise ValueError(appmessage("expected_a_mo2_or_mo4_model_table"))
+            raise ValueError("Expected a MO2 or MO4 model table.")
         records = []
         count = self.count(reader, 85)
         for _ in range(count):
@@ -84,14 +83,14 @@ class MonCatalog:
             bones = tuple(BONE_EFFECT.unpack(reader.take(BONE_EFFECT.size)) for _ in range(self.count(reader, 8)))
             records.append(MonRecord(name, flags, animations, waves, effects, parts, height, bones))
         if reader.position != len(raw):
-            raise ValueError(appmessage("unexpected_bytes_after_the_mon_records_at_byte_0", f'{reader.position}'))
+            raise ValueError(f"Unexpected bytes after the MON records at byte {reader.position}.")
         self.records = tuple(records)
 
     @staticmethod
     def count(reader, stride):
         count = reader.word()
         if count > (len(reader.data) - reader.position) // stride:
-            raise ValueError(appmessage("invalid_mon_record_count_at_byte_0", f'{reader.position}'))
+            raise ValueError(f"Invalid MON record count at byte {reader.position}.")
         return count
 
     @classmethod
@@ -101,7 +100,7 @@ class MonCatalog:
     def encode(self, records, signature):
         records = tuple(records)
         if signature not in FORMATS:
-            raise ValueError(appmessage("expected_a_mo2_or_mo4_model_table"))
+            raise ValueError("Expected a MO2 or MO4 model table.")
         if signature == self.signature and records == self.records:
             return self.raw
         output = bytearray(signature + WORD.pack(len(records)))
@@ -112,7 +111,7 @@ class MonCatalog:
 
         for record in records:
             if tuple(map(len, (record.animations, record.waves, record.effects))) != (9, 4, 5):
-                raise ValueError(appmessage("the_mon_record_has_invalid_animation_wave_or_effect"))
+                raise ValueError("The MON record has invalid animation, wave or effect slots.")
             string(record.name)
             output.append(record.flags)
             for value in (*record.animations, *record.waves, *record.effects[:5 if signature == b"MO4" else 4]):
@@ -129,7 +128,7 @@ class MonCatalog:
         expected = records if signature == b"MO4" else tuple(replace(record, effects=(*record.effects[:4], ABSENT))
                                                                for record in records)
         if MonCatalog(raw).records != expected:
-            raise ValueError(appmessage("mon_failed_round_trip_verification"))
+            raise ValueError("MON failed round-trip verification.")
         return raw
 
 

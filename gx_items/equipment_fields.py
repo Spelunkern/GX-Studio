@@ -1,22 +1,20 @@
-from .appmessage import Message
-
 from .equipment_models import ARMOR_TYPES, CAPE_TYPES, WEAPON_TYPES
 from .fields import CLASSES
 
 StatRow = tuple[tuple[str, str], ...]
-REQUIREMENTS = ((Message("level"), "MinLevel"), (Message("faction_2"), "Country"))
+REQUIREMENTS = (("Level", "MinLevel"), ("Faction", "Country"))
 STATS = (
-    ((Message("str"), "Str"), (Message("dex"), "Dex"), (Message("rec"), "Rec")),
-    ((Message("luc"), "Luc"), (Message("int"), "Int"), (Message("wis"), "Wis")),
+    (("STR", "Str"), ("DEX", "Dex"), ("REC", "Rec")),
+    (("LUC", "Luc"), ("INT", "Int"), ("WIS", "Wis")),
 )
-POOLS = ((Message("hp"), "RecoveryHP"), (Message("sp"), "RecoverySP"), (Message("mp"), "RecoveryMP"))
-PRICES = ((Message("buy"), "BuyPrice"), (Message("sell"), "SellPrice"), (Message("restrict"), "ReqOG"))
-CRAFT = ((Message("oj_rolls"), "Server"), (Message("oj_max"), "ReqWis"), (Message("drop_group"), "Grade"))
+POOLS = (("HP", "RecoveryHP"), ("SP", "RecoverySP"), ("MP", "RecoveryMP"))
+PRICES = (("Buy", "BuyPrice"), ("Sell", "SellPrice"), ("Restrict.", "ReqOG"))
+CRAFT = (("OJ rolls", "Server"), ("OJ max", "ReqWis"), ("Drop group", "Grade"))
 ACCESSORIES = (22, 23, 37, 38, 40, 41)
 HIDDEN_EQUIPMENT_FIELDS = frozenset(("Count", "Drop", "Quality", "Special"))
 ATTACK_SPEED_NAMES = (
-    Message("none"), Message("ext_slow"), Message("very_slow"), Message("slow"), Message("a_bit_slow"),
-    Message("normal"), Message("a_bit_fast"), Message("fast"), Message("very_fast"), Message("ext_fast"),
+    "None", "Ext. Slow", "Very Slow", "Slow", "A Bit Slow",
+    "Normal", "A Bit Fast", "Fast", "Very Fast", "Ext. Fast",
 )
 
 
@@ -42,38 +40,38 @@ def rows_for(family: int) -> tuple[tuple[str, tuple[StatRow, ...]], ...]:
         return ()
     if kind == "mount":
         return (
-            (Message("characteristics_2"), (((Message("seats"), "AttackTime"), (Message("speed"), "Speed"), (Message("cooldown"), "ReqIg")),)),
-            (Message("prices"), (PRICES,)),
+            ("Characteristics", ((("Seats", "AttackTime"), ("Speed", "Speed"), ("Cooldown", "ReqIg")),)),
+            ("Prices", (PRICES,)),
         )
     if kind == "costume":
         return (
-            (Message("characteristics_2"), (
-                ((Message("base_atk"), "Attack"), (Message("max_atk"), "AttackAdd")),
-                ((Message("def"), "Def"), (Message("resist"), "Resist"), (Message("absorb"), "Exp")),
-                ((Message("atk_speed_2"), "AttackTime"), (Message("equipment_movement_speed"), "Speed")),
+            ("Characteristics", (
+                (("Base atk +", "Attack"), ("Max atk +", "AttackAdd")),
+                (("Def", "Def"), ("Resist", "Resist"), ("Absorb", "Exp")),
+                (("Atk speed +", "AttackTime"), ("Move", "Speed")),
             )),
-            (Message("bonuses"), (*STATS, POOLS)),
+            ("Bonuses", (*STATS, POOLS)),
             ("", (CRAFT, PRICES)),
         )
     if kind == "weapon":
         combat = (
-            ((Message("attack_2"), "Attack"), (Message("equipment_fields_up_to"), "AttackAdd"), (Message("elem"), "Attribute")),
-            ((Message("range"), "Range"), (Message("atk_speed"), "AttackTime"), (Message("equipment_movement_speed"), "Speed")),
-            ((Message("absorb"), "Exp"), (Message("slots"), "Slot")),
+            (("Attack", "Attack"), ("up to", "AttackAdd"), ("Elem.", "Attribute")),
+            (("Range", "Range"), ("Atk speed", "AttackTime"), ("Move", "Speed")),
+            (("Absorb", "Exp"), ("Slots", "Slot")),
         )
     else:
         combat = (
-            ((Message("def"), "Def"), (Message("resist"), "Resist"), (Message("absorb"), "Exp")),
-            ((Message("atk_speed_2"), "AttackTime"), (Message("equipment_movement_speed"), "Speed"), (Message("slots"), "Slot")),
+            (("Def", "Def"), ("Resist", "Resist"), ("Absorb", "Exp")),
+            (("Atk speed +", "AttackTime"), ("Move", "Speed"), ("Slots", "Slot")),
         )
         if kind == "chest":
-            combat += (((Message("elem"), "Attribute"), (Message("cloak_fit"), "ReqVG")),)
+            combat += ((("Elem.", "Attribute"), ("Cloak fit", "ReqVG")),)
         if family in (22, 23, 40):
-            combat = (((Message("base_atk"), "Attack"), (Message("max_atk"), "AttackAdd")), *combat)
+            combat = ((("Base atk +", "Attack"), ("Max atk +", "AttackAdd")), *combat)
     return (
-        (Message("characteristics_2"), combat),
-        (Message("bonuses"), (*STATS, POOLS)),
-        ("", (CRAFT, ((Message("enchant_id"), "ReqLuc"),), PRICES)),
+        ("Characteristics", combat),
+        ("Bonuses", (*STATS, POOLS)),
+        ("", (CRAFT, (("Enchant ID", "ReqLuc"),), PRICES)),
     )
 
 

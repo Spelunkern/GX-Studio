@@ -10,7 +10,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from .appmessage import Message, appmessage, display_message
 from .mon_view import configure_table
 from .safe_zones import SafeZone
 from .svmap_edit import SPECS, MobPreview, SafeZoneDialog, edit_map_record
@@ -54,47 +53,47 @@ def map_layers(data, monsters, npcs, safe, names):
     for index, npc in enumerate(data.npcs):
         definition = npcs.get((npc.kind, npc.identifier))
         points = len(npc.patrol)
-        movement = appmessage("svmap_view_patrol") if points > 1 else appmessage("svmap_view_stationary") if points else appmessage("svmap_view_no_position")
+        movement = "Patrol" if points > 1 else "Stationary" if points else "No position"
         npc_rows.append((index, npc.kind, npc.identifier, definition.name if definition else "", points, movement))
 
     return (
-        Layer(Message("svmap_view_ladders"), "#f6a957", (Message("svmap_view_indx"), *XYZ), tuple((index, *position) for index, position in enumerate(data.ladders)),
+        Layer("Ladders", "#f6a957", ("Indx", *XYZ), tuple((index, *position) for index, position in enumerate(data.ladders)),
               tuple(data.ladders)),
-        Layer(Message("svmap_view_monster_areas"), "#e52924", (Message("svmap_view_indx"), *BOX_COLUMNS),
+        Layer("Monster Areas", "#e52924", ("Indx", *BOX_COLUMNS),
               tuple((index, *box_columns(area.bounds)) for index, area in enumerate(areas)),
               tuple(area.bounds for area in areas),
               tuple(tuple((mob, count, monsters.get(mob, {}).get("Name", "")) for mob, count in area.spawns)
-                    for area in areas), (Message("mobid"), Message("count"), Message("name_2")), appmessage("svmap_view_monsters_in_area")),
-        Layer(Message("monsters"), "#e52924", (Message("mobid"), Message("level"), Message("elem_2"), Message("name_2")),
+                    for area in areas), ("MobID", "Count", "Name"), "Monsters in area"),
+        Layer("Monsters", "#e52924", ("MobID", "Level", "Elem", "Name"),
               tuple((mob, *(monsters.get(mob, {}).get(key, "") for key in ("Level", "Attrib", "Name")))
                     for mob in monster_ids),
               tuple(tuple(bounds for _, _, bounds in by_monster[mob]) for mob in monster_ids),
               tuple(tuple((index, count, *box_columns(bounds)) for index, count, bounds in by_monster[mob])
-                    for mob in monster_ids), (Message("svmap_view_area"), Message("count"), *BOX_COLUMNS), appmessage("svmap_view_monster_areas_2")),
-        Layer(Message("svmap_view_named_areas"), "#e52924", (Message("svmap_view_indx"), Message("svmap_view_label"), Message("svmap_view_source_file"), *BOX_COLUMNS),
+                    for mob in monster_ids), ("Area", "Count", *BOX_COLUMNS), "Monster areas"),
+        Layer("Named Areas", "#e52924", ("Indx", "Label", "Source file", *BOX_COLUMNS),
               tuple((index, name.label if name and name.label else "—", name.source if name else "—",
                      *box_columns(area)) for index, (area, name) in enumerate(zip(data.named, matched))),
               tuple(area[:6] for area in data.named), tuple((area,) for area in data.named),
-              (*BOX_DETAILS, Message("svmap_view_name_mode"), Message("parameter_3"))),
-        Layer(Message("npc"), "#f9d36a", (Message("svmap_view_indx"), Message("type"), Message("typeid"), Message("name_2"), Message("svmap_view_pos"), Message("movement")),
+              (*BOX_DETAILS, "Name mode", "Parameter")),
+        Layer("NPC", "#f9d36a", ("Indx", "Type", "TypeID", "Name", "Pos.", "Movement"),
               tuple(npc_rows), tuple(tuple(p[:3] for p in npc.patrol) for npc in data.npcs),
               tuple(tuple((index, *point) for index, point in enumerate(npc.patrol)) for npc in data.npcs),
-              (Message("svmap_view_indx"), *XYZ, Message("svmap_view_orient")), Message("svmap_view_position_s")),
-        Layer(Message("portals"), "#87c9ff", (Message("svmap_view_indx"), *XYZ, Message("svmap_view_dest"), Message("svmap_view_l_min"), Message("svmap_view_l_max")),
+              ("Indx", *XYZ, "Orient."), "Position(s)"),
+        Layer("Portals", "#87c9ff", ("Indx", *XYZ, "Dest", "L.Min", "L.Max"),
               tuple((index, *p[:3], p[6], p[4], p[5]) for index, p in enumerate(data.portals)),
               tuple(p[:3] for p in data.portals),
               tuple(((p[3], *p[7:]),) for p in data.portals),
-              (Message("svmap_view_faction_portal_id"), Message("target_x"), Message("target_y"), Message("target_z"))),
-        Layer(Message("svmap_view_spawns"), "#e52924", (Message("svmap_view_indx"), Message("faction_2"), Message("boxes"), Message("parameter_3")),
+              ("Faction / portal ID", "Target X", "Target Y", "Target Z")),
+        Layer("Spawns", "#e52924", ("Indx", "Faction", "Boxes", "Parameter"),
               tuple((index, area.faction, len(area.boxes), area.auxiliary) for index, area in enumerate(data.spawns)),
               tuple(area.boxes for area in data.spawns),
               tuple(tuple((index, *box) for index, box in enumerate(area.boxes)) for area in data.spawns),
-              (Message("svmap_view_indx"), *BOX_DETAILS), appmessage("svmap_view_spawn_boxes")),
-        Layer(Message("svmap_view_safe_areas"), "#8ce5ef", (Message("name_2"), Message("protected_faction")),
+              ("Indx", *BOX_DETAILS), "Spawn boxes"),
+        Layer("Safe Areas", "#8ce5ef", ("Name", "Protected faction"),
               tuple((zone.name, zone.faction) for zone in safe),
               tuple(tuple(value for x, z in zone.points for value in (x, 0, z)) for zone in safe),
               tuple(tuple((index, x, z) for index, (x, z) in enumerate(zone.points, 1)) for zone in safe),
-              (Message("vertex"), "X", "Z")),
+              ("Vertex", "X", "Z")),
     )
 
 
@@ -118,7 +117,7 @@ class LayerModel(QAbstractTableModel):
 
     def headerData(self, column, orientation, role=Qt.ItemDataRole.DisplayRole):
         if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
-            return display_message(self.layer.columns[column])
+            return self.layer.columns[column]
         return super().headerData(column, orientation, role)
 
 
@@ -346,7 +345,7 @@ class MapLayerPage(QWidget):
         self.table.sortByColumn(0, Qt.SortOrder.AscendingOrder)
         self.table.resizeColumnsToContents()
         if layer.title == "Monsters":
-            search = QLineEdit(placeholderText=appmessage("find_monster_by_name"), clearButtonEnabled=True)
+            search = QLineEdit(placeholderText="Find monster by name", clearButtonEnabled=True)
             self.proxy.setFilterKeyColumn(3)
             self.proxy.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
             search.textChanged.connect(self.proxy.setFilterFixedString)
@@ -354,7 +353,7 @@ class MapLayerPage(QWidget):
         layout.addWidget(self.table, 2)
         self.details = None
         if layer.detail_columns:
-            layout.addWidget(QLabel(display_message(layer.detail_title)))
+            layout.addWidget(QLabel(layer.detail_title))
             self.details = QTableView()
             configure_table(self.details)
             self.details.setModel(LayerModel(layer.detail(-1), self.details))
@@ -367,9 +366,9 @@ class MapLayerPage(QWidget):
 
         if edit is not None:
             toolbar = QHBoxLayout()
-            edit_button = QPushButton(appmessage("edit_2"))
-            remove = QPushButton(appmessage("remove"))
-            for button, operation in ((edit_button, "edit"), (QPushButton(appmessage("add_2")), "add"), (remove, "remove")):
+            edit_button = QPushButton("Edit…")
+            remove = QPushButton("Remove")
+            for button, operation in ((edit_button, "edit"), (QPushButton("Add…"), "add"), (remove, "remove")):
                 button.clicked.connect(lambda _, operation=operation: edit(self, operation))
                 toolbar.addWidget(button)
             selection_buttons = [edit_button, remove]
@@ -453,7 +452,7 @@ class ServerMapView(QWidget):
         self.canvas = MapCanvas(self.coordinates, self)
         map_layout.addWidget(self.canvas, 1)
         tools = QHBoxLayout()
-        fit = QPushButton(appmessage("fit"))
+        fit = QPushButton("Fit")
         fit.clicked.connect(self.canvas.fit_map)
         tools.addWidget(fit)
         tools.addStretch(1)
@@ -479,7 +478,7 @@ class ServerMapView(QWidget):
         self.map_id = map_id
         self.zones = self.safe_config.for_map(map_id) if self.safe_config is not None else ()
         self.canvas.load(data, minimap)
-        self.minimap_status.setText("" if minimap is not None else appmessage("client_minimap_unavailable"))
+        self.minimap_status.setText("" if minimap is not None else "Client minimap unavailable")
         self.build_tabs()
 
     def changed(self):
@@ -512,7 +511,7 @@ class ServerMapView(QWidget):
             ("Count of spawn points", sum(len(group.boxes) for group in data.spawns)),
         ):
             summary.addRow(title, QLabel(f"{value:,}"))
-        self.tabs.addTab(general, appmessage("general"))
+        self.tabs.addTab(general, "General")
         for layer in map_layers(data, monsters, npcs, self.zones, names):
             safe = layer.title == "Safe Areas"
             editable = layer.title in SPECS or (safe and self.safe_config is not None)
@@ -525,13 +524,13 @@ class ServerMapView(QWidget):
             context = self.mob_context if layer.title in ("Monsters", "Monster Areas") else None
             page = MapLayerPage(layer, hint, self.edit_layer if editable else None, draw, context)
             if safe and editable:
-                self.safe_save = QPushButton(appmessage("save_safezones_ini"))
+                self.safe_save = QPushButton("Save SafeZones.INI")
                 self.safe_save.setEnabled(self.safe_changed())
                 self.safe_save.clicked.connect(self.save_zones_requested)
                 page.layout().addWidget(self.safe_save)
             page.table.selectionModel().currentChanged.connect(self.canvas.cancel_capture)
             page.table.selectionModel().currentChanged.connect(self.show_layer)
-            self.tabs.addTab(page, display_message(layer.title))
+            self.tabs.addTab(page, layer.title)
         self.tabs.setCurrentIndex(selected_tab)
         page = self.tabs.currentWidget()
         if selected_row >= 0 and isinstance(page, MapLayerPage):
@@ -545,14 +544,14 @@ class ServerMapView(QWidget):
         if operation.startswith("draw-"):
             self.canvas.capture_map("rectangle",
                                     lambda bounds: self.edit_layer(page, operation.removeprefix("draw-"), bounds))
-            self.minimap_status.setText(appmessage("drag_a_rectangle_shift_for_square_esc_to_cancel"))
+            self.minimap_status.setText("Drag a rectangle · Shift for square · Esc to cancel")
             return
         if operation == "move":
             self.move_spawn(page, row)
             return
         self.minimap_status.clear()
         if operation == "remove" and QMessageBox.question(
-            self, appmessage("remove_map_record"), appmessage("remove_the_selected_record"),
+            self, "Remove Map Record", "Remove the selected record?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Yes:
             return
@@ -576,7 +575,7 @@ class ServerMapView(QWidget):
         if index < 0 and len(group.boxes) == 1:
             index = 0
         if not 0 <= index < len(group.boxes):
-            QMessageBox.information(self, appmessage("move_spawn"), appmessage("select_a_spawn_box_in_the_lower_list_first"))
+            QMessageBox.information(self, "Move Spawn", "Select a spawn box in the lower list first.")
             return
 
         def clicked(point):
@@ -585,7 +584,7 @@ class ServerMapView(QWidget):
             x1, y1, z1, x2, y2, z2 = group.boxes[index]
             dx, dz = x - (x1 + x2) / 2, z - (z1 + z2) / 2
             if QMessageBox.question(
-                self, appmessage("move_spawn"), appmessage("move_the_selected_spawn_box_to_x_0_z", f'{x:.2f}', f'{z:.2f}'),
+                self, "Move Spawn", f"Move the selected spawn box to X {x:.2f}, Z {z:.2f}?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
             ) != QMessageBox.StandardButton.Yes:
                 return
@@ -596,7 +595,7 @@ class ServerMapView(QWidget):
             self.apply_map_edit(replace(self.data, spawns=tuple(groups)), row)
 
         self.canvas.capture_map("point", clicked)
-        self.minimap_status.setText(appmessage("click_the_new_spawn_center_esc_to_cancel"))
+        self.minimap_status.setText("Click the new spawn center · Esc to cancel")
 
     def edit_safe_zone(self, row, operation, drawn):
         zones = list(self.zones)
@@ -625,7 +624,7 @@ class ServerMapView(QWidget):
         try:
             self.safe_config.encode_map(self.map_id, zones)
         except ValueError as error:
-            QMessageBox.warning(self, appmessage("safe_zone"), str(error))
+            QMessageBox.warning(self, "Safe Zone", str(error))
             return
         self.zones = tuple(zones)
         self.build_tabs(self.tabs.currentIndex(), row)

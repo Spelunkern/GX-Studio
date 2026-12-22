@@ -7,7 +7,6 @@ from PySide6.QtWidgets import (
     QPushButton, QTableView, QVBoxLayout, QWidget,
 )
 
-from .appmessage import appmessage, display_message
 from .equipment_models import ModelAssets
 from .install import replace_file, save_model_table
 from .item_view import find_child
@@ -34,7 +33,7 @@ def file_reference_field(form, parent, title, directory, filters, name, changed)
     field.setMinimumWidth(166)
     field.editingFinished.connect(changed)
     browse = QPushButton("…")
-    browse.setAccessibleName(appmessage("browse_0_files", f'{directory.name}'))
+    browse.setAccessibleName(f"Browse {directory.name} files")
     browse.setFixedWidth(28)
 
     def pick():
@@ -42,7 +41,7 @@ def file_reference_field(form, parent, title, directory, filters, name, changed)
         if filename:
             path = Path(filename)
             if path.parent.resolve() != directory.resolve():
-                QMessageBox.warning(parent, title, appmessage("select_a_file_from_0", f'{directory}'))
+                QMessageBox.warning(parent, title, f"Select a file from\n{directory}")
                 return
             field.setText(path.name)
             changed()
@@ -64,22 +63,22 @@ class ModelTableWindow(QMainWindow):
         self.meshes = self.textures = ()
         self.records = []
         self.resize(*self.initial_size)
-        file = self.menuBar().addMenu(appmessage("file"))
-        self.save_action = file.addAction(appmessage("save"), "Ctrl+S", self.save)
-        self.export_action = file.addAction(appmessage("export_copy"), self.export)
-        self.reload_action = file.addAction(appmessage("reload"), self.reload)
+        file = self.menuBar().addMenu("&File")
+        self.save_action = file.addAction("&Save", "Ctrl+S", self.save)
+        self.export_action = file.addAction("Export Copy…", self.export)
+        self.reload_action = file.addAction("&Reload…", self.reload)
         file.addSeparator()
-        file.addAction(appmessage("close"), "Ctrl+W", self.close)
-        edit = self.menuBar().addMenu(appmessage("edit"))
-        self.edit_action = edit.addAction(appmessage("edit_model"), "Return", self.edit_selected)
-        self.add_action = edit.addAction(appmessage("new_model"), "Ctrl+N", self.add_model)
-        self.duplicate_action = edit.addAction(appmessage("duplicate_model"), self.duplicate)
-        self.clear_action = edit.addAction(appmessage("clear_model"), self.clear_selected)
-        self.remove_action = edit.addAction(appmessage("delete_last_model"), "Delete", self.delete_last)
-        self.up_action = edit.addAction(appmessage("move_up"), lambda: self.move_record(-1))
-        self.down_action = edit.addAction(appmessage("move_down"), lambda: self.move_record(1))
-        view = self.menuBar().addMenu(appmessage("views"))
-        self.preview_action = view.addAction(appmessage("3d_preview"))
+        file.addAction("&Close", "Ctrl+W", self.close)
+        edit = self.menuBar().addMenu("&Edit")
+        self.edit_action = edit.addAction("Edit Model…", "Return", self.edit_selected)
+        self.add_action = edit.addAction("New Model…", "Ctrl+N", self.add_model)
+        self.duplicate_action = edit.addAction("Duplicate Model", self.duplicate)
+        self.clear_action = edit.addAction("Clear Model…", self.clear_selected)
+        self.remove_action = edit.addAction("Delete Last Model…", "Delete", self.delete_last)
+        self.up_action = edit.addAction("Move Up…", lambda: self.move_record(-1))
+        self.down_action = edit.addAction("Move Down…", lambda: self.move_record(1))
+        view = self.menuBar().addMenu("&Views")
+        self.preview_action = view.addAction("3D Preview")
         self.preview_action.setCheckable(True)
         self.preview_action.setChecked(self.settings.value(f"{self.format_name.lower()}/preview", True, type=bool))
         self.preview_action.toggled.connect(self.set_preview_visible)
@@ -91,7 +90,7 @@ class ModelTableWindow(QMainWindow):
         layout.addLayout(listing, 1)
         self.table = QTableView()
         self.model = QStandardItemModel(self)
-        self.model.setHorizontalHeaderLabels([display_message(header) for header in self.HEADERS])
+        self.model.setHorizontalHeaderLabels(self.HEADERS)
         self.proxy = QSortFilterProxyModel(self)
         self.proxy.setSourceModel(self.model)
         self.proxy.setFilterKeyColumn(-1)
@@ -108,7 +107,7 @@ class ModelTableWindow(QMainWindow):
         self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self.context_menu)
         listing.addWidget(self.table, 1)
-        self.search = QLineEdit(placeholderText=appmessage("find_a_model_mesh_or_texture"), clearButtonEnabled=True)
+        self.search = QLineEdit(placeholderText="Find a model, mesh or texture", clearButtonEnabled=True)
         self.search.textChanged.connect(self.proxy.setFilterFixedString)
         listing.addWidget(self.search)
         self.preview_container = QWidget()
@@ -191,9 +190,9 @@ class ModelTableWindow(QMainWindow):
         self.remove_action.setEnabled(active and index == len(self.records) - 1)
         self.up_action.setEnabled(active and index > 0)
         self.down_action.setEnabled(active and index < len(self.records) - 1)
-        self.setWindowTitle(self.source.name + (" *" if self.changed() else "") if self.source else appmessage("0_models", f'{self.format_name}'))
+        self.setWindowTitle(self.source.name + (" *" if self.changed() else "") if self.source else f"{self.format_name} Models")
         if self.source:
-            self.statusBar().showMessage(appmessage("0_1_models_2", f'{self.catalog.signature.decode()}', f'{len(self.records):,}', f'{self.source}'))
+            self.statusBar().showMessage(f"{self.catalog.signature.decode()}   ·   {len(self.records):,} models   ·   {self.source}")
         else:
             self.statusBar().clearMessage()
 
@@ -245,12 +244,12 @@ class ModelTableWindow(QMainWindow):
     def clear_selected(self):
         if self.clear_action.isEnabled():
             index = self.selected()
-            if self.confirm(appmessage("clear_model_2"), appmessage("clear_model_0_and_keep_its_index", f'{index}')):
+            if self.confirm("Clear Model", f"Clear model {index} and keep its index?"):
                 self.records[index] = self.empty_record()
                 self.refresh(index)
 
     def delete_last(self):
-        if self.remove_action.isEnabled() and self.confirm(appmessage("delete_model"), appmessage("delete_the_last_model_index_0", f'{self.selected()}')):
+        if self.remove_action.isEnabled() and self.confirm("Delete Model", f"Delete the last model, index {self.selected()}?"):
             self.records.pop()
             self.refresh(len(self.records) - 1)
 
@@ -260,7 +259,7 @@ class ModelTableWindow(QMainWindow):
             return
         other = index + delta
         if 0 <= other < len(self.records) and self.confirm(
-            appmessage("move_model"), appmessage("swap_indices_0_and_1_other_gx_files_may", f'{index}', f'{other}'),
+            "Move Model", f"Swap indices {index} and {other}? Other GX files may refer to these indices.",
         ):
             self.records[index], self.records[other] = self.records[other], self.records[index]
             self.refresh(other)
@@ -273,9 +272,9 @@ class ModelTableWindow(QMainWindow):
         if not self.save_action.isEnabled():
             return
         backups = self.studio.backup_folder()
-        box = QMessageBox(QMessageBox.Icon.Question, appmessage("save_0", f'{self.format_name}'), appmessage("save_the_staged_model_edits"), parent=self)
+        box = QMessageBox(QMessageBox.Icon.Question, f"Save {self.format_name}", "Save the staged model edits?", parent=self)
         box.setTextFormat(Qt.TextFormat.PlainText)
-        box.setInformativeText(appmessage("0_dated_backups_1", f'{self.source}', f'{backups}'))
+        box.setInformativeText(f"{self.source}\n\nDated backups\n{backups}")
         box.setStandardButtons(QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(QMessageBox.StandardButton.Cancel)
         if box.exec() != QMessageBox.StandardButton.Save:
@@ -291,15 +290,15 @@ class ModelTableWindow(QMainWindow):
             self.load(source, catalog)
             ModelAssets.choices.cache_clear()
             self.studio.update_catalog_nodes()
-            QMessageBox.information(self, appmessage("save_0", f'{self.format_name}'), appmessage("saved_0_backup_1", f'{source.name}', f'{backup}'))
+            QMessageBox.information(self, f"Save {self.format_name}", f"Saved {source.name}.\n\nBackup\n{backup}")
 
-        self.studio.run_task(appmessage("saving_0", f'{self.format_name}'), operation, saved)
+        self.studio.run_task(f"Saving {self.format_name}…", operation, saved)
 
     def export(self):
         if not self.export_action.isEnabled():
             return
         path, _ = QFileDialog.getSaveFileName(
-            self, appmessage("export_0_copy", f'{self.format_name}'), str(self.source.with_stem(self.source.stem + "-copy")),
+            self, f"Export {self.format_name} Copy", str(self.source.with_stem(self.source.stem + "-copy")),
             self.file_filter,
         )
         if not path:
@@ -309,16 +308,16 @@ class ModelTableWindow(QMainWindow):
             destination = destination.with_suffix(self.source.suffix)
         destination = destination.resolve()
         if self.export_extension and destination.suffix.casefold() != self.export_extension:
-            QMessageBox.warning(self, appmessage("export_0_copy", f'{self.format_name}'),
-                                appmessage("use_the_0_file_extension", f'{self.export_extension.upper()}'))
+            QMessageBox.warning(self, f"Export {self.format_name} Copy",
+                                f"Use the {self.export_extension.upper()} file extension.")
             return
         if destination == self.source or (destination.exists() and self.source.exists() and self.source.samefile(destination)):
-            QMessageBox.warning(self, appmessage("export_0_copy", f'{self.format_name}'), appmessage("select_a_separate_file_for_the_copy"))
+            QMessageBox.warning(self, f"Export {self.format_name} Copy", "Select a separate file for the copy.")
             return
         catalog, meshes, textures, records = self.catalog, self.meshes, self.textures, tuple(self.records)
-        self.studio.run_task(appmessage("exporting_0", f'{self.format_name}'),
+        self.studio.run_task(f"Exporting {self.format_name}…",
                              lambda: replace_file(destination, catalog.encode(meshes, textures, records), allow_create=True),
-                             lambda _: QMessageBox.information(self, appmessage("export_0_copy", f'{self.format_name}'), appmessage("exported_to_0", f'{destination}')))
+                             lambda _: QMessageBox.information(self, f"Export {self.format_name} Copy", f"Exported to\n{destination}"))
 
     def closeEvent(self, event):
         if self.isVisible():

@@ -3,7 +3,6 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QComboBox, QDialogButtonBox, QGridLayout, QHBoxLayout, QLabel
 from PySide6.QtWidgets import QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 
-from .appmessage import Message, appmessage, display_message
 from .pickers import IconPicker
 from .skill_catalog import SKILL_FIELDS_BY_NAME, SkillEdits, SkillKey
 from .skill_sheet import SkillSizedDialog
@@ -13,8 +12,8 @@ NPC_TARGETS = {
     7: "Characters near target", 10: "Type 10", 11: "Type 11",
 }
 SUCCESS_MODES = {0: "Default", 1: "Percentage", 2: "Luck", 3: "Wisdom"}
-DAMAGE_COLUMNS = ((Message("damage"), "Damage"), (Message("add_dmg"), "AddDamage"), (Message("time_dmg"), "TimeDamage"),
-                  (Message("heal"), "Heal"), (Message("time_heal"), "TimeHeal"))
+DAMAGE_COLUMNS = (("Damage", "Damage"), ("Add Dmg", "AddDamage"), ("Time Dmg", "TimeDamage"),
+                  ("Heal", "Heal"), ("Time Heal", "TimeHeal"))
 
 
 class MobSkillDialog(SkillSizedDialog):
@@ -26,7 +25,7 @@ class MobSkillDialog(SkillSizedDialog):
         self.edits: SkillEdits = {}
         self.controls = {}
         self.initial = {}
-        self.setWindowTitle(appmessage("mob_skill_editor"))
+        self.setWindowTitle("Mob Skill Editor")
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(15, 12, 15, 10)
@@ -36,16 +35,16 @@ class MobSkillDialog(SkillSizedDialog):
         self.icon = QPushButton()
         self.icon.setFixedSize(39, 39)
         self.icon.setIconSize(QSize(32, 32))
-        self.icon.setAccessibleName(appmessage("select_npc_skill_icon"))
+        self.icon.setAccessibleName("Select NPC skill icon")
         self.icon.setEnabled(self.editable)
         self.icon.setAutoDefault(False)
         self.icon.clicked.connect(self.pick_icon)
         form.addWidget(self.icon, 0, 0, 2, 1)
-        for row, (label, name) in enumerate(((Message("name"), "Name"), (Message("spell_effect"), "TypeDetail"))):
-            form.addWidget(QLabel(display_message(label)), row, 1)
+        for row, (label, name) in enumerate((("Name:", "Name"), ("Spell effect:", "TypeDetail"))):
+            form.addWidget(QLabel(label), row, 1)
             form.addWidget(self.control(name), row, 2)
         identifiers = QHBoxLayout()
-        identifiers.addWidget(QLabel(appmessage("id_0", f'{key[0]}')))
+        identifiers.addWidget(QLabel(f"ID  {key[0]}"))
         identifiers.addSpacing(8)
         self.rank = QComboBox()
         for _, rank in editor.groups[key[0]]:
@@ -53,12 +52,12 @@ class MobSkillDialog(SkillSizedDialog):
         self.rank.setCurrentIndex(self.rank.findData(key[1]))
         self.rank.setEnabled(self.rank.count() > 1)
         self.rank.currentIndexChanged.connect(self.change_rank)
-        self.add_labeled(identifiers, appmessage("npc_skill_sheet_rank"), self.rank)
+        self.add_labeled(identifiers, "Rank:", self.rank)
         identifiers.addStretch()
         form.addLayout(identifiers, 2, 1, 1, 2)
         layout.addLayout(form)
 
-        layout.addWidget(QLabel(appmessage("description_2")))
+        layout.addWidget(QLabel("Description:"))
         description = QPlainTextEdit()
         description.setMinimumHeight(66)
         description.setReadOnly(not self.editable)
@@ -69,14 +68,14 @@ class MobSkillDialog(SkillSizedDialog):
         modes.setColumnStretch(1, 1)
         modes.setColumnStretch(3, 1)
         for row, entries in enumerate((
-            ((Message("attack_type_2"), "TypeAttack"), (Message("target_s"), "TargetType")),
-            ((Message("effect_2"), "TypeEffect"), (Message("state_2"), "StateType")),
-            ((Message("element_2"), "AttrType"), (Message("chance_3"), "SuccessType")),
-            ((Message("damage_type"), "DamageType"), (Message("visual_id"), "VisualCode")),
+            (("Attack Type:", "TypeAttack"), ("Target(s):", "TargetType")),
+            (("Effect:", "TypeEffect"), ("State:", "StateType")),
+            (("Element:", "AttrType"), ("Chance:", "SuccessType")),
+            (("Damage Type:", "DamageType"), ("Visual ID:", "VisualCode")),
         )):
             for column, (label, name) in enumerate(entries):
                 control = self.control(name)
-                modes.addWidget(QLabel(display_message(label)), row, column * 2)
+                modes.addWidget(QLabel(label), row, column * 2)
                 if name == "SuccessType":
                     chance = QHBoxLayout()
                     chance.addWidget(control, 1)
@@ -87,9 +86,9 @@ class MobSkillDialog(SkillSizedDialog):
         layout.addLayout(modes)
 
         for entries in (
-            ((Message("spell_delay"), "ReadyTime"), (Message("reset_time"), "ResetTime"), (Message("keep_time_2"), "KeepTime")),
-            ((Message("attack_range_2"), "AttackRange"), (Message("apply_range"), "ApplyRange"), (Message("multi_attack"), "MultiAttack")),
-            ((Message("time_dmg_type"), "TimeDamageType"), (Message("duration_mode"), "FixRange")),
+            (("Spell Delay:", "ReadyTime"), ("Reset Time:", "ResetTime"), ("Keep Time:", "KeepTime")),
+            (("Attack Range:", "AttackRange"), ("Apply Range:", "ApplyRange"), ("Multi Attack:", "MultiAttack")),
+            (("Time Dmg Type:", "TimeDamageType"), ("Duration Mode:", "FixRange")),
         ):
             fields = QHBoxLayout()
             for label, name in entries:
@@ -100,22 +99,22 @@ class MobSkillDialog(SkillSizedDialog):
         self.form_row = QWidget()
         transforms = QHBoxLayout(self.form_row)
         transforms.setContentsMargins(0, 0, 0, 0)
-        self.add_labeled(transforms, appmessage("npc_skill_sheet_form"), self.control("ChangeType"))
-        self.add_labeled(transforms, appmessage("npc_skill_sheet_monster_id"), self.control("ChangeLevel"))
+        self.add_labeled(transforms, "Form:", self.control("ChangeType"))
+        self.add_labeled(transforms, "Monster ID:", self.control("ChangeLevel"))
         transforms.addStretch()
         layout.addWidget(self.form_row)
 
         damage = QGridLayout()
-        damage.addWidget(QLabel(appmessage("damage_heal")), 0, 0)
+        damage.addWidget(QLabel("Damage / Heal:"), 0, 0)
         for row, pool in enumerate(("HP", "SP", "MP"), 1):
             damage.addWidget(QLabel(pool + ":"), row, 0, alignment=Qt.AlignmentFlag.AlignRight)
         for col, (label, prefix) in enumerate(DAMAGE_COLUMNS, 1):
-            damage.addWidget(QLabel(display_message(label)), 0, col, alignment=Qt.AlignmentFlag.AlignHCenter)
+            damage.addWidget(QLabel(label), 0, col, alignment=Qt.AlignmentFlag.AlignHCenter)
             for row, pool in enumerate(("HP", "SP", "MP"), 1):
                 damage.addWidget(self.control(prefix + pool), row, col, alignment=Qt.AlignmentFlag.AlignHCenter)
         layout.addLayout(damage)
 
-        layout.addWidget(QLabel(appmessage("abilities")))
+        layout.addWidget(QLabel("Abilities:"))
         abilities = QGridLayout()
         for index in range(1, 4):
             field_type = self.control(f"AbilityType{index}")
@@ -149,7 +148,7 @@ class MobSkillDialog(SkillSizedDialog):
             if isinstance(control, QComboBox):
                 if (index := control.findData(value)) < 0:
                     if name.startswith("AbilityType"):
-                        control.setPlaceholderText(appmessage("legacy_0", f'{value}'))
+                        control.setPlaceholderText(f"Legacy ({value})")
                         control.setProperty("legacyValue", value)
                     else:
                         control.addItem(str(value), value)
@@ -207,7 +206,7 @@ class MobSkillDialog(SkillSizedDialog):
                     else:
                         patch[name] = value
         except ValueError as error:
-            QMessageBox.warning(self, appmessage("mob_skill_editor"), str(error))
+            QMessageBox.warning(self, "Mob Skill Editor", str(error))
             return False
         if self.icon_value != self.editor.value(self.active, "Icon"):
             patch["Icon"] = self.icon_value

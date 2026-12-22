@@ -6,7 +6,6 @@ from struct import Struct
 
 from PySide6.QtWidgets import QDialog, QPushButton
 
-from .appmessage import appmessage
 from .svmap import SpawnArea
 from .svmap_edit import MapRecordDialog
 from .wld_actors import ActorTools
@@ -26,9 +25,9 @@ class RespawnTools(ActorTools):
     def __init__(self, document):
         super().__init__(document)
         self.kind = 9
-        self.edit.setText(appmessage("xyz"))
-        self.add.setToolTip(appmessage("pick_a_new_respawn_on_the_map"))
-        self.add_manual = QPushButton(appmessage("new_xyz"), clicked=lambda: self.update("add"))
+        self.edit.setText("XYZ")
+        self.add.setToolTip("Pick a new respawn on the map.")
+        self.add_manual = QPushButton("New XYZ", clicked=lambda: self.update("add"))
         self.layout().addRow(self.add_manual)
 
     def selection(self):
@@ -67,10 +66,10 @@ class RespawnTools(ActorTools):
         else:
             if operation == "add":
                 point = drawn if drawn is not None else (0, 0, 0)
-                dialog = MapRecordDialog(appmessage("wld_respawns_new_respawn"), ("X", "Y", "Z", "Faction"), Struct("<3fi"),
+                dialog = MapRecordDialog("New respawn", ("X", "Y", "Z", "Faction"), Struct("<3fi"),
                                          (*point, 0), self)
             elif drawn is None:
-                dialog = MapRecordDialog(appmessage("wld_respawns_respawn_center"), ("X", "Y", "Z"), Struct("<3f"), center(box), self)
+                dialog = MapRecordDialog("Respawn center", ("X", "Y", "Z"), Struct("<3f"), center(box), self)
             if operation == "add" or drawn is None:
                 if dialog.exec() != QDialog.DialogCode.Accepted:
                     return
@@ -80,14 +79,14 @@ class RespawnTools(ActorTools):
             if operation == "add":
                 faction = dialog.values[3]
                 if faction not in (0, 1, 2, 3):
-                    self.document.error(appmessage("use_0_or_3_for_both_factions_1_for"))
+                    self.document.error("Use 0 or 3 for both factions, 1 for Light, or 2 for Fury.")
                     return
                 groups.append(SpawnArea(faction, 0, ((*point, *point),)))
             else:
                 shift = tuple(new-old for new, old in zip(point, center(box)))
                 moved = tuple(value+delta for value, delta in zip(box, shift*2))
                 if not all(isfinite(v) and abs(v) <= 3.402823466e38 for v in moved):
-                    self.document.error(appmessage("respawn_box_exceeds_the_coordinate_range"))
+                    self.document.error("Respawn box exceeds the coordinate range.")
                     return
                 groups[gi] = replace(group, boxes=group.boxes[:bi] + (moved,) + group.boxes[bi+1:])
         self.commit_server(replace(self.server, spawns=tuple(groups)), operation, index)

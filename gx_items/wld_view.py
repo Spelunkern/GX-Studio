@@ -11,7 +11,6 @@ from PySide6.QtWidgets import (
     QSpinBox, QSplitter, QTabWidget, QTableView, QVBoxLayout, QWidget,
 )
 
-from .appmessage import appmessage, display_message
 from .wld import WorldLayout
 from .wld_draft import WorldDraft
 
@@ -32,7 +31,7 @@ class RecordModel(QAbstractTableModel):
     def headerData(self, column, orientation, role):
         if role == Qt.ItemDataRole.DisplayRole:
             if orientation == Qt.Orientation.Horizontal:
-                return display_message(self.columns[column][0])
+                return self.columns[column][0]
             if self.section.owners:
                 return f"{column} · {self.section.owners[column]}"
             return str(column)
@@ -123,14 +122,14 @@ class WorldLayoutView(QWidget):
         self.new_file = False
         self.draft = None
         self.sections = QComboBox()
-        self.sections.setAccessibleName(appmessage("wld_section"))
-        self.sections.currentIndexChanged.connect(lambda: self.show_section(self.sections.currentData()))
+        self.sections.setAccessibleName("WLD section")
+        self.sections.currentTextChanged.connect(self.show_section)
         self.table = QTableView()
         self.table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
-        self.add = QPushButton(appmessage("add"), clicked=lambda: self.edit_rows("add"))
-        self.duplicate = QPushButton(appmessage("duplicate"), clicked=lambda: self.edit_rows("duplicate"))
-        self.remove = QPushButton(appmessage("remove"), clicked=lambda: self.edit_rows("remove"))
-        self.add_sky = QPushButton(appmessage("add_dungeon_sky"), clicked=self.enable_sky)
+        self.add = QPushButton("Add", clicked=lambda: self.edit_rows("add"))
+        self.duplicate = QPushButton("Duplicate", clicked=lambda: self.edit_rows("duplicate"))
+        self.remove = QPushButton("Remove", clicked=lambda: self.edit_rows("remove"))
+        self.add_sky = QPushButton("Add Dungeon Sky", clicked=self.enable_sky)
         records = QWidget()
         body = QVBoxLayout(records)
         body.addWidget(self.sections)
@@ -149,8 +148,8 @@ class WorldLayoutView(QWidget):
         self.minimap = TerrainImage()
         self.minimap.setMinimumSize(250, 250)
         self.minimap.picked.connect(self.pick)
-        self.minimap_tab = self.maps.addTab(self.minimap, appmessage("minimap"))
-        self.height_tab = self.maps.addTab(self.image, appmessage("height_grid"))
+        self.minimap_tab = self.maps.addTab(self.minimap, "Minimap")
+        self.height_tab = self.maps.addTab(self.image, "Height grid")
         pane.addWidget(self.maps, 1)
         form = QFormLayout()
         self.x, self.z, self.layer = (QSpinBox() for _ in range(3))
@@ -170,7 +169,7 @@ class WorldLayoutView(QWidget):
         sample_layout = QVBoxLayout(self.sample_form)
         sample_layout.setContentsMargins(0, 0, 0, 0)
         sample_layout.addLayout(form)
-        sample_layout.addWidget(QPushButton(appmessage("apply_terrain_sample"), clicked=self.apply_sample))
+        sample_layout.addWidget(QPushButton("Apply terrain sample", clicked=self.apply_sample))
         pane.addWidget(self.sample_form)
 
         splitter = QSplitter()
@@ -181,7 +180,7 @@ class WorldLayoutView(QWidget):
 
     @property
     def section(self):
-        return self.data.sections[self.sections.currentData()]
+        return self.data.sections[self.sections.currentText()]
 
     def load(self, data, new_file=False, minimap=None, *, drafts=None, source=None):
         self.data = self.original = data
@@ -219,17 +218,16 @@ class WorldLayoutView(QWidget):
 
     def populate_sections(self, selection=""):
         self.sections.clear()
-        for name in self.data.sections:
-            self.sections.addItem(display_message(name), name)
+        self.sections.addItems(self.data.sections)
         if selection:
-            self.sections.setCurrentIndex(self.sections.findData(selection))
+            self.sections.setCurrentText(selection)
 
     def show_section(self, name):
         if not name or self.data is None:
             return
         previous = self.table.model()
         self.table.setModel(RecordModel(self))
-        self.table.setToolTip(appmessage("use_portals_in_live_3d_view_to_edit_the")
+        self.table.setToolTip("Use Portals in Live 3D View to edit the paired WLD and SVMAP."
                               if name == "Portals" else "")
         if previous is not None:
             previous.deleteLater()
@@ -250,7 +248,7 @@ class WorldLayoutView(QWidget):
             previous = self.data
             self.data = data
             if data.sections.keys() != previous.sections.keys():
-                self.populate_sections(self.sections.currentData())
+                self.populate_sections(self.sections.currentText())
                 self.add_sky.setVisible(data.kind == b"DUN" and "Sky" not in data.sections and data.footer == len(data.raw))
             self.edited.emit()
         return True
@@ -264,7 +262,7 @@ class WorldLayoutView(QWidget):
             self.error(error)
             return
         if data is not None:
-            selection = self.sections.currentData()
+            selection = self.sections.currentText()
             self.data = data
             self.populate_sections(selection)
             self.add_sky.setVisible(data.kind == b"DUN" and "Sky" not in data.sections and data.footer == len(data.raw))
@@ -274,7 +272,7 @@ class WorldLayoutView(QWidget):
             self.edited.emit()
 
     def error(self, error):
-        QMessageBox.warning(self, appmessage("world_layout"), str(error))
+        QMessageBox.warning(self, "World Layout", str(error))
 
     def edit_rows(self, action):
         if self.section.name == "Portals":

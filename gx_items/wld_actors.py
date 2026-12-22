@@ -7,7 +7,6 @@ from struct import pack
 from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtWidgets import QComboBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QSizePolicy, QWidget
 
-from .appmessage import appmessage
 from .svmap_edit import edit_map_record
 from .wld import I32, WorldLayout
 from .wld_portals import ServerLayoutPair, matching_svmap
@@ -24,7 +23,7 @@ def sync_npc(layout, old, new):
             if (kind, identifier) == (old.kind, old.identifier) and dist((x, y, z), old.patrol[0][:3]) < 2:
                 matches.append(index)
     if len(matches) > 1:
-        raise ValueError(appmessage("several_wld_npc_placements_match_this_svmap_entry_resolve"))
+        raise ValueError("Several WLD NPC placements match this SVMAP entry. Resolve the duplicate placements first.")
     start = end = layout.npc_end
     if matches:
         index = matches[0]
@@ -73,27 +72,27 @@ class ActorTools(QWidget):
         self.area.currentIndexChanged.connect(self.selection)
         form.addRow(self.area)
         row = QHBoxLayout()
-        self.add = QPushButton(appmessage("place"), clicked=lambda: self.place())
-        self.edit = QPushButton(appmessage("edit_3"), clicked=lambda: self.update("edit"))
-        self.delete = QPushButton(appmessage("delete"), clicked=self.remove)
+        self.add = QPushButton("Place", clicked=lambda: self.place())
+        self.edit = QPushButton("Edit", clicked=lambda: self.update("edit"))
+        self.delete = QPushButton("Delete", clicked=self.remove)
         for button in (self.add, self.edit, self.delete):
             button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
             row.addWidget(button, 1)
         form.addRow(row)
-        self.goto = QPushButton(appmessage("go_to"), clicked=self.go_to)
-        self.reposition = QPushButton(appmessage("reposition"), clicked=lambda: self.place("edit"))
+        self.goto = QPushButton("Go to", clicked=self.go_to)
+        self.reposition = QPushButton("Reposition", clicked=lambda: self.place("edit"))
         actions = QHBoxLayout()
         actions.addWidget(self.reposition)
         actions.addWidget(self.goto)
         form.addRow(actions)
         if npc:
-            self.patrol = QPushButton(appmessage("draw_patrol"), clicked=self.start_patrol)
+            self.patrol = QPushButton("Draw patrol", clicked=self.start_patrol)
             form.addRow(self.patrol)
             self.route_actions = QWidget()
             route = QHBoxLayout(self.route_actions)
             route.setContentsMargins(0, 0, 0, 0)
-            self.remove_point = QPushButton(appmessage("undo_point"), clicked=self.undo_patrol_point)
-            self.apply_route = QPushButton(appmessage("apply_patrol"), clicked=self.save_patrol)
+            self.remove_point = QPushButton("Undo point", clicked=self.undo_patrol_point)
+            self.apply_route = QPushButton("Apply patrol", clicked=self.save_patrol)
             route.addWidget(self.remove_point)
             route.addWidget(self.apply_route)
             form.addRow(self.route_actions)
@@ -154,7 +153,7 @@ class ActorTools(QWidget):
         for button in (self.edit, self.delete, self.goto, self.reposition):
             button.setEnabled(selected and not self.placing)
         self.add.setEnabled(self.server is not None)
-        self.add.setText(appmessage("cancel") if self.placing else appmessage("pick_spawn") if self.kind == 9 else appmessage("place"))
+        self.add.setText("Cancel" if self.placing else "Pick spawn" if self.kind == 9 else "Place")
         if self.kind == 8:
             self.patrol.setEnabled(selected and not self.placing and bool(self.entries()[self.area.currentIndex()].patrol))
             self.route_actions.setVisible(self.route is not None)
@@ -174,7 +173,7 @@ class ActorTools(QWidget):
         self.placing = True
         self.corner = None
         self.idle_message = self.help.text()
-        self.help.setText(appmessage("click_the_first_corner") if self.kind == 7 else appmessage("click_the_spawn_point"))
+        self.help.setText("Click the first corner." if self.kind == 7 else "Click the spawn point.")
         self.selection()
 
     def cancel_placement(self):
@@ -206,7 +205,7 @@ class ActorTools(QWidget):
             return
         if self.kind == 7 and self.corner is None:
             self.corner = point
-            self.help.setText(appmessage("click_the_opposite_corner"))
+            self.help.setText("Click the opposite corner.")
             self.selection_changed.emit()
             return
         self.cancel_placement()
@@ -224,7 +223,7 @@ class ActorTools(QWidget):
 
     def route_changed(self):
         self.preview_revision += 1
-        self.help.setText(appmessage("0_points_click_to_extend", f'{len(self.route)}'))
+        self.help.setText(f"{len(self.route)} points · Click to extend")
         self.selection()
 
     def undo_patrol_point(self):
@@ -249,7 +248,7 @@ class ActorTools(QWidget):
             self.navigate.emit(*((a+b)/2 for a, b in zip(entry.bounds[:3], entry.bounds[3:])))
 
     def remove(self):
-        if QMessageBox.question(self, appmessage("delete_placement"), appmessage("delete_the_selected_placement")) == QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, "Delete placement", "Delete the selected placement?") == QMessageBox.StandardButton.Yes:
             self.update("remove")
 
     def update(self, operation, drawn=None):

@@ -8,7 +8,6 @@ from tempfile import mkdtemp
 
 import psutil
 
-from .appmessage import appmessage
 from .catalog import Scalar
 from .fields import FIELDS, Field
 from .install import backup_sqlite, sync_folder
@@ -28,18 +27,6 @@ class DatabaseStatus:
     status: str
     detail: str
     editable: bool = False
-
-    @property
-    def display_status(self) -> str:
-        return appmessage({
-            "Client only": "client_only",
-            "Connected": "connected",
-            "Detecting…": "detecting",
-            "Disconnected": "disconnected",
-            "Read-only": "read_only",
-            "Select database": "select_database",
-            "Unavailable": "unavailable",
-        }[self.status])
 
     @property
     def connected(self) -> bool:
@@ -166,15 +153,15 @@ def connect_gx(manual: Path | None = None, server_folder: Path | None = None) ->
         names = " + ".join(service_names[service] for service in sorted(services, reverse=True))
         return probe(path, f"Detected from {names}")
     if paths:
-        return DatabaseStatus(None, "Select database", appmessage("multiple_gx_runtime_databases_detected"))
+        return DatabaseStatus(None, "Select database", "Multiple GX runtime databases detected.")
     if server_folder is not None:
         candidate = server_database_path(server_folder)
         if candidate.is_file():
             return probe(candidate, "Runtime database in the selected GX Server folder")
-        return DatabaseStatus(None, "Disconnected", appmessage("no_sqlite_runtime_database_found_for_the_selected_server", f'{candidate}'))
+        return DatabaseStatus(None, "Disconnected", f"No SQLite runtime database found for the selected Server Data.\n{candidate}")
     if environ.get(OVERRIDE):
         return probe(Path(environ[OVERRIDE]), f"Configured by {OVERRIDE}")
-    return DatabaseStatus(None, "Disconnected", appmessage("no_running_gx_process_with_an_identifiable_sqlite_database"))
+    return DatabaseStatus(None, "Disconnected", "No running GX process with an identifiable SQLite database.")
 
 
 def detect_server_data(database: Path | None) -> Path | None:
@@ -218,10 +205,10 @@ def parse_sql_value(field: Field, value: str) -> Scalar:
         number = value.strip()
         digits = number.removeprefix("-")
         if not digits.isascii() or not digits.isdecimal() or len(digits) > 10:
-            raise ValueError(appmessage("expected_an_integer_between_0_and_1", f'{minimum}', f'{maximum}'))
+            raise ValueError(f"Expected an integer between {minimum} and {maximum}.")
         parsed = int(number)
         if not minimum <= parsed <= maximum:
-            raise ValueError(appmessage("expected_an_integer_between_0_and_1", f'{minimum}', f'{maximum}'))
+            raise ValueError(f"Expected an integer between {minimum} and {maximum}.")
         return parsed
     return field.parse(value)
 
@@ -249,7 +236,7 @@ def update_item(
         query = f'SELECT {selection} FROM "{TABLE}" AS d WHERE {KEY}'
         current = [tuple(before[name] for name in columns)]
         if database.execute(query, identity).fetchall() != current:
-            raise ValueError(appmessage("item_0_changed_in_sqlite_refresh_the_table_and", f'{item_id}'))
+            raise ValueError(f"Item {item_id} changed in SQLite. Refresh the table and reopen the item.")
         if backups is not None:
             backups.mkdir(mode=0o700, parents=True, exist_ok=True)
             stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -261,5 +248,5 @@ def update_item(
             f'UPDATE "{TABLE}" SET {assignments} WHERE {KEY}', (*expected.values(), *identity)
         )
         if result.rowcount != 1 or database.execute(query, identity).fetchall() != [tuple(expected.values())]:
-            raise ValueError(appmessage("could_not_verify_the_update_for_item_0_1", f'{item_id}', f'{selected}'))
+            raise ValueError(f"Could not verify the update for item {item_id} ({selected}).")
     return folder

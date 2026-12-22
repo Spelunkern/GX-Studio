@@ -1,20 +1,18 @@
-from .appmessage import Message
-
 LAPISIA = 95
 LAPIS_DEBUFF_FAMILIES = frozenset((30, 98))
 LAPIS_FAMILIES = LAPIS_DEBUFF_FAMILIES | {LAPISIA}
 
 # GX World's lapisiaFits uses these native item fields as target flags.
 TARGET_ROWS = (
-    ((Message("helmet"), "Country"), (Message("gauntlets"), "Shootrogue"), (Message("shoes"), "Attackmage"),
-     (Message("pants"), "Defensefighter"), (Message("armor"), "Attackfighter")),
-    ((Message("shield"), "Patrolrogue"), (Message("weapon"), "MinLevel"), (Message("necklace"), "Grow"),
-     (Message("loop"), "ReqStr"), (Message("ring"), "Defensemage")),
+    (("Helmet", "Country"), ("Gauntlets", "Shootrogue"), ("Shoes", "Attackmage"),
+     ("Pants", "Defensefighter"), ("Armor", "Attackfighter")),
+    (("Shield", "Patrolrogue"), ("Weapon", "MinLevel"), ("Necklace", "Grow"),
+     ("Loop", "ReqStr"), ("Ring", "Defensemage")),
 )
 STAT_ROWS = (
-    ((Message("str"), "Str"), (Message("luc"), "Luc"), (Message("hp"), "RecoveryHP"), (Message("def"), "Def")),
-    ((Message("dex"), "Dex"), (Message("int"), "Int"), (Message("sp"), "RecoverySP"), (Message("resist"), "Resist")),
-    ((Message("rec"), "Rec"), (Message("wis"), "Wis"), (Message("mp"), "RecoveryMP"), (Message("absorb"), "Exp")),
+    (("STR", "Str"), ("LUC", "Luc"), ("HP", "RecoveryHP"), ("Def", "Def")),
+    (("DEX", "Dex"), ("INT", "Int"), ("SP", "RecoverySP"), ("Resist", "Resist")),
+    (("REC", "Rec"), ("WIS", "Wis"), ("MP", "RecoveryMP"), ("Absorb", "Exp")),
 )
 # GX's GetGemMoneyByGrade table, keyed by the native ReqIg byte.
 GOLD_BY_COST = {

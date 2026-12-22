@@ -9,21 +9,20 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QListView, QMainWi
 from PySide6.QtWidgets import QPlainTextEdit, QPushButton, QSpinBox, QStackedWidget, QStyle
 from PySide6.QtWidgets import QStyledItemDelegate, QTabBar, QTableView, QVBoxLayout, QWidget
 
-from .appmessage import Message, appmessage, display_message
 from .cash_catalog import BAGS, EMPTY_BUNDLE, SLOTS, CashCatalog, Product, validate_products
 from .item_view import ItemIcons
 from .pickers import IconPicker, ItemEntry, ItemPicker, is_blank_icon
 
 DISPLAY = Qt.ItemDataRole.DisplayRole
 PRODUCT_ROLE = Qt.ItemDataRole.UserRole
-MODES = (Message("cash_view_tiles"), Message("cash_view_details"), Message("cash_view_list"), Message("cash_view_small_icons"), Message("cash_view_large_icons"))
+MODES = ("Tiles", "Details", "List", "Small Icons", "Large Icons")
 MODE_KEY = "cash/viewMode"
 VISIBLE_BAGS = range(1, len(BAGS))
 MALL_ATLASES = {0: "icon_somo2_dds.png", 1: "icon_somo3_dds.png"}
 
 
 class CashModel(QAbstractTableModel):
-    HEADERS = (Message("name_2"), Message("cost_3"), Message("code"), Message("description"))
+    HEADERS = ("Name", "Cost", "Code", "Description")
 
     def __init__(self, parent):
         super().__init__(parent)
@@ -44,7 +43,7 @@ class CashModel(QAbstractTableModel):
 
     def headerData(self, section, orientation, role=DISPLAY):
         if orientation == Qt.Orientation.Horizontal and role == DISPLAY:
-            return display_message(self.HEADERS[section])
+            return self.HEADERS[section]
         return None
 
     def data(self, index, role=DISPLAY):
@@ -124,7 +123,7 @@ class CashProductDialog(QDialog):
     def __init__(self, parent, product: Product, products: tuple[Product, ...], icons: MallIcons,
                  items: dict[int, ItemEntry], *, editable: bool = True):
         super().__init__(parent)
-        self.setWindowTitle(appmessage("cash_product"))
+        self.setWindowTitle("Cash Product")
         self.original, self.other_products = product, products
         self.items = items
         self.product = product
@@ -132,7 +131,7 @@ class CashProductDialog(QDialog):
         self.icon_button = QPushButton()
         self.icon_button.setFixedSize(38, 38)
         self.icon_button.setIconSize(QSize(32, 32))
-        self.icon_button.setAccessibleName(appmessage("product_icon"))
+        self.icon_button.setAccessibleName("Product icon")
         self.icon_button.clicked.connect(self.pick_icon)
         self.set_icon(product.icon)
 
@@ -159,17 +158,17 @@ class CashProductDialog(QDialog):
 
         identifiers = QGridLayout()
         identifiers.addWidget(self.icon_button, 0, 0, 2, 1)
-        identifiers.addWidget(QLabel(appmessage("product_name")), 0, 1)
+        identifiers.addWidget(QLabel("Product Name:"), 0, 1)
         identifiers.addWidget(self.name, 0, 2)
-        identifiers.addWidget(QLabel(appmessage("product_code")), 1, 1)
+        identifiers.addWidget(QLabel("Product Code:"), 1, 1)
         identifiers.addWidget(self.code, 1, 2)
         identifiers.setColumnStretch(2, 1)
         category = QHBoxLayout()
-        category.addWidget(QLabel(appmessage("bag")))
+        category.addWidget(QLabel("Bag:"))
         category.addWidget(self.bag, 1)
-        category.addWidget(QLabel(appmessage("cost")))
+        category.addWidget(QLabel("Cost:"))
         category.addWidget(self.cost)
-        category.addWidget(QLabel(appmessage("cost_2")))
+        category.addWidget(QLabel("Cost(2):"))
         category.addWidget(legacy_cost)
         columns = QHBoxLayout()
         columns.setSpacing(12)
@@ -178,8 +177,8 @@ class CashProductDialog(QDialog):
             grid = QGridLayout()
             grid.setHorizontalSpacing(3)
             grid.setVerticalSpacing(3)
-            grid.addWidget(QLabel(appmessage("item_id")), 0, 1)
-            grid.addWidget(QLabel(appmessage("count")), 0, 2)
+            grid.addWidget(QLabel("Item ID"), 0, 1)
+            grid.addWidget(QLabel("Count"), 0, 2)
             for row, (item_id, count) in enumerate(product.bundle[offset:offset + 8], 1):
                 slot = offset + row
                 id_input = QSpinBox()
@@ -187,7 +186,7 @@ class CashProductDialog(QDialog):
                 id_input.setValue(item_id)
                 id_input.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
                 id_input.setAlignment(Qt.AlignmentFlag.AlignRight)
-                id_input.setAccessibleName(appmessage("item_id_0_2", f'{slot}'))
+                id_input.setAccessibleName(f"Item ID {slot}")
                 id_input.setToolTip(self.item_name(item_id))
                 id_input.valueChanged.connect(lambda value, field=id_input: field.setToolTip(self.item_name(value)))
                 quantity = QSpinBox()
@@ -195,7 +194,7 @@ class CashProductDialog(QDialog):
                 quantity.setValue(count)
                 quantity.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
                 quantity.setAlignment(Qt.AlignmentFlag.AlignRight)
-                quantity.setAccessibleName(appmessage("count_0", f'{slot}'))
+                quantity.setAccessibleName(f"Count {slot}")
                 self.bundle.append((id_input, quantity))
                 grid.addWidget(QLabel(f"# {slot}"), row, 0)
                 grid.addWidget(id_input, row, 1)
@@ -204,18 +203,18 @@ class CashProductDialog(QDialog):
 
         picker = QHBoxLayout()
         self.slot = QComboBox()
-        self.slot.setAccessibleName(appmessage("item_slot_2"))
+        self.slot.setAccessibleName("Item slot")
         for index in range(SLOTS):
             self.slot.addItem(f"# {index + 1}")
         self.slot.setCurrentIndex(next((index for index, (item_id, _) in enumerate(product.bundle) if not item_id), 0))
         self.slot.setEnabled(editable and bool(items))
-        self.browse = QPushButton(appmessage("browse_items"))
+        self.browse = QPushButton("Browse Items…")
         self.browse.setAutoDefault(False)
         self.browse.setEnabled(editable and bool(items))
         self.browse.clicked.connect(self.pick_item)
         if not items:
-            self.browse.setToolTip(appmessage("open_client_data_with_item_sdata"))
-        picker.addWidget(QLabel(appmessage("item_slot")))
+            self.browse.setToolTip("Open client data with Item.SData.")
+        picker.addWidget(QLabel("Item slot:"))
         picker.addWidget(self.slot)
         picker.addWidget(self.browse)
         picker.addStretch()
@@ -226,7 +225,7 @@ class CashProductDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
         layout.addLayout(identifiers)
-        layout.addWidget(QLabel(appmessage("product_description")))
+        layout.addWidget(QLabel("Product Description:"))
         layout.addWidget(self.description)
         layout.addLayout(category)
         layout.addLayout(columns)
@@ -272,12 +271,12 @@ class CashProductDialog(QDialog):
                               bundle=tuple((item_id.value(), count.value()) for item_id, count in self.bundle),
                               name=self.name.text(), code=self.code.currentText(), description=self.description.toPlainText())
             if not product.name.strip() or not product.description.strip():
-                raise ValueError(appmessage("enter_a_product_name_and_description"))
+                raise ValueError("Enter a product name and description.")
             if product.description != self.original.description and len(product.description) > 512:
-                raise ValueError(appmessage("enter_a_description_of_up_to_512_characters"))
+                raise ValueError("Enter a description of up to 512 characters.")
             validate_products((*self.other_products, product))
         except ValueError as error:
-            QMessageBox.warning(self, appmessage("cash_product"), str(error))
+            QMessageBox.warning(self, "Cash Product", str(error))
             return
         self.product = product
         super().accept()
@@ -294,23 +293,23 @@ class CashWindow(QMainWindow):
         self.icons: MallIcons | None = None
         self.rows: dict[int, Product] = {}
 
-        file_menu = self.menuBar().addMenu(appmessage("file"))
-        file_menu.addAction(appmessage("close"), "Ctrl+W", self.close)
-        self.save = file_menu.addAction(appmessage("save"), "Ctrl+S", studio.review_cash)
-        self.install = file_menu.addAction(appmessage("install"), studio.install_cash)
+        file_menu = self.menuBar().addMenu("&File")
+        file_menu.addAction("&Close", "Ctrl+W", self.close)
+        self.save = file_menu.addAction("&Save", "Ctrl+S", studio.review_cash)
+        self.install = file_menu.addAction("&Install…", studio.install_cash)
         self.install.setVisible(not studio.legacy)
-        self.reload = file_menu.addAction(appmessage("reload"), studio.reload_cash)
-        edit = self.menuBar().addMenu(appmessage("edit"))
-        self.new_product = edit.addAction(appmessage("new_product"), "Ctrl+N", self.add_product)
-        self.edit_product = edit.addAction(appmessage("edit_product"), "Return", self.open_selected)
-        self.delete_product = edit.addAction(appmessage("delete_product"), "Delete", self.remove_selected)
-        views = self.menuBar().addMenu(appmessage("views"))
+        self.reload = file_menu.addAction("&Reload…", studio.reload_cash)
+        edit = self.menuBar().addMenu("&Edit")
+        self.new_product = edit.addAction("New Product…", "Ctrl+N", self.add_product)
+        self.edit_product = edit.addAction("Edit Product…", "Return", self.open_selected)
+        self.delete_product = edit.addAction("Delete Product…", "Delete", self.remove_selected)
+        views = self.menuBar().addMenu("&Views")
         self.modes = QActionGroup(self)
         self.modes.setExclusive(True)
         saved_mode = studio.settings.value(MODE_KEY, "Small Icons", type=str)
         mode = MODES.index(saved_mode) if saved_mode in MODES else MODES.index("Small Icons")
         for index, name in enumerate(MODES):
-            action = views.addAction(display_message(name))
+            action = views.addAction(name)
             action.setCheckable(True)
             self.modes.addAction(action)
             action.triggered.connect(lambda _, mode=index: self.set_mode(mode, remember=True))
@@ -402,7 +401,7 @@ class CashWindow(QMainWindow):
         name = self.source.name if self.source else "Cash.SData"
         self.setWindowTitle(f"{name}{' *' if self.changed() else ''}")
         format_note = "    Read-only" if self.catalog and not self.catalog.writable else ""
-        self.statusBar().showMessage(appmessage("0_products_1", f'{len(self.model.rows)}', f'{format_note}'))
+        self.statusBar().showMessage(f"{len(self.model.rows)} products{format_note}")
         self.update_actions()
 
     def update_actions(self, *_):
@@ -458,7 +457,7 @@ class CashWindow(QMainWindow):
         if not index.isValid() or self.catalog is None or not self.catalog.writable:
             return
         key, product = self.model.rows[index.row()]
-        if QMessageBox.question(self, appmessage("delete_product_2"), appmessage("delete_0_1", f'{product.name}', f'{product.code}'),
+        if QMessageBox.question(self, "Delete Product", f"Delete {product.name} ({product.code})?",
                                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
                                 QMessageBox.StandardButton.Cancel) == QMessageBox.StandardButton.Yes:
             del self.rows[key]

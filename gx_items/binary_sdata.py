@@ -4,7 +4,6 @@ from pathlib import Path
 import re
 from struct import Struct
 
-from .appmessage import appmessage
 from . import seed
 from .catalog import Cursor, decode_game_text
 
@@ -35,13 +34,13 @@ class BinarySData:
     def __init__(self, name, raw):
         schema = binary_schema(name)
         if schema is None:
-            raise ValueError(appmessage("0_is_not_a_recognized_ep8_client_table", f'{name}'))
+            raise ValueError(f"{name} is not a recognized EP8 client table.")
         self.plain, _ = seed.decode(raw, binary=True)
         cursor = Cursor(self.plain, name)
         cursor.take(128)
         columns, prefix, text_width = schema
         if cursor.word() != columns:
-            raise ValueError(appmessage("0_does_not_have_the_expected_1_columns", f'{name}', f'{columns}'))
+            raise ValueError(f"{name} does not have the expected {columns} columns.")
         self.headers = tuple(cursor.take(2 * cursor.take(1)[0]).decode("utf-16-le") for _ in range(columns))
         self.count = cursor.word()
         self.start = cursor.position
@@ -50,12 +49,12 @@ class BinarySData:
         if not text_width:
             cursor.position += self.count * self.stride
             if cursor.position > len(self.plain):
-                raise ValueError(appmessage("invalid_row_count_in_0", f'{name}'))
+                raise ValueError(f"Invalid row count in {name}.")
         else:
             minimum = prefix * INT64.size + (1 + (columns - 1) * INT64.size if text_width == 1
                                               else (columns - prefix) * 4)
             if self.count > (len(self.plain) - self.start) // minimum:
-                raise ValueError(appmessage("invalid_row_count_in_0", f'{name}'))
+                raise ValueError(f"Invalid row count in {name}.")
             rows = []
             for _ in range(self.count):
                 if text_width == 1:
@@ -68,7 +67,7 @@ class BinarySData:
             self.rows = tuple(rows)
         padding = self.plain[cursor.position:]
         if len(padding) > 15 or any(padding):
-            raise ValueError(appmessage("unexpected_bytes_after_the_rows_of_0", f'{name}'))
+            raise ValueError(f"Unexpected bytes after the rows of {name}.")
 
     def value(self, row, column):
         if self.rows:
@@ -80,5 +79,5 @@ class BinarySData:
         with path.open("rb") as file:
             raw = file.read(MAX_BYTES + 1)
         if len(raw) > MAX_BYTES:
-            raise ValueError(appmessage("0_exceeds_the_ep8_table_size_limit_of_128", f'{path.name}'))
+            raise ValueError(f"{path.name} exceeds the EP8 table size limit of 128 MiB.")
         return cls(path.name, raw)

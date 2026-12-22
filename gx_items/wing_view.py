@@ -4,7 +4,6 @@ import numpy as np
 
 from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QVBoxLayout, QWidget
 
-from .appmessage import appmessage
 from .costume_view import CostumePreview
 from .equipment_models import BODIES, HUMAN, ModelChoice, armor_pose, mon_model_choice
 from .mon_catalog import MonCatalog
@@ -27,27 +26,27 @@ class WingVisualEditor(QWidget):
         self.assets = assets
         self.source = assets.resolve(WING_MON)
         if self.source is None:
-            raise ValueError(appmessage("missing_0", f'{WING_MON}'))
+            raise ValueError(f"Missing {WING_MON}.")
         self.catalog = MonCatalog.open(self.source)
         if not 0 < offset < len(self.catalog.records):
-            raise ValueError(appmessage("no_wing_mon_record_for_wing_model_0", f'{offset}'))
+            raise ValueError(f"No wing.MON record for wing Model {offset}.")
         self.record = self.catalog.records[offset]
         self.choice = mon_model_choice(self.record, "Character/Wing", WING_MON)
         if self.choice is None:
-            raise ValueError(appmessage("wing_mon_record_0_has_no_model", f'{offset}'))
+            raise ValueError(f"wing.MON record {offset} has no model.")
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         form = QFormLayout()
         layout.addLayout(form)
-        form.addRow(QLabel(appmessage("item_model_0_wing_mon_record_1_2", f'{offset}', f'{offset}', f'{self.record.display_name}')))
+        form.addRow(QLabel(f"Item Model {offset} → wing.MON record {offset} · {self.record.display_name}"))
         self.reference = QComboBox()
         for body in BODIES:
             self.reference.addItem(body.label, body)
         self.reference.setCurrentIndex(self.reference.findData(HUMAN))
         self.sex = QComboBox()
-        self.sex.addItems((appmessage("male"), appmessage("female")))
-        form.addRow(appmessage("reference_character"), self.reference)
-        form.addRow(appmessage("reference_sex"), self.sex)
+        self.sex.addItems(("Male", "Female"))
+        form.addRow("Reference character", self.reference)
+        form.addRow("Reference sex", self.sex)
         self.note = QLabel()
         self.note.setWordWrap(True)
         layout.addWidget(self.note)
@@ -67,7 +66,7 @@ class WingVisualEditor(QWidget):
         pose = self.preview.renderer.pose(f"Character/{body.race}/{armor_pose(body.archetype(female))}")
         matrix = None if pose is None else wing_matrix(pose, FAMILIES[body.race], body.jobs[0], int(female))
         if matrix is None:
-            self.note.setText(appmessage("the_original_wing_table_has_no_row_for_this"))
+            self.note.setText("The original wing table has no row for this character.")
             self.note.show()
             self.preview.choice = reference
             self.preview.queue()

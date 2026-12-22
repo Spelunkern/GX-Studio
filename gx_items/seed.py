@@ -6,7 +6,6 @@ from zlib import crc32
 
 import numpy as np
 
-from .appmessage import appmessage
 from .seed_constants import ROUND_KEYS, SBOXES
 
 SIGNATURE = b"0001CBCEBC5B2784D3FC9A2A9DB84D1C3FEB6E99"
@@ -37,20 +36,6 @@ def file_envelope(path: Path, *, known: bool = True) -> str:
             return envelope_label(file.read(HEADER_SIZE), path.stat().st_size, known=known)
     except OSError:
         return "Unavailable"
-
-
-_ENVELOPE_MESSAGES = {
-    "Encrypted": "encrypted",
-    "Unencrypted": "unencrypted",
-    "Invalid header": "invalid_header",
-    "Invalid SData": "invalid_sdata",
-    "Unavailable": "unavailable",
-    "Unknown": "unknown",
-}
-
-
-def envelope_message(status: str) -> str:
-    return appmessage(_ENVELOPE_MESSAGES[status])
 
 
 def episode_label(catalog, *, canonical=False) -> str:
@@ -89,14 +74,14 @@ def decode(raw: bytes, *, binary=False) -> tuple[bytes, bool]:
     if not raw.startswith(SIGNATURE):
         return raw, True
     if len(raw) < HEADER_SIZE or len(raw) % BLOCK.size:
-        raise ValueError(appmessage("the_encryption_header_is_incomplete"))
+        raise ValueError("The encryption header is incomplete.")
     checksum, size, alternate_size = unpack_from("<III", raw, 40)
     if not checksum:
         if binary:
             checksum = size
         size = alternate_size
     if not 0 < size <= len(raw) - HEADER_SIZE:
-        raise ValueError(appmessage("the_encryption_header_declares_an_invalid_size"))
+        raise ValueError("The encryption header declares an invalid size.")
     plain = _transform(raw[HEADER_SIZE:], decrypt=True)[:size]
     if checksum and crc32(plain) != checksum:
         if binary:
@@ -107,7 +92,7 @@ def decode(raw: bytes, *, binary=False) -> tuple[bytes, bool]:
                 end -= 1
                 if crc32(memoryview(plain)[:end]) == checksum:
                     return plain[:end], True
-        raise ValueError(appmessage("the_encrypted_file_checksum_is_incorrect"))
+        raise ValueError("The encrypted file checksum is incorrect.")
     return plain, bool(checksum)
 
 
@@ -116,7 +101,7 @@ def encode_like(original: bytes, plain: bytes) -> bytes:
         return plain
     checksum = crc32(plain)
     if not checksum:
-        raise ValueError(appmessage("the_checksum_cannot_be_represented_in_the_original_encryption"))
+        raise ValueError("The checksum cannot be represented in the original encryption format.")
     header = bytearray(original[:HEADER_SIZE])
     pack_into("<II", header, 40, checksum, len(plain))
     padded = plain + bytes(-len(plain) % BLOCK.size)

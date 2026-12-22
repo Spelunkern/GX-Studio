@@ -1,7 +1,6 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTreeWidget, QTreeWidgetItem
 
-from .appmessage import appmessage
 from .quest_catalog import QuestReferences
 
 
@@ -9,8 +8,8 @@ def quest_panel(references: QuestReferences | None) -> QTreeWidget | None:
     if references is None or not (references.quests or references.mobs):
         return None
     tree = QTreeWidget()
-    tree.setAccessibleName(appmessage("quest_references"))
-    tree.setHeaderLabels((appmessage("id"), appmessage("name_2"), appmessage("relation")))
+    tree.setAccessibleName("Quest references")
+    tree.setHeaderLabels(("ID", "Name", "Relation"))
     tree.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
     tree.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
     tree.setRootIsDecorated(False)
@@ -38,7 +37,7 @@ def quest_panel(references: QuestReferences | None) -> QTreeWidget | None:
         group.setFont(0, bold)
         group.setFlags(Qt.ItemFlag.ItemIsEnabled)
         for identifier, name, relation in rows:
-            entry = QTreeWidgetItem(group, (str(identifier), name or appmessage("quest_view_unknown_name"), relation))
+            entry = QTreeWidgetItem(group, (str(identifier), name or "Unknown name", relation))
             entry.setToolTip(1, entry.text(1))
             entry.setFlags(Qt.ItemFlag.ItemIsEnabled)
         visible_rows += 1 + len(rows)

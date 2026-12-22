@@ -7,7 +7,6 @@ from pathlib import Path
 from sqlite3 import connect
 from tempfile import mkdtemp
 
-from .appmessage import appmessage
 from .catalog import read_file
 from .install import file_hash, replace_file, sync_folder
 from .npcquest_data import NPCQuestCatalog, QuestData, server_catalog
@@ -33,9 +32,9 @@ def write_synced(path: Path, raw: bytes):
 def validate_targets(paths):
     for path in paths:
         if not path.is_file():
-            raise ValueError(appmessage("npcquest_requires_an_existing_file_at_0", f'{path}'))
+            raise ValueError(f"NpcQuest requires an existing file at {path}.")
     if len(paths) == 2 and paths[0].samefile(paths[1]):
-        raise ValueError(appmessage("select_two_separate_files_for_client_and_server_npcquest"))
+        raise ValueError("Select two separate files for client and server NpcQuest.")
 
 
 def finish_quest_write(folder: Path, targets: dict, *, rollback=False):
@@ -46,19 +45,19 @@ def finish_quest_write(folder: Path, targets: dict, *, rollback=False):
         path = Path(entry["path"])
         observed = file_hash(read_file(path))
         if observed not in (entry["before"], entry["after"]):
-            raise ValueError(appmessage("0_changed_during_synchronization_verified_backups_are_in_1", f'{path}', f'{folder}'))
+            raise ValueError(f"{path} changed during synchronization. Verified backups are in {folder}.")
         version = "before" if rollback else "after"
         if observed != entry[version]:
             raw = read_file(folder / f"{label}-{version}.SData")
             if file_hash(raw) != entry[version]:
-                raise ValueError(appmessage("npcquest_recovery_data_failed_verification_in_0", f'{folder}'))
+                raise ValueError(f"NpcQuest recovery data failed verification in {folder}.")
             writes.append((path, observed, raw))
     for path, observed, raw in writes:
         if file_hash(read_file(path)) != observed:
-            raise ValueError(appmessage("0_changed_during_synchronization_verified_backups_are_in_1", f'{path}', f'{folder}'))
+            raise ValueError(f"{path} changed during synchronization. Verified backups are in {folder}.")
         replace_file(path, raw)
         if read_file(path) != raw:
-            raise ValueError(appmessage("could_not_verify_the_saved_npcquest_file_0", f'{path}'))
+            raise ValueError(f"Could not verify the saved NpcQuest file {path}.")
     manifest = "quest-rolled-back.json" if rollback else "quest-save.json"
     (folder / PENDING).replace(folder / manifest)
     sync_folder(folder)
@@ -76,9 +75,9 @@ def publish_quest_files(changes: dict[str, FileChange], backups: Path) -> Path:
                 finish_quest_write(pending.parent, targets)
         for change in changes.values():
             if read_file(change.path) != change.before:
-                raise ValueError(appmessage("0_changed_after_opening_reload_npcquest_before_continuing", f'{change.path}'))
+                raise ValueError(f"{change.path} changed after opening. Reload NpcQuest before continuing.")
         if all(change.before == change.after for change in changes.values()):
-            raise ValueError(appmessage("the_selected_npcquest_files_already_contain_these_definitions"))
+            raise ValueError("The selected NpcQuest files already contain these definitions.")
 
         folder = Path(mkdtemp(prefix=datetime.now().strftime("%Y%m%d-%H%M%S-NpcQuest-"), dir=backups))
         targets = {}
@@ -87,7 +86,7 @@ def publish_quest_files(changes: dict[str, FileChange], backups: Path) -> Path:
                 copy = folder / f"{label}-{version}.SData"
                 write_synced(copy, raw)
                 if read_file(copy) != raw:
-                    raise ValueError(appmessage("npcquest_backup_failed_verification_in_0", f'{folder}'))
+                    raise ValueError(f"NpcQuest backup failed verification in {folder}.")
             targets[label] = {"path": str(change.path), "before": file_hash(change.before), "after": file_hash(change.after)}
         prepared = folder / "quest-prepared.json"
         write_synced(prepared, json.dumps(targets, indent=2, ensure_ascii=False).encode("utf-8"))
@@ -101,7 +100,7 @@ def publish_quest_files(changes: dict[str, FileChange], backups: Path) -> Path:
                 try:
                     finish_quest_write(folder, targets, rollback=True)
                 except (OSError, ValueError) as rollback_error:
-                    raise ValueError(appmessage("npcquest_write_interrupted_recovery_files_are_in_0_1", f'{folder}', f'{rollback_error}')) from error
+                    raise ValueError(f"NpcQuest write interrupted. Recovery files are in {folder}. {rollback_error}") from error
             raise
         return folder
 
@@ -119,5 +118,5 @@ def save_quest_catalog(client_path: Path, client: NPCQuestCatalog, draft: QuestD
         server_next = server.encode(desired)
         changes["server"] = FileChange(server_path, server.raw, server_next)
     elif full:
-        raise ValueError(appmessage("select_the_server_npcquest_file_before_installing"))
+        raise ValueError("Select the server NpcQuest file before installing.")
     return publish_quest_files(changes, backups), NPCQuestCatalog(client_next), NPCQuestCatalog(server_next) if server_next else None

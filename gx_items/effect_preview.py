@@ -7,7 +7,6 @@ from struct import Struct
 
 import numpy as np
 
-from .appmessage import appmessage
 from .equipment_models import Cursor, I32, ModelAssets, ModelFormatError, Surface, basename
 from .model_render import (
     BACKGROUND, PreparedSurface, PreviewRenderer, camera_axes, draw_triangles, model_buffers, read_mesh, sample_texture,
@@ -90,7 +89,7 @@ def read_eft(data):
     reader = Cursor(data)
     signature = reader.take(3) if len(data) <= 16 * 1024 * 1024 else b""
     if signature not in (b"EFT", b"EF2", b"EF3"):
-        raise ModelFormatError(appmessage("effect_preview_expected_a_gx_eft_file"))
+        raise ModelFormatError("Expected a GX EFT file")
     meshes, textures = reader.names(), reader.names()
     emitters = []
     for _ in range(reader.count(212)):
@@ -106,7 +105,7 @@ def read_eft(data):
         frames = tuple(reader.unpack(I32)[0] for _ in range(reader.count(4)))
         if (not all(map(isfinite, (*times, *attractor, strength, spin)))
                 or not all(np.isfinite(values).all() for values in (vectors, colors, velocity, sizes))):
-            raise ModelFormatError(appmessage("effect_preview_invalid_emitter_values_0", name))
+            raise ModelFormatError(f"Invalid emitter values: {name}")
         emitters.append(Emitter(
             name, bool(flags[3]), flags[6], flags[4], flags[5], bool(flags[7]), flags[8], bool(flags[9]),
             times[0], max(0, (times[1] + times[3]) * .5), times[1] == times[3] == 1,
@@ -129,7 +128,7 @@ def read_eft(data):
         sequence_names.append(name)
         entries = tuple(reader.unpack(SEQUENCE_ENTRY) for _ in range(reader.count(SEQUENCE_ENTRY.size)))
         if not all(isfinite(delay) for _, delay in entries):
-            raise ModelFormatError(appmessage("effect_preview_invalid_eft_sequence_delay"))
+            raise ModelFormatError("Invalid EFT sequence delay")
         sequences.append(entries)
     reader.finish()
     return EffectLibrary(meshes, textures, tuple(emitters), tuple(sequences), tuple(sequence_names))
@@ -168,7 +167,7 @@ def read_effect_mesh(data):
     maximum = reader.unpack(I32)[0]
     frame_count = reader.count(4 + count * 20)
     if not 0 < count <= 65536 or maximum < 0 or frame_count > 4096 or count * frame_count > 1 << 20:
-        raise ModelFormatError(appmessage("effect_preview_invalid_3de_geometry_or_animation_size"))
+        raise ModelFormatError("Invalid 3DE geometry or animation size")
     if (faces >= count).any() or not np.isfinite(vertices["position"]).all() or not np.isfinite(vertices["uv"]).all():
         raise ModelFormatError("Invalid 3DE geometry")
     keys, frames = [], []
@@ -381,16 +380,16 @@ class EffectPreviewRenderer(PreviewRenderer):
 
     def placement(self, library, index, matrix, delay):
         if not 0 <= index < len(library.emitters):
-            raise ModelFormatError(appmessage("effect_preview_emitter_0_is_out_of_range", index))
+            raise ModelFormatError(f"Emitter {index} is out of range.")
         emitter = library.emitters[index]
         if not (0 <= emitter.source <= 12 and 0 <= emitter.destination <= 12):
-            raise ModelFormatError(appmessage("effect_preview_emitter_0_has_an_unsupported_blend_mode", index))
+            raise ModelFormatError(f"Emitter {index} has an unsupported blend mode.")
         names = [f"Effect/DDS/{basename(library.textures[i])}" for i in emitter.textures if 0 <= i < len(library.textures)]
         if not names:
-            raise ModelFormatError(appmessage("effect_preview_emitter_0_has_no_valid_textures", index))
+            raise ModelFormatError(f"Emitter {index} has no valid textures.")
         for name in names:
             if self.effects.assets.resolve(name) is None:
-                raise FileNotFoundError(appmessage("missing_0_2", f'{name}'))
+                raise FileNotFoundError(f"Missing {name}")
         mesh = path = None
         if 0 <= emitter.mesh_index < len(library.meshes):
             name = f"Effect/3DE/{basename(library.meshes[emitter.mesh_index])}"
@@ -400,7 +399,7 @@ class EffectPreviewRenderer(PreviewRenderer):
             else:
                 mesh = self.effect_mesh(name)
         elif emitter.mesh_index >= 0 and not emitter.billboard:
-            raise ModelFormatError(appmessage("effect_preview_emitter_0_has_an_invalid_3de_mesh_index", index))
+            raise ModelFormatError(f"Emitter {index} has an invalid 3DE mesh index.")
         return Placement(emitter, tuple(self.effects.texture(name) for name in names), mesh, path, matrix, delay)
 
     @lru_cache(maxsize=4)
@@ -457,7 +456,7 @@ class MonPreviewRenderer(EffectPreviewRenderer):
 
         def add(library, index, matrix, delay):
             if len(placements) == MAX_EMITTERS:
-                problems.append(appmessage("effect_preview_the_preview_shows_up_to_0_emitters", MAX_EMITTERS))
+                problems.append(f"The preview shows up to {MAX_EMITTERS} emitters.")
                 return
             try:
                 placements.append(self.placement(library, index, matrix, delay))
@@ -476,15 +475,15 @@ class MonPreviewRenderer(EffectPreviewRenderer):
                     if bone < len(bones):
                         add(library, eid, bones[bone], 0)
                     else:
-                        problems.append(appmessage("effect_preview_bone_0_is_out_of_range_for_this_model", bone))
+                        problems.append(f"Bone {bone} is out of range for this model.")
             except (OSError, ValueError, np.linalg.LinAlgError) as error:
-                problems.append(appmessage("effect_preview_bone_effects_0", error))
+                problems.append(f"Bone effects: {error}")
         action_placements = []
         if action:
             try:
                 library = self.library(f"Effect/{basename(action)}")
                 if not library.sequences:
-                    raise ModelFormatError(appmessage("effect_preview_no_eft_sequences"))
+                    raise ModelFormatError("No EFT sequences")
                 count = len(placements)
                 for index, delay in library.sequences[0]:
                     add(library, index, ACTION_BASIS, max(0, delay))

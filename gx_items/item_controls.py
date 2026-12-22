@@ -6,17 +6,16 @@ from PySide6.QtCore import QPoint, QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QIntValidator, QPainter, QPixmap
 from PySide6.QtWidgets import QComboBox, QLabel, QStyle, QToolTip
 
-from .appmessage import Message, appmessage, display_message
 from .consumable_fields import REUSE_SECONDS, spell_group_label
 from .lapis_fields import NPC_EFFECT_NAMES, choices_for_lapis, cost_label
 from .npc_skills import NPCSkillAssets
 
 # GX's ItemNameRGB palette. The index is the low byte of ReqDex.
 NAME_COLORS = (
-    (Message("white_default"), "#ffffff"), (Message("light_blue"), "#80ffff"), (Message("dark_blue"), "#0080ff"),
-    (Message("green"), "#00ff40"), (Message("yellow"), "#ffff00"), (Message("orange"), "#ff8000"),
-    (Message("light_purple"), "#c8c8ff"), (Message("magenta"), "#ff00ff"), (Message("dark_purple"), "#8000ff"),
-    (Message("light_pink"), "#ff80ff"),
+    ("White (Default)", "#ffffff"), ("Light Blue", "#80ffff"), ("Dark Blue", "#0080ff"),
+    ("Green", "#00ff40"), ("Yellow", "#ffff00"), ("Orange", "#ff8000"),
+    ("Light Purple", "#c8c8ff"), ("Magenta", "#ff00ff"), ("Dark Purple", "#8000ff"),
+    ("Light Pink", "#ff80ff"),
 )
 
 
@@ -33,11 +32,11 @@ def color_swatch(color: str) -> QIcon:
 class NameColorCombo(QComboBox):
     def __init__(self, current: int | None):
         super().__init__()
-        self.setAccessibleName(appmessage("name_color"))
+        self.setAccessibleName("Name color")
         self.setIconSize(QSize(14, 14))
         for code, (name, color) in enumerate(NAME_COLORS):
             # GX uses the same color for 8 and 10. Preserve 10 in existing items.
-            self.addItem(color_swatch(color), display_message(name), 10 if code == 8 and current == 10 else code)
+            self.addItem(color_swatch(color), name, 10 if code == 8 and current == 10 else code)
         index = self.findData(current) if current is not None else -1
         if index < 0:
             index = self.count()
@@ -45,7 +44,7 @@ class NameColorCombo(QComboBox):
             if native == 10:
                 native = 8
             color = NAME_COLORS[native][1] if native < len(NAME_COLORS) else NAME_COLORS[0][1]
-            label = appmessage("unset") if current is None else appmessage("0_original", current)
+            label = "Unset" if current is None else f"{current} · Original"
             self.addItem(color_swatch(color), label, current)
         self.setCurrentIndex(index)
 
@@ -53,14 +52,14 @@ class NameColorCombo(QComboBox):
 class ForgeCostCombo(QComboBox):
     def __init__(self, family: int, current: int | None):
         super().__init__()
-        self.setAccessibleName(appmessage("forge_cost"))
+        self.setAccessibleName("Forge cost")
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         for code, label in choices_for_lapis(family, "ReqIg"):
             self.addItem(label, code)
         index = self.findData(current) if current is not None else -1
         if index < 0:
             index = self.count()
-            label = appmessage("unset") if current is None else f"{cost_label(family, current)} (#{current})"
+            label = "Unset" if current is None else f"{cost_label(family, current)} (#{current})"
             self.addItem(label, current)
         self.setCurrentIndex(index)
         # Calculate after populating the longest price, before the form is fixed.
@@ -73,26 +72,26 @@ class ForgeCostCombo(QComboBox):
 class LapisiaSuccessCombo(QComboBox):
     def __init__(self, current: int | None):
         super().__init__()
-        self.setAccessibleName(appmessage("upgrade_success_special"))
-        self.addItem(appmessage("standard_rate_0"), 0)
-        self.addItem(appmessage("guaranteed_100_71"), 71)
+        self.setAccessibleName("Upgrade success (Special)")
+        self.addItem("Standard rate (0)", 0)
+        self.addItem("Guaranteed 100% (71)", 71)
         index = self.findData(current) if current is not None else -1
         if index < 0:
             index = self.count()
-            self.addItem(appmessage("unset") if current is None else appmessage("0_original", f'{current}'), current)
+            self.addItem("Unset" if current is None else f"{current} · Original", current)
         self.setCurrentIndex(index)
 
 
 class SpellGroupCombo(QComboBox):
     def __init__(self, current: int | None):
         super().__init__()
-        self.setAccessibleName(appmessage("spell_group"))
+        self.setAccessibleName("Spell group")
         for group in REUSE_SECONDS:
             self.addItem(spell_group_label(group), group)
         index = self.findData(current) if current is not None else -1
         if index < 0:
             index = self.count()
-            self.addItem(appmessage("unset") if current is None else spell_group_label(current), current)
+            self.addItem("Unset" if current is None else spell_group_label(current), current)
         self.setCurrentIndex(index)
 
 
@@ -114,7 +113,7 @@ class DebuffCombo(QComboBox):
         self.preview = DebuffIcon()
         self.preview.setFixedSize(26, 26)
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.setAccessibleName(appmessage("debuff"))
+        self.setAccessibleName("Debuff")
         names = dict(NPC_EFFECT_NAMES)
         for code, skill in self.assets.skills.items():
             if code != 16 and skill.effect in (1, 3):
@@ -129,11 +128,11 @@ class DebuffCombo(QComboBox):
         index = self.findData(current) if current is not None else self.findData(0)
         if index < 0:
             index = self.count()
-            self.addItem(appmessage("0_original", f'{current}'), current)
+            self.addItem(f"{current} · Original", current)
         self.setEditable(True)
         self.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.setValidator(QIntValidator(0, 255, self))
-        self.lineEdit().setPlaceholderText(appmessage("npc_skill_id"))
+        self.lineEdit().setPlaceholderText("NPC skill ID")
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.setMinimumContentsLength(16)
         self.setCurrentIndex(index)
@@ -149,18 +148,18 @@ class DebuffCombo(QComboBox):
 
     def describe(self, code: int) -> tuple[str, str]:
         skill = self.assets.skills.get(code) if code != 16 else None
-        title = skill.name if skill else NPC_EFFECT_NAMES.get(code, appmessage("item_controls_npc_skill"))
+        title = skill.name if skill else NPC_EFFECT_NAMES.get(code, "NPC skill")
         lines = [f"<b>{escape(title)} · {code}</b>"]
         if skill is not None:
             description = re.sub(r"\{/?c\d*\}", "", skill.description).replace(r"\n", "\n")
             if description:
                 lines.append(escape(description).replace("\n", "<br>"))
             if skill.effect == 3 and skill.success_type in (1, 2, 3):
-                lines.append(appmessage("item_controls_base_chance_0", skill.success_value))
+                lines.append(f"Base chance: {skill.success_value}%")
         elif code == 16:
-            lines.append(appmessage("item_controls_applies_the_lapis_hp_sp_and_mp_bonuses_to"))
+            lines.append("Applies the lapis HP, SP and MP bonuses to recovery.")
         else:
-            lines.append(appmessage("item_controls_this_npc_skill_is_missing_from_the_client_catalog"))
+            lines.append("This NPC skill is missing from the client catalog.")
         return title, "<br>".join(lines)
 
     def update_preview(self, *_):

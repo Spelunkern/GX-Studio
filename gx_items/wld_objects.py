@@ -7,7 +7,6 @@ from struct import Struct
 from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSizePolicy, QSpinBox, QTabWidget, QWidget
 
-from .appmessage import appmessage
 from .asset_models import open_model
 from .equipment_models import ModelAssets
 from .equipment_preview import AnimatedPreview
@@ -79,7 +78,7 @@ class ObjectPreview(AnimatedPreview):
         super().__init__(204, 106, parent)
         self.effect_status.setMaximumWidth(204)
         self.valid = False
-        self.pane.setToolTip(appmessage("drag_to_rotate_the_model_preview"))
+        self.pane.setToolTip("Drag to rotate the model preview.")
 
     def select(self, path):
         if self.choice == path:
@@ -89,7 +88,7 @@ class ObjectPreview(AnimatedPreview):
         self.valid = False
         self.turn = 0
         self.queue()
-        self.pane.display(appmessage("wld_objects_loading_model") if path else appmessage("wld_objects_no_matching_model"))
+        self.pane.display("Loading model…" if path else "No matching model")
 
     def render_size(self):
         return 176, 92
@@ -135,29 +134,29 @@ class ObjectTools(QWidget):
         outer.setContentsMargins(0, 0, 0, 0)
         outer.addRow(self.tabs)
         catalog = self.page("Catalog")
-        placed = self.page(appmessage("on_map"))
+        placed = self.page("On map")
         self.area = QComboBox()
         RegionTools.limit_combo(self.area)
         self.area.currentIndexChanged.connect(self.selection)
         placed.addRow(self.area)
-        self.move = QPushButton(appmessage("move"), clicked=lambda: self.start("move"))
-        self.go = QPushButton(appmessage("go_to"), clicked=self.go_to)
-        self.remove = QPushButton(appmessage("delete"), clicked=self.delete)
+        self.move = QPushButton("Move", clicked=lambda: self.start("move"))
+        self.go = QPushButton("Go to", clicked=self.go_to)
+        self.remove = QPushButton("Delete", clicked=self.delete)
         placed.addRow(EffectTools.row(self.move, self.go, self.remove))
         self.height = RegionTools.number()
         self.height.editingFinished.connect(self.apply_height)
-        placed.addRow(appmessage("position_y"), self.height)
+        placed.addRow("Position Y", self.height)
         self.axis = QComboBox()
-        self.axis.addItems((appmessage("yaw"), appmessage("pitch"), appmessage("roll")))
+        self.axis.addItems(("Yaw", "Pitch", "Roll"))
         self.angle = RegionTools.number()
         self.angle.setRange(1, 180)
         self.angle.setDecimals(1)
         self.angle.setValue(15)
-        placed.addRow(appmessage("rotate"), EffectTools.row(self.axis, self.angle))
-        self.left = QPushButton(appmessage("rotate_2"), clicked=lambda: self.rotate(-1))
-        self.right = QPushButton(appmessage("rotate_3"), clicked=lambda: self.rotate(1))
+        placed.addRow("Rotate °", EffectTools.row(self.axis, self.angle))
+        self.left = QPushButton("− Rotate", clicked=lambda: self.rotate(-1))
+        self.right = QPushButton("+ Rotate", clicked=lambda: self.rotate(1))
         placed.addRow(EffectTools.row(self.left, self.right))
-        self.search = QLineEdit(placeholderText=appmessage("search_0_models", f'{self.folder.lower()}'))
+        self.search = QLineEdit(placeholderText=f"Search {self.folder.lower()} models")
         self.search.textChanged.connect(self.filter_catalog)
         catalog.addRow(self.search)
         self.catalog = QComboBox()
@@ -169,7 +168,7 @@ class ObjectTools(QWidget):
         self.building.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.building.currentIndexChanged.connect(self.selection)
         if self.is_mani:
-            catalog.addRow(appmessage("building"), self.building)
+            catalog.addRow("Building", self.building)
         self.preview = ObjectPreview(self)
         self.preview.ready.connect(self.selection)
         catalog.addRow(self.preview)
@@ -181,17 +180,17 @@ class ObjectTools(QWidget):
         self.radius.setRange(.5, 100)
         self.radius.setValue(radius)
         if not self.is_dungeon:
-            catalog.addRow(appmessage("count_radius"), EffectTools.row(self.quantity, self.radius))
-        self.stagger = QCheckBox(appmessage("vary_group_yaw"))
+            catalog.addRow("Count / radius", EffectTools.row(self.quantity, self.radius))
+        self.stagger = QCheckBox("Vary group yaw")
         if not self.is_dungeon:
             catalog.addRow(self.stagger)
-        self.add = QPushButton(appmessage("place_one"), clicked=lambda: self.start("add"))
-        self.many = QPushButton(appmessage("place_group"), clicked=lambda: self.start("group"))
+        self.add = QPushButton("Place one", clicked=lambda: self.start("add"))
+        self.many = QPushButton("Place group", clicked=lambda: self.start("group"))
         if self.is_dungeon:
             catalog.addRow(self.add)
         else:
             catalog.addRow(EffectTools.row(self.add, self.many))
-        self.cancel = QPushButton(appmessage("cancel"), clicked=self.cancel_placement)
+        self.cancel = QPushButton("Cancel", clicked=self.cancel_placement)
         outer.addRow(self.cancel)
         self.cancel.hide()
         self.hint = QLabel(wordWrap=True)
@@ -216,7 +215,7 @@ class ObjectTools(QWidget):
     def load(self, workspace, source=None, server_data=None):
         self.pair, self.problem = None, ""
         if self.is_ladders:
-            self.problem = appmessage("wld_portal_view_matching_server_svmap_missing")
+            self.problem = "Matching server .svmap missing."
             try:
                 edit = self.document.data.server_edit if self.document.data is not None else None
                 path = edit[0] if edit is not None else (matching_svmap(source, server_data) if source else None)
@@ -225,7 +224,7 @@ class ObjectTools(QWidget):
             except (OSError, ValueError) as error:
                 self.problem = str(error)
             if self.problem:
-                self.hint.setText(appmessage("0_ladders_cannot_be_edited_without_it", f'{self.problem}'))
+                self.hint.setText(f"{self.problem} Ladders cannot be edited without it.")
         self.assets = ModelAssets(workspace) if workspace is not None else None
         self.names = self.displayed = self.list_key = None
         self.action = None
@@ -329,12 +328,12 @@ class ObjectTools(QWidget):
 
     def start(self, action):
         if self.is_ladders and self.pair is None:
-            self.document.error(ValueError(appmessage("0_ladders_cannot_be_edited_without_it", f"{self.problem or 'No server .svmap.'}")))
+            self.document.error(ValueError(f"{self.problem or 'No server .svmap.'} Ladders cannot be edited without it."))
             return
         self.token += 1
         self.action = action
         self.preview.set_paused(True)
-        self.hint.setText(appmessage("click_a_surface_to_move") if action == "move" else appmessage("click_to_place_the_previewed_positions"))
+        self.hint.setText("Click a surface to move." if action == "move" else "Click to place the previewed positions.")
         self.selection()
 
     def cancel_placement(self):
@@ -369,7 +368,7 @@ class ObjectTools(QWidget):
 
     def placement_edge(self, token):
         if self.action == "group" and token == self.token:
-            self.hint.setText(appmessage("aim_where_the_whole_group_fits_on_the_surface"))
+            self.hint.setText("Aim where the whole group fits on the surface.")
 
     def place_group(self, token, placements):
         if self.action is None or token != self.token:
@@ -400,7 +399,7 @@ class ObjectTools(QWidget):
         if not self.is_ladders:
             return layout
         if self.pair is None or self.assets is None:
-            raise ValueError(appmessage("0_ladders_cannot_be_edited_without_it", f"{self.problem or 'Open the client data first.'}"))
+            raise ValueError(f"{self.problem or 'Open the client data first.'} Ladders cannot be edited without it.")
         return with_ladders(layout, self.pair, self.assets.read)
 
     def write(self, values):
@@ -431,7 +430,7 @@ class ObjectTools(QWidget):
         self.navigate.emit(*self.record()[1:4])
 
     def delete(self):
-        if QMessageBox.question(self, appmessage("delete_object"), appmessage("delete_the_selected_object_from_this_map")) == QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, "Delete object", "Delete the selected object from this map?") == QMessageBox.StandardButton.Yes:
             data = self.document.data
             try:
                 self.document.modify(self.with_server(

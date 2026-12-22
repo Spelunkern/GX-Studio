@@ -8,7 +8,6 @@ from PySide6.QtWidgets import QAbstractItemView, QDialog, QDialogButtonBox, QFra
 from PySide6.QtWidgets import QSpinBox, QLabel, QLineEdit, QPlainTextEdit, QStyle, QStyledItemDelegate
 from PySide6.QtWidgets import QTableView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
-from .appmessage import appmessage
 from . import themes
 
 DISPLAY = Qt.ItemDataRole.DisplayRole
@@ -82,7 +81,7 @@ class ItemPicker(QDialog):
     ):
         super().__init__(parent)
         self.item_label = "material" if materials_only else "item"
-        self.setWindowTitle(appmessage("select_enchant_material") if materials_only else appmessage("select_item"))
+        self.setWindowTitle("Select Enchant Material" if materials_only else "Select Item")
         self.resize(555, 460)
         self.selected_id: int | None = None
         self.model = ItemTable(entries, icon_for, self, materials_only=materials_only, show_grade=bool(max_grade))
@@ -91,7 +90,7 @@ class ItemPicker(QDialog):
         self.proxy.setFilterKeyColumn(-1)
         self.proxy.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         self.search = QLineEdit()
-        self.search.setPlaceholderText(appmessage("search_0_by_name_or_id", f"{('consumables' if materials_only else 'items')}"))
+        self.search.setPlaceholderText(f"Search {'consumables' if materials_only else 'items'} by name or ID")
         self.search.textChanged.connect(self.filter)
         self.search.returnPressed.connect(self.accept)
         self.table = QTableView()
@@ -115,8 +114,8 @@ class ItemPicker(QDialog):
         self.description.setFixedHeight(85)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.select_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
-        self.select_button.setText(appmessage("select"))
-        clear = buttons.addButton(appmessage("clear_0", f'{self.item_label.title()}'), QDialogButtonBox.ButtonRole.ResetRole)
+        self.select_button.setText("Select")
+        clear = buttons.addButton(f"Clear {self.item_label.title()}", QDialogButtonBox.ButtonRole.ResetRole)
         clear.setVisible(not max_grade)
         clear.setEnabled(current != 0)
         clear.clicked.connect(self.clear_item)
@@ -127,9 +126,9 @@ class ItemPicker(QDialog):
         if max_grade:
             self.grade = QSpinBox()
             self.grade.setRange(0, max_grade)
-            self.grade.setAccessibleName(appmessage("filter_by_grade"))
-            self.grade.setSpecialValueText(appmessage("all_grades"))
-            self.grade.setPrefix(appmessage("grade_2"))
+            self.grade.setAccessibleName("Filter by grade")
+            self.grade.setSpecialValueText("All grades")
+            self.grade.setPrefix("Grade ")
             self.grade.valueChanged.connect(self.filter_grade)
             layout.addWidget(self.grade)
         layout.addWidget(self.table)
@@ -168,9 +167,9 @@ class ItemPicker(QDialog):
     def update_detail(self, *_):
         row = self.selected()
         self.select_button.setEnabled(row is not None)
-        message = f"Choose {'a material' if self.item_label == 'material' else 'an item'}" if self.proxy.rowCount() else appmessage("pickers_no_matches")
-        self.title.setText(appmessage("0_item_id_1", f'{row.name}', f'{row.item_id}') if row else message)
-        self.description.setPlainText((row.plain_description or appmessage("pickers_no_description_available")) if row else "")
+        message = f"Choose {'a material' if self.item_label == 'material' else 'an item'}" if self.proxy.rowCount() else "No matches"
+        self.title.setText(f"{row.name} · Item ID {row.item_id}" if row else message)
+        self.description.setPlainText((row.plain_description or "No description available.") if row else "")
 
     def clear_item(self):
         self.selected_id = 0
@@ -260,7 +259,7 @@ class IconPicker(QWidget):
             item = QTableWidgetItem(QIcon(pixmap), "")
             item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
             item.setData(ITEM_ID, number)
-            item.setData(Qt.ItemDataRole.AccessibleTextRole, f"Icon {number}" if number or not include_empty else appmessage("pickers_no_inventory_icon"))
+            item.setData(Qt.ItemDataRole.AccessibleTextRole, f"Icon {number}" if number or not include_empty else "No inventory icon")
             self.table.setItem(*divmod(cell, columns), item)
             if number == current and (number or not include_empty):
                 self.table.setCurrentItem(item)

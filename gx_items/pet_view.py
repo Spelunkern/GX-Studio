@@ -2,7 +2,6 @@ from dataclasses import replace
 
 from PySide6.QtWidgets import QComboBox, QDoubleSpinBox, QFormLayout, QLabel, QMessageBox, QVBoxLayout, QWidget
 
-from .appmessage import appmessage
 from .costume_view import CostumePreview
 from .equipment_models import BODIES, HUMAN, ModelChoice, mon_model_choice
 from .mon_catalog import MonCatalog, read_mon, save_mon
@@ -22,36 +21,36 @@ class PetVisualEditor(QWidget):
         self.offset = offset
         self.source = assets.resolve(PET_MON)
         if self.source is None:
-            raise ValueError(appmessage("missing_0", f'{PET_MON}'))
+            raise ValueError(f"Missing {PET_MON}.")
         self.catalog = MonCatalog.open(self.source)
         if not 0 < offset < len(self.catalog.records):
-            raise ValueError(appmessage("no_pet_mon_record_for_pet_model_0", f'{offset}'))
+            raise ValueError(f"No pet.MON record for pet Model {offset}.")
         self.backups = backups
         self.record = self.catalog.records[offset]
         self.choice = mon_model_choice(self.record, "Monster", PET_MON)
         if self.choice is None:
-            raise ValueError(appmessage("pet_mon_record_0_has_no_model", f'{offset}'))
+            raise ValueError(f"pet.MON record {offset} has no model.")
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         form = QFormLayout()
         layout.addLayout(form)
-        form.addRow(QLabel(appmessage("item_model_0_pet_mon_record_1_2", f'{offset}', f'{offset}', f'{self.record.display_name}')))
+        form.addRow(QLabel(f"Item Model {offset} → pet.MON record {offset} · {self.record.display_name}"))
         self.height = QDoubleSpinBox()
         self.height.setDecimals(3)
         self.height.setRange(.05, 8)
         self.height.setSingleStep(.05)
         self.height.setValue(self.record.height if 0 < self.record.height < 64 else 1)
-        self.height.setToolTip(appmessage("pet_mon_height_the_model_scale_in_the_game"))
+        self.height.setToolTip("pet.MON Height: the model scale in the game (1 is the authored mesh size).")
         self.height.setEnabled(self.catalog.writable if hasattr(self.catalog, "writable") else True)
         self.reference = QComboBox()
         for body in BODIES:
             self.reference.addItem(body.label, body)
         self.reference.setCurrentIndex(self.reference.findData(HUMAN))
         self.sex = QComboBox()
-        self.sex.addItems((appmessage("male"), appmessage("female")))
-        form.addRow(appmessage("size_height"), self.height)
-        form.addRow(appmessage("reference_character"), self.reference)
-        form.addRow(appmessage("reference_sex"), self.sex)
+        self.sex.addItems(("Male", "Female"))
+        form.addRow("Size (Height)", self.height)
+        form.addRow("Reference character", self.reference)
+        form.addRow("Reference sex", self.sex)
         self.preview = CostumePreview(assets, self)
         layout.addWidget(self.preview)
         self.height.valueChanged.connect(self.refresh)
@@ -80,7 +79,7 @@ class PetVisualEditor(QWidget):
             records[self.offset] = replace(self.record, height_bytes=self.record.edit_height(str(round(self.height.value(), 4))))
             self.catalog, _ = save_mon(self.source, self.catalog, records, self.catalog.signature, self.backups)
         except (OSError, ValueError) as error:
-            QMessageBox.warning(self, appmessage("save_pet_size"), str(error))
+            QMessageBox.warning(self, "Save pet size", str(error))
             return False
         self.record = self.catalog.records[self.offset]
         return True
@@ -112,7 +111,7 @@ class PetStrip(QWidget):
             return
         if self.editor is not None:
             if self.editor.changed() and QMessageBox.question(
-                    self, appmessage("change_record"), appmessage("discard_the_unsaved_edit_for_this_record")) != QMessageBox.StandardButton.Yes:
+                    self, "Change record", "Discard the unsaved edit for this record?") != QMessageBox.StandardButton.Yes:
                 self.model_control.setText(str(self.editor.offset))
                 return
             self.editor.preview.stop()
@@ -130,7 +129,7 @@ class PetStrip(QWidget):
         if self.editor is None:
             return True
         if self.editor.offset != self.offset:
-            QMessageBox.warning(self, appmessage("pet_record"), appmessage("finish_editing_the_model_field_before_saving"))
+            QMessageBox.warning(self, "Pet record", "Finish editing the Model field before saving.")
             return False
         return self.editor.save()
 

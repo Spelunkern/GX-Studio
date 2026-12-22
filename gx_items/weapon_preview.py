@@ -7,7 +7,6 @@ from struct import Struct
 
 import numpy as np
 
-from .appmessage import appmessage
 from .equipment_models import Cursor, I32, ModelFormatError, WEAPON_TYPES, basename
 from .effect_preview import (
     EffectMaterial, EffectPreviewRenderer, IDENTITY, MAX_EMITTERS, QUAD, QUAD_FACES, QUAD_UV, project_particle,
@@ -57,11 +56,11 @@ class EnchantEmitter:
 
 def read_seff(raw):
     if not 20 <= len(raw) <= 16 * 1024 * 1024:
-        raise ModelFormatError(appmessage("weapon_preview_invalid_seff_length"))
+        raise ModelFormatError("Invalid SEFF length.")
     reader = Cursor(raw)
     version = reader.unpack(I32)[0]
     if version not in (5, 6, 7):
-        raise ModelFormatError(appmessage("weapon_preview_unsupported_seff_version_0", version))
+        raise ModelFormatError(f"Unsupported SEFF version {version}.")
     reader.take(12)
     total = 0
 
@@ -70,26 +69,26 @@ def read_seff(raw):
         size = reader.count(stride)
         total += size
         if size > 16_384 or total > 262_144:
-            raise ModelFormatError(appmessage("weapon_preview_seff_table_exceeds_gx_s_count_limits"))
+            raise ModelFormatError("SEFF table exceeds GX's count limits.")
         return size
 
     output = {}
     for _ in range(count(8)):
         record = reader.unpack(I32)[0]
         if record < 0 or record in output:
-            raise ModelFormatError(appmessage("weapon_preview_invalid_or_repeated_seff_record_0", record))
+            raise ModelFormatError(f"Invalid or repeated SEFF record {record}.")
         layers = []
         for _ in range(count(64 if version == 5 else 68)):
             fields = reader.unpack(SEFF_FIELDS)
             length = count(2)
             if length > 256:
-                raise ModelFormatError(appmessage("weapon_preview_seff_texture_name_exceeds_256_utf_16_units"))
+                raise ModelFormatError("SEFF texture name exceeds 256 UTF-16 units.")
             texture = reader.take(length * 2).decode("utf-16-le", errors="replace").rstrip("\x00")
             values = reader.unpack(SEFF_PLACEMENT)
             if version > 5:
                 reader.take(4)
             if not all(isfinite(value) for value in (*fields, *values)):
-                raise ModelFormatError(appmessage("weapon_preview_invalid_values_in_seff_record_0", record))
+                raise ModelFormatError(f"Invalid values in SEFF record {record}.")
             red, green, blue, x, y, z, extent, half_size, local, orbit, randomness, vertical = values
             layers.append(EnchantEmitter(*fields, texture, (red, green, blue), (x, y, z),
                                          extent, half_size, bool(local), orbit, randomness, vertical))
@@ -174,16 +173,16 @@ class WeaponPreviewRenderer(EffectPreviewRenderer):
             try:
                 layers = self.enchantments().get(record)
                 if not layers:
-                    raise ModelFormatError(appmessage("weapon_preview_no_matching_recipe_in_weapon_seff"))
+                    raise ModelFormatError("No matching recipe in Weapon.Seff.")
                 if len(layers) > MAX_EMITTERS:
-                    problems.append(appmessage("weapon_preview_seff_0_preview_limited_to_1_emitters", record, MAX_EMITTERS))
+                    problems.append(f"SEFF #{record}: preview limited to {MAX_EMITTERS} emitters.")
                 for i, emitter in enumerate(layers[:MAX_EMITTERS]):
                     try:
                         if not emitter.supported():
-                            raise ModelFormatError(appmessage("weapon_preview_unsupported_layer_0", i + 1))
+                            raise ModelFormatError(f"Unsupported layer {i + 1}.")
                         path = f"Effect/DDS/{basename(emitter.texture)}"
                         if self.effects.assets.resolve(path) is None:
-                            raise FileNotFoundError(appmessage("missing_0_2", f'{path}'))
+                            raise FileNotFoundError(f"Missing {path}")
                         effects.append(EnchantLayer(emitter, self.effects.texture(path), i * 977 + record))
                     except (OSError, ValueError) as error:
                         problems.append(f"SEFF #{record}: {error}")

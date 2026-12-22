@@ -5,7 +5,6 @@ from PySide6.QtGui import QActionGroup, QIcon
 from PySide6.QtWidgets import QAbstractItemView, QDialog, QHBoxLayout, QLabel, QLineEdit
 from PySide6.QtWidgets import QMainWindow, QMenu, QTabBar, QTableView, QVBoxLayout, QWidget
 
-from .appmessage import Message, appmessage, display_message
 from . import themes
 from .catalog import Scalar
 from .equipment_models import ModelAssets
@@ -46,7 +45,7 @@ class SkillModel(QAbstractTableModel):
 
     def headerData(self, section, orientation, role=DISPLAY):
         if orientation == Qt.Orientation.Horizontal and role == DISPLAY:
-            return display_message(self.columns[section][1])
+            return self.columns[section][1]
         return None
 
     def data(self, index, role=DISPLAY):
@@ -106,24 +105,24 @@ class SkillWindow(QMainWindow):
         stored_class = self.settings.value(self.setting("class"), "", type=str)
         self.class_field = stored_class if stored_class in CLASS_FIELDS else None
 
-        file_menu = self.menuBar().addMenu(appmessage("file"))
-        file_menu.addAction(appmessage("close"), "Ctrl+W", self.close)
-        self.save = file_menu.addAction(appmessage("save"), "Ctrl+S", lambda: studio.review_skills(self))
-        self.install = file_menu.addAction(appmessage("install"), lambda: studio.install_skills(self))
+        file_menu = self.menuBar().addMenu("&File")
+        file_menu.addAction("&Close", "Ctrl+W", self.close)
+        self.save = file_menu.addAction("&Save", "Ctrl+S", lambda: studio.review_skills(self))
+        self.install = file_menu.addAction("&Install…", lambda: studio.install_skills(self))
         self.install.setVisible(not studio.legacy)
-        self.reload = file_menu.addAction(appmessage("reload"), lambda: studio.reload_skills(self))
-        edit = self.menuBar().addMenu(appmessage("edit"))
-        self.edit_skill = edit.addAction(appmessage("edit_skill"), "Return", self.open_selected)
-        self.revert = edit.addAction(appmessage("revert_skill"), self.revert_selected)
+        self.reload = file_menu.addAction("&Reload…", lambda: studio.reload_skills(self))
+        edit = self.menuBar().addMenu("&Edit")
+        self.edit_skill = edit.addAction("Edit Skill…", "Return", self.open_selected)
+        self.revert = edit.addAction("Revert skill", self.revert_selected)
         self.class_menu = None
         if not npc:
-            views = self.menuBar().addMenu(appmessage("views"))
-            self.class_menu = views.addMenu(appmessage("class"))
+            views = self.menuBar().addMenu("&Views")
+            self.class_menu = views.addMenu("Class")
             classes = QActionGroup(self)
-            for field, title in ((None, Message("all_classes_title")), *zip(CLASS_FIELDS, (
-                f"{display_message(light)} / {display_message(dark)}" for light, dark in zip(LIGHT_CLASSES, DARK_CLASSES)
+            for field, title in ((None, "All Classes"), *zip(CLASS_FIELDS, (
+                f"{light} / {dark}" for light, dark in zip(LIGHT_CLASSES, DARK_CLASSES)
             ))):
-                action = self.class_menu.addAction(display_message(title))
+                action = self.class_menu.addAction(title)
                 action.setCheckable(True)
                 action.setChecked(field == self.class_field)
                 classes.addAction(action)
@@ -131,8 +130,8 @@ class SkillWindow(QMainWindow):
 
         self.tabs = QTabBar()
         self.tabs.setExpanding(False)
-        for name in ((Message("mobs_skills"),) if npc else (Message("toon_skills"), Message("noss_skills"))):
-            self.tabs.addTab(display_message(name))
+        for name in (("Mobs Skills",) if npc else ("Toon Skills", "Noss Skills")):
+            self.tabs.addTab(name)
         saved_page = self.settings.value(self.setting("tab"), TOON, type=int)
         self.tabs.setCurrentIndex(NOSS if saved_page == NOSS and not npc else TOON)
         self.tabs.currentChanged.connect(self.change_page)
@@ -168,16 +167,16 @@ class SkillWindow(QMainWindow):
         self.table.doubleClicked.connect(lambda _: self.open_selected())
         self.search = QLineEdit()
         self.search.setMaximumWidth(265)
-        self.search.setPlaceholderText(appmessage("name_or_id"))
+        self.search.setPlaceholderText("Name or ID")
         self.search.textChanged.connect(self.filter_text)
-        edit.addAction(appmessage("find"), "Ctrl+F", self.show_search)
+        edit.addAction("&Find…", "Ctrl+F", self.show_search)
         self.search_box = QWidget()
         find = QHBoxLayout(self.search_box)
         find.setContentsMargins(4, 2, 4, 2)
-        close = QLabel(appmessage("a_href_close_style_color_0_text_decoration_none", f'{themes.current().link}'))
+        close = QLabel(f'<a href="close" style="color:{themes.current().link};text-decoration:none">×</a>')
         close.linkActivated.connect(self.hide_search)
         find.addWidget(close)
-        find.addWidget(QLabel(appmessage("find_2")))
+        find.addWidget(QLabel("Find:"))
         find.addWidget(self.search)
         find.addStretch()
         self.search_box.hide()
@@ -302,9 +301,9 @@ class SkillWindow(QMainWindow):
             self.class_menu.setEnabled(self.tabs.currentIndex() == TOON)
         name = self.source.name if self.source else self.filename
         self.setWindowTitle(f"{name}{' *' if self.changed() else ''}")
-        info = appmessage("skill_view_0_skills", f'{self.filter.rowCount():,}')
+        info = f"{self.filter.rowCount():,} skills"
         if self.edits:
-            info += appmessage("skill_view_0_edited_ranks", f'{len(self.edits):,}')
+            info += f"    {len(self.edits):,} edited ranks"
         if self.catalog and not self.catalog.writable:
             info += "    Read-only"
         self.statusBar().showMessage(info)

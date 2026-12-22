@@ -3,7 +3,6 @@ from dataclasses import replace
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QComboBox, QFormLayout, QHBoxLayout, QMessageBox, QVBoxLayout
 
-from .appmessage import Message, appmessage, display_message
 from .catalog import decode_text
 from .equipment_models import BODIES, ModelAssets, armor_choice, armor_pose, basename
 from .equipment_preview import AnimatedPreview
@@ -16,7 +15,7 @@ from .mon_view import dialog_buttons
 from .skill_sheet import SkillSizedDialog
 
 RACE_BY_PREFIX = {body.archetype(female): body.race for body in BODIES for female in (False, True)}
-ALPHA_MODES = (Message("visibility_cutout"), Message("glow_no_cutout"))
+ALPHA_MODES = ("Visibility (Cutout)", "Glow (No Cutout)")
 
 
 class MltPreview(AnimatedPreview):
@@ -37,7 +36,7 @@ class MltEditor(SkillSizedDialog):
     def __init__(self, parent, index, record):
         show_preview = parent.preview_action.isChecked()
         super().__init__(parent, parent.settings, "mlt-editor-preview" if show_preview else "mlt-editor")
-        self.setWindowTitle(appmessage("mlt_editor_model_0", f'{index}'))
+        self.setWindowTitle(f"MLT Editor — Model {index}")
         self.original = record
         layout = QVBoxLayout(self)
         body = QHBoxLayout()
@@ -49,7 +48,7 @@ class MltEditor(SkillSizedDialog):
         body.addLayout(field_column, 1)
 
         root = parent.preview.renderer.assets.root
-        self.texture = file_reference_field(form, self, appmessage("mlt_view_dds_file"), find_child(root, "DDS"),
+        self.texture = file_reference_field(form, self, "DDS File", find_child(root, "DDS"),
                                             "GX textures (*.dds *.DDS *.tga *.TGA)",
                                             name_at(parent.textures, record.texture), self.refresh_preview)
         self.mesh = file_reference_field(form, self, "3DC File", find_child(root, "3DC"),
@@ -57,11 +56,11 @@ class MltEditor(SkillSizedDialog):
                                          self.refresh_preview)
         self.alpha = QComboBox()
         for value, label in enumerate(ALPHA_MODES):
-            self.alpha.addItem(display_message(label), value)
+            self.alpha.addItem(label, value)
         if not 0 <= record.alpha < len(ALPHA_MODES):
-            self.alpha.addItem(appmessage("0_no_cutout", f'{record.alpha}'), record.alpha)
+            self.alpha.addItem(f"{record.alpha} · No Cutout", record.alpha)
         self.alpha.setCurrentIndex(self.alpha.findData(record.alpha))
-        form.addRow(appmessage("alpha_channel"), self.alpha)
+        form.addRow("Alpha Channel:", self.alpha)
 
         self.preview = MltPreview(self, 240, 285)
         self.preview.renderer = parent.preview.renderer
@@ -83,7 +82,7 @@ class MltEditor(SkillSizedDialog):
             self.meshes, mesh = reference(parent.meshes, self.original.mesh, self.mesh.text())
             self.textures, texture = reference(parent.textures, self.original.texture, self.texture.text())
         except ValueError as error:
-            QMessageBox.warning(self, appmessage("mlt_editor"), str(error))
+            QMessageBox.warning(self, "MLT Editor", str(error))
             return
         self.result_record = MltRecord(mesh, texture, self.alpha.currentData())
         super().accept()
@@ -95,7 +94,7 @@ class MltWindow(ModelTableWindow):
     file_filter = "MLT files (*.mlt *.MLT)"
     editor_type = MltEditor
     initial_size = (765, 455)
-    HEADERS = (Message("model"), Message("alpha"), Message("dds"), Message("3dc"), Message("version"))
+    HEADERS = ("Model", "Alpha", "DDS", "3DC", "Version")
     column_widths = (54, 54, 145, 145, 64)
     name_columns = (2, 3)
 

@@ -7,7 +7,6 @@ import json
 from pathlib import Path
 import re
 
-from .appmessage import appmessage
 from .fields import MAX_LOOT_GRADE
 from .install import save_model_table
 
@@ -21,7 +20,7 @@ _VALUE = re.compile(r'"(?:[^"\\]|\\.)*"|(?:(?!//|;).)*')
 
 def unsigned(text, maximum):
     if not re.fullmatch(r"[0-9]+", text) or not 0 <= int(text) <= maximum:
-        raise ValueError(appmessage("expected_a_whole_number_from_0_to_0", f'{maximum}'))
+        raise ValueError(f"Expected a whole number from 0 to {maximum}.")
     return int(text)
 
 
@@ -38,11 +37,11 @@ class WorldDrop:
         chance = self.chance.strip()
         if (not re.fullmatch(r"(?:[0-9]+(?:\.[0-9]{0,8})?|\.[0-9]{1,8})", chance)
                 or not 0 <= Decimal(chance) <= 100):
-            raise ValueError(appmessage("chance_must_be_0_100_with_up_to_eight"))
+            raise ValueError("Chance must be 0–100 with up to eight decimal places.")
         if not 1 <= self.index <= MAX_INDEX or not 1 <= self.grade <= MAX_LOOT_GRADE:
-            raise ValueError(appmessage("use_a_positive_rule_id_and_grade_1_0", f'{MAX_LOOT_GRADE}'))
+            raise ValueError(f"Use a positive rule ID and grade 1–{MAX_LOOT_GRADE}.")
         if not 1 <= self.min_level <= self.max_level <= 65535:
-            raise ValueError(appmessage("use_an_ordered_level_range_from_1_to_65535"))
+            raise ValueError("Use an ordered level range from 1 to 65535.")
         return (json.dumps(self.description, ensure_ascii=False), str(self.grade),
                 str(self.min_level), str(self.max_level), chance)
 
@@ -67,7 +66,7 @@ class WorldDrops:
                 if name.upper().startswith("DROP_"):
                     index = unsigned(name[5:], MAX_INDEX)
                     if not index or index in self.sections:
-                        raise ValueError(appmessage("invalid_or_duplicate_world_drop_section_0", f'{name}'))
+                        raise ValueError(f"Invalid or duplicate world drop section [{name}].")
                     section = self.sections[index] = [offset, len(visible), {}]
             elif section is not None and (field := _FIELD.match(line.rstrip("\r\n"))):
                 name = field[1].strip().upper()
@@ -86,14 +85,14 @@ class WorldDrops:
                 try:
                     description = ast.literal_eval(description)
                 except (ValueError, SyntaxError) as error:
-                    raise ValueError(appmessage("invalid_description_in_drop_0", f'{index}')) from error
+                    raise ValueError(f"Invalid description in Drop_{index}.") from error
             try:
                 rule = WorldDrop(index, description, unsigned(value("Grade"), MAX_LOOT_GRADE),
                                  unsigned(value("MinLevel"), 65535), unsigned(value("MaxLevel"), 65535),
                                  value("DropChance"))
                 rule.values()
             except ValueError as error:
-                raise ValueError(appmessage("drop_0_1", f'{index}', f'{error}')) from error
+                raise ValueError(f"Drop_{index}. {error}") from error
             self.rules[index] = rule
 
     @classmethod
@@ -130,7 +129,7 @@ class WorldDrops:
             )
         raw = text.encode("utf-8-sig" if self.raw.startswith(b"\xef\xbb\xbf") else "utf-8")
         if WorldDrops(raw).rules != rules:
-            raise ValueError(appmessage("could_not_verify_the_staged_world_drop_rules"))
+            raise ValueError("Could not verify the staged world drop rules.")
         return raw
 
     def save(self, path, rules, backups):

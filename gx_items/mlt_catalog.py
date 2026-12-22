@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from struct import Struct
 
-from .appmessage import appmessage
 from .catalog import Cursor, WORD
 
 RECORD = Struct("<3i")
@@ -21,13 +20,13 @@ class MltRecord:
 class MltCatalog:
     def __init__(self, raw: bytes):
         if len(raw) > MAX_BYTES:
-            raise ValueError(appmessage("the_mlt_file_exceeds_32_mib"))
+            raise ValueError("The MLT file exceeds 32 MiB.")
         self.raw = raw
         reader = Cursor(raw, "MLT")
         self.signature = reader.take(3)
         # GX accepts both signatures in files with the .MLT extension.
         if self.signature not in (b"MLT", b"ML2"):
-            raise ValueError(appmessage("expected_a_native_mlt_model_table"))
+            raise ValueError("Expected a native MLT model table.")
         self.meshes, self.textures = (
             tuple(reader.string() for _ in range(self.count(reader, 4))) for _ in range(2)
         )
@@ -40,7 +39,7 @@ class MltCatalog:
     def count(reader, stride):
         count = reader.word()
         if count > (len(reader.data) - reader.position) // stride:
-            raise ValueError(appmessage("invalid_mlt_count_at_byte_0", f'{reader.position}'))
+            raise ValueError(f"Invalid MLT count at byte {reader.position}.")
         return count
 
     @staticmethod
@@ -69,5 +68,5 @@ class MltCatalog:
         raw = bytes(output)
         check = MltCatalog(raw)
         if (check.meshes, check.textures, check.records, check.trailing) != (meshes, textures, records, self.trailing):
-            raise ValueError(appmessage("mlt_failed_round_trip_verification"))
+            raise ValueError("MLT failed round-trip verification.")
         return raw

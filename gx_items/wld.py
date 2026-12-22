@@ -5,7 +5,6 @@ from math import isfinite
 from pathlib import Path
 from struct import Struct
 
-from .appmessage import Message, appmessage
 from .catalog import decode_text
 
 I32 = Struct("<i")
@@ -22,7 +21,7 @@ def fields(kind, *names):
     return tuple((name, kind) for name in names)
 
 
-NAME = fields("text", Message("filename"))
+NAME = fields("text", "Filename")
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,28 +59,28 @@ class WorldLayout:
         if self.kind == b"FLD":
             self.size = self.word()
             if not 2 <= self.size <= 8192:
-                raise ValueError(appmessage("invalid_fld_map_size"))
+                raise ValueError("Invalid FLD map size.")
             self.side = self.size // 2 + 1
             self.heights = self.offset
             self.take(self.side ** 2 * 2)
             self.texture_map = self.offset
             self.take(self.side ** 2)
-            self.section(Message("terrain_layers"), fields("text", Message("texture")) + fields("f", Message("tile_size_gx"))
-                         + fields("text", Message("sound")))
+            self.section("Terrain layers", fields("text", "Texture") + fields("f", "Tile size (GX)")
+                         + fields("text", "Sound"))
         elif self.kind != b"DUN":
-            raise ValueError(appmessage("expected_a_fld_or_dun_world"))
-        self.section(Message("layout"), NAME, counted=False)
+            raise ValueError("Expected a FLD or DUN world.")
+        self.section("Layout", NAME, counted=False)
         for name in ("Buildings", "Shapes", "Trees", "Grass", "VANI A", "VANI B", "Dungeons"):
             self.group(name)
-        self.section(Message("mani_assets"), NAME)
-        self.section(Message("mani_instances"), fields("i", Message("building"), Message("animation")) + fields("f", *BASIS))
-        self.section(Message("effect_library"), NAME, counted=False)
-        self.section(Message("effects"), fields("f", *BASIS) + fields("i", Message("effect")))
+        self.section("MANI assets", NAME)
+        self.section("MANI instances", fields("i", "Building", "Animation") + fields("f", *BASIS))
+        self.section("Effect library", NAME, counted=False)
+        self.section("Effects", fields("f", *BASIS) + fields("i", "Effect"))
         self.take(12)
         self.group("Objects")
-        self.section(Message("music_assets"), NAME)
-        self.section(Message("music_zones"), fields("f", *BOX, Message("yaw")) + fields("i", Message("asset"), Message("unknown")))
-        self.section(Message("sound_assets"), NAME)
+        self.section("Music assets", NAME)
+        self.section("Music zones", fields("f", *BOX, "Yaw") + fields("i", "Asset", "Unknown"))
+        self.section("Sound assets", NAME)
         self.sound_zone_start = self.offset
         sound_zones, sound_links, zone_owners = [], [], []
         for zone in range(self.count(28)):
@@ -92,18 +91,18 @@ class WorldLayout:
                 zone_owners.append(zone)
                 self.take(4)
         self.sound_zone_end = self.offset
-        self.indexed(Message("sound_zones"), fields("f", *BOX), sound_zones)
-        self.indexed(Message("sound_zone_links"), fields("i", Message("sound_index")), sound_links, zone_owners)
-        self.section(Message("sounds"), fields("i", Message("asset")) + fields("f", Message("wld_x"), Message("wld_y"), Message("wld_z"), Message("radius")))
-        self.section(Message("blockers"), fields("f", *BOX, Message("yaw")))
-        self.section(Message("portals"), fields("f", *BOX) + fields("i", Message("parameter_3"))
-                     + fields("text", Message("name_2"), Message("comment")) + fields("byte", Message("flag_1"))
-                     + fields("short", Message("parameter_2_2")) + fields("byte", Message("flag_2"))
-                     + fields("f", Message("target_x"), Message("target_y"), Message("target_z")))
-        self.section(Message("spawn_areas"), fields("i", Message("parameter_1")) + fields("f", *BOX)
-                     + fields("i", Message("parameter_2_2"), Message("parameter_3_2"), Message("parameter_4")))
-        self.section(Message("named_areas"), fields("f", *BOX, Message("radius")) + fields("text", Message("text"), Message("comment"))
-                     + fields("i", Message("mode"), Message("unknown")))
+        self.indexed("Sound zones", fields("f", *BOX), sound_zones)
+        self.indexed("Sound zone links", fields("i", "Sound index"), sound_links, zone_owners)
+        self.section("Sounds", fields("i", "Asset") + fields("f", "X", "Y", "Z", "Radius"))
+        self.section("Blockers", fields("f", *BOX, "Yaw"))
+        self.section("Portals", fields("f", *BOX) + fields("i", "Parameter")
+                     + fields("text", "Name", "Comment") + fields("byte", "Flag 1")
+                     + fields("short", "Parameter 2") + fields("byte", "Flag 2")
+                     + fields("f", "Target X", "Target Y", "Target Z"))
+        self.section("Spawn areas", fields("i", "Parameter 1") + fields("f", *BOX)
+                     + fields("i", "Parameter 2", "Parameter 3", "Parameter 4"))
+        self.section("Named areas", fields("f", *BOX, "Radius") + fields("text", "Text", "Comment")
+                     + fields("i", "Mode", "Unknown"))
         self.npc_start = self.offset
         remaining = self.count(12)
         npcs, points, npc_owners = [], [], []
@@ -113,26 +112,26 @@ class WorldLayout:
             self.take(24)
             patrol = self.count(12)
             if patrol >= remaining:
-                raise ValueError(appmessage("npc_patrol_exceeds_the_remaining_wld_records"))
+                raise ValueError("NPC patrol exceeds the remaining WLD records.")
             for _ in range(patrol):
                 points.append(self.offset)
                 npc_owners.append(index)
                 self.take(12)
             remaining -= patrol + 1
         self.npc_end = self.offset
-        self.indexed(Message("npc_placements"), fields("i", Message("type"), Message("type_id"))
-                     + fields("f", Message("wld_x"), Message("wld_y"), Message("wld_z"), Message("orientation")), npcs)
-        self.indexed(Message("npc_patrol"), fields("f", Message("wld_x"), Message("wld_y"), Message("wld_z")), points, npc_owners)
+        self.indexed("NPC placements", fields("i", "Type", "Type ID")
+                     + fields("f", "X", "Y", "Z", "Orientation"), npcs)
+        self.indexed("NPC patrol", fields("f", "X", "Y", "Z"), points, npc_owners)
         if self.kind == b"FLD":
-            self.section(Message("sky"), fields("text", Message("sky"), Message("cloud_a"), Message("cloud_b")), counted=False)
+            self.section("Sky", fields("text", "Sky", "Cloud A", "Cloud B"), counted=False)
         self.take(24)
-        self.section(Message("fog"), fields("f", Message("red"), Message("green"), Message("blue"), Message("start"), Message("end")), counted=False)
+        self.section("Fog", fields("f", "Red", "Green", "Blue", "Start", "End"), counted=False)
         self.footer = self.offset
         if self.kind == b"DUN" and self.raw[self.offset:self.offset + 4] == b"GXSK":
             self.take(4)
-            self.section(Message("sky"), fields("text", Message("sky"), Message("cloud_a"), Message("cloud_b")), counted=False)
+            self.section("Sky", fields("text", "Sky", "Cloud A", "Cloud B"), counted=False)
             if self.offset != len(self.raw):
-                raise ValueError(appmessage("invalid_gxsk_footer_length"))
+                raise ValueError("Invalid GXSK footer length.")
 
     @classmethod
     def open(cls, path):
@@ -141,9 +140,9 @@ class WorldLayout:
     @classmethod
     def new(cls, kind, size=256):
         if kind not in (b"FLD", b"DUN"):
-            raise ValueError(appmessage("expected_a_fld_or_dun_world"))
+            raise ValueError("Expected a FLD or DUN world.")
         if kind == b"FLD" and (not 2 <= size <= 8192 or size % 2):
-            raise ValueError(appmessage("field_size_must_be_even_and_between_2_and"))
+            raise ValueError("Field size must be even and between 2 and 8192.")
         raw = kind + b"\0"
         if kind == b"FLD":
             raw += I32.pack(size) + U16.pack(10000) * (size // 2 + 1) ** 2 + bytes((size // 2 + 1) ** 2 + 4)
@@ -155,7 +154,7 @@ class WorldLayout:
     def take(self, size):
         end = self.offset + size
         if size < 0 or end > len(self.raw):
-            raise ValueError(appmessage("truncated_wld_at_byte_0", f'{self.offset}'))
+            raise ValueError(f"Truncated WLD at byte {self.offset}.")
         start, self.offset = self.offset, end
         return self.raw[start:end]
 
@@ -165,7 +164,7 @@ class WorldLayout:
     def count(self, minimum_size):
         count = self.word()
         if not 0 <= count <= (len(self.raw) - self.offset) // minimum_size:
-            raise ValueError(appmessage("invalid_wld_record_count_at_byte_0", f'{self.offset - 4}'))
+            raise ValueError(f"Invalid WLD record count at byte {self.offset - 4}.")
         return count
 
     def section(self, name, layout, *, counted=True):
@@ -180,7 +179,7 @@ class WorldLayout:
 
     def group(self, name):
         self.section(f"{name} assets", NAME)
-        self.section(f"{name} instances", fields("i", Message("asset")) + fields("f", *BASIS))
+        self.section(f"{name} instances", fields("i", "Asset") + fields("f", *BASIS))
 
     def record(self, section, index):
         values = []
@@ -211,20 +210,20 @@ class WorldLayout:
         if kind == "text":
             data = value.encode("utf-8")
             if b"\0" in data or len(data) >= 256:
-                raise ValueError(appmessage("text_must_fit_in_255_utf_8_bytes"))
+                raise ValueError("Text must fit in 255 UTF-8 bytes.")
             if section.name == "Sky" and self.kind == b"DUN" and (
                 value in (".", "..") or any(char in value for char in "/\\:")
             ):
-                raise ValueError(appmessage("dungeon_sky_entries_must_be_filenames"))
+                raise ValueError("Dungeon sky entries must be filenames.")
             data = data.ljust(256, b"\0")
         elif kind == "f":
             if not isfinite(value) or abs(value) > 3.402823466e38:
-                raise ValueError(appmessage("expected_a_finite_single_precision_number"))
+                raise ValueError("Expected a finite single-precision number.")
             data = F32.pack(value)
         else:
             low, high = {"i": (-2 ** 31, 2 ** 31 - 1), "short": (-32768, 32767), "byte": (0, 255)}[kind]
             if not low <= value <= high:
-                raise ValueError(appmessage("expected_an_integer_from_0_to_1", f'{low}', f'{high}'))
+                raise ValueError(f"Expected an integer from {low} to {high}.")
             data = NUMBERS[kind].pack(value)
         return self.patch(offset, offset + len(data), data)
 
@@ -251,13 +250,13 @@ class WorldLayout:
 
     def sample_index(self, x, z):
         if self.kind != b"FLD" or not (0 <= x < self.side and 0 <= z < self.side):
-            raise ValueError(appmessage("terrain_sample_is_outside_the_field"))
+            raise ValueError("Terrain sample is outside the field.")
         return z * self.side + x
 
     def set_sample(self, x, z, height, layer):
         index = self.sample_index(x, z)
         if not 0 <= height <= 65535 or not 0 <= layer <= 255:
-            raise ValueError(appmessage("terrain_height_must_fit_in_16_bits_and_the"))
+            raise ValueError("Terrain height must fit in 16 bits and the texture byte in 8 bits.")
         raw = bytearray(self.raw)
         U16.pack_into(raw, self.heights + index * 2, height)
         raw[self.texture_map + index] = layer
@@ -265,12 +264,12 @@ class WorldLayout:
 
     def add_sky(self):
         if self.kind != b"DUN" or "Sky" in self.sections or self.footer != len(self.raw):
-            raise ValueError(appmessage("this_world_cannot_accept_a_gxsk_footer"))
+            raise ValueError("This world cannot accept a GXSK footer.")
         return self.patch(self.footer, self.footer, b"GXSK" + bytes(768))
 
     def add_record(self, section, *, copy_index=None):
         if not section.counted:
-            raise ValueError(appmessage("this_section_has_a_fixed_record_count"))
+            raise ValueError("This section has a fixed record count.")
         if copy_index is None:
             record = bytearray(section.record_size)
             if ("Forward Z", "f") in section.fields:
@@ -287,7 +286,7 @@ class WorldLayout:
 
     def remove_record(self, section, index):
         if not section.counted:
-            raise ValueError(appmessage("this_section_has_a_fixed_record_count"))
+            raise ValueError("This section has a fixed record count.")
         offset = self.record_offset(section, index)
         return self.patch(section.start, section.end, I32.pack(section.count - 1)
                           + self.raw[section.offset:offset] + self.raw[offset + section.record_size:section.end])

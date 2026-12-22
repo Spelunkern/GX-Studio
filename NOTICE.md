@@ -24,8 +24,6 @@ retains the terms listed here and in the `licenses/` directory.
   [Python Software Foundation License](https://docs.python.org/3.12/license.html).
   The distribution also includes the applicable notices from NumPy,
   Pillow, psutil and PyInstaller.
-- Language menu flag icons are rendered from Noto Color Emoji.
-  See [the SIL Open Font License notice](licenses/NotoColorEmoji.txt).
 - Gallery images are captures of GX Studio using synthetic demo data, including
   original example icons and a practice sword model. Bundles contain no game
   catalogs, personal SQLite databases or original Shaiya game assets.

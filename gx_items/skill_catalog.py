@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from .appmessage import Message, appmessage
 from . import seed
 from .catalog import Cursor, MAX_BYTES, Scalar, WORD, decode_game_text, read_file
 from .fields import CLASSES, Field
@@ -22,45 +21,45 @@ def skill_field(name, label, section, offset, size=1, *, signed=False, client=Fa
 
 
 SKILL_FIELDS = (
-    Field("Name", Message("name_2"), APPEARANCE, 0, 0, "SkillName"),
-    Field("Description", Message("description"), APPEARANCE, 1, 0),
-    skill_field("Icon", Message("icon"), APPEARANCE, 1, 2, client=True),
-    skill_field("Animation", Message("animation"), APPEARANCE, 3, client=True),
-    skill_field("VisualCode", Message("skill_catalog_visual_effect"), APPEARANCE, 4, 2, client=True),
-    skill_field("Sound", Message("sound"), APPEARANCE, 6, 2, client=True),
-    skill_field("ReqLevel", Message("skill_catalog_required_character_level"), REQUIREMENTS, 8, 2),
-    skill_field("Country", Message("faction_2"), REQUIREMENTS, 10),
+    Field("Name", "Name", APPEARANCE, 0, 0, "SkillName"),
+    Field("Description", "Description", APPEARANCE, 1, 0),
+    skill_field("Icon", "Icon", APPEARANCE, 1, 2, client=True),
+    skill_field("Animation", "Animation", APPEARANCE, 3, client=True),
+    skill_field("VisualCode", "Visual effect", APPEARANCE, 4, 2, client=True),
+    skill_field("Sound", "Sound", APPEARANCE, 6, 2, client=True),
+    skill_field("ReqLevel", "Required character level", REQUIREMENTS, 8, 2),
+    skill_field("Country", "Faction", REQUIREMENTS, 10),
     *(skill_field(key, label, REQUIREMENTS, 11 + i) for i, (label, key) in enumerate(CLASSES)),
-    skill_field("Grow", Message("skill_catalog_legacy_growth"), LEGACY, 17),
-    skill_field("SkillPoint", Message("skill_points"), REQUIREMENTS, 18),
-    skill_field("TypeShow", Message("skill_catalog_category"), REQUIREMENTS, 19),
-    skill_field("TypeAttack", Message("skill_catalog_attack_type"), CAST, 20),
-    skill_field("TypeEffect", Message("effect"), EFFECTS, 21),
-    skill_field("TypeDetail", Message("skill_catalog_effect_detail"), EFFECTS, 22, 2),
+    skill_field("Grow", "Legacy growth", LEGACY, 17),
+    skill_field("SkillPoint", "Skill points", REQUIREMENTS, 18),
+    skill_field("TypeShow", "Category", REQUIREMENTS, 19),
+    skill_field("TypeAttack", "Attack type", CAST, 20),
+    skill_field("TypeEffect", "Effect", EFFECTS, 21),
+    skill_field("TypeDetail", "Effect detail", EFFECTS, 22, 2),
     *(skill_field(f"NeedWeapon{i + 1}", f"Weapon {i + 1}", REQUIREMENTS, 24 + i) for i in range(15)),
-    skill_field("Shield", Message("shield"), REQUIREMENTS, 39),
-    skill_field("SP", Message("skill_catalog_sp_cost"), CAST, 40, 2),
-    skill_field("MP", Message("skill_catalog_mp_cost"), CAST, 42, 2),
-    skill_field("ReadyTime", Message("skill_catalog_cast_time_0_25_s_units"), CAST, 44),
-    skill_field("ResetTime", Message("skill_catalog_cooldown_seconds"), CAST, 45, 2),
-    skill_field("AttackRange", Message("skill_catalog_cast_range"), CAST, 47),
-    skill_field("StateType", Message("skill_catalog_status_type"), EFFECTS, 48),
-    skill_field("AttrType", Message("element"), DAMAGE, 49),
-    skill_field("Disable", Message("skill_catalog_legacy_disable_flag"), LEGACY, 50, 2, signed=True),
-    skill_field("PrevSkillID", Message("skill_catalog_linked_cooldown_skill_id"), REQUIREMENTS, 52, 2),
-    skill_field("SuccessType", Message("skill_catalog_success_type"), CAST, 54),
-    skill_field("SuccessValue", Message("skill_catalog_success_value"), CAST, 55),
-    skill_field("TargetType", Message("target"), CAST, 56),
-    skill_field("ApplyRange", Message("skill_catalog_effect_radius"), CAST, 57),
-    skill_field("MultiAttack", Message("skill_catalog_multi_hit"), CAST, 58),
-    skill_field("KeepTime", Message("skill_catalog_duration"), EFFECTS, 59, 2),
-    skill_field("Weapon1", Message("skill_catalog_passive_weapon_1"), EFFECTS, 61),
-    skill_field("Weapon2", Message("skill_catalog_passive_weapon_2"), EFFECTS, 62),
-    skill_field("Weaponvalue", Message("skill_catalog_passive_weapon_bonus"), EFFECTS, 63),
-    skill_field("Bag", Message("bag_2"), EFFECTS, 64),
-    skill_field("Arrow", Message("skill_catalog_aggro"), EFFECTS, 65, 2),
-    skill_field("DamageType", Message("skill_catalog_damage_type"), DAMAGE, 67),
-    skill_field("TimeDamageType", Message("skill_catalog_periodic_damage_type"), DAMAGE, 74),
+    skill_field("Shield", "Shield", REQUIREMENTS, 39),
+    skill_field("SP", "SP cost", CAST, 40, 2),
+    skill_field("MP", "MP cost", CAST, 42, 2),
+    skill_field("ReadyTime", "Cast time (0.25 s units)", CAST, 44),
+    skill_field("ResetTime", "Cooldown (seconds)", CAST, 45, 2),
+    skill_field("AttackRange", "Cast range", CAST, 47),
+    skill_field("StateType", "Status type", EFFECTS, 48),
+    skill_field("AttrType", "Element", DAMAGE, 49),
+    skill_field("Disable", "Legacy disable flag", LEGACY, 50, 2, signed=True),
+    skill_field("PrevSkillID", "Linked cooldown skill ID", REQUIREMENTS, 52, 2),
+    skill_field("SuccessType", "Success type", CAST, 54),
+    skill_field("SuccessValue", "Success value", CAST, 55),
+    skill_field("TargetType", "Target", CAST, 56),
+    skill_field("ApplyRange", "Effect radius", CAST, 57),
+    skill_field("MultiAttack", "Multi-hit", CAST, 58),
+    skill_field("KeepTime", "Duration", EFFECTS, 59, 2),
+    skill_field("Weapon1", "Passive weapon 1", EFFECTS, 61),
+    skill_field("Weapon2", "Passive weapon 2", EFFECTS, 62),
+    skill_field("Weaponvalue", "Passive weapon bonus", EFFECTS, 63),
+    skill_field("Bag", "Bag", EFFECTS, 64),
+    skill_field("Arrow", "Aggro", EFFECTS, 65, 2),
+    skill_field("DamageType", "Damage type", DAMAGE, 67),
+    skill_field("TimeDamageType", "Periodic damage type", DAMAGE, 74),
     *(skill_field(f"{key}{pool}", f"{label} {pool}", DAMAGE, offset + i * 2, 2, signed=signed)
       for key, label, offset, signed in (("Damage", "Damage", 68, False),
                                           ("TimeDamage", "Periodic damage", 75, False),
@@ -71,12 +70,12 @@ SKILL_FIELDS = (
     *(skill_field(f"Ability{kind}{i + 1}", f"Ability {i + 1} {label}", EFFECTS, offset + i * 3, size, signed=signed)
       for i in range(3) for kind, label, offset, size, signed in (("Type", "type", 87, 1, False),
                                                                    ("Value", "value", 88, 2, True))),
-    skill_field("DefenceType", Message("skill_catalog_defense_type"), EFFECTS, 108),
-    skill_field("DefenceValue", Message("skill_catalog_defense_value"), EFFECTS, 109),
-    skill_field("LimitHP", Message("skill_catalog_hp_threshold"), EFFECTS, 110),
-    skill_field("FixRange", Message("skill_catalog_duration_mode"), EFFECTS, 111),
-    skill_field("ChangeType", Message("skill_catalog_transformation_type"), EFFECTS, 112, 2),
-    skill_field("ChangeLevel", Message("skill_catalog_transformation_value"), EFFECTS, 114, 2),
+    skill_field("DefenceType", "Defense type", EFFECTS, 108),
+    skill_field("DefenceValue", "Defense value", EFFECTS, 109),
+    skill_field("LimitHP", "HP threshold", EFFECTS, 110),
+    skill_field("FixRange", "Duration mode", EFFECTS, 111),
+    skill_field("ChangeType", "Transformation type", EFFECTS, 112, 2),
+    skill_field("ChangeLevel", "Transformation value", EFFECTS, 114, 2),
 )
 SKILL_FIELDS_BY_NAME = {field.name: field for field in SKILL_FIELDS}
 SKILL_SQL_FIELDS = tuple(field for field in SKILL_FIELDS if field.column)
@@ -102,7 +101,7 @@ class SkillCatalog:
         cursor = Cursor(self.plain)
         groups = cursor.word()
         if not 1 <= groups <= min(65535, (len(self.plain) - 4) // (SKILL_RANKS * (SKILL_BYTES + 8))):
-            raise ValueError(appmessage("invalid_group_count_in_0", f'{self.filename}'))
+            raise ValueError(f"Invalid group count in {self.filename}.")
         self.records: dict[SkillKey, SkillRecord] = {}
         for skill_id in range(1, groups + 1):
             for _ in range(SKILL_RANKS):
@@ -116,10 +115,10 @@ class SkillCatalog:
                     continue
                 key = skill_id, rank
                 if key in self.records:
-                    raise ValueError(appmessage("duplicate_skill_0_rank_1", f'{skill_id}', f'{rank}'))
+                    raise ValueError(f"Duplicate skill {skill_id} rank {rank}.")
                 self.records[key] = SkillRecord(start, description, body)
         if cursor.position != len(self.plain):
-            raise ValueError(appmessage("unexpected_bytes_after_the_0_catalog", f'{self.filename}'))
+            raise ValueError(f"Unexpected bytes after the {self.filename} catalog.")
 
     @classmethod
     def open(cls, path: Path):
@@ -137,7 +136,7 @@ class SkillCatalog:
         if not edits:
             return self.raw
         if not self.writable:
-            raise ValueError(appmessage("this_encrypted_file_is_read_only"))
+            raise ValueError("This encrypted file is read-only.")
         output = bytearray()
         offset = 0
         verified = {}
@@ -165,11 +164,11 @@ class SkillCatalog:
         output.extend(self.plain[offset:])
         raw = seed.encode_like(self.raw, bytes(output))
         if len(raw) > MAX_BYTES:
-            raise ValueError(appmessage("the_0_catalog_exceeds_16_mib", f'{self.filename}'))
+            raise ValueError(f"The {self.filename} catalog exceeds 16 MiB.")
         parsed = type(self)(raw)
         if parsed.records.keys() != self.records.keys() or any(parsed.value(key, field) != value
                                                               for (key, field), value in verified.items()):
-            raise ValueError(appmessage("0_failed_round_trip_verification", f'{self.filename}'))
+            raise ValueError(f"{self.filename} failed round-trip verification.")
         return raw
 
     def sql_rows(self):
@@ -183,4 +182,4 @@ class NPCSkillCatalog(SkillCatalog):
         super().__init__(raw)
         for skill_id, rank in self.records:
             if rank > SKILL_RANKS:
-                raise ValueError(appmessage("npc_skill_0_has_invalid_rank_1_gx_stores", f'{skill_id}', f'{rank}', f'{SKILL_RANKS}'))
+                raise ValueError(f"NPC skill {skill_id} has invalid rank {rank}. GX stores ranks 1–{SKILL_RANKS}.")
