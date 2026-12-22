@@ -5,7 +5,7 @@ from PySide6.QtCore import QObject, QRunnable, QSize, QThreadPool, QTimer, Qt, S
 from PySide6.QtGui import QImage, QIntValidator, QMouseEvent, QPixmap
 from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from .equipment_models import ARMOR_TYPES, GLOW_NAMES, HUMAN, WEAPON_TYPES, Body, ModelAssets, ModelChoice, eligible_bodies
 from .model_render import PreviewRenderer
 
@@ -340,7 +340,7 @@ class EquipmentPreview(QWidget):
         self.combo.setEditable(not choices)
         if choices:
             for index, choice in sorted(choices.items()):
-                glow = f" ({GLOW_NAMES[choice.glow]})" if 0 <= choice.glow < len(GLOW_NAMES) else ""
+                glow = f" ({labeltext(GLOW_NAMES[choice.glow])})" if 0 <= choice.glow < len(GLOW_NAMES) else ""
                 self.combo.addItem(f"{index} - {choice.name}{glow}", index)
                 files = "\n".join((choice.table, *(spec.mesh for spec in choice.surfaces)))
                 self.combo.setItemData(self.combo.count() - 1, files, Qt.ItemDataRole.ToolTipRole)

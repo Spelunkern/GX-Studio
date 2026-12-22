@@ -1435,20 +1435,21 @@ class NPCQuestWindow(QMainWindow):
         self.client_info.setText(apptext("client_0", f'{self.encryption(self.catalog)}') if self.catalog else "")
         self.client_info.setToolTip(str(self.source) if self.source else "")
         if self.server:
-            rules = "Different rules" if self.rules_differ else "Rules in sync"
-            server_label = f"Server · {self.encryption(self.server)} · {episode_label(self.server)} · {rules}"
+            rules = apptext("different_rules") if self.rules_differ else apptext("rules_in_sync")
+            status = apptext("server_envelope", self.encryption(self.server))
+            server_label = f"{status} · {episode_label(self.server)} · {rules}"
         else:
-            server_label = "Server file unavailable" if self.server_error else "Server file not linked"
+            server_label = apptext("server_file_unavailable") if self.server_error else apptext("server_file_not_linked")
         self.server_info.setText(server_label if self.catalog else "")
         self.server_info.setToolTip(self.server_error or (str(self.server_path) if self.server_path else ""))
-        note = " · Read-only preview" if getattr(self.catalog, "legacy_preview", False) else ""
+        note = " · " + apptext("read_only_preview") if getattr(self.catalog, "legacy_preview", False) else ""
         note += getattr(self.catalog, "legacy_text_status", "")
         self.statusBar().showMessage(apptext("0_entries_1", f'{self.proxy.rowCount():,}', f'{note}'))
 
     @staticmethod
     def encryption(catalog):
-        status = envelope_label(catalog.raw, len(catalog.raw))
-        return status if catalog.writable else f"{status} (read-only)"
+        status = labeltext(envelope_label(catalog.raw, len(catalog.raw)))
+        return status if catalog.writable else apptext("status_read_only", status)
 
     def open_item_links(self):
         dialog = QDialog(self)

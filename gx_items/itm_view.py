@@ -7,7 +7,7 @@ from PySide6.QtCore import QSignalBlocker, QSize
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit
 from PySide6.QtWidgets import QMessageBox, QSpinBox, QVBoxLayout, QWidget
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from .equipment_models import GLOW_NAMES, WEAPON_TYPES, ModelAssets, ModelChoice, Surface, basename, dds_name
 from .equipment_preview import AnimatedPreview
 from .item_view import find_child
@@ -102,7 +102,7 @@ class ItmEditor(SkillSizedDialog):
 
         self.glow = QComboBox()
         for value, title in enumerate(("None", *GLOW_NAMES), -1):
-            self.glow.addItem(title, value)
+            self.glow.addItem(labeltext(title), value)
         glow = self.glow.findData(record.glow)
         if glow < 0:
             self.glow.addItem(str(record.glow), record.glow)

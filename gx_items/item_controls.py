@@ -6,7 +6,7 @@ from PySide6.QtCore import QPoint, QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QIntValidator, QPainter, QPixmap
 from PySide6.QtWidgets import QComboBox, QLabel, QStyle, QToolTip
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from .consumable_fields import REUSE_SECONDS, spell_group_label
 from .lapis_fields import NPC_EFFECT_NAMES, choices_for_lapis, cost_label
 from .npc_skills import NPCSkillAssets
@@ -37,7 +37,7 @@ class NameColorCombo(QComboBox):
         self.setIconSize(QSize(14, 14))
         for code, (name, color) in enumerate(NAME_COLORS):
             # GX uses the same color for 8 and 10. Preserve 10 in existing items.
-            self.addItem(color_swatch(color), name, 10 if code == 8 and current == 10 else code)
+            self.addItem(color_swatch(color), labeltext(name), 10 if code == 8 and current == 10 else code)
         index = self.findData(current) if current is not None else -1
         if index < 0:
             index = self.count()
@@ -45,7 +45,7 @@ class NameColorCombo(QComboBox):
             if native == 10:
                 native = 8
             color = NAME_COLORS[native][1] if native < len(NAME_COLORS) else NAME_COLORS[0][1]
-            label = "Unset" if current is None else f"{current} · Original"
+            label = apptext("unset") if current is None else apptext("0_original", current)
             self.addItem(color_swatch(color), label, current)
         self.setCurrentIndex(index)
 
@@ -60,7 +60,7 @@ class ForgeCostCombo(QComboBox):
         index = self.findData(current) if current is not None else -1
         if index < 0:
             index = self.count()
-            label = "Unset" if current is None else f"{cost_label(family, current)} (#{current})"
+            label = apptext("unset") if current is None else f"{cost_label(family, current)} (#{current})"
             self.addItem(label, current)
         self.setCurrentIndex(index)
         # Calculate after populating the longest price, before the form is fixed.

@@ -217,7 +217,7 @@
   },
   "0_check_the_success_rate_items_and_counts": {
     "en": "{0}: check the success rate, items and counts.",
-    "es": "{0}: verifique la tasa de éxito, los elementos y los recuentos.",
+    "es": "{0}: revisá la probabilidad de éxito, los ítems y sus cantidades.",
     "pt": "{0}: verifique a taxa de sucesso, itens e contagens.",
     "de": "{0}: Überprüfen Sie die Erfolgsquote, Artikel und Anzahl.",
     "fr": "{0} : vérifiez le taux de réussite, les éléments et les décomptes.",
@@ -253,7 +253,7 @@
   },
   "0_disables_it_native_ranges_select_item_families_27": {
     "en": "0 disables it. Native ranges select item families 27, 28 and 29, with a byte-sized index.",
-    "es": "0 lo desactiva. Los rangos nativos seleccionan las familias de elementos 27, 28 y 29, con un índice del tamaño de un byte.",
+    "es": "El valor 0 lo desactiva. Los rangos nativos indican las familias de ítems 27, 28 y 29 y usan un índice de un byte.",
     "pt": "0 o desativa. Os intervalos nativos selecionam as famílias de itens 27, 28 e 29, com um índice de tamanho de byte.",
     "de": "0 deaktiviert es. Native Bereiche wählen die Elementfamilien 27, 28 und 29 mit einem bytegroßen Index aus.",
     "fr": "0 le désactive. Les plages natives sélectionnent les familles d'éléments 27, 28 et 29, avec un index de la taille d'un octet.",
@@ -397,7 +397,7 @@
   },
   "0_grades": {
     "en": "{0} grades",
-    "es": "Grados {0}",
+    "es": "{0} grados",
     "pt": "Notas {0}",
     "de": "{0}-Sorten",
     "fr": "Nuances {0}",
@@ -505,7 +505,7 @@
   },
   "0_item_id_1": {
     "en": "{0} · Item ID {1}",
-    "es": "{0} · Artículo ID {1}",
+    "es": "{0} · ID de ítem {1}",
     "pt": "{0} · Item ID {1}",
     "de": "{0} · Artikel ID {1}",
     "fr": "{0} · Article ID {1}",
@@ -514,7 +514,7 @@
   },
   "0_items": {
     "en": "{0} items",
-    "es": "Artículos {0}",
+    "es": "{0} ítems",
     "pt": "Itens {0}",
     "de": "{0} Artikel",
     "fr": "Articles {0}",
@@ -523,7 +523,7 @@
   },
   "0_items_1_is_not_an_item_id": {
     "en": "[{0}] Items: {1} is not an item id.",
-    "es": "[ {0} ] Artículos: {1} no es una identificación de artículo.",
+    "es": "[{0}] Ítems: {1} no es un ID de ítem válido.",
     "pt": "[{0}] Itens: {1} não é um ID de item.",
     "de": "[ {0} ] Artikel: {1} ist keine Artikel-ID.",
     "fr": "[ {0} ] Articles : {1} n'est pas un identifiant d'article.",
@@ -676,16 +676,16 @@
   },
   "0_original": {
     "en": "{0} · Original",
-    "es": "{0} · Originales",
+    "es": "{0} · Original",
     "pt": "{0} · Original",
     "de": "{0} · Original",
     "fr": "{0} · Original",
-    "tr": "{0} · Orijinal",
-    "ru": "{0} · Оригинал"
+    "tr": "{0} · Özgün",
+    "ru": "{0} · Исходное значение"
   },
   "0_points_click_to_extend": {
     "en": "{0} points · Click to extend",
-    "es": "Puntos {0} · Haga clic para ampliar",
+    "es": "{0} puntos · Hacé clic para agregar otro",
     "pt": "Pontos {0} · Clique para ampliar",
     "de": "{0} Punkte · Klicken Sie zum Erweitern",
     "fr": "Points {0} · Cliquez pour étendre",
@@ -1432,7 +1432,7 @@
   },
   "add_selected_items": {
     "en": "Add selected items",
-    "es": "Agregar elementos seleccionados",
+    "es": "Agregar ítems seleccionados",
     "pt": "Add selected items",
     "de": "Ausgewählte Elemente hinzufügen",
     "fr": "Ajouter les éléments sélectionnés",
@@ -1450,7 +1450,7 @@
   },
   "add_sold_item": {
     "en": "Add Sold Item",
-    "es": "Agregar artículo vendido",
+    "es": "Agregar ítem a la venta",
     "pt": "Adicionar item vendido",
     "de": "Verkauften Artikel hinzufügen",
     "fr": "Ajouter un article vendu",
@@ -1549,7 +1549,7 @@
   },
   "aim_at_the_map_to_preview_click_to_place": {
     "en": "Aim at the map to preview. Click to place.",
-    "es": "Apunta al mapa para obtener una vista previa. Haga clic para colocar.",
+    "es": "Apuntá al mapa para ver la posición y hacé clic para colocar.",
     "pt": "Mire no mapa para visualizar. Clique para colocar.",
     "de": "Zielen Sie auf die Karte, um eine Vorschau anzuzeigen. Zum Platzieren klicken.",
     "fr": "Visez la carte pour prévisualiser. Cliquez pour placer.",
@@ -1630,11 +1630,11 @@
   },
   "all_items": {
     "en": "All Items",
-    "es": "Todos los artículos",
+    "es": "Todos los ítems",
     "pt": "Todos os itens",
-    "de": "Alle Artikel",
-    "fr": "Tous les articles",
-    "tr": "Tüm Ürünler",
+    "de": "Alle Gegenstände",
+    "fr": "Tous les objets",
+    "tr": "Tüm eşyalar",
     "ru": "Все предметы"
   },
   "all_matching_mobids": {
@@ -1765,7 +1765,7 @@
   },
   "an_item_can_belong_to_one_set_only": {
     "en": "An item can belong to one set only.",
-    "es": "Un artículo sólo puede pertenecer a un conjunto.",
+    "es": "Un ítem solo puede pertenecer a un conjunto.",
     "pt": "Um item pode pertencer apenas a um conjunto.",
     "de": "Ein Artikel kann nur zu einem Set gehören.",
     "fr": "Un élément ne peut appartenir qu’à un seul ensemble.",
@@ -1906,6 +1906,15 @@
     "fr": "Archer/Chasseur",
     "tr": "Okçu/Avcı",
     "ru": "Лучник/Охотник"
+  },
+  "archive_preview_read_only": {
+    "en": "Archive preview · read-only",
+    "es": "Vista previa del archivo · solo lectura",
+    "pt": "Prévia do arquivo · somente leitura",
+    "de": "Archivvorschau · schreibgeschützt",
+    "fr": "Aperçu de l’archive · lecture seule",
+    "tr": "Arşiv önizlemesi · salt okunur",
+    "ru": "Предпросмотр архива · только чтение"
   },
   "area_0_1_monster_types": {
     "en": "Area {0} · {1} monster types",
@@ -2269,7 +2278,7 @@
   },
   "aura_id_item_model": {
     "en": "Aura ID (Item Model)",
-    "es": "Aura ID (modelo de artículo)",
+    "es": "ID de aura (modelo del ítem)",
     "pt": "Aura ID (modelo de item)",
     "de": "Aura ID (Artikelmodell)",
     "fr": "Aura ID (modèle d'article)",
@@ -2305,7 +2314,7 @@
   },
   "available_items": {
     "en": "Available Items",
-    "es": "Artículos disponibles",
+    "es": "Ítems disponibles",
     "pt": "Itens disponíveis",
     "de": "Verfügbare Artikel",
     "fr": "Articles disponibles",
@@ -2438,6 +2447,15 @@
     "tr": "%20'nin altında HP",
     "ru": "Ниже 20% HP"
   },
+  "black": {
+    "en": "Black",
+    "es": "Negro",
+    "pt": "Preto",
+    "de": "Schwarz",
+    "fr": "Noir",
+    "tr": "Siyah",
+    "ru": "Чёрный"
+  },
   "blacksmith": {
     "en": "Blacksmith",
     "es": "herrero",
@@ -2485,12 +2503,21 @@
   },
   "blue": {
     "en": "Blue",
-    "es": "azul",
+    "es": "Azul",
     "pt": "Azul",
     "de": "Blau",
     "fr": "Bleu",
     "tr": "Mavi",
     "ru": "Синий"
+  },
+  "blue_glow": {
+    "en": "Blue glow",
+    "es": "Brillo azul",
+    "pt": "Brilho azul",
+    "de": "Blaues Leuchten",
+    "fr": "Lueur bleue",
+    "tr": "Mavi parıltı",
+    "ru": "Синее свечение"
   },
   "body": {
     "en": "Body:",
@@ -2683,7 +2710,7 @@
   },
   "box_0_each_reward_needs_an_item_and_a": {
     "en": "Box {0}: each reward needs an item and a chance.",
-    "es": "Caja {0}: cada recompensa necesita un artículo y una oportunidad.",
+    "es": "Caja {0}: cada recompensa necesita un ítem y una probabilidad.",
     "pt": "Caixa {0}: cada recompensa precisa de um item e uma chance.",
     "de": "Box {0}: Für jede Belohnung sind ein Gegenstand und eine Chance erforderlich.",
     "fr": "Box {0}: chaque récompense nécessite un objet et une chance.",
@@ -2719,7 +2746,7 @@
   },
   "box_number_the_box_item_s_reqvg": {
     "en": "Box number (the box item's ReqVg)",
-    "es": "Número de caja (ReqVg del artículo de la caja)",
+    "es": "Número de caja (ReqVg del ítem)",
     "pt": "Número da caixa (o ReqVg do item da caixa)",
     "de": "Boxnummer (ReqVg des Boxartikels)",
     "fr": "Numéro de boîte (le ReqVg de l'élément de boîte)",
@@ -3511,7 +3538,7 @@
   },
   "click_a_surface_to_move": {
     "en": "Click a surface to move.",
-    "es": "Haga clic en una superficie para moverla.",
+    "es": "Hacé clic en una superficie para mover el objeto.",
     "pt": "Clique em uma superfície para movê-la.",
     "de": "Klicken Sie auf eine Oberfläche, um sie zu verschieben.",
     "fr": "Cliquez sur une surface à déplacer.",
@@ -3520,7 +3547,7 @@
   },
   "click_a_surface_to_place_the_box": {
     "en": "Click a surface to place the box.",
-    "es": "Haga clic en una superficie para colocar la caja.",
+    "es": "Hacé clic en una superficie para colocar la caja.",
     "pt": "Clique em uma superfície para posicionar a caixa.",
     "de": "Klicken Sie auf eine Oberfläche, um den Quader zu platzieren.",
     "fr": "Cliquez sur une surface pour placer la boîte.",
@@ -3529,7 +3556,7 @@
   },
   "click_the_first_corner": {
     "en": "Click the first corner.",
-    "es": "Haga clic en la primera esquina.",
+    "es": "Hacé clic en la primera esquina.",
     "pt": "Clique no primeiro canto.",
     "de": "Klicken Sie auf die erste Ecke.",
     "fr": "Cliquez sur le premier coin.",
@@ -3538,7 +3565,7 @@
   },
   "click_the_new_position": {
     "en": "Click the new position.",
-    "es": "Haga clic en la nueva posición.",
+    "es": "Hacé clic en la nueva posición.",
     "pt": "Clique na nova posição.",
     "de": "Klicken Sie auf die neue Position.",
     "fr": "Cliquez sur le nouveau poste.",
@@ -3547,7 +3574,7 @@
   },
   "click_the_new_spawn_center_esc_to_cancel": {
     "en": "Click the new spawn center · Esc to cancel",
-    "es": "Haga clic en el nuevo centro de generación · Esc para cancelar",
+    "es": "Hacé clic en el nuevo centro de aparición · Esc para cancelar",
     "pt": "Clique no novo centro de spawn · Esc para cancelar",
     "de": "Klicken Sie auf das neue Spawn-Center · Esc zum Abbrechen",
     "fr": "Cliquez sur le nouveau centre d'apparition · Échap pour annuler",
@@ -3556,7 +3583,7 @@
   },
   "click_the_opposite_corner": {
     "en": "Click the opposite corner.",
-    "es": "Haga clic en la esquina opuesta.",
+    "es": "Hacé clic en la esquina opuesta.",
     "pt": "Clique no canto oposto.",
     "de": "Klicken Sie auf die gegenüberliegende Ecke.",
     "fr": "Cliquez sur le coin opposé.",
@@ -3574,7 +3601,7 @@
   },
   "click_to_place_the_previewed_positions": {
     "en": "Click to place the previewed positions.",
-    "es": "Haga clic para colocar las posiciones previsualizadas.",
+    "es": "Hacé clic para confirmar las posiciones de la vista previa.",
     "pt": "Clique para posicionar as posições visualizadas.",
     "de": "Klicken Sie, um die Vorschaupositionen zu platzieren.",
     "fr": "Cliquez pour placer les positions prévisualisées.",
@@ -3718,7 +3745,7 @@
   },
   "client_quest_item_metadata": {
     "en": "Client quest item metadata",
-    "es": "Metadatos del elemento de misión del cliente",
+    "es": "Metadatos del ítem de misión en el cliente",
     "pt": "Metadados do item da missão do cliente",
     "de": "Metadaten des Client-Questgegenstands",
     "fr": "Métadonnées des objets de quête client",
@@ -3889,7 +3916,7 @@
   },
   "combat_element": {
     "en": "Combat element",
-    "es": "elemento de combate",
+    "es": "Elemento de combate",
     "pt": "Elemento de combate",
     "de": "Kampfelement",
     "fr": "Élément de combat",
@@ -3898,7 +3925,7 @@
   },
   "combat_element_comes_from_sqlite": {
     "en": "Combat element comes from SQLite.",
-    "es": "El elemento de combate proviene de SQLite.",
+    "es": "El elemento de combate se obtiene de SQLite.",
     "pt": "O elemento de combate vem de SQLite.",
     "de": "Das Kampfelement stammt von SQLite.",
     "fr": "L'élément de combat vient de SQLite.",
@@ -3995,6 +4022,42 @@
     "tr": "Bir zincirde koşullu görev",
     "ru": "Условный квест в цепочке"
   },
+  "confirm_install_npcquest_rules": {
+    "en": "Save the pending client edits and install every NPC, quest rule and item link on the server?",
+    "es": "¿Guardar los cambios del cliente e instalar todos los PNJ, las reglas de misión y los vínculos de ítems en el servidor?",
+    "pt": "Salvar as alterações do cliente e instalar todos os NPCs, regras de missão e vínculos de itens no servidor?",
+    "de": "Clientänderungen speichern und alle NPCs, Questregeln und Gegenstandsverknüpfungen auf dem Server installieren?",
+    "fr": "Enregistrer les modifications du client et installer tous les PNJ, règles de quête et liens d’objets sur le serveur ?",
+    "tr": "İstemci değişiklikleri kaydedilsin ve tüm NPC'ler, görev kuralları ve eşya bağlantıları sunucuya kurulsun mu?",
+    "ru": "Сохранить изменения клиента и установить на сервер всех NPC, правила заданий и связи предметов?"
+  },
+  "confirm_save_npcquest_client": {
+    "en": "Save changes to the client file?",
+    "es": "¿Guardar los cambios en el archivo del cliente?",
+    "pt": "Salvar alterações no arquivo do cliente?",
+    "de": "Änderungen in der Clientdatei speichern?",
+    "fr": "Enregistrer les modifications dans le fichier client ?",
+    "tr": "Değişiklikler istemci dosyasına kaydedilsin mi?",
+    "ru": "Сохранить изменения в файле клиента?"
+  },
+  "confirm_save_npcquest_client_only": {
+    "en": "Save changes to the client file only? Select a server file to synchronize gameplay changes.",
+    "es": "¿Guardar los cambios solo en el archivo del cliente? Elegí un archivo del servidor para sincronizar las reglas de juego.",
+    "pt": "Salvar as alterações apenas no arquivo do cliente? Selecione um arquivo do servidor para sincronizar as regras do jogo.",
+    "de": "Änderungen nur in der Clientdatei speichern? Wählen Sie eine Serverdatei, um die Spielregeln zu synchronisieren.",
+    "fr": "Enregistrer les modifications dans le fichier client uniquement ? Sélectionnez un fichier serveur pour synchroniser les règles du jeu.",
+    "tr": "Değişiklikler yalnızca istemci dosyasına mı kaydedilsin? Oyun kurallarını eşitlemek için bir sunucu dosyası seçin.",
+    "ru": "Сохранить изменения только в файле клиента? Выберите файл сервера для синхронизации игровых правил."
+  },
+  "confirm_sync_npcquest_rules": {
+    "en": "Save the client edits and apply the changed gameplay rules to the linked server file?",
+    "es": "¿Guardar los cambios del cliente y aplicar las reglas modificadas al archivo vinculado del servidor?",
+    "pt": "Salvar as alterações do cliente e aplicar as regras modificadas ao arquivo vinculado do servidor?",
+    "de": "Clientänderungen speichern und die geänderten Spielregeln auf die verknüpfte Serverdatei anwenden?",
+    "fr": "Enregistrer les modifications du client et appliquer les règles modifiées au fichier serveur associé ?",
+    "tr": "İstemci değişiklikleri kaydedilsin ve değişen oyun kuralları bağlı sunucu dosyasına uygulansın mı?",
+    "ru": "Сохранить изменения клиента и применить изменённые игровые правила к связанному файлу сервера?"
+  },
   "confusion": {
     "en": "Confusion",
     "es": "Confusión",
@@ -4006,7 +4069,7 @@
   },
   "connect_gx_sqlite_and_reopen_world_drops_to_browse": {
     "en": "Connect GX SQLite and reopen World Drops to browse item grades.",
-    "es": "Conecte GX SQLite y vuelva a abrir World Drops para explorar las calificaciones de los artículos.",
+    "es": "Conectá la base SQLite de GX y volvé a abrir Botín global para consultar los grados de ítems.",
     "pt": "Conecte GX SQLite e reabra o World Drops para navegar pelas notas dos itens.",
     "de": "Verbinde GX SQLite und öffne World Drops erneut, um die Gegenstandsstufen zu durchsuchen.",
     "fr": "Connectez GX SQLite et rouvrez World Drops pour parcourir les notes des articles.",
@@ -4204,7 +4267,7 @@
   },
   "costume_id_item_model": {
     "en": "Costume ID (Item Model)",
-    "es": "Disfraz ID (modelo de artículo)",
+    "es": "ID de traje (modelo del ítem)",
     "pt": "Traje ID (modelo do item)",
     "de": "Kostüm ID (Artikelmodell)",
     "fr": "Costume ID (modèle d'article)",
@@ -4285,7 +4348,7 @@
   },
   "could_not_save_the_starter_items": {
     "en": "Could not save the starter items.",
-    "es": "No se pudieron guardar los elementos iniciales.",
+    "es": "No se pudieron guardar los ítems iniciales.",
     "pt": "Não foi possível salvar os itens iniciais.",
     "de": "Die Startelemente konnten nicht gespeichert werden.",
     "fr": "Impossible d'enregistrer les éléments de démarrage.",
@@ -4321,7 +4384,7 @@
   },
   "could_not_verify_item_0_in_sqlite": {
     "en": "Could not verify item {0} in SQLite.",
-    "es": "No se pudo verificar el artículo {0} en SQLite.",
+    "es": "No se pudo verificar el ítem {0} en SQLite.",
     "pt": "Não foi possível verificar o item {0} em SQLite.",
     "de": "Der Artikel {0} in SQLite konnte nicht überprüft werden.",
     "fr": "Impossible de vérifier l'élément {0} dans SQLite.",
@@ -4438,7 +4501,7 @@
   },
   "could_not_verify_the_staged_item_sets": {
     "en": "Could not verify the staged item sets.",
-    "es": "No se pudieron verificar los conjuntos de elementos preparados.",
+    "es": "No se pudieron verificar los cambios pendientes en los conjuntos de ítems.",
     "pt": "Não foi possível verificar os conjuntos de itens preparados.",
     "de": "Die bereitgestellten Artikelsätze konnten nicht überprüft werden.",
     "fr": "Impossible de vérifier les ensembles d'éléments préparés.",
@@ -4456,7 +4519,7 @@
   },
   "could_not_verify_the_staged_world_drop_rules": {
     "en": "Could not verify the staged world drop rules.",
-    "es": "No se pudieron verificar las reglas de caída del mundo preparado.",
+    "es": "No se pudieron verificar los cambios pendientes en las reglas de botín global.",
     "pt": "Não foi possível verificar as regras de descarte mundial encenado.",
     "de": "Die Regeln für gestaffelte Weltabwürfe konnten nicht überprüft werden.",
     "fr": "Impossible de vérifier les règles de drop mondial par étapes.",
@@ -4465,7 +4528,7 @@
   },
   "could_not_verify_the_update_for_item_0_1": {
     "en": "Could not verify the update for item {0} ({1}).",
-    "es": "No se pudo verificar la actualización para el artículo {0} ({1}).",
+    "es": "No se pudo verificar la actualización del ítem {0} ({1}).",
     "pt": "Não foi possível verificar a atualização do item {0} ({1}).",
     "de": "Das Update für Artikel {0} ({1}) konnte nicht überprüft werden.",
     "fr": "Impossible de vérifier la mise à jour de l'élément {0} ({1}).",
@@ -4652,6 +4715,15 @@
     "tr": "Öfke",
     "ru": "Ярость"
   },
+  "dark_blue": {
+    "en": "Dark Blue",
+    "es": "Azul oscuro",
+    "pt": "Azul-escuro",
+    "de": "Dunkelblau",
+    "fr": "Bleu foncé",
+    "tr": "Koyu mavi",
+    "ru": "Тёмно-синий"
+  },
   "dark_gears": {
     "en": "Dark Gears",
     "es": "Equipo de la Furia",
@@ -4660,6 +4732,15 @@
     "fr": "Équipement de la Fureur",
     "tr": "Öfke teçhizatı",
     "ru": "Снаряжение Ярости"
+  },
+  "dark_purple": {
+    "en": "Dark Purple",
+    "es": "Violeta oscuro",
+    "pt": "Roxo-escuro",
+    "de": "Dunkelviolett",
+    "fr": "Violet foncé",
+    "tr": "Koyu mor",
+    "ru": "Тёмно-фиолетовый"
   },
   "dark_weapons": {
     "en": "Dark Weapons",
@@ -5201,6 +5282,15 @@
     "tr": "El Becerisi (DEX)",
     "ru": "Ловкость (DEX)"
   },
+  "different_rules": {
+    "en": "Different rules",
+    "es": "Reglas distintas",
+    "pt": "Regras diferentes",
+    "de": "Abweichende Regeln",
+    "fr": "Règles différentes",
+    "tr": "Kurallar farklı",
+    "ru": "Правила различаются"
+  },
   "difficult_or_higher": {
     "en": "Difficult or higher",
     "es": "Difícil o superior",
@@ -5383,7 +5473,7 @@
   },
   "discard_the_staged_starter_item_edits_and_reload": {
     "en": "Discard the staged starter-item edits and reload?",
-    "es": "¿Descartar las ediciones preparadas del elemento inicial y recargar?",
+    "es": "¿Descartar los cambios pendientes en los ítems iniciales y volver a cargarlos?",
     "pt": "Descartar as edições do item inicial e recarregar?",
     "de": "Die bereitgestellten Änderungen am Startelement verwerfen und neu laden?",
     "fr": "Supprimer les modifications de l'élément de démarrage par étapes et recharger ?",
@@ -5617,16 +5707,16 @@
   },
   "drop_chance": {
     "en": "Drop Chance",
-    "es": "Probabilidad de caída",
-    "pt": "Chance de queda",
-    "de": "Drop-Chance",
-    "fr": "Chance de chute",
-    "tr": "Düşme Şansı",
+    "es": "Probabilidad de botín",
+    "pt": "Chance de saque",
+    "de": "Beutechance",
+    "fr": "Probabilité de butin",
+    "tr": "Ganimet olasılığı",
     "ru": "Шанс выпадения"
   },
   "drop_chance_2": {
     "en": "Drop chance (%)",
-    "es": "Probabilidad de caída (%)",
+    "es": "Probabilidad de botín (%)",
     "pt": "Chance de queda (%)",
     "de": "Drop-Chance (%)",
     "fr": "Chance de chute (%)",
@@ -5635,12 +5725,12 @@
   },
   "drop_grade": {
     "en": "Drop Grade",
-    "es": "Grado de caída",
-    "pt": "Reduzir nota",
-    "de": "Drop-Grade",
-    "fr": "Baisser la note",
-    "tr": "Düşen Not",
-    "ru": "Понизить оценку"
+    "es": "Grado de botín",
+    "pt": "Grau do saque",
+    "de": "Beutegrad",
+    "fr": "Grade de butin",
+    "tr": "Ganimet derecesi",
+    "ru": "Ранг добычи"
   },
   "drop_group": {
     "en": "Drop group",
@@ -5653,25 +5743,25 @@
   },
   "drop_pool_size_0": {
     "en": "Drop pool size: {0}",
-    "es": "Tamaño de la piscina de caída: {0}",
-    "pt": "Tamanho do pool de descarte: {0}",
-    "de": "Drop-Pool-Größe: {0}",
-    "fr": "Taille du pool de dépôt : {0}",
-    "tr": "Düşme havuzu boyutu: {0}",
-    "ru": "Размер пула: {0}"
+    "es": "Ítems en la lista de botín: {0}",
+    "pt": "Itens na lista de saque: {0}",
+    "de": "Gegenstände in der Beuteliste: {0}",
+    "fr": "Objets dans la liste de butin : {0}",
+    "tr": "Ganimet listesindeki eşya sayısı: {0}",
+    "ru": "Предметов в списке добычи: {0}"
   },
   "drop_rate": {
     "en": "Drop Rate",
-    "es": "Tasa de caída",
-    "pt": "Taxa de queda",
-    "de": "Droprate",
-    "fr": "Taux de chute",
-    "tr": "Düşme Oranı",
-    "ru": "Скорость выпадения"
+    "es": "Probabilidad de botín",
+    "pt": "Chance de saque",
+    "de": "Beutechance",
+    "fr": "Taux de butin",
+    "tr": "Ganimet oranı",
+    "ru": "Частота выпадения"
   },
   "drops": {
     "en": "Drops >>",
-    "es": "Gotas >>",
+    "es": "Botín >>",
     "pt": "Gotas >>",
     "de": "Tropfen >>",
     "fr": "Gouttes >>",
@@ -5680,7 +5770,7 @@
   },
   "drops_2": {
     "en": "Drops <<",
-    "es": "Gotas <<",
+    "es": "Botín <<",
     "pt": "Gotas <<",
     "de": "Tropfen <<",
     "fr": "Gouttes <<",
@@ -5689,7 +5779,7 @@
   },
   "drops_belong_to_a_mobid_and_apply_everywhere_that": {
     "en": "Drops belong to a MobID and apply everywhere that monster spawns.",
-    "es": "Las gotas pertenecen a un MobID y se aplican en todos los lugares donde aparece el monstruo.",
+    "es": "El botín se asigna por MobID y se aplica en todos los lugares donde aparece ese monstruo.",
     "pt": "Os drops pertencem a um MobID e se aplicam a todos os lugares onde o monstro surge.",
     "de": "Drops gehören zu einem MobID und gelten überall dort, wo das Monster spawnt.",
     "fr": "Les gouttes appartiennent à un MobID et s'appliquent partout où ce monstre apparaît.",
@@ -5707,12 +5797,12 @@
   },
   "drops_editor_2": {
     "en": "Drops Editor",
-    "es": "Editor de gotas",
-    "pt": "Editor de gotas",
-    "de": "Drops-Editor",
-    "fr": "Éditeur de gouttes",
-    "tr": "Damla Düzenleyicisi",
-    "ru": "Редактор капель"
+    "es": "Editor de botín",
+    "pt": "Editor de saque",
+    "de": "Beute-Editor",
+    "fr": "Éditeur de butin",
+    "tr": "Ganimet düzenleyicisi",
+    "ru": "Редактор добычи"
   },
   "dual_swords": {
     "en": "Dual Swords",
@@ -6202,7 +6292,7 @@
   },
   "embedded_id": {
     "en": "Embedded ID",
-    "es": "Integrado ID",
+    "es": "ID integrado",
     "pt": "ID incorporado",
     "de": "Eingebettet ID",
     "fr": "ID intégré",
@@ -6289,6 +6379,24 @@
     "fr": "Aperçu de l'enchantement",
     "tr": "Büyülü Önizleme",
     "ru": "Предварительный просмотр чар"
+  },
+  "encrypted": {
+    "en": "Encrypted",
+    "es": "Cifrado",
+    "pt": "Criptografado",
+    "de": "Verschlüsselt",
+    "fr": "Chiffré",
+    "tr": "Şifreli",
+    "ru": "Зашифрован"
+  },
+  "encrypted_read_only": {
+    "en": "Encrypted (read-only)",
+    "es": "Cifrado (solo lectura)",
+    "pt": "Criptografado (somente leitura)",
+    "de": "Verschlüsselt (schreibgeschützt)",
+    "fr": "Chiffré (lecture seule)",
+    "tr": "Şifreli (salt okunur)",
+    "ru": "Зашифрован (только чтение)"
   },
   "encryption": {
     "en": "Encryption",
@@ -6514,6 +6622,15 @@
     "fr": "Saisissez du texte UTF-8 jusqu'à 65 535 octets, sans caractères NUL.",
     "tr": "NUL karakterleri olmadan 65.535 bayta kadar UTF-8 metnini girin.",
     "ru": "Введите текст UTF-8 длиной до 65 535 байт без символов NUL."
+  },
+  "ep54_preview_read_only": {
+    "en": "EP5.4 preview · read-only",
+    "es": "Vista previa de EP5.4 · solo lectura",
+    "pt": "Prévia do EP5.4 · somente leitura",
+    "de": "EP5.4-Vorschau · schreibgeschützt",
+    "fr": "Aperçu EP5.4 · lecture seule",
+    "tr": "EP5.4 önizlemesi · salt okunur",
+    "ru": "Предпросмотр EP5.4 · только чтение"
   },
   "ep5_4_gx": {
     "en": "EP5.4 (GX)",
@@ -7246,7 +7363,7 @@
   },
   "find_available_items": {
     "en": "Find available items",
-    "es": "Encuentra artículos disponibles",
+    "es": "Buscar ítems disponibles",
     "pt": "Encontre itens disponíveis",
     "de": "Finden Sie verfügbare Artikel",
     "fr": "Trouver les articles disponibles",
@@ -7273,7 +7390,7 @@
   },
   "find_by_name_or_item_id": {
     "en": "Find by name or item ID",
-    "es": "Buscar por nombre o artículo ID",
+    "es": "Buscar por nombre o ID de ítem",
     "pt": "Encontre por nome ou item ID",
     "de": "Suchen Sie nach Name oder Artikel ID",
     "fr": "Rechercher par nom ou article ID",
@@ -7291,7 +7408,7 @@
   },
   "find_item": {
     "en": "Find Item…",
-    "es": "Buscar artículo...",
+    "es": "Buscar ítem…",
     "pt": "Encontrar item…",
     "de": "Artikel finden…",
     "fr": "Rechercher un article…",
@@ -7300,7 +7417,7 @@
   },
   "find_item_by_id_or_name": {
     "en": "Find item by ID or name",
-    "es": "Buscar artículo por ID o nombre",
+    "es": "Buscar ítem por ID o nombre",
     "pt": "Encontre o item por ID ou nome",
     "de": "Artikel nach ID oder Namen suchen",
     "fr": "Rechercher un article par ID ou son nom",
@@ -7309,7 +7426,7 @@
   },
   "find_item_grade": {
     "en": "Find Item Grade…",
-    "es": "Buscar calificación del artículo...",
+    "es": "Buscar grado de ítem…",
     "pt": "Encontre a classificação do item…",
     "de": "Artikelqualität finden…",
     "fr": "Rechercher la qualité de l'article…",
@@ -7318,7 +7435,7 @@
   },
   "find_item_grade_2": {
     "en": "Find Item Grade",
-    "es": "Buscar grado de artículo",
+    "es": "Buscar grado de ítem",
     "pt": "Encontre a classificação do item",
     "de": "Finden Sie die Artikelbewertung",
     "fr": "Rechercher la qualité de l'article",
@@ -7678,7 +7795,7 @@
   },
   "forward": {
     "en": "Forward",
-    "es": "Adelante",
+    "es": "Dirección frontal",
     "pt": "Avançar",
     "de": "Vorwärts",
     "fr": "En avant",
@@ -7687,7 +7804,7 @@
   },
   "forward_z": {
     "en": "Forward Z",
-    "es": "Adelante Z",
+    "es": "Dirección frontal Z",
     "pt": "Avançar Z",
     "de": "Vorwärts Z",
     "fr": "Avant Z",
@@ -7840,10 +7957,10 @@
   },
   "glow": {
     "en": "Glow:",
-    "es": "Resplandor:",
+    "es": "Brillo:",
     "pt": "Brilho:",
-    "de": "Glühen:",
-    "fr": "Lueur :",
+    "de": "Leuchten:",
+    "fr": "Lueur :",
     "tr": "Parıltı:",
     "ru": "Свечение:"
   },
@@ -7903,7 +8020,7 @@
   },
   "gold_drop_rate": {
     "en": "Gold Drop Rate",
-    "es": "Tasa de caída de oro",
+    "es": "Probabilidad de obtener oro",
     "pt": "Taxa de queda de ouro",
     "de": "Gold-Drop-Rate",
     "fr": "Taux d'obtention d'or",
@@ -7948,7 +8065,7 @@
   },
   "grade_item": {
     "en": "Grade / Item",
-    "es": "Grado / Artículo",
+    "es": "Grado / Ítem",
     "pt": "Nota/Item",
     "de": "Note/Artikel",
     "fr": "Catégorie / Article",
@@ -7980,7 +8097,16 @@
     "de": "Grün",
     "fr": "Vert",
     "tr": "Yeşil",
-    "ru": "Зеленый"
+    "ru": "Зелёный"
+  },
+  "green_glow": {
+    "en": "Green glow",
+    "es": "Brillo verde",
+    "pt": "Brilho verde",
+    "de": "Grünes Leuchten",
+    "fr": "Lueur verte",
+    "tr": "Yeşil parıltı",
+    "ru": "Зелёное свечение"
   },
   "grid_columns_2_32": {
     "en": "Grid columns (2–32)",
@@ -8056,7 +8182,7 @@
   },
   "gx_awards_one_item_per_reward_variant": {
     "en": "GX awards one item per reward variant",
-    "es": "GX otorga un artículo por variante de recompensa",
+    "es": "GX otorga un ítem por variante de recompensa",
     "pt": "GX concede um item por variante de recompensa",
     "de": "GX vergibt einen Gegenstand pro Belohnungsvariante",
     "fr": "GX attribue un objet par variante de récompense",
@@ -8290,7 +8416,7 @@
   },
   "hidden_quest_activated_by_a_drop": {
     "en": "Hidden quest activated by a drop",
-    "es": "Misión oculta activada por una gota.",
+    "es": "Misión oculta que se activa al obtener un ítem de botín",
     "pt": "Missão oculta ativada por uma queda",
     "de": "Versteckte Quest, die durch einen Drop aktiviert wird",
     "fr": "Quête cachée activée par un drop",
@@ -8630,6 +8756,15 @@
     "tr": "Kataloğun tamamını yükle",
     "ru": "Установить полный каталог"
   },
+  "install_npcquest_rules": {
+    "en": "Install NpcQuest Rules",
+    "es": "Instalar reglas de NpcQuest",
+    "pt": "Instalar regras de NpcQuest",
+    "de": "NpcQuest-Regeln installieren",
+    "fr": "Installer les règles NpcQuest",
+    "tr": "NpcQuest kurallarını kur",
+    "ru": "Установить правила NpcQuest"
+  },
   "install_rules_to_server": {
     "en": "&Install Rules to Server…",
     "es": "Instalar reglas en el servidor…",
@@ -8848,7 +8983,7 @@
   },
   "invalid_grade_or_chance_for_mob_0_drop_slot": {
     "en": "Invalid grade or chance for mob {0}, drop slot {1}.",
-    "es": "Grado o posibilidad no válido para mob {0}, soltar espacio {1}.",
+    "es": "Grado o probabilidad no válidos para el monstruo {0}, casilla de botín {1}.",
     "pt": "Grau ou chance inválida para o mob {0}, drop slot {1}.",
     "de": "Ungültiger Rang oder Chance für Mob {0}, Drop-Slot {1}.",
     "fr": "Note ou chance invalide pour le mob {0}, drop slot {1}.",
@@ -8872,6 +9007,15 @@
     "fr": "Longueur du pied de page GXSK non valide.",
     "tr": "Geçersiz GXSK altbilgi uzunluğu.",
     "ru": "Недопустимая длина нижнего колонтитула GXSK."
+  },
+  "invalid_header": {
+    "en": "Invalid header",
+    "es": "Cabecera no válida",
+    "pt": "Cabeçalho inválido",
+    "de": "Ungültiger Dateikopf",
+    "fr": "En-tête invalide",
+    "tr": "Geçersiz başlık",
+    "ru": "Некорректный заголовок"
   },
   "invalid_itm_count_at_byte_0": {
     "en": "Invalid ITM count at byte {0}.",
@@ -9062,6 +9206,15 @@
     "tr": "Geçersiz SAH imzası.",
     "ru": "Неверная подпись SAH."
   },
+  "invalid_sdata": {
+    "en": "Invalid SData",
+    "es": "SData no válido",
+    "pt": "SData inválido",
+    "de": "Ungültige SData-Datei",
+    "fr": "Fichier SData invalide",
+    "tr": "Geçersiz SData",
+    "ru": "Некорректный SData"
+  },
   "invalid_size": {
     "en": "Invalid size.",
     "es": "Tamaño no válido.",
@@ -9082,7 +9235,7 @@
   },
   "invalid_starter_row_for_race_0_class_1_item": {
     "en": "Invalid starter row for race {0}, class {1}, item {2}.",
-    "es": "Fila de inicio no válida para la carrera {0}, clase {1}, artículo {2}.",
+    "es": "Ítem inicial no válido para raza {0}, clase {1}, ítem {2}.",
     "pt": "Linha inicial inválida para corrida {0}, classe {1}, item {2}.",
     "de": "Ungültige Starterreihe für Rennen {0}, Klasse {1}, Artikel {2}.",
     "fr": "Rangée de départ non valide pour la course {0}, classe {1}, article {2}.",
@@ -9154,16 +9307,16 @@
   },
   "item": {
     "en": "Item",
-    "es": "Artículo",
-    "pt": "Artigo",
-    "de": "Artikel",
-    "fr": "Article",
-    "tr": "Öğe",
-    "ru": "Товар"
+    "es": "Ítem",
+    "pt": "Item",
+    "de": "Gegenstand",
+    "fr": "Objet",
+    "tr": "Eşya",
+    "ru": "Предмет"
   },
   "item_0_bag_and_slot_are_set_together": {
     "en": "Item {0}: Bag and Slot are set together.",
-    "es": "Artículo {0}: La bolsa y la ranura están montadas juntas.",
+    "es": "Ítem {0}: indicá la bolsa y la casilla juntas.",
     "pt": "Item {0}: Bolsa e Slot são colocados juntos.",
     "de": "Artikel {0}: Tasche und Schlitz sind zusammen gesetzt.",
     "fr": "Article {0}: Le sac et la fente sont assemblés.",
@@ -9172,7 +9325,7 @@
   },
   "item_0_changed_in_sqlite_refresh_the_table_and": {
     "en": "Item {0} changed in SQLite. Refresh the table and reopen the item.",
-    "es": "El artículo {0} cambió en SQLite. Actualice la tabla y vuelva a abrir el elemento.",
+    "es": "El ítem {0} cambió en SQLite. Actualizá la tabla y volvé a abrirlo.",
     "pt": "Item {0} alterado em SQLite. Atualize a tabela e reabra o item.",
     "de": "Artikel {0} wurde in SQLite geändert. Aktualisieren Sie die Tabelle und öffnen Sie das Element erneut.",
     "fr": "L'article {0} a été modifié en SQLite. Actualisez le tableau et rouvrez l'élément.",
@@ -9181,7 +9334,7 @@
   },
   "item_0_craftname_must_be_20_digits": {
     "en": "Item {0}: Craftname must be 20 digits.",
-    "es": "Artículo {0}: El nombre del arte debe tener 20 dígitos.",
+    "es": "Ítem {0}: Craftname debe tener 20 dígitos.",
     "pt": "Item {0}: O nome do artesanato deve ter 20 dígitos.",
     "de": "Artikel {0}: Der Handwerksname muss 20 Ziffern lang sein.",
     "fr": "Article {0} : Le nom de l'artisanat doit comporter 20 chiffres.",
@@ -9190,7 +9343,7 @@
   },
   "item_0_has_no_unique_sqlite_row_for_1": {
     "en": "Item {0} has no unique SQLite row for {1}.",
-    "es": "El artículo {0} no tiene una fila SQLite única para {1}.",
+    "es": "El ítem {0} no tiene una fila única en SQLite para {1}.",
     "pt": "O item {0} não possui nenhuma linha SQLite exclusiva para {1}.",
     "de": "Artikel {0} hat keine eindeutige SQLite-Zeile für {1}.",
     "fr": "L'article {0} n'a pas de ligne SQLite unique pour {1}.",
@@ -9199,7 +9352,7 @@
   },
   "item_0_is_still_used_by_cash_product_1": {
     "en": "Item {0} is still used by cash product {1}. Update Cash.SData before removing it.",
-    "es": "El artículo {0} todavía lo utiliza el producto en efectivo {1}. Actualice Cash.SData antes de eliminarlo.",
+    "es": "El producto {1} todavía usa el ítem {0}. Actualizá Cash.SData antes de eliminarlo.",
     "pt": "O item {0} ainda é usado pelo produto à vista {1}. Atualize Cash.SData antes de removê-lo.",
     "de": "Der Artikel {0} wird weiterhin vom Bargeldprodukt {1} verwendet. Aktualisieren Sie Cash.SData, bevor Sie es entfernen.",
     "fr": "L'article {0} est toujours utilisé par le produit de trésorerie {1}. Mettez à jour Cash.SData avant de le supprimer.",
@@ -9208,7 +9361,7 @@
   },
   "item_0_position_out_of_range": {
     "en": "Item {0}: position out of range.",
-    "es": "Artículo {0}: posición fuera de rango.",
+    "es": "Ítem {0}: posición fuera del rango permitido.",
     "pt": "Item {0}: posição fora de alcance.",
     "de": "Element {0}: Position außerhalb des Bereichs.",
     "fr": "Item {0}: position hors plage.",
@@ -9217,7 +9370,7 @@
   },
   "item_0_saved_to_sqlite": {
     "en": "Item {0} saved to SQLite",
-    "es": "Artículo {0} guardado en SQLite",
+    "es": "Ítem {0} guardado en SQLite",
     "pt": "Item {0} salvo em SQLite",
     "de": "Artikel {0} wurde in SQLite gespeichert",
     "fr": "Article {0} enregistré dans SQLite",
@@ -9226,16 +9379,16 @@
   },
   "item_boxes": {
     "en": "Item Boxes",
-    "es": "Cajas de artículos",
+    "es": "Cajas de ítems",
     "pt": "Caixas de itens",
-    "de": "Artikelboxen",
-    "fr": "Boîtes d'articles",
-    "tr": "Ürün Kutuları",
-    "ru": "Коробки для предметов"
+    "de": "Gegenstandskisten",
+    "fr": "Coffres d’objets",
+    "tr": "Eşya kutuları",
+    "ru": "Ящики предметов"
   },
   "item_counter": {
     "en": "Item Counter",
-    "es": "Contador de artículos",
+    "es": "Contador de ítems",
     "pt": "Contador de itens",
     "de": "Artikelzähler",
     "fr": "Compteur d'objets",
@@ -9244,7 +9397,7 @@
   },
   "item_grade": {
     "en": "Item grade",
-    "es": "Grado del artículo",
+    "es": "Grado de ítem",
     "pt": "Classificação do item",
     "de": "Artikelqualität",
     "fr": "Catégorie de l'article",
@@ -9253,7 +9406,7 @@
   },
   "item_grades_one_random_item_of_the_grade": {
     "en": "Item grades (one random item of the grade)",
-    "es": "Calificaciones de elementos (un elemento aleatorio de la calificación)",
+    "es": "Grados de ítems (un ítem al azar del grado indicado)",
     "pt": "Notas dos itens (um item aleatório da nota)",
     "de": "Elementnoten (ein zufälliges Element der Note)",
     "fr": "Notes des éléments (un élément aléatoire de la note)",
@@ -9262,16 +9415,16 @@
   },
   "item_id": {
     "en": "Item ID",
-    "es": "Artículo ID",
-    "pt": "Item ID",
-    "de": "Artikel ID",
-    "fr": "Article ID",
-    "tr": "Öğe ID",
-    "ru": "Товар ID"
+    "es": "ID de ítem",
+    "pt": "ID do item",
+    "de": "Gegenstands-ID",
+    "fr": "ID d’objet",
+    "tr": "Eşya kimliği",
+    "ru": "ID предмета"
   },
   "item_id_0": {
     "en": "Item ID  {0}",
-    "es": "Artículo ID {0}",
+    "es": "ID de ítem  {0}",
     "pt": "Item ID {0}",
     "de": "Artikel ID {0}",
     "fr": "Article ID {0}",
@@ -9280,7 +9433,7 @@
   },
   "item_id_0_2": {
     "en": "Item ID {0}",
-    "es": "Artículo ID {0}",
+    "es": "ID de ítem {0}",
     "pt": "Item ID {0}",
     "de": "Artikel ID {0}",
     "fr": "Article ID {0}",
@@ -9289,7 +9442,7 @@
   },
   "item_id_2": {
     "en": "Item ID:",
-    "es": "Artículo ID:",
+    "es": "ID de ítem:",
     "pt": "Item ID:",
     "de": "Artikel ID:",
     "fr": "Article ID:",
@@ -9298,7 +9451,7 @@
   },
   "item_links": {
     "en": "Item Links…",
-    "es": "Enlaces de artículos...",
+    "es": "Vínculos de ítems…",
     "pt": "Links de itens…",
     "de": "Artikellinks…",
     "fr": "Liens vers les articles…",
@@ -9394,6 +9547,15 @@
     "fr": "Le type d'élément et ID doivent chacun être compris entre 1 et 255.",
     "tr": "Öğe türü ve ID'nin her biri 1 ile 255 arasında olmalıdır.",
     "ru": "Тип элемента и ID должны находиться в диапазоне от 1 до 255."
+  },
+  "item_type_summary": {
+    "en": "Type {0}    TypeID {1}",
+    "es": "Tipo {0}    TypeID {1}",
+    "pt": "Tipo {0}    TypeID {1}",
+    "de": "Typ {0}    TypeID {1}",
+    "fr": "Type {0}    TypeID {1}",
+    "tr": "Tür {0}    TypeID {1}",
+    "ru": "Тип {0}    TypeID {1}"
   },
   "item_typeid_must_be_between_1_and_255": {
     "en": "Item TypeID must be between 1 and 255.",
@@ -9746,6 +9908,15 @@
     "tr": "Işık",
     "ru": "Свет"
   },
+  "light_blue": {
+    "en": "Light Blue",
+    "es": "Azul claro",
+    "pt": "Azul-claro",
+    "de": "Hellblau",
+    "fr": "Bleu clair",
+    "tr": "Açık mavi",
+    "ru": "Светло-синий"
+  },
   "light_gears": {
     "en": "Light Gears",
     "es": "Equipo de la Luz",
@@ -9754,6 +9925,24 @@
     "fr": "Équipement de la Lumière",
     "tr": "Işık teçhizatı",
     "ru": "Снаряжение Света"
+  },
+  "light_pink": {
+    "en": "Light Pink",
+    "es": "Rosa claro",
+    "pt": "Rosa-claro",
+    "de": "Hellrosa",
+    "fr": "Rose clair",
+    "tr": "Açık pembe",
+    "ru": "Светло-розовый"
+  },
+  "light_purple": {
+    "en": "Light Purple",
+    "es": "Violeta claro",
+    "pt": "Roxo-claro",
+    "de": "Hellviolett",
+    "fr": "Violet clair",
+    "tr": "Açık mor",
+    "ru": "Светло-фиолетовый"
   },
   "light_weapons": {
     "en": "Light Weapons",
@@ -9919,7 +10108,7 @@
   },
   "loading_sqlite_drops": {
     "en": "Loading SQLite drops…",
-    "es": "Cargando gotas SQLite…",
+    "es": "Cargando el botín desde SQLite…",
     "pt": "Carregando gotas SQLite…",
     "de": "SQLite-Drops werden geladen…",
     "fr": "Chargement des gouttes SQLite…",
@@ -10123,6 +10312,15 @@
     "fr": "Mage/Païen",
     "tr": "Büyücü/Pagan",
     "ru": "Маг/язычник"
+  },
+  "magenta": {
+    "en": "Magenta",
+    "es": "Magenta",
+    "pt": "Magenta",
+    "de": "Magenta",
+    "fr": "Magenta",
+    "tr": "Macenta",
+    "ru": "Пурпурный"
   },
   "magic": {
     "en": "Magic",
@@ -11215,7 +11413,7 @@
   },
   "move_the_selected_spawn_box_to_x_0_z": {
     "en": "Move the selected spawn box to X {0}, Z {1}?",
-    "es": "¿Mover el cuadro de generación seleccionado a X {0}, Z {1}?",
+    "es": "¿Mover la zona de aparición seleccionada a X {0}, Z {1}?",
     "pt": "Mova a caixa de spawn selecionada para X {0}, Z {1}?",
     "de": "Verschieben Sie die ausgewählte Spawn-Box nach X {0}, Z {1}?",
     "fr": "Déplacez la boîte d'apparition sélectionnée vers X {0}, Z {1}?",
@@ -11370,7 +11568,7 @@
     "en": "Name color",
     "es": "Color del nombre",
     "pt": "Cor do nome",
-    "de": "Farbe benennen",
+    "de": "Namensfarbe",
     "fr": "Couleur du nom",
     "tr": "Ad rengi",
     "ru": "Цвет имени"
@@ -11602,7 +11800,7 @@
   },
   "no_item_grades_available_connect_gx_sqlite_and_reload": {
     "en": "No item grades available. Connect GX SQLite and reload.",
-    "es": "No hay calificaciones de artículos disponibles. Conecte GX SQLite y vuelva a cargar.",
+    "es": "No hay grados de ítems disponibles. Conectá la base SQLite de GX y volvé a cargar.",
     "pt": "Nenhuma classificação de item disponível. Conecte GX SQLite e recarregue.",
     "de": "Keine Artikelqualitäten verfügbar. GX SQLite anschließen und neu laden.",
     "fr": "Aucune qualité d'article disponible. Connectez GX SQLite et rechargez.",
@@ -11611,7 +11809,7 @@
   },
   "no_item_has_grade_0": {
     "en": "No item has grade {0}.",
-    "es": "Ningún artículo tiene grado {0}.",
+    "es": "Ningún ítem tiene el grado {0}.",
     "pt": "Nenhum item possui classificação {0}.",
     "de": "Kein Artikel hat die Note {0}.",
     "fr": "Aucun article n'a la note {0}.",
@@ -11620,7 +11818,7 @@
   },
   "no_items_in_this_grade": {
     "en": "No items in this grade.",
-    "es": "No hay artículos en este grado.",
+    "es": "No hay ítems de este grado.",
     "pt": "Nenhum item nesta série.",
     "de": "Keine Artikel in dieser Klasse.",
     "fr": "Aucun élément dans cette catégorie.",
@@ -11701,7 +11899,7 @@
   },
   "no_starter_item_edits_to_save": {
     "en": "No starter-item edits to save.",
-    "es": "No hay ediciones de elementos iniciales para guardar.",
+    "es": "No hay cambios de ítems iniciales para guardar.",
     "pt": "Nenhuma edição de item inicial para salvar.",
     "de": "Es müssen keine Änderungen am Startelement gespeichert werden.",
     "fr": "Aucune modification d'élément de démarrage à enregistrer.",
@@ -11710,7 +11908,7 @@
   },
   "no_starter_items": {
     "en": "No starter items.",
-    "es": "Sin artículos iniciales.",
+    "es": "No hay ítems iniciales.",
     "pt": "Sem itens iniciais.",
     "de": "Keine Starterartikel.",
     "fr": "Aucun article de départ.",
@@ -11969,6 +12167,15 @@
     "tr": "NpcQuest yedeklemesi {0}'de doğrulamada başarısız oldu.",
     "ru": "Резервная копия NpcQuest не прошла проверку в {0}."
   },
+  "npcquest_envelope_note": {
+    "en": "Each file keeps its encryption format. The server keeps its existing dialogue.",
+    "es": "Cada archivo conserva su formato de cifrado. El servidor conserva sus diálogos actuales.",
+    "pt": "Cada arquivo mantém seu formato de criptografia. O servidor mantém os diálogos atuais.",
+    "de": "Jede Datei behält ihr Verschlüsselungsformat. Die vorhandenen Serverdialoge bleiben erhalten.",
+    "fr": "Chaque fichier conserve son format de chiffrement. Le serveur garde ses dialogues actuels.",
+    "tr": "Her dosya şifreleme biçimini korur. Sunucudaki diyaloglar korunur.",
+    "ru": "Каждый файл сохраняет свой формат шифрования. Диалоги сервера сохраняются."
+  },
   "npcquest_failed_round_trip_verification": {
     "en": "NpcQuest failed round-trip verification.",
     "es": "NpcQuest falló en la verificación de ida y vuelta.",
@@ -12034,7 +12241,7 @@
   },
   "nullify_item_2": {
     "en": "Nullify Item",
-    "es": "Anular artículo",
+    "es": "Anular ítem",
     "pt": "Anular item",
     "de": "Artikel annullieren",
     "fr": "Annuler l'élément",
@@ -12689,6 +12896,15 @@
     "tr": "Kahin",
     "ru": "Оракул"
   },
+  "orange": {
+    "en": "Orange",
+    "es": "Naranja",
+    "pt": "Laranja",
+    "de": "Orange",
+    "fr": "Orange",
+    "tr": "Turuncu",
+    "ru": "Оранжевый"
+  },
   "orientation": {
     "en": "Orientation",
     "es": "Orientación",
@@ -12959,6 +13175,15 @@
     "tr": "Duraklat",
     "ru": "Пауза"
   },
+  "pending_changes_count": {
+    "en": "{0} pending changes",
+    "es": "{0} cambios pendientes",
+    "pt": "{0} alterações pendentes",
+    "de": "{0} ausstehende Änderungen",
+    "fr": "{0} modifications en attente",
+    "tr": "{0} bekleyen değişiklik",
+    "ru": "Ожидающих изменений: {0}"
+  },
   "per_level_formula": {
     "en": "Per-level formula…",
     "es": "Fórmula por nivel...",
@@ -13141,7 +13366,7 @@
   },
   "pick_spawn": {
     "en": "Pick spawn",
-    "es": "Escoger desove",
+    "es": "Elegir aparición",
     "pt": "Escolha a desova",
     "de": "Wähle Spawn",
     "fr": "Choisir le frai",
@@ -13456,7 +13681,7 @@
   },
   "product_0_needs_at_least_one_item_in_its": {
     "en": "Product {0} needs at least one item in its bundle.",
-    "es": "El producto {0} necesita al menos un artículo en su paquete.",
+    "es": "El producto {0} debe incluir al menos un ítem.",
     "pt": "O produto {0} precisa de pelo menos um item em seu pacote.",
     "de": "Das Produkt {0} benötigt mindestens einen Artikel in seinem Paket.",
     "fr": "Le produit {0} nécessite au moins un élément dans son offre groupée.",
@@ -13465,7 +13690,7 @@
   },
   "product_0_needs_at_least_one_item_in_sqlite": {
     "en": "Product {0} needs at least one item in SQLite.",
-    "es": "El producto {0} necesita al menos un artículo en SQLite.",
+    "es": "El producto {0} debe tener al menos un ítem en SQLite.",
     "pt": "O produto {0} precisa de pelo menos um item em SQLite.",
     "de": "Das Produkt {0} benötigt mindestens einen Artikel in SQLite.",
     "fr": "Le produit {0} nécessite au moins un élément dans SQLite.",
@@ -13474,7 +13699,7 @@
   },
   "product_0_slot_1_enter_a_valid_item_id": {
     "en": "Product {0}, slot {1}: enter a valid item ID with a quantity from 1 to 255.",
-    "es": "Producto {0}, ranura {1}: ingrese un artículo válido ID con una cantidad de 1 a 255.",
+    "es": "Producto {0}, casilla {1}: ingresá un ID de ítem válido y una cantidad de 1 a 255.",
     "pt": "Produto {0}, slot {1}: insira um item válido ID com uma quantidade de 1 a 255.",
     "de": "Produkt {0}, Slot {1}: Geben Sie einen gültigen Artikel ID mit einer Menge von 1 bis 255 ein.",
     "fr": "Produit {0}, emplacement {1}: saisissez un article valide ID avec une quantité de 1 à 255.",
@@ -13483,7 +13708,7 @@
   },
   "product_0_slot_1_item_2_or_its_quantity": {
     "en": "Product {0}, slot {1}: item {2} or its quantity is invalid in SQLite.",
-    "es": "Producto {0}, ranura {1}: el artículo {2} o su cantidad no es válido en SQLite.",
+    "es": "Producto {0}, casilla {1}: el ítem {2} o su cantidad no son válidos en SQLite.",
     "pt": "Produto {0}, slot {1}: item {2} ou sua quantidade é inválida em SQLite.",
     "de": "Produkt {0}, Slot {1}: Artikel {2} oder seine Menge ist in SQLite ungültig.",
     "fr": "Produit {0}, emplacement {1}: l' article {2} ou sa quantité n'est pas valide dans SQLite.",
@@ -13681,7 +13906,7 @@
   },
   "quest_drop_index": {
     "en": "Quest drop index",
-    "es": "Índice de caída de misiones",
+    "es": "Índice de botín de misión",
     "pt": "Índice de queda de missão",
     "de": "Quest-Drop-Index",
     "fr": "Index des quêtes",
@@ -13762,7 +13987,7 @@
   },
   "questitemid": {
     "en": "QuestItemID",
-    "es": "ID de artículo de misión",
+    "es": "ID de ítem de misión",
     "pt": "QuestItemID",
     "de": "QuestItemID",
     "fr": "ID de l'objet de quête",
@@ -14032,12 +14257,21 @@
   },
   "read_only": {
     "en": "Read-only",
-    "es": "Sólo lectura",
+    "es": "Solo lectura",
     "pt": "Somente leitura",
     "de": "Schreibgeschützt",
     "fr": "Lecture seule",
     "tr": "Salt okunur",
     "ru": "Только чтение"
+  },
+  "read_only_preview": {
+    "en": "Read-only preview",
+    "es": "Vista previa de solo lectura",
+    "pt": "Prévia somente leitura",
+    "de": "Schreibgeschützte Vorschau",
+    "fr": "Aperçu en lecture seule",
+    "tr": "Salt okunur önizleme",
+    "ru": "Предпросмотр только для чтения"
   },
   "reading_0": {
     "en": "Reading {0}…",
@@ -14122,7 +14356,7 @@
   },
   "received_items": {
     "en": "Received items",
-    "es": "Artículos recibidos",
+    "es": "Ítems recibidos",
     "pt": "Itens recebidos",
     "de": "Erhaltene Artikel",
     "fr": "Articles reçus",
@@ -14176,12 +14410,21 @@
   },
   "red": {
     "en": "Red",
-    "es": "rojo",
+    "es": "Rojo",
     "pt": "Vermelho",
     "de": "Rot",
     "fr": "Rouge",
     "tr": "Kırmızı",
     "ru": "Красный"
+  },
+  "red_glow": {
+    "en": "Red glow",
+    "es": "Brillo rojo",
+    "pt": "Brilho vermelho",
+    "de": "Rotes Leuchten",
+    "fr": "Lueur rouge",
+    "tr": "Kırmızı parıltı",
+    "ru": "Красное свечение"
   },
   "redo": {
     "en": "Redo",
@@ -14428,7 +14671,7 @@
   },
   "remove_set_0_its_pieces_become_ordinary_items": {
     "en": "Remove set {0}? Its pieces become ordinary items.",
-    "es": "¿Quitar el conjunto {0}? Sus piezas se convierten en elementos corrientes.",
+    "es": "¿Eliminar el conjunto {0}? Sus piezas pasarán a ser ítems comunes.",
     "pt": "Remover conjunto {0}? Suas peças tornam-se itens comuns.",
     "de": "Satz entfernen {0}? Seine Stücke werden zu gewöhnlichen Gegenständen.",
     "fr": "Supprimer l'ensemble {0} ? Ses pièces deviennent des objets ordinaires.",
@@ -14464,7 +14707,7 @@
   },
   "remove_world_drop": {
     "en": "Remove World Drop",
-    "es": "Eliminar caída mundial",
+    "es": "Eliminar regla de botín global",
     "pt": "Remover queda mundial",
     "de": "World Drop entfernen",
     "fr": "Supprimer la chute mondiale",
@@ -14581,7 +14824,7 @@
   },
   "required_item_slot": {
     "en": "Required item slot",
-    "es": "Espacio de artículo requerido",
+    "es": "Casilla del ítem requerido",
     "pt": "Espaço de item obrigatório",
     "de": "Erforderlicher Gegenstandsplatz",
     "fr": "Emplacement d'objet requis",
@@ -14716,7 +14959,7 @@
   },
   "respawns": {
     "en": "Respawns",
-    "es": "Reaparece",
+    "es": "Reapariciones",
     "pt": "Reaparece",
     "de": "Respawnt",
     "fr": "Réapparaît",
@@ -14788,7 +15031,7 @@
   },
   "reward_0_item_count": {
     "en": "Reward {0} item count",
-    "es": "Recompensa por recuento de artículos {0}",
+    "es": "Cantidad de ítems de la recompensa {0}",
     "pt": "Contagem de itens de recompensa {0}",
     "de": "Anzahl der Belohnungsartikel {0}",
     "fr": "Récompense du nombre d'articles {0}",
@@ -14957,6 +15200,15 @@
     "tr": "Kural",
     "ru": "Правило"
   },
+  "rules_in_sync": {
+    "en": "Rules in sync",
+    "es": "Reglas sincronizadas",
+    "pt": "Regras sincronizadas",
+    "de": "Regeln synchronisiert",
+    "fr": "Règles synchronisées",
+    "tr": "Kurallar eşitlenmiş",
+    "ru": "Правила синхронизированы"
+  },
   "russian": {
     "en": "Russian",
     "es": "Ruso",
@@ -15040,7 +15292,7 @@
   },
   "save_0_drop_slots_across_1_monsters_to_sqlite": {
     "en": "Save {0} drop slots across {1} monsters to SQLite?",
-    "es": "¿Guardar espacios de caída {0} entre monstruos {1} en SQLite?",
+    "es": "¿Guardar {0} casillas de botín de {1} monstruos en SQLite?",
     "pt": "Salvar slots de drop {0} em monstros {1} para SQLite?",
     "de": "{0}-Drop-Slots über {1}-Monster auf SQLite speichern?",
     "fr": "Enregistrer les emplacements de dépôt {0} sur les monstres {1} vers SQLite ?",
@@ -15146,6 +15398,15 @@
     "tr": "MO2'yi kaydet",
     "ru": "Сохранить МО2"
   },
+  "save_npcquest": {
+    "en": "Save NpcQuest",
+    "es": "Guardar NpcQuest",
+    "pt": "Salvar NpcQuest",
+    "de": "NpcQuest speichern",
+    "fr": "Enregistrer NpcQuest",
+    "tr": "NpcQuest'i kaydet",
+    "ru": "Сохранить NpcQuest"
+  },
   "save_pet_size": {
     "en": "Save pet size",
     "es": "Guardar tamaño de mascota",
@@ -15220,7 +15481,7 @@
   },
   "save_sqlite_drops": {
     "en": "Save SQLite Drops",
-    "es": "Guardar gotas SQLite",
+    "es": "Guardar botín en SQLite",
     "pt": "Salvar gotas SQLite",
     "de": "Speichern Sie SQLite Drops",
     "fr": "Enregistrer les gouttes SQLite",
@@ -15238,7 +15499,7 @@
   },
   "save_starter_items": {
     "en": "Save Starter Items",
-    "es": "Guardar artículos iniciales",
+    "es": "Guardar ítems iniciales",
     "pt": "Salvar itens iniciais",
     "de": "Speichern Sie Starter-Artikel",
     "fr": "Enregistrer les éléments de démarrage",
@@ -15490,7 +15751,7 @@
   },
   "saving_sqlite_drops": {
     "en": "Saving SQLite drops…",
-    "es": "Guardando gotas SQLite…",
+    "es": "Guardando el botín en SQLite…",
     "pt": "Salvando gotas de SQLite…",
     "de": "SQLite-Drops werden gespeichert…",
     "fr": "Sauvegarde des gouttes SQLite…",
@@ -15508,7 +15769,7 @@
   },
   "saving_starter_items": {
     "en": "Saving starter items…",
-    "es": "Guardando elementos iniciales...",
+    "es": "Guardando ítems iniciales…",
     "pt": "Salvando itens iniciais…",
     "de": "Starterartikel werden gespeichert…",
     "fr": "Sauvegarde des éléments de démarrage…",
@@ -15535,7 +15796,7 @@
   },
   "saving_world_drops": {
     "en": "Saving world drops…",
-    "es": "Salvando gotas del mundo...",
+    "es": "Guardando el botín global…",
     "pt": "Salvando gotas do mundo…",
     "de": "Rettende Welttropfen…",
     "fr": "Sauver le monde tombe…",
@@ -15670,7 +15931,7 @@
   },
   "select_a_0_client_install_folder_or_its_data": {
     "en": "Select a {0} client install folder or its data folder with supported client files.",
-    "es": "Seleccione una carpeta de instalación del cliente {0} o su carpeta de datos con archivos de cliente compatibles.",
+    "es": "Elegí la carpeta de instalación del cliente {0} o su carpeta de datos con archivos compatibles.",
     "pt": "Selecione uma pasta de instalação do cliente {0} ou sua pasta de dados com arquivos de cliente suportados.",
     "de": "Wählen Sie einen {0}-Client-Installationsordner oder seinen Datenordner mit unterstützten Client-Dateien aus.",
     "fr": "Sélectionnez un dossier d'installation client {0} ou son dossier de données avec les fichiers client pris en charge.",
@@ -15679,7 +15940,7 @@
   },
   "select_a_client_folder_sah_index_or_sdata_file": {
     "en": "Select a client folder, SAH index or SData file.",
-    "es": "Seleccione una carpeta de cliente, índice SAH o archivo SData.",
+    "es": "Elegí una carpeta del cliente, un índice SAH o un archivo SData.",
     "pt": "Selecione uma pasta do cliente, índice SAH ou arquivo SData.",
     "de": "Wählen Sie einen Client-Ordner, einen SAH-Index oder eine SData-Datei aus.",
     "fr": "Sélectionnez un dossier client, un index SAH ou un fichier SData.",
@@ -15688,7 +15949,7 @@
   },
   "select_a_connected_gx_sqlite_database_first": {
     "en": "Select a connected GX SQLite database first.",
-    "es": "Seleccione primero una base de datos GX SQLite conectada.",
+    "es": "Primero conectá una base SQLite de GX.",
     "pt": "Selecione primeiro um banco de dados GX SQLite conectado.",
     "de": "Wählen Sie zunächst eine verbundene GX SQLite-Datenbank aus.",
     "fr": "Sélectionnez d’abord une base de données GX SQLite connectée.",
@@ -15697,7 +15958,7 @@
   },
   "select_a_field_to_see_its_editable_range": {
     "en": "Select a field to see its editable range.",
-    "es": "Seleccione un campo para ver su rango editable.",
+    "es": "Seleccioná un campo para ver el rango de valores permitido.",
     "pt": "Selecione um campo para ver seu intervalo editável.",
     "de": "Wählen Sie ein Feld aus, um seinen bearbeitbaren Bereich anzuzeigen.",
     "fr": "Sélectionnez un champ pour voir sa plage modifiable.",
@@ -15706,7 +15967,7 @@
   },
   "select_a_field_to_see_its_source_and_editable": {
     "en": "Select a field to see its source and editable range.",
-    "es": "Seleccione un campo para ver su origen y rango editable.",
+    "es": "Seleccioná un campo para ver su origen y el rango de valores permitido.",
     "pt": "Selecione um campo para ver sua origem e intervalo editável.",
     "de": "Wählen Sie ein Feld aus, um seine Quelle und den bearbeitbaren Bereich anzuzeigen.",
     "fr": "Sélectionnez un champ pour voir sa source et sa plage modifiable.",
@@ -15715,7 +15976,7 @@
   },
   "select_a_file_from_0": {
     "en": "Select a file from\n{0}",
-    "es": "Seleccione un archivo de\n{0}",
+    "es": "Elegí un archivo de\n{0}",
     "pt": "Selecione um arquivo de\n{0}",
     "de": "Wählen Sie eine Datei aus\n{0}",
     "fr": "Sélectionnez un fichier dans\n{0}",
@@ -15724,7 +15985,7 @@
   },
   "select_a_gx_server_install_folder_or_its_data": {
     "en": "Select a GX Server install folder or its data folder containing game/.",
-    "es": "Seleccione una carpeta de instalación de GX Server o su carpeta de datos que contenga game/.",
+    "es": "Elegí la carpeta de instalación de GX Server o la carpeta de datos que contiene game/.",
     "pt": "Selecione uma pasta de instalação GX Server ou sua pasta de dados contendo game/.",
     "de": "Wählen Sie einen GX Server-Installationsordner oder dessen Datenordner mit game/ aus.",
     "fr": "Sélectionnez un dossier d'installation GX Server ou son dossier de données contenant game/.",
@@ -15733,7 +15994,7 @@
   },
   "select_a_gx_sqlite_database_to_edit_0": {
     "en": "Select a GX SQLite database to edit {0}.",
-    "es": "Seleccione una base de datos GX SQLite para editar {0}.",
+    "es": "Elegí una base SQLite de GX para editar {0}.",
     "pt": "Selecione um banco de dados GX SQLite para editar {0}.",
     "de": "Wählen Sie eine GX SQLite-Datenbank aus, um {0} zu bearbeiten.",
     "fr": "Sélectionnez une base de données GX SQLite pour modifier {0}.",
@@ -15742,7 +16003,7 @@
   },
   "select_a_gx_sqlite_database_to_edit_drops": {
     "en": "Select a GX SQLite database to edit drops.",
-    "es": "Seleccione una base de datos GX SQLite para editar las gotas.",
+    "es": "Elegí una base SQLite de GX para editar el botín.",
     "pt": "Selecione um banco de dados GX SQLite para editar descartes.",
     "de": "Wählen Sie eine GX SQLite-Datenbank aus, um Drops zu bearbeiten.",
     "fr": "Sélectionnez une base de données GX SQLite pour modifier les gouttes.",
@@ -15751,7 +16012,7 @@
   },
   "select_a_gx_sqlite_database_to_edit_starter_items": {
     "en": "Select a GX SQLite database to edit starter items.",
-    "es": "Seleccione una base de datos GX SQLite para editar elementos iniciales.",
+    "es": "Elegí una base SQLite de GX para editar los ítems iniciales.",
     "pt": "Selecione um banco de dados GX SQLite para editar itens iniciais.",
     "de": "Wählen Sie eine GX SQLite-Datenbank aus, um Startelemente zu bearbeiten.",
     "fr": "Sélectionnez une base de données GX SQLite pour modifier les éléments de départ.",
@@ -15769,7 +16030,7 @@
   },
   "select_a_portal": {
     "en": "Select a portal.",
-    "es": "Seleccione un portal.",
+    "es": "Elegí un portal.",
     "pt": "Selecione um portal.",
     "de": "Wählen Sie ein Portal aus.",
     "fr": "Sélectionnez un portail.",
@@ -15778,7 +16039,7 @@
   },
   "select_a_resource_in_0": {
     "en": "Select a resource in\n{0}",
-    "es": "Seleccione un recurso en\n{0}",
+    "es": "Elegí un recurso en\n{0}",
     "pt": "Selecione um recurso em\n{0}",
     "de": "Wählen Sie eine Ressource in\n{0} aus",
     "fr": "Sélectionnez une ressource dans\n{0}",
@@ -15814,7 +16075,7 @@
   },
   "select_a_spawn_box_in_the_lower_list_first": {
     "en": "Select a spawn box in the lower list first.",
-    "es": "Primero seleccione un cuadro de generación en la lista inferior.",
+    "es": "Elegí primero una zona de aparición en la lista inferior.",
     "pt": "Selecione primeiro uma caixa de spawn na lista inferior.",
     "de": "Wählen Sie zunächst eine Spawn-Box in der unteren Liste aus.",
     "fr": "Sélectionnez d’abord une boîte d’apparition dans la liste inférieure.",
@@ -15850,7 +16111,7 @@
   },
   "select_client_data_folder": {
     "en": "Select Client Data Folder",
-    "es": "Seleccione la carpeta de datos del cliente",
+    "es": "Elegir carpeta de datos del cliente",
     "pt": "Selecione a pasta de dados do cliente",
     "de": "Wählen Sie den Clientdatenordner aus",
     "fr": "Sélectionnez le dossier de données client",
@@ -15859,7 +16120,7 @@
   },
   "select_client_data_with_npcquest_sdata_to_edit_and": {
     "en": "Select Client Data with NpcQuest.SData to edit and synchronize the server rules.",
-    "es": "Seleccione Datos del cliente con NpcQuest.SData para editar y sincronizar las reglas del servidor.",
+    "es": "Elegí una carpeta de datos del cliente que contenga NpcQuest.SData para editar y sincronizar las reglas del servidor.",
     "pt": "Selecione Dados do Cliente com NpcQuest.SData para editar e sincronizar as regras do servidor.",
     "de": "Wählen Sie Clientdaten mit NpcQuest.SData aus, um die Serverregeln zu bearbeiten und zu synchronisieren.",
     "fr": "Sélectionnez Données client avec NpcQuest.SData pour modifier et synchroniser les règles du serveur.",
@@ -15895,7 +16156,7 @@
   },
   "select_gx_server_folder": {
     "en": "Select a GX Server folder in Workspace Settings.",
-    "es": "Seleccione una carpeta GX Server en Configuración del espacio de trabajo.",
+    "es": "Elegí una carpeta de GX Server en la configuración del espacio de trabajo.",
     "pt": "Selecione uma pasta GX Server em Configurações do espaço de trabalho.",
     "de": "Wählen Sie in den Arbeitsbereichseinstellungen einen GX Server-Ordner aus.",
     "fr": "Sélectionnez un dossier GX Server dans Paramètres de l'espace de travail.",
@@ -15922,7 +16183,7 @@
   },
   "select_inventory_icon": {
     "en": "Select Inventory Icon",
-    "es": "Seleccione el icono de inventario",
+    "es": "Elegir ícono de inventario",
     "pt": "Selecione o ícone do inventário",
     "de": "Wählen Sie das Inventarsymbol aus",
     "fr": "Sélectionnez l'icône d'inventaire",
@@ -15940,7 +16201,7 @@
   },
   "select_item": {
     "en": "Select Item",
-    "es": "Seleccionar artículo",
+    "es": "Seleccionar ítem",
     "pt": "Selecione o item",
     "de": "Wählen Sie Artikel aus",
     "fr": "Sélectionner un article",
@@ -15958,7 +16219,7 @@
   },
   "select_npc_skill_icon": {
     "en": "Select NPC skill icon",
-    "es": "Seleccione el ícono de habilidad NPC",
+    "es": "Elegir ícono de habilidad de PNJ",
     "pt": "Selecione o ícone de habilidade NPC",
     "de": "Wählen Sie das Fertigkeitssymbol NPC aus",
     "fr": "Sélectionnez l'icône de compétence NPC",
@@ -15967,7 +16228,7 @@
   },
   "select_server_data": {
     "en": "Select Server Data…",
-    "es": "Seleccione Datos del servidor…",
+    "es": "Elegir datos del servidor…",
     "pt": "Selecione Dados do Servidor…",
     "de": "Wählen Sie Serverdaten…",
     "fr": "Sélectionnez les données du serveur…",
@@ -15976,7 +16237,7 @@
   },
   "select_server_data_2": {
     "en": "Select Server Data.",
-    "es": "Seleccione Datos del servidor.",
+    "es": "Elegí los datos del servidor.",
     "pt": "Selecione Dados do Servidor.",
     "de": "Wählen Sie Serverdaten aus.",
     "fr": "Sélectionnez Données du serveur.",
@@ -15985,16 +16246,16 @@
   },
   "select_server_data_with_game_worlddrops_ini": {
     "en": "Select Server Data with game/WorldDrops.ini.",
-    "es": "Seleccione Datos del servidor con juego/WorldDrops.ini.",
-    "pt": "Selecione Dados do servidor com game/ WorldDrops.ini.",
-    "de": "Wählen Sie Serverdaten mit game/ WorldDrops.ini aus.",
-    "fr": "Sélectionnez Données du serveur avec le jeu/ WorldDrops.ini.",
-    "tr": "Oyun/WorldDrops.ini içeren Sunucu Verilerini seçin.",
-    "ru": "Выберите данные сервера с игрой/WorldDrops.ini."
+    "es": "Elegí una carpeta de datos del servidor que contenga game/WorldDrops.ini.",
+    "pt": "Selecione Dados do servidor com game/WorldDrops.ini.",
+    "de": "Wählen Sie Serverdaten mit game/WorldDrops.ini aus.",
+    "fr": "Sélectionnez Données du serveur avec le game/WorldDrops.ini.",
+    "tr": "game/WorldDrops.ini içeren Sunucu Verilerini seçin.",
+    "ru": "Выберите данные сервера с game/WorldDrops.ini."
   },
   "select_server_file": {
     "en": "Select Server File…",
-    "es": "Seleccione Archivo del servidor…",
+    "es": "Elegir archivo del servidor…",
     "pt": "Selecione arquivo do servidor…",
     "de": "Wählen Sie Serverdatei…",
     "fr": "Sélectionnez le fichier serveur…",
@@ -16003,7 +16264,7 @@
   },
   "select_shaiya_gx_with_world_preview_support": {
     "en": "Select Shaiya GX with World Preview Support",
-    "es": "Seleccione Shaiya GX con soporte de vista previa mundial",
+    "es": "Elegir una instalación de Shaiya GX compatible con la vista previa del mundo",
     "pt": "Selecione Shaiya GX com suporte para visualização mundial",
     "de": "Wählen Sie Shaiya GX mit World Preview-Unterstützung",
     "fr": "Sélectionnez Shaiya GX avec le support World Preview",
@@ -16039,7 +16300,7 @@
   },
   "select_the_sah_file_to_use_from_this_folder": {
     "en": "Select the SAH file to use from this folder.",
-    "es": "Seleccione el archivo SAH para usar desde esta carpeta.",
+    "es": "Elegí el archivo SAH que querés usar de esta carpeta.",
     "pt": "Selecione o arquivo SAH para usar nesta pasta.",
     "de": "Wählen Sie in diesem Ordner die zu verwendende SAH-Datei aus.",
     "fr": "Sélectionnez le fichier SAH à utiliser dans ce dossier.",
@@ -16048,7 +16309,7 @@
   },
   "select_the_server_npcquest_file_before_installing": {
     "en": "Select the server NpcQuest file before installing.",
-    "es": "Seleccione el archivo NpcQuest del servidor antes de instalarlo.",
+    "es": "Elegí el archivo NpcQuest del servidor antes de instalar.",
     "pt": "Selecione o arquivo NpcQuest do servidor antes de instalar.",
     "de": "Wählen Sie vor der Installation die Server-NpcQuest-Datei aus.",
     "fr": "Sélectionnez le fichier NpcQuest du serveur avant l'installation.",
@@ -16057,7 +16318,7 @@
   },
   "select_two_separate_files_for_client_and_server_npcquest": {
     "en": "Select two separate files for client and server NpcQuest.",
-    "es": "Seleccione dos archivos separados para el cliente y el servidor NpcQuest.",
+    "es": "Elegí archivos NpcQuest distintos para el cliente y el servidor.",
     "pt": "Selecione dois arquivos separados para cliente e servidor NpcQuest.",
     "de": "Wählen Sie zwei separate Dateien für Client und Server NpcQuest aus.",
     "fr": "Sélectionnez deux fichiers distincts pour le client et le serveur NpcQuest.",
@@ -16066,7 +16327,7 @@
   },
   "select_visible": {
     "en": "Select Visible",
-    "es": "Seleccione visible",
+    "es": "Seleccionar filas visibles",
     "pt": "Selecione Visível",
     "de": "Wählen Sie Sichtbar",
     "fr": "Sélectionnez Visible",
@@ -16210,12 +16471,12 @@
   },
   "server_data_contains_gx_world_files_such_as_game": {
     "en": "Server Data contains GX World files such as game/NpcQuest.SData. SQLite connects to the running GX server or the selected server’s runtime database.",
-    "es": "Los datos del servidor contienen archivos GX World como juego/NpcQuest.SData.  SQLite se conecta al servidor GX en ejecución o a la base de datos en tiempo de ejecución del servidor seleccionado.",
-    "pt": "Os dados do servidor contêm arquivos GX World, como game/ NpcQuest.SData.  SQLite se conecta ao servidor GX em execução ou ao banco de dados de tempo de execução do servidor selecionado.",
-    "de": "Serverdaten enthalten GX World-Dateien wie game/ NpcQuest.SData.  SQLite stellt eine Verbindung zum laufenden GX-Server oder zur Laufzeitdatenbank des ausgewählten Servers her.",
-    "fr": "Les données du serveur contiennent des fichiers GX World tels que game/ NpcQuest.SData.  SQLite se connecte au serveur GX en cours d'exécution ou à la base de données d'exécution du serveur sélectionné.",
-    "tr": "Sunucu Verileri, game/ NpcQuest.SData gibi GX World dosyalarını içerir.  SQLite, çalışan GX sunucusuna veya seçilen sunucunun çalışma zamanı veritabanına bağlanır.",
-    "ru": "Данные сервера содержат файлы GX World, такие как game/ NpcQuest.SData.  SQLite подключается к работающему серверу GX или к рабочей базе данных выбранного сервера."
+    "es": "La carpeta de datos del servidor contiene archivos de GX World como game/NpcQuest.SData. SQLite usa la base del servidor GX en ejecución o la base del servidor que elijas.",
+    "pt": "Os dados do servidor contêm arquivos GX World, como game/NpcQuest.SData.  SQLite se conecta ao servidor GX em execução ou ao banco de dados de tempo de execução do servidor selecionado.",
+    "de": "Serverdaten enthalten GX World-Dateien wie game/NpcQuest.SData.  SQLite stellt eine Verbindung zum laufenden GX-Server oder zur Laufzeitdatenbank des ausgewählten Servers her.",
+    "fr": "Les données du serveur contiennent des fichiers GX World tels que game/NpcQuest.SData.  SQLite se connecte au serveur GX en cours d'exécution ou à la base de données d'exécution du serveur sélectionné.",
+    "tr": "Sunucu Verileri, game/NpcQuest.SData gibi GX World dosyalarını içerir.  SQLite, çalışan GX sunucusuna veya seçilen sunucunun çalışma zamanı veritabanına bağlanır.",
+    "ru": "Данные сервера содержат файлы GX World, такие как game/NpcQuest.SData.  SQLite подключается к работающему серверу GX или к рабочей базе данных выбранного сервера."
   },
   "server_data_settings": {
     "en": "Server Data Settings…",
@@ -16225,6 +16486,33 @@
     "fr": "Paramètres des données du serveur…",
     "tr": "Sunucu Veri Ayarları…",
     "ru": "Настройки данных сервера…"
+  },
+  "server_envelope": {
+    "en": "Server · {0}",
+    "es": "Servidor · {0}",
+    "pt": "Servidor · {0}",
+    "de": "Server · {0}",
+    "fr": "Serveur · {0}",
+    "tr": "Sunucu · {0}",
+    "ru": "Сервер · {0}"
+  },
+  "server_file_not_linked": {
+    "en": "Server file not linked",
+    "es": "Archivo del servidor sin vincular",
+    "pt": "Arquivo do servidor não vinculado",
+    "de": "Serverdatei nicht verknüpft",
+    "fr": "Fichier serveur non associé",
+    "tr": "Sunucu dosyası bağlanmamış",
+    "ru": "Файл сервера не привязан"
+  },
+  "server_file_unavailable": {
+    "en": "Server file unavailable",
+    "es": "Archivo del servidor no disponible",
+    "pt": "Arquivo do servidor indisponível",
+    "de": "Serverdatei nicht verfügbar",
+    "fr": "Fichier serveur indisponible",
+    "tr": "Sunucu dosyası kullanılamıyor",
+    "ru": "Файл сервера недоступен"
   },
   "server_map": {
     "en": "Server map",
@@ -16388,6 +16676,15 @@
     "tr": "Şekiller",
     "ru": "Формы"
   },
+  "shared_format": {
+    "en": "Shared format",
+    "es": "Formato compartido",
+    "pt": "Formato compartilhado",
+    "de": "Gemeinsames Format",
+    "fr": "Format partagé",
+    "tr": "Ortak biçim",
+    "ru": "Общий формат"
+  },
   "shield": {
     "en": "Shield",
     "es": "Escudo",
@@ -16516,12 +16813,12 @@
   },
   "show_empty_items": {
     "en": "Show empty items",
-    "es": "Mostrar elementos vacíos",
+    "es": "Mostrar ítems vacíos",
     "pt": "Mostrar itens vazios",
-    "de": "Leere Elemente anzeigen",
-    "fr": "Afficher les éléments vides",
-    "tr": "Boş öğeleri göster",
-    "ru": "Показать пустые элементы"
+    "de": "Leere Gegenstände anzeigen",
+    "fr": "Afficher les objets vides",
+    "tr": "Boş eşyaları göster",
+    "ru": "Показать пустые предметы"
   },
   "show_empty_monsters": {
     "en": "Show Empty Monsters",
@@ -16732,7 +17029,7 @@
   },
   "sold_items": {
     "en": "Sold Items:",
-    "es": "Artículos vendidos:",
+    "es": "Ítems a la venta:",
     "pt": "Itens vendidos:",
     "de": "Verkaufte Artikel:",
     "fr": "Articles vendus :",
@@ -17056,7 +17353,7 @@
   },
   "sqlite_drops_saved_backup_0": {
     "en": "SQLite drops saved · Backup {0}",
-    "es": "Gotas SQLite guardadas · Copia de seguridad {0}",
+    "es": "Botín guardado en SQLite · Copia de seguridad: {0}",
     "pt": "SQLite cai salvo · Backup {0}",
     "de": "SQLite Drops gespeichert · Backup {0}",
     "fr": "Gouttes SQLite enregistrées · Sauvegarde {0}",
@@ -17245,16 +17542,16 @@
   },
   "starter_items_2": {
     "en": "Starter Items",
-    "es": "Artículos iniciales",
+    "es": "Ítems iniciales",
     "pt": "Itens iniciais",
-    "de": "Starter-Artikel",
-    "fr": "Articles de démarrage",
-    "tr": "Başlangıç Öğeleri",
+    "de": "Startgegenstände",
+    "fr": "Objets de départ",
+    "tr": "Başlangıç eşyaları",
     "ru": "Стартовые предметы"
   },
   "starter_items_edited_save_writes_them_to_sqlite": {
     "en": "Starter items edited; Save writes them to SQLite",
-    "es": "Artículos iniciales editados; Guardar los escribe en SQLite",
+    "es": "Hay cambios en los ítems iniciales. Usá Guardar para escribirlos en SQLite.",
     "pt": "Itens iniciais editados; Salvar os grava em SQLite",
     "de": "Starterartikel bearbeitet; Speichern schreibt sie nach SQLite",
     "fr": "Éléments de démarrage modifiés ; Enregistrer les écrit dans SQLite",
@@ -17263,7 +17560,7 @@
   },
   "starter_items_saved_backup_0": {
     "en": "Starter items saved · Backup {0}",
-    "es": "Elementos iniciales guardados · Copia de seguridad {0}",
+    "es": "Ítems iniciales guardados · Copia de seguridad: {0}",
     "pt": "Itens iniciais salvos · Backup {0}",
     "de": "Starter-Elemente gespeichert · Backup {0}",
     "fr": "Éléments de démarrage enregistrés · Sauvegarde {0}",
@@ -17368,6 +17665,15 @@
     "fr": "Définitions de statut",
     "tr": "Durum Tanımları",
     "ru": "Определения статуса"
+  },
+  "status_read_only": {
+    "en": "{0} (read-only)",
+    "es": "{0} (solo lectura)",
+    "pt": "{0} (somente leitura)",
+    "de": "{0} (schreibgeschützt)",
+    "fr": "{0} (lecture seule)",
+    "tr": "{0} (salt okunur)",
+    "ru": "{0} (только чтение)"
   },
   "stealth": {
     "en": "Stealth",
@@ -17902,7 +18208,7 @@
   },
   "the_database_predates_starter_item_identity_start_the_current_2": {
     "en": "The database predates starter-item identity. Start the current GX Server once to upgrade it.",
-    "es": "La base de datos es anterior a la identidad del elemento inicial. Inicie el GX Server actual una vez para actualizarlo.",
+    "es": "La base es anterior al esquema de identificación de ítems iniciales. Iniciá GX Server una vez para actualizarla.",
     "pt": "O banco de dados é anterior à identidade do item inicial. Inicie o GX Server atual uma vez para atualizá-lo.",
     "de": "Die Datenbank ist älter als die Identität des Starterelements. Starten Sie das aktuelle GX Server einmal, um es zu aktualisieren.",
     "fr": "La base de données est antérieure à l’identité de l’élément de départ. Démarrez le GX Server actuel une fois pour le mettre à niveau.",
@@ -18199,7 +18505,7 @@
   },
   "the_starter_items_changed_in_sqlite_reload_them_and": {
     "en": "The starter items changed in SQLite. Reload them and apply your edits again.",
-    "es": "Los elementos iniciales cambiaron en SQLite. Vuelva a cargarlos y aplique sus ediciones nuevamente.",
+    "es": "Los ítems iniciales cambiaron en SQLite. Volvé a cargarlos y aplicá tus cambios de nuevo.",
     "pt": "Os itens iniciais foram alterados em SQLite. Recarregue-os e aplique suas edições novamente.",
     "de": "Die Starter-Artikel haben sich in SQLite geändert. Laden Sie sie neu und übernehmen Sie Ihre Änderungen erneut.",
     "fr": "Les éléments de démarrage ont été modifiés dans SQLite. Rechargez-les et appliquez à nouveau vos modifications.",
@@ -18278,6 +18584,33 @@
     "tr": "Tema: {0}",
     "ru": "Тема: {0}"
   },
+  "theme_blue": {
+    "en": "Blue theme",
+    "es": "Tema azul",
+    "pt": "Tema azul",
+    "de": "Blaues Design",
+    "fr": "Thème bleu",
+    "tr": "Mavi tema",
+    "ru": "Синяя тема"
+  },
+  "theme_classic": {
+    "en": "Classic theme",
+    "es": "Tema clásico",
+    "pt": "Tema clássico",
+    "de": "Klassisches Design",
+    "fr": "Thème classique",
+    "tr": "Klasik tema",
+    "ru": "Классическая тема"
+  },
+  "theme_dark": {
+    "en": "Dark theme",
+    "es": "Tema oscuro",
+    "pt": "Tema escuro",
+    "de": "Dunkles Design",
+    "fr": "Thème sombre",
+    "tr": "Koyu tema",
+    "ru": "Тёмная тема"
+  },
   "this_asset_format_has_no_viewer": {
     "en": "This asset format has no viewer.",
     "es": "Este formato de recurso no tiene visor.",
@@ -18316,7 +18649,7 @@
   },
   "this_item_has_no_sockets": {
     "en": "This item has no sockets.",
-    "es": "Este artículo no tiene enchufes.",
+    "es": "Este ítem no tiene ranuras para lapis.",
     "pt": "Este item não possui soquetes.",
     "de": "Dieser Artikel hat keine Steckdosen.",
     "fr": "Cet article n'a pas de prises.",
@@ -18361,7 +18694,7 @@
   },
   "this_skill_id_cannot_be_represented_for_this_item": {
     "en": "This skill ID cannot be represented for this item in Item.SData.",
-    "es": "Esta habilidad ID no se puede representar para este elemento en Item.SData.",
+    "es": "Item.SData no admite este ID de habilidad para este ítem.",
     "pt": "Esta habilidade ID não pode ser representada para este item em Item.SData.",
     "de": "Dieser Skill ID kann für diesen Gegenstand in Item.SData nicht dargestellt werden.",
     "fr": "Cette compétence ID ne peut pas être représentée pour cet élément dans Item.SData.",
@@ -18773,6 +19106,15 @@
     "tr": "Noktayı geri al",
     "ru": "Отменить точку"
   },
+  "unencrypted": {
+    "en": "Unencrypted",
+    "es": "Sin cifrar",
+    "pt": "Sem criptografia",
+    "de": "Unverschlüsselt",
+    "fr": "Non chiffré",
+    "tr": "Şifresiz",
+    "ru": "Не зашифрован"
+  },
   "unexpected_bytes_after_the_0_catalog": {
     "en": "Unexpected bytes after the {0} catalog.",
     "es": "Bytes inesperados después del catálogo {0}.",
@@ -19009,7 +19351,7 @@
   },
   "unsaved_drops": {
     "en": "Unsaved Drops",
-    "es": "Gotas no guardadas",
+    "es": "Cambios de botín sin guardar",
     "pt": "Gotas não salvas",
     "de": "Nicht gespeicherte Drops",
     "fr": "Gouttes non enregistrées",
@@ -19018,7 +19360,7 @@
   },
   "unsaved_item_sets": {
     "en": "Unsaved Item Sets",
-    "es": "Conjuntos de elementos no guardados",
+    "es": "Cambios de conjuntos de ítems sin guardar",
     "pt": "Conjuntos de itens não salvos",
     "de": "Nicht gespeicherte Artikelsets",
     "fr": "Ensembles d'éléments non enregistrés",
@@ -19045,7 +19387,7 @@
   },
   "unsaved_starter_items": {
     "en": "Unsaved Starter Items",
-    "es": "Elementos iniciales no guardados",
+    "es": "Cambios de ítems iniciales sin guardar",
     "pt": "Itens iniciais não salvos",
     "de": "Nicht gespeicherte Starter-Artikel",
     "fr": "Éléments de démarrage non enregistrés",
@@ -19054,7 +19396,7 @@
   },
   "unsaved_world_drops": {
     "en": "Unsaved World Drops",
-    "es": "Gotas de mundos no guardados",
+    "es": "Cambios de botín global sin guardar",
     "pt": "Drops mundiais não salvos",
     "de": "Nicht gespeicherte Welt-Drops",
     "fr": "Gouttes mondiales non enregistrées",
@@ -19063,12 +19405,12 @@
   },
   "unset": {
     "en": "Unset",
-    "es": "Desarmado",
-    "pt": "Desativar",
-    "de": "Unscharf",
-    "fr": "Désarmé",
-    "tr": "Ayarlanmadı",
-    "ru": "Сброшено"
+    "es": "Sin definir",
+    "pt": "Não definido",
+    "de": "Nicht festgelegt",
+    "fr": "Non défini",
+    "tr": "Ayarlanmamış",
+    "ru": "Не задано"
   },
   "unsupported_compression": {
     "en": "Unsupported compression.",
@@ -19162,7 +19504,7 @@
   },
   "use_a_positive_rule_id_and_grade_1_0": {
     "en": "Use a positive rule ID and grade 1–{0}.",
-    "es": "Utilice una regla positiva ID y grado 1 – {0}.",
+    "es": "Usá un ID de regla positivo y un grado de 1 a {0}.",
     "pt": "Use uma regra positiva ID e nota 1– {0}.",
     "de": "Verwenden Sie eine positive Regel ID und die Note 1– {0}.",
     "fr": "Utilisez une règle positive ID et une note 1– {0}.",
@@ -19700,6 +20042,33 @@
     "tr": "Hoş Geldiniz Mesajı:",
     "ru": "Приветственное сообщение:"
   },
+  "white": {
+    "en": "White",
+    "es": "Blanco",
+    "pt": "Branco",
+    "de": "Weiß",
+    "fr": "Blanc",
+    "tr": "Beyaz",
+    "ru": "Белый"
+  },
+  "white_default": {
+    "en": "White (Default)",
+    "es": "Blanco (predeterminado)",
+    "pt": "Branco (padrão)",
+    "de": "Weiß (Standard)",
+    "fr": "Blanc (par défaut)",
+    "tr": "Beyaz (varsayılan)",
+    "ru": "Белый (по умолчанию)"
+  },
+  "white_glow": {
+    "en": "White glow",
+    "es": "Brillo blanco",
+    "pt": "Brilho branco",
+    "de": "Weißes Leuchten",
+    "fr": "Lueur blanche",
+    "tr": "Beyaz parıltı",
+    "ru": "Белое свечение"
+  },
   "wind": {
     "en": "Wind",
     "es": "viento",
@@ -19837,7 +20206,7 @@
   },
   "world_drop_0": {
     "en": "World Drop {0}",
-    "es": "Caída mundial {0}",
+    "es": "Regla de botín global {0}",
     "pt": "Queda Mundial {0}",
     "de": "World Drop {0}",
     "fr": "Chute mondiale {0}",
@@ -19846,12 +20215,12 @@
   },
   "world_drops": {
     "en": "World Drops",
-    "es": "Gotas del mundo",
-    "pt": "Gotas do mundo",
-    "de": "Welt-Drops",
-    "fr": "Gouttes mondiales",
-    "tr": "Dünya Damlaları",
-    "ru": "Мировые капли"
+    "es": "Botín global",
+    "pt": "Saque global",
+    "de": "Globale Beute",
+    "fr": "Butin mondial",
+    "tr": "Dünya ganimeti",
+    "ru": "Мировая добыча"
   },
   "world_layout": {
     "en": "World Layout",
@@ -19864,7 +20233,7 @@
   },
   "writing_ep5_4_catalogs": {
     "en": "Writing EP5.4 catalogs…",
-    "es": "Redacción de catálogos EP5.4…",
+    "es": "Guardando catálogos de EP5.4…",
     "pt": "Escrevendo catálogos EP5.4…",
     "de": "Schreiben von EP5.4-Katalogen…",
     "fr": "Rédaction des catalogues EP5.4…",
@@ -19915,6 +20284,15 @@
     "fr": "Lacet (radians)",
     "tr": "Yaw (radyan)",
     "ru": "Отклонение от курса (радианы)"
+  },
+  "yellow": {
+    "en": "Yellow",
+    "es": "Amarillo",
+    "pt": "Amarelo",
+    "de": "Gelb",
+    "fr": "Jaune",
+    "tr": "Sarı",
+    "ru": "Жёлтый"
   },
   "zoom": {
     "en": "Zoom",

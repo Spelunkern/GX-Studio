@@ -5,10 +5,11 @@ import unittest
 from unittest.mock import patch
 
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox, QTreeWidgetItem
 
 from gx_items.app import Window
 from gx_items.apptext import CATALOG, LANGUAGE_KEY, LANGUAGES, apptext, set_language
+from gx_items.item_controls import NameColorCombo
 from gx_items.wld import WorldLayout
 from gx_items.wld_view import WorldLayoutView
 
@@ -75,3 +76,28 @@ class AppTextTest(unittest.TestCase):
             self.assertEqual(view.section.name, "Terrain layers")
             with self.assertRaisesRegex(ValueError, apptext("expected_a_fld_or_dun_world")):
                 WorldLayout.new(b"BAD")
+
+    def test_visible_color_and_encryption_labels_use_the_selected_language(self):
+        set_language(self.app, "es")
+        colors = NameColorCombo(10)
+        self.assertEqual(colors.itemText(0), "Blanco (predeterminado)")
+        self.assertEqual(colors.itemText(1), "Azul claro")
+        self.assertEqual(colors.currentText(), "Violeta oscuro")
+        self.assertEqual(colors.currentData(), 10)
+
+        with TemporaryDirectory() as tmp:
+            settings = QSettings(str(Path(tmp) / "studio.ini"), QSettings.Format.IniFormat)
+            settings.setValue(LANGUAGE_KEY, "es")
+            window = Window(settings=settings)
+            self.addCleanup(window.close)
+            node = QTreeWidgetItem()
+            for status, expected in (
+                ("Encrypted", "Cifrado"),
+                ("Unencrypted", "Sin cifrar"),
+                ("Unknown", "Desconocido"),
+                ("Invalid header", "Cabecera no válida"),
+            ):
+                with patch("gx_items.app.file_envelope", return_value=status):
+                    window.update_encryption(node, Path("Item.SData"))
+                self.assertEqual(node.text(4), expected)
+                self.assertEqual(node.toolTip(4), expected)

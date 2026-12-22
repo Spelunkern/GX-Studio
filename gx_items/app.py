@@ -534,19 +534,19 @@ class ItemWindow(QMainWindow):
         self.reset.setEnabled(item is not None and item.item_id in self.edits)
         self.nullify.setEnabled(item is not None)
         if self.views.currentIndex() == 1:
-            summary = f"{len(self.grade_model.grades):,} grades"
+            summary = apptext("0_grades", f"{len(self.grade_model.grades):,}")
         else:
-            summary = f"{self.model.rowCount():,} items"
+            summary = apptext("0_items", f"{self.model.rowCount():,}")
         if item is not None:
-            summary += f"    Type {item.family}    TypeID {item.type_id}"
+            summary += "    " + apptext("item_type_summary", item.family, item.type_id)
         if changed:
-            summary += f"    {changed} pending changes"
+            summary += "    " + apptext("pending_changes_count", changed)
         if getattr(self.workspace.catalog, "legacy_preview", False):
-            summary += "    EP5.4 preview · read-only"
+            summary += "    " + apptext("ep54_preview_read_only")
         elif getattr(self.workspace.catalog, "archive_preview", False):
-            summary += "    Archive preview · read-only"
+            summary += "    " + apptext("archive_preview_read_only")
         elif not self.workspace.catalog.writable:
-            summary += "    Encrypted (read-only)"
+            summary += "    " + apptext("encrypted_read_only")
         self.statusBar().showMessage(summary)
 
     def open_selected(self):
@@ -953,8 +953,9 @@ class Window(QMainWindow):
         if path.suffix.casefold() == ".sdata":
             value = file_envelope(path, known=path.name.casefold() in KNOWN_SDATA or
                                   (self.legacy and binary_schema(path.name) is not None))
-            node.setText(4, value)
-            node.setToolTip(4, value)
+            text = labeltext(value)
+            node.setText(4, text)
+            node.setToolTip(4, text)
 
     def sdata_editors(self):
         return (self.item_window, self.cash_window, self.skill_window, self.npc_skill_window,
@@ -976,7 +977,7 @@ class Window(QMainWindow):
             return episode_label(catalog, canonical=True)
         if episode:
             return f"EP{episode}"
-        return "Shared format" if catalog is not None else ""
+        return apptext("shared_format") if catalog is not None else ""
 
     def update_sdata_format(self, node, catalog):
         path = Path(node.data(0, PATH_ROLE)).resolve()
@@ -1391,7 +1392,7 @@ class Window(QMainWindow):
         group.setExclusive(True)
         chosen = themes.resolve(self.settings.value(themes.THEME_KEY, themes.DEFAULT_THEME)).name
         for name in themes.THEMES:
-            action = menu.addAction(name)
+            action = menu.addAction(apptext(f"theme_{name.lower()}"))
             action.setCheckable(True)
             action.setChecked(name == chosen)
             action.triggered.connect(lambda _checked=False, name=name: self.choose_theme(name))
@@ -1402,7 +1403,7 @@ class Window(QMainWindow):
         self.settings.setValue(themes.THEME_KEY, name)
         self.settings.sync()
         self.update_database_node()
-        self.statusBar().showMessage(apptext("theme_0", f'{name}'), 4000)
+        self.statusBar().showMessage(apptext(f"theme_{name.lower()}"), 4000)
 
     def make_legacy_action(self, text, callback):
         action = QAction(text, self)
@@ -2237,19 +2238,19 @@ class Window(QMainWindow):
             self.refresh_quest_link()
             return
         server_path, server = editor.server_path, editor.server
-        title = "Install NpcQuest Rules" if full else "Save NpcQuest"
-        text = "Save the pending client edits and install every NPC, quest rule and item link on the server?" if full else (
-            "Save the client edits and apply the changed gameplay rules to the linked server file?" if server else
-            "Save changes to the client file?" if self.legacy else
-            "Save changes to the client file only? Select a server file to synchronize gameplay changes."
+        title = apptext("install_npcquest_rules") if full else apptext("save_npcquest")
+        text = apptext("confirm_install_npcquest_rules") if full else (
+            apptext("confirm_sync_npcquest_rules") if server else
+            apptext("confirm_save_npcquest_client") if self.legacy else
+            apptext("confirm_save_npcquest_client_only")
         )
         confirmation = QMessageBox(QMessageBox.Icon.Question, title, "", parent=editor)
         confirmation.setTextFormat(Qt.TextFormat.PlainText)
         confirmation.setText(text)
-        details = f"Client · {file_envelope(source)}\n{source}"
+        details = f"{apptext('client_0', labeltext(file_envelope(source)))}\n{source}"
         if server_path:
-            details += (f"\n\nServer · {file_envelope(server_path)}\n{server_path}\n\n"
-                        "Each file keeps its encryption format. The server keeps its existing dialogue.")
+            server_label = apptext("server_envelope", labeltext(file_envelope(server_path)))
+            details += f"\n\n{server_label}\n{server_path}\n\n" + apptext("npcquest_envelope_note")
         confirmation.setInformativeText(apptext("0_dated_backups_1", f'{details}', f'{self.backup_folder()}'))
         confirmation.setStandardButtons(QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel)
         confirmation.setDefaultButton(QMessageBox.StandardButton.Cancel)
