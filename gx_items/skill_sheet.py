@@ -327,7 +327,7 @@ class SkillDialog(SkillSizedDialog):
             self.class_checks = []
         for index, (name, text) in enumerate(zip(fields, labels)):
             control = self.shared_control(name)
-            control.setText(text)
+            control.setText(labeltext(text))
             grid.addWidget(control, index // width + 1, index % width)
             if fields == CLASS_FIELDS:
                 self.class_checks.append(control)
@@ -336,7 +336,7 @@ class SkillDialog(SkillSizedDialog):
     def update_class_labels(self, *_):
         classes = DARK_CLASSES if self.country.currentData() in (3, 4, 5) else LIGHT_CLASSES
         for control, label in zip(self.class_checks, classes):
-            control.setText(label)
+            control.setText(labeltext(label))
 
     def pick_icon(self):
         icons = self.editor.available_icons()
@@ -385,7 +385,7 @@ class SkillDialog(SkillSizedDialog):
         reflection = self.family == 83 and name in REFLECT_FIELDS
         control = self.bind_rank(rank, name, flag=reflection, width=width)
         if reflection:
-            control.setAccessibleName(apptext("rank_0_reflects_1_attacks", f'{rank[1]}', f'{REFLECT_FIELDS[name].lower()}'))
+            control.setAccessibleName(apptext("rank_0_reflects_1_attacks", f'{rank[1]}', f'{labeltext(REFLECT_FIELDS[name]).lower()}'))
         if name == "ChangeLevel":
             form = next(widget for key, field, widget, _ in self.per_rank if key == rank and field == "ChangeType")
 

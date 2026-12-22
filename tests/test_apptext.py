@@ -8,7 +8,7 @@ from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication, QMessageBox, QTreeWidgetItem
 
 from gx_items.app import Window
-from gx_items.apptext import CATALOG, LANGUAGE_KEY, LANGUAGES, apptext, set_language
+from gx_items.apptext import CATALOG, LANGUAGE_KEY, LANGUAGES, apptext, labeltext, set_language
 from gx_items.item_controls import NameColorCombo
 from gx_items.wld import WorldLayout
 from gx_items.wld_view import WorldLayoutView
@@ -101,3 +101,18 @@ class AppTextTest(unittest.TestCase):
                     window.update_encryption(node, Path("Item.SData"))
                 self.assertEqual(node.text(4), expected)
                 self.assertEqual(node.toolTip(4), expected)
+
+    def test_combat_labels_and_attribute_abbreviations(self):
+        for code, defense in dict(es="Defensa", pt="Defesa", de="Abwehr", fr="Défense",
+                                  tr="Savunma", ru="Защита").items():
+            set_language(self.app, code)
+            for field in ("Def", "Defense", "Defence"):
+                self.assertEqual(labeltext(field), defense)
+            for stat in ("Str", "Dex", "Rec", "Int", "Wis", "Luc"):
+                self.assertEqual(labeltext(stat), stat)
+
+    def test_initial_capitals_in_translated_labels(self):
+        for text_id, row in CATALOG.items():
+            if row["en"].lstrip("&+−«“( ")[:1].isupper():
+                for code, text in row.items():
+                    self.assertFalse(text.lstrip("&+−«“( ")[:1].islower(), (text_id, code, text))

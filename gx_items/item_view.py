@@ -585,7 +585,7 @@ class ItemDialog(QDialog):
         for label, (_, name) in zip(labels, CLASSES):
             control = self.controls[name]
             if isinstance(control, QCheckBox):
-                control.setText(label)
+                control.setText(labeltext(label))
 
     def add_lapis_sections(self, outer: QVBoxLayout):
         lapisia = self.item.family == LAPISIA

@@ -325,7 +325,7 @@
   },
   "0_entries_1": {
     "en": "{0} entries{1}",
-    "es": "Entradas {0} {1}",
+    "es": "{0} entradas{1}",
     "pt": "Entradas {0} {1}",
     "de": "{0} Einträge {1}",
     "fr": "Entrées {0} {1}",
@@ -559,7 +559,7 @@
   },
   "0_missing": {
     "en": "{0} · Missing",
-    "es": "{0} · Desaparecido",
+    "es": "{0} · No encontrado",
     "pt": "{0} · Desaparecido",
     "de": "{0} · Fehlt",
     "fr": "{0} · Manquant",
@@ -910,12 +910,12 @@
   },
   "1h_blunt": {
     "en": "1H Blunt",
-    "es": "1H romo",
-    "pt": "1H sem corte",
-    "de": "1H stumpf",
-    "fr": "1H émoussé",
-    "tr": "1 saat Künt",
-    "ru": "1H Блант"
+    "es": "Maza de una mano",
+    "pt": "Maça de uma mão",
+    "de": "Einhandkeule",
+    "fr": "Masse à une main",
+    "tr": "Tek elli topuz",
+    "ru": "Одноручная булава"
   },
   "1h_sword": {
     "en": "1H Sword",
@@ -964,12 +964,12 @@
   },
   "2h_blunt": {
     "en": "2H Blunt",
-    "es": "2H romo",
-    "pt": "2H sem corte",
-    "de": "2H stumpf",
-    "fr": "2H émoussé",
-    "tr": "2H Künt",
-    "ru": "2H Блант"
+    "es": "Maza de dos manos",
+    "pt": "Maça de duas mãos",
+    "de": "Zweihandkeule",
+    "fr": "Masse à deux mains",
+    "tr": "Çift elli topuz",
+    "ru": "Двуручная булава"
   },
   "2h_sword": {
     "en": "2H Sword",
@@ -1000,7 +1000,7 @@
   },
   "3_days": {
     "en": "3 days",
-    "es": "3 dias",
+    "es": "3 días",
     "pt": "3 dias",
     "de": "3 Tage",
     "fr": "3 jours",
@@ -1090,7 +1090,7 @@
   },
   "7_days": {
     "en": "7 days",
-    "es": "7 dias",
+    "es": "7 días",
     "pt": "7 dias",
     "de": "7 Tage",
     "fr": "7 jours",
@@ -1108,7 +1108,7 @@
   },
   "a_bit_slow": {
     "en": "A Bit Slow",
-    "es": "un poco lento",
+    "es": "Un poco lento",
     "pt": "Um pouco lento",
     "de": "Ein bisschen langsam",
     "fr": "Un peu lent",
@@ -1144,12 +1144,12 @@
   },
   "a_mount_model_index_must_be_between_0_and": {
     "en": "A mount model index must be between 0 and 255.",
-    "es": "Un índice de modelo de montaje debe estar entre 0 y 255.",
-    "pt": "Um índice de modelo de montagem deve estar entre 0 e 255.",
-    "de": "Ein Mount-Modellindex muss zwischen 0 und 255 liegen.",
-    "fr": "Un index de modèle de monture doit être compris entre 0 et 255.",
-    "tr": "Montaj modeli dizini 0 ile 255 arasında olmalıdır.",
-    "ru": "Индекс модели монтирования должен находиться в диапазоне от 0 до 255."
+    "es": "El índice del modelo de montura debe estar entre 0 y 255.",
+    "pt": "O índice do modelo de montaria deve estar entre 0 e 255.",
+    "de": "Der Modellindex des Reittiers muss zwischen 0 und 255 liegen.",
+    "fr": "L’indice du modèle de monture doit être compris entre 0 et 255.",
+    "tr": "Binek modeli dizini 0 ile 255 arasında olmalıdır.",
+    "ru": "Индекс модели транспорта должен быть от 0 до 255."
   },
   "a_safe_zone_belongs_to_a_different_map": {
     "en": "A safe zone belongs to a different map.",
@@ -1225,12 +1225,12 @@
   },
   "absorb": {
     "en": "Absorb",
-    "es": "absorber",
-    "pt": "Absorver",
-    "de": "Absorbieren",
-    "fr": "Absorber",
-    "tr": "absorbe",
-    "ru": "Поглощать"
+    "es": "Absorción",
+    "pt": "Absorção",
+    "de": "Absorption",
+    "fr": "Absorption",
+    "tr": "Emilim",
+    "ru": "Поглощение"
   },
   "accessories": {
     "en": "Accessories",
@@ -1252,12 +1252,12 @@
   },
   "account_bound": {
     "en": "Account Bound",
-    "es": "Cuenta vinculada",
+    "es": "Vinculado a la cuenta",
     "pt": "Vinculado à conta",
-    "de": "Kontogebunden",
+    "de": "Accountgebunden",
     "fr": "Lié au compte",
-    "tr": "Hesap Bağlı",
-    "ru": "Привязка аккаунта"
+    "tr": "Hesaba bağlı",
+    "ru": "Привязано к аккаунту"
   },
   "acquisition_radius": {
     "en": "Acquisition radius",
@@ -1324,7 +1324,7 @@
   },
   "add_aura": {
     "en": "Add aura…",
-    "es": "Añade aura...",
+    "es": "Agregar aura…",
     "pt": "Adicione aura…",
     "de": "Aura hinzufügen…",
     "fr": "Ajouter une aura…",
@@ -1351,7 +1351,7 @@
   },
   "add_costume": {
     "en": "Add costume…",
-    "es": "Añade disfraz...",
+    "es": "Agregar traje…",
     "pt": "Adicionar fantasia…",
     "de": "Kostüm hinzufügen…",
     "fr": "Ajouter un costume…",
@@ -1360,12 +1360,12 @@
   },
   "add_dmg": {
     "en": "Add Dmg",
-    "es": "Agregar daño",
-    "pt": "Adicionar dano",
-    "de": "Schaden hinzufügen",
-    "fr": "Ajouter des dégâts",
-    "tr": "Hasar Ekle",
-    "ru": "Добавить урон"
+    "es": "Daño adicional",
+    "pt": "Dano adicional",
+    "de": "Zusatzschaden",
+    "fr": "Dégâts supplémentaires",
+    "tr": "Ek hasar",
+    "ru": "Доп. урон"
   },
   "add_dungeon_sky": {
     "en": "Add Dungeon Sky",
@@ -1405,7 +1405,7 @@
   },
   "add_item": {
     "en": "Add item…",
-    "es": "Añadir elemento…",
+    "es": "Agregar ítem…",
     "pt": "Adicionar item…",
     "de": "Artikel hinzufügen…",
     "fr": "Ajouter un article…",
@@ -1468,12 +1468,12 @@
   },
   "adddamage": {
     "en": "AddDamage",
-    "es": "Agregar daño",
-    "pt": "Adicionar Dano",
-    "de": "Schaden hinzufügen",
-    "fr": "Ajouter des dommages",
-    "tr": "Hasar Ekle",
-    "ru": "Добавить урон"
+    "es": "Daño adicional",
+    "pt": "Dano adicional",
+    "de": "Zusatzschaden",
+    "fr": "Dégâts supplémentaires",
+    "tr": "Ek hasar",
+    "ru": "Доп. урон"
   },
   "added_per_level": {
     "en": "Added per level",
@@ -1486,7 +1486,7 @@
   },
   "addit": {
     "en": "Addit.",
-    "es": "Añadir.",
+    "es": "Adicional",
     "pt": "Adicionar.",
     "de": "Zusatz.",
     "fr": "Ajouter.",
@@ -1540,7 +1540,7 @@
   },
   "ai_code": {
     "en": "AI code",
-    "es": "código AI",
+    "es": "Código de IA",
     "pt": "Código AI",
     "de": "AI-Code",
     "fr": "Code AI",
@@ -1747,7 +1747,7 @@
   },
   "always": {
     "en": "Always",
-    "es": "siempre",
+    "es": "Siempre",
     "pt": "Sempre",
     "de": "Immer",
     "fr": "Toujours",
@@ -1783,7 +1783,7 @@
   },
   "animal": {
     "en": "Animal",
-    "es": "animales",
+    "es": "Animal",
     "pt": "Animal",
     "de": "Tier",
     "fr": "Animal",
@@ -1846,12 +1846,12 @@
   },
   "apply_range": {
     "en": "Apply Range:",
-    "es": "Aplicar rango:",
-    "pt": "Aplicar intervalo:",
-    "de": "Anwendungsbereich:",
-    "fr": "Appliquer la plage :",
-    "tr": "Aralığı Uygula:",
-    "ru": "Применить диапазон:"
+    "es": "Área de efecto:",
+    "pt": "Área de efeito:",
+    "de": "Wirkungsbereich:",
+    "fr": "Zone d’effet :",
+    "tr": "Etki alanı:",
+    "ru": "Область действия:"
   },
   "apply_terrain_sample": {
     "en": "Apply terrain sample",
@@ -1882,7 +1882,7 @@
   },
   "apprentice": {
     "en": "Apprentice",
-    "es": "aprendiz",
+    "es": "Aprendiz",
     "pt": "Aprendiz",
     "de": "Lehrling",
     "fr": "Apprenti",
@@ -1891,7 +1891,7 @@
   },
   "archer": {
     "en": "Archer",
-    "es": "arquero",
+    "es": "Arquero",
     "pt": "Arqueiro",
     "de": "Bogenschütze",
     "fr": "Archer",
@@ -1927,7 +1927,7 @@
   },
   "armor": {
     "en": "Armor",
-    "es": "armadura",
+    "es": "Armadura",
     "pt": "Armadura",
     "de": "Rüstung",
     "fr": "Armure",
@@ -1954,21 +1954,21 @@
   },
   "asset": {
     "en": "Asset",
-    "es": "Activo",
-    "pt": "Ativo",
-    "de": "Vermögenswert",
-    "fr": "Actif",
-    "tr": "Varlık",
-    "ru": "Актив"
+    "es": "Recurso",
+    "pt": "Recurso",
+    "de": "Ressource",
+    "fr": "Ressource",
+    "tr": "Kaynak",
+    "ru": "Ресурс"
   },
   "asset_viewer": {
     "en": "Asset Viewer",
-    "es": "Visor de activos",
-    "pt": "Visualizador de ativos",
-    "de": "Asset-Viewer",
-    "fr": "Visionneuse d'actifs",
-    "tr": "Varlık Görüntüleyici",
-    "ru": "Средство просмотра активов"
+    "es": "Visor de recursos",
+    "pt": "Visualizador de recursos",
+    "de": "Ressourcenanzeige",
+    "fr": "Visionneuse de ressources",
+    "tr": "Kaynak görüntüleyicisi",
+    "ru": "Просмотр ресурсов"
   },
   "at_most_5_hp": {
     "en": "At most 5% HP",
@@ -1981,16 +1981,16 @@
   },
   "atk_add": {
     "en": "Atk Add",
-    "es": "Atk Agregar",
-    "pt": "Adicionar Atk",
-    "de": "Atk hinzufügen",
-    "fr": "Atk Ajouter",
-    "tr": "Atk Ekle",
-    "ru": "Атака Добавить"
+    "es": "Ataque adicional",
+    "pt": "Ataque adicional",
+    "de": "Zusatzangriff",
+    "fr": "Bonus d’attaque",
+    "tr": "Ek saldırı",
+    "ru": "Бонус атаки"
   },
   "atk_speed": {
     "en": "Atk speed",
-    "es": "velocidad de ataque",
+    "es": "Velocidad de ataque",
     "pt": "Velocidade de ataque",
     "de": "Angriffsgeschwindigkeit",
     "fr": "Vitesse d'attaque",
@@ -2026,7 +2026,7 @@
   },
   "attack_2": {
     "en": "Attack",
-    "es": "ataque",
+    "es": "Ataque",
     "pt": "Ataque",
     "de": "Angriff",
     "fr": "Attaque",
@@ -2071,29 +2071,29 @@
   },
   "attack_range": {
     "en": "Attack Range",
-    "es": "Rango de ataque",
-    "pt": "Alcance de Ataque",
+    "es": "Alcance de ataque",
+    "pt": "Alcance de ataque",
     "de": "Angriffsreichweite",
-    "fr": "Portée d'attaque",
-    "tr": "Saldırı Aralığı",
-    "ru": "Диапазон атаки"
+    "fr": "Portée d’attaque",
+    "tr": "Saldırı menzili",
+    "ru": "Дальность атаки"
   },
   "attack_range_2": {
     "en": "Attack Range:",
-    "es": "Rango de ataque:",
-    "pt": "Alcance de Ataque:",
+    "es": "Alcance de ataque:",
+    "pt": "Alcance de ataque:",
     "de": "Angriffsreichweite:",
-    "fr": "Portée d'attaque :",
-    "tr": "Saldırı Aralığı:",
-    "ru": "Диапазон атаки:"
+    "fr": "Portée d’attaque :",
+    "tr": "Saldırı menzili:",
+    "ru": "Дальность атаки:"
   },
   "attack_range_3": {
     "en": "Attack range",
-    "es": "rango de ataque",
+    "es": "Alcance de ataque",
     "pt": "Alcance de ataque",
     "de": "Angriffsreichweite",
-    "fr": "Portée d'attaque",
-    "tr": "Saldırı aralığı",
+    "fr": "Portée d’attaque",
+    "tr": "Saldırı menzili",
     "ru": "Дальность атаки"
   },
   "attack_speed": {
@@ -2119,22 +2119,22 @@
     "es": "Tipo de ataque:",
     "pt": "Tipo de ataque:",
     "de": "Angriffstyp:",
-    "fr": "Type d'attaque :",
+    "fr": "Type d'attaque :",
     "tr": "Saldırı Türü:",
     "ru": "Тип атаки:"
   },
   "attackadd": {
     "en": "AttackAdd",
-    "es": "AtaqueAgregar",
-    "pt": "Adicionar Ataque",
-    "de": "AttackAdd",
-    "fr": "AttaqueAjouter",
-    "tr": "Saldırı Ekle",
-    "ru": "АтакаДобавить"
+    "es": "Ataque adicional",
+    "pt": "Ataque adicional",
+    "de": "Zusatzangriff",
+    "fr": "Bonus d’attaque",
+    "tr": "Ek saldırı",
+    "ru": "Бонус атаки"
   },
   "attackattrib": {
     "en": "Attackattrib",
-    "es": "atributo de ataque",
+    "es": "Atributo de ataque",
     "pt": "Atributo de ataque",
     "de": "Angriffsattrib",
     "fr": "Attribut d'attaque",
@@ -2143,25 +2143,25 @@
   },
   "attackfighter": {
     "en": "Attackfighter",
-    "es": "luchador de ataque",
-    "pt": "Caçador de ataque",
-    "de": "Angriffskämpfer",
-    "fr": "Combattant d'attaque",
-    "tr": "Saldırı savaşçısı",
-    "ru": "штурмовик"
+    "es": "Luchador",
+    "pt": "Lutador",
+    "de": "Kämpfer",
+    "fr": "Combattant",
+    "tr": "Dövüşçü",
+    "ru": "Боец"
   },
   "attackmage": {
     "en": "Attackmage",
-    "es": "mago de ataque",
-    "pt": "Mago de Ataque",
-    "de": "Angriffsmagier",
-    "fr": "Mage d'attaque",
-    "tr": "Saldırı Büyücüsü",
-    "ru": "Атакующий маг"
+    "es": "Mago",
+    "pt": "Mago",
+    "de": "Magier",
+    "fr": "Mage",
+    "tr": "Büyücü",
+    "ru": "Маг"
   },
   "attackok": {
     "en": "Attackok",
-    "es": "ataqueok",
+    "es": "Ataqueok",
     "pt": "Ataqueok",
     "de": "Attackok",
     "fr": "Attaqueok",
@@ -2170,7 +2170,7 @@
   },
   "attackplus": {
     "en": "Attackplus",
-    "es": "ataqueplus",
+    "es": "Ataqueplus",
     "pt": "Ataque plus",
     "de": "Angriffplus",
     "fr": "Attaqueplus",
@@ -2179,21 +2179,21 @@
   },
   "attackrange": {
     "en": "Attackrange",
-    "es": "rango de ataque",
+    "es": "Alcance de ataque",
     "pt": "Alcance de ataque",
     "de": "Angriffsreichweite",
-    "fr": "Portée d'attaque",
-    "tr": "Saldırı aralığı",
-    "ru": "Диапазон атаки"
+    "fr": "Portée d’attaque",
+    "tr": "Saldırı menzili",
+    "ru": "Дальность атаки"
   },
   "attackrange_2": {
     "en": "AttackRange",
-    "es": "Rango de ataque",
-    "pt": "Alcance de Ataque",
-    "de": "Angriffsbereich",
-    "fr": "Portée d'attaque",
-    "tr": "Saldırı Aralığı",
-    "ru": "Диапазон атаки"
+    "es": "Alcance de ataque",
+    "pt": "Alcance de ataque",
+    "de": "Angriffsreichweite",
+    "fr": "Portée d’attaque",
+    "tr": "Saldırı menzili",
+    "ru": "Дальность атаки"
   },
   "attacks": {
     "en": "Attacks",
@@ -2350,7 +2350,7 @@
   },
   "bad_luck": {
     "en": "Bad Luck",
-    "es": "mala suerte",
+    "es": "Mala suerte",
     "pt": "Má sorte",
     "de": "Pech",
     "fr": "Pas de chance",
@@ -2404,7 +2404,7 @@
   },
   "base_gold": {
     "en": "Base gold",
-    "es": "oro básico",
+    "es": "Oro básico",
     "pt": "Ouro básico",
     "de": "Basisgold",
     "fr": "Or de base",
@@ -2458,7 +2458,7 @@
   },
   "blacksmith": {
     "en": "Blacksmith",
-    "es": "herrero",
+    "es": "Herrero",
     "pt": "Ferreiro",
     "de": "Schmied",
     "fr": "Forgeron",
@@ -2476,12 +2476,12 @@
   },
   "block_shooting_attack": {
     "en": "Block Shooting Attack",
-    "es": "Bloquear ataque de tiro",
-    "pt": "Ataque de tiro em bloco",
-    "de": "Blockiere einen Schießangriff",
-    "fr": "Bloquer l'attaque de tir",
-    "tr": "Blok Atış Saldırısı",
-    "ru": "Блокирующая стрельба"
+    "es": "Bloquear ataques a distancia",
+    "pt": "Bloquear ataques à distância",
+    "de": "Fernangriffe blockieren",
+    "fr": "Bloquer les attaques à distance",
+    "tr": "Menzilli saldırıları engelle",
+    "ru": "Блокировка дальних атак"
   },
   "blockers": {
     "en": "Blockers",
@@ -2539,7 +2539,7 @@
   },
   "bone": {
     "en": "Bone",
-    "es": "hueso",
+    "es": "Hueso",
     "pt": "Osso",
     "de": "Knochen",
     "fr": "Os",
@@ -2566,7 +2566,7 @@
   },
   "bone_effects": {
     "en": "Bone Effects",
-    "es": "Efectos óseos",
+    "es": "Efectos de huesos",
     "pt": "Efeitos ósseos",
     "de": "Knocheneffekte",
     "fr": "Effets osseux",
@@ -2584,7 +2584,7 @@
   },
   "bone_index": {
     "en": "Bone Index",
-    "es": "Índice óseo",
+    "es": "Índice del hueso",
     "pt": "Índice ósseo",
     "de": "Knochenindex",
     "fr": "Indice osseux",
@@ -2602,7 +2602,7 @@
   },
   "bone_pins": {
     "en": "Bone Pins",
-    "es": "Alfileres de hueso",
+    "es": "Anclajes de huesos",
     "pt": "Alfinetes de Osso",
     "de": "Knochenstifte",
     "fr": "Épingles à os",
@@ -2660,7 +2660,7 @@
     "pt": "Botas",
     "de": "Stiefel",
     "fr": "Bottes",
-    "tr": "bot",
+    "tr": "Bot",
     "ru": "Сапоги"
   },
   "both": {
@@ -2674,7 +2674,7 @@
   },
   "bow": {
     "en": "Bow",
-    "es": "arco",
+    "es": "Arco",
     "pt": "Arco",
     "de": "Verbeuge dich",
     "fr": "Arc",
@@ -2791,7 +2791,7 @@
   },
   "browse_items": {
     "en": "Browse Items…",
-    "es": "Explorar elementos...",
+    "es": "Explorar ítems…",
     "pt": "Procurar itens…",
     "de": "Artikel durchsuchen…",
     "fr": "Parcourir les articles…",
@@ -2800,30 +2800,30 @@
   },
   "brush": {
     "en": "Brush",
-    "es": "cepillo",
+    "es": "Pincel",
     "pt": "Pincel",
     "de": "Pinsel",
-    "fr": "Brosse",
+    "fr": "Pinceau",
     "tr": "Fırça",
     "ru": "Кисть"
   },
   "brush_rgb": {
     "en": "Brush RGB",
-    "es": "Cepillo RGB",
-    "pt": "Escova RGB",
-    "de": "Bürste RGB",
-    "fr": "Brosse RGB",
+    "es": "RGB del pincel",
+    "pt": "RGB do pincel",
+    "de": "Pinsel-RGB",
+    "fr": "RVB du pinceau",
     "tr": "Fırça RGB",
-    "ru": "Кисть RGB"
+    "ru": "Цвет кисти RGB"
   },
   "buff": {
     "en": "Buff",
-    "es": "aficionado",
-    "pt": "Buff",
-    "de": "Buff",
-    "fr": "Chamois",
+    "es": "Mejora",
+    "pt": "Efeito positivo",
+    "de": "Verstärkung",
+    "fr": "Effet bénéfique",
     "tr": "Güçlendirme",
-    "ru": "Бафф"
+    "ru": "Усиление"
   },
   "buff_noss": {
     "en": "Buff, Noss",
@@ -2836,7 +2836,7 @@
   },
   "buff_noss_2": {
     "en": "Buff, Noss, …",
-    "es": "Buff, Noss,...",
+    "es": "Buff, Noss,…",
     "pt": "Buff, Noss,…",
     "de": "Buff, Noss,…",
     "fr": "Buff, Noss,…",
@@ -2845,7 +2845,7 @@
   },
   "building": {
     "en": "Building",
-    "es": "edificio",
+    "es": "Edificio",
     "pt": "Edifício",
     "de": "Gebäude",
     "fr": "Bâtiment",
@@ -2863,7 +2863,7 @@
   },
   "buy": {
     "en": "Buy",
-    "es": "comprar",
+    "es": "Comprar",
     "pt": "Comprar",
     "de": "Kaufen",
     "fr": "Acheter",
@@ -2872,12 +2872,12 @@
   },
   "buyprice": {
     "en": "BuyPrice",
-    "es": "ComprarPrecio",
+    "es": "Precio de compra",
     "pt": "Preço de compra",
     "de": "Kaufpreis",
-    "fr": "AcheterPrix",
-    "tr": "Satın Alma Fiyatı",
-    "ru": "КупитьЦена"
+    "fr": "Prix d’achat",
+    "tr": "Alış fiyatı",
+    "ru": "Цена покупки"
   },
   "bypasses_spell_preparation_and_chain_requirements_while_active_reuse": {
     "en": "Bypasses spell preparation and chain requirements while active. Reuse timers still apply.",
@@ -2962,25 +2962,25 @@
   },
   "cape": {
     "en": "Cape",
-    "es": "cabo",
-    "pt": "Cabo",
-    "de": "Kap",
-    "fr": "Cap",
+    "es": "Capa",
+    "pt": "Capa",
+    "de": "Umhang",
+    "fr": "Cape",
     "tr": "Pelerin",
-    "ru": "Мыс"
+    "ru": "Плащ"
   },
   "cape_editor": {
     "en": "Cape Editor",
-    "es": "Editor del Cabo",
-    "pt": "Editor de capa",
-    "de": "Cape-Herausgeber",
-    "fr": "Éditeur du Cap",
-    "tr": "Pelerin Editörü",
-    "ru": "Редактор мыса"
+    "es": "Editor de capas",
+    "pt": "Editor de capas",
+    "de": "Umhang-Editor",
+    "fr": "Éditeur de capes",
+    "tr": "Pelerin düzenleyicisi",
+    "ru": "Редактор плащей"
   },
   "capes": {
     "en": "Capes",
-    "es": "capas",
+    "es": "Capas",
     "pt": "Capas",
     "de": "Umhänge",
     "fr": "Capes",
@@ -2989,12 +2989,12 @@
   },
   "cash_product": {
     "en": "Cash Product",
-    "es": "Producto en efectivo",
-    "pt": "Produto em dinheiro",
-    "de": "Bargeldprodukt",
-    "fr": "Produit en espèces",
-    "tr": "Nakit Ürün",
-    "ru": "Денежный продукт"
+    "es": "Producto de la tienda",
+    "pt": "Produto da loja",
+    "de": "Shop-Produkt",
+    "fr": "Produit de la boutique",
+    "tr": "Mağaza ürünü",
+    "ru": "Товар магазина"
   },
   "cash_sdata_failed_round_trip_verification": {
     "en": "Cash.SData failed round-trip verification.",
@@ -3007,30 +3007,30 @@
   },
   "cast": {
     "en": "Cast",
-    "es": "Elenco",
-    "pt": "Elenco",
-    "de": "Besetzung",
-    "fr": "Casting",
-    "tr": "Oyuncular",
-    "ru": "В ролях"
+    "es": "Lanzamiento",
+    "pt": "Conjuração",
+    "de": "Zauberzeit",
+    "fr": "Incantation",
+    "tr": "Büyü yapma",
+    "ru": "Применение"
   },
   "caster": {
     "en": "Caster",
-    "es": "rueda",
+    "es": "Lanzador",
     "pt": "Conjurador",
-    "de": "Zauberer",
+    "de": "Zauberwirker",
     "fr": "Lanceur",
-    "tr": "Teker",
-    "ru": "Кастер"
+    "tr": "Büyüyü yapan",
+    "ru": "Заклинатель"
   },
   "caster_pool_percentage": {
     "en": "Caster pool percentage",
-    "es": "Porcentaje de grupo de ruedas",
-    "pt": "Porcentagem do pool de rodízios",
-    "de": "Prozentsatz des Caster-Pools",
-    "fr": "Pourcentage du pool de lanceurs de sorts",
-    "tr": "Caster havuzu yüzdesi",
-    "ru": "Процент пула заклинателей"
+    "es": "Porcentaje del recurso del lanzador",
+    "pt": "Porcentagem do recurso do conjurador",
+    "de": "Prozentanteil der Ressource des Zauberwirkers",
+    "fr": "Pourcentage de la ressource du lanceur",
+    "tr": "Büyüyü yapanın kaynak yüzdesi",
+    "ru": "Процент ресурса заклинателя"
   },
   "catalog": {
     "en": "Catalog",
@@ -3043,12 +3043,12 @@
   },
   "chance": {
     "en": "Chance",
-    "es": "oportunidad",
-    "pt": "Chance",
-    "de": "Zufall",
-    "fr": "Chance",
-    "tr": "Şans",
-    "ru": "Шанс"
+    "es": "Probabilidad",
+    "pt": "Probabilidade",
+    "de": "Chance",
+    "fr": "Probabilité",
+    "tr": "Olasılık",
+    "ru": "Вероятность"
   },
   "chance_2": {
     "en": "Chance (%)",
@@ -3061,12 +3061,12 @@
   },
   "chance_3": {
     "en": "Chance:",
-    "es": "Oportunidad:",
-    "pt": "Chance:",
+    "es": "Probabilidad:",
+    "pt": "Probabilidade:",
     "de": "Chance:",
-    "fr": "Chances :",
-    "tr": "Şans:",
-    "ru": "Шанс:"
+    "fr": "Probabilité :",
+    "tr": "Olasılık:",
+    "ru": "Вероятность:"
   },
   "chance_must_be_0_100_with_up_to_eight": {
     "en": "Chance must be 0–100 with up to eight decimal places.",
@@ -3079,7 +3079,7 @@
   },
   "change_item": {
     "en": "Change item…",
-    "es": "Cambiar elemento…",
+    "es": "Cambiar ítem…",
     "pt": "Alterar item…",
     "de": "Artikel ändern…",
     "fr": "Changer l'article…",
@@ -3178,7 +3178,7 @@
   },
   "chase": {
     "en": "Chase",
-    "es": "perseguir",
+    "es": "Perseguir",
     "pt": "Perseguir",
     "de": "Chase",
     "fr": "Chasse",
@@ -3205,7 +3205,7 @@
   },
   "chase_step_2": {
     "en": "Chase step",
-    "es": "paso de persecución",
+    "es": "Paso de persecución",
     "pt": "Etapa de perseguição",
     "de": "Chase-Schritt",
     "fr": "Étape de poursuite",
@@ -3250,7 +3250,7 @@
   },
   "chasetime": {
     "en": "ChaseTime",
-    "es": "tiempo de persecución",
+    "es": "Tiempo de persecución",
     "pt": "ChaseTime",
     "de": "ChaseTime",
     "fr": "Temps de chasse",
@@ -3259,7 +3259,7 @@
   },
   "check_texture_mipmaps": {
     "en": "Check Texture Mipmaps…",
-    "es": "Verifique los mapas Mip de textura...",
+    "es": "Verifique los mapas Mip de textura…",
     "pt": "Verifique Mipmaps de textura…",
     "de": "Überprüfen Sie Textur-Mipmaps…",
     "fr": "Vérifiez les mipmaps de texture…",
@@ -3295,7 +3295,7 @@
   },
   "checking_catalogs_for_ep5_4_conversion": {
     "en": "Checking catalogs for EP5.4 conversion…",
-    "es": "Comprobando catálogos para la conversión EP5.4...",
+    "es": "Comprobando catálogos para la conversión EP5.4…",
     "pt": "Verificando catálogos para conversão EP5.4…",
     "de": "Kataloge auf EP5.4-Konvertierung prüfen…",
     "fr": "Vérification des catalogues pour la conversion EP5.4…",
@@ -3457,7 +3457,7 @@
   },
   "choose_output_folder": {
     "en": "Choose Output Folder…",
-    "es": "Elija la carpeta de salida...",
+    "es": "Elija la carpeta de salida…",
     "pt": "Escolha a pasta de saída…",
     "de": "Wählen Sie Ausgabeordner…",
     "fr": "Choisissez le dossier de sortie…",
@@ -3466,16 +3466,16 @@
   },
   "choose_texture": {
     "en": "Choose texture…",
-    "es": "Elige textura...",
+    "es": "Elige textura…",
     "pt": "Escolha a textura…",
-    "de": "Wählen Sie eine Textur...",
+    "de": "Wählen Sie eine Textur…",
     "fr": "Choisissez la texture…",
     "tr": "Dokuyu seç…",
     "ru": "Выбрать текстуру…"
   },
   "class": {
     "en": "Class",
-    "es": "clase",
+    "es": "Clase",
     "pt": "Classe",
     "de": "Klasse",
     "fr": "Classe",
@@ -3772,7 +3772,7 @@
   },
   "cloak_fit": {
     "en": "Cloak fit",
-    "es": "ajuste de capa",
+    "es": "Ajuste de capa",
     "pt": "Ajuste da capa",
     "de": "Passform des Umhangs",
     "fr": "Coupe cape",
@@ -3889,7 +3889,7 @@
   },
   "column": {
     "en": "Column",
-    "es": "columna",
+    "es": "Columna",
     "pt": "Coluna",
     "de": "Spalte",
     "fr": "Colonne",
@@ -3898,7 +3898,7 @@
   },
   "combat": {
     "en": "Combat",
-    "es": "combate",
+    "es": "Combate",
     "pt": "Combate",
     "de": "Kampf",
     "fr": "Combattre",
@@ -3934,7 +3934,7 @@
   },
   "combat_level": {
     "en": "Combat level",
-    "es": "nivel de combate",
+    "es": "Nivel de combate",
     "pt": "Nível de combate",
     "de": "Kampfniveau",
     "fr": "Niveau de combat",
@@ -4249,7 +4249,7 @@
   },
   "costume_editor": {
     "en": "Costume Editor",
-    "es": "Editora de vestuario",
+    "es": "Editor de trajes",
     "pt": "Editor de figurinos",
     "de": "Kostümredakteur",
     "fr": "Éditeur de costumes",
@@ -4276,7 +4276,7 @@
   },
   "costumes": {
     "en": "Costumes",
-    "es": "Disfraces",
+    "es": "Trajes",
     "pt": "Trajes",
     "de": "Kostüme",
     "fr": "Déguisements",
@@ -4294,7 +4294,7 @@
   },
   "costumes_saved": {
     "en": "Costumes saved",
-    "es": "Disfraces guardados",
+    "es": "Trajes guardados",
     "pt": "Fantasias salvas",
     "de": "Kostüme gespeichert",
     "fr": "Costumes enregistrés",
@@ -4537,21 +4537,21 @@
   },
   "count": {
     "en": "Count",
-    "es": "contar",
-    "pt": "Contar",
-    "de": "Zählen",
-    "fr": "Compter",
-    "tr": "Sayım",
-    "ru": "Граф"
+    "es": "Cantidad",
+    "pt": "Quantidade",
+    "de": "Anzahl",
+    "fr": "Quantité",
+    "tr": "Adet",
+    "ru": "Количество"
   },
   "count_0": {
     "en": "Count {0}",
-    "es": "Conde {0}",
-    "pt": "Count  {0}",
-    "de": "Zählen Sie {0}",
-    "fr": "Compter {0}",
-    "tr": "{0}'yi say",
-    "ru": "Граф {0}"
+    "es": "Cantidad: {0}",
+    "pt": "Quantidade: {0}",
+    "de": "Anzahl: {0}",
+    "fr": "Quantité : {0}",
+    "tr": "Adet: {0}",
+    "ru": "Количество: {0}"
   },
   "count_radius": {
     "en": "Count / radius",
@@ -4636,7 +4636,7 @@
   },
   "dagger": {
     "en": "Dagger",
-    "es": "daga",
+    "es": "Daga",
     "pt": "Adaga",
     "de": "Dolch",
     "fr": "Dague",
@@ -4681,7 +4681,7 @@
   },
   "damagehp": {
     "en": "DamageHP",
-    "es": "DañoHP",
+    "es": "Daño a HP",
     "pt": "Dano HP",
     "de": "SchadenHP",
     "fr": "DommagesHP",
@@ -4699,7 +4699,7 @@
   },
   "dance_of_death": {
     "en": "Dance of Death",
-    "es": "danza de la muerte",
+    "es": "Danza de la muerte",
     "pt": "Dança da Morte",
     "de": "Tanz des Todes",
     "fr": "Danse de la mort",
@@ -4753,7 +4753,7 @@
   },
   "darkness": {
     "en": "Darkness",
-    "es": "oscuridad",
+    "es": "Oscuridad",
     "pt": "Escuridão",
     "de": "Dunkelheit",
     "fr": "Ténèbres",
@@ -4771,7 +4771,7 @@
   },
   "day": {
     "en": "Day",
-    "es": "dia",
+    "es": "Día",
     "pt": "Dia",
     "de": "Tag",
     "fr": "Jour",
@@ -4798,7 +4798,7 @@
   },
   "dead_npc": {
     "en": "Dead NPC",
-    "es": "Muerto NPC",
+    "es": "NPC muerto",
     "pt": "Morto NPC",
     "de": "Tot NPC",
     "fr": "Mort NPC",
@@ -4825,39 +4825,39 @@
   },
   "deatheater": {
     "en": "Deatheater",
-    "es": "Mortífago",
-    "pt": "Comensal da Morte",
-    "de": "Todesser",
-    "fr": "Mangemort",
-    "tr": "Ölüm Yiyen",
-    "ru": "Пожиратель смерти"
+    "es": "Deatheater",
+    "pt": "Deatheater",
+    "de": "Deatheater",
+    "fr": "Deatheater",
+    "tr": "Deatheater",
+    "ru": "Deatheater"
   },
   "debuff": {
     "en": "Debuff",
-    "es": "Desventaja",
-    "pt": "Debilitação",
-    "de": "Debuff",
-    "fr": "Débuff",
-    "tr": "Zayıflatıcı",
-    "ru": "Дебафф"
+    "es": "Efecto negativo",
+    "pt": "Efeito negativo",
+    "de": "Schwächung",
+    "fr": "Effet négatif",
+    "tr": "Zayıflatma",
+    "ru": "Ослабление"
   },
   "def": {
     "en": "Def",
-    "es": "definición",
-    "pt": "Definitivamente",
-    "de": "Def",
-    "fr": "Déf",
-    "tr": "kesinlikle",
+    "es": "Defensa",
+    "pt": "Defesa",
+    "de": "Abwehr",
+    "fr": "Défense",
+    "tr": "Savunma",
     "ru": "Защита"
   },
   "def_type": {
     "en": "Def. Type:",
-    "es": "Def. Tipo:",
-    "pt": "Definitivamente. Tipo:",
-    "de": "Def. Typ:",
-    "fr": "Déf. Taper:",
-    "tr": "Def. Tip:",
-    "ru": "Определ. Тип:"
+    "es": "Tipo de defensa:",
+    "pt": "Tipo de defesa:",
+    "de": "Abwehrtyp:",
+    "fr": "Type de défense :",
+    "tr": "Savunma türü:",
+    "ru": "Тип защиты:"
   },
   "default": {
     "en": "Default",
@@ -4890,10 +4890,10 @@
     "en": "Defence",
     "es": "Defensa",
     "pt": "Defesa",
-    "de": "Verteidigung",
+    "de": "Abwehr",
     "fr": "Défense",
     "tr": "Savunma",
-    "ru": "Оборона"
+    "ru": "Защита"
   },
   "defencetype": {
     "en": "DefenceType",
@@ -4935,37 +4935,37 @@
     "en": "Defense",
     "es": "Defensa",
     "pt": "Defesa",
-    "de": "Verteidigung",
+    "de": "Abwehr",
     "fr": "Défense",
     "tr": "Savunma",
-    "ru": "Оборона"
+    "ru": "Защита"
   },
   "defense_power_up": {
     "en": "Defense Power Up",
-    "es": "Encendido de defensa",
-    "pt": "Aumento de poder de defesa",
-    "de": "Verteidigungs-Power-Up",
-    "fr": "Renforcement de la défense",
-    "tr": "Savunma Güçlendirmesi",
-    "ru": "Усиление защиты"
+    "es": "Aumento de defensa",
+    "pt": "Aumento de defesa",
+    "de": "Verteidigungsbonus",
+    "fr": "Bonus de défense",
+    "tr": "Savunma artışı",
+    "ru": "Повышение защиты"
   },
   "defensefighter": {
     "en": "Defensefighter",
-    "es": "luchador defensivo",
-    "pt": "Lutador de defesa",
-    "de": "Verteidigungskämpfer",
-    "fr": "Combattant de défense",
-    "tr": "Savunma savaşçısı",
-    "ru": "защитникистребитель"
+    "es": "Defensor",
+    "pt": "Defensor",
+    "de": "Verteidiger",
+    "fr": "Défenseur",
+    "tr": "Defans",
+    "ru": "Защитник"
   },
   "defensemage": {
     "en": "Defensemage",
-    "es": "mago defensivo",
-    "pt": "Mago de defesa",
-    "de": "Verteidigungsmagier",
-    "fr": "Défensemage",
-    "tr": "Savunma Büyücüsü",
-    "ru": "Маг защиты"
+    "es": "Sacerdote",
+    "pt": "Padre",
+    "de": "Priester",
+    "fr": "Prêtre",
+    "tr": "Rahip",
+    "ru": "Священник"
   },
   "delay": {
     "en": "Delay",
@@ -5136,7 +5136,7 @@
     "de": "Täuschung",
     "fr": "Illusion",
     "tr": "Sanrı",
-    "ru": "заблуждение"
+    "ru": "Заблуждение"
   },
   "desc": {
     "en": "Desc",
@@ -5257,12 +5257,12 @@
   },
   "dex_2": {
     "en": "Dex",
-    "es": "dex",
+    "es": "Dex",
     "pt": "Dex",
     "de": "Dex",
     "fr": "Dex",
     "tr": "Dex",
-    "ru": "Декс"
+    "ru": "Dex"
   },
   "dexterity": {
     "en": "Dexterity",
@@ -5320,16 +5320,16 @@
   },
   "disable_shooting_attack": {
     "en": "Disable Shooting Attack",
-    "es": "Desactivar ataque de disparo",
-    "pt": "Desativar ataque de tiro",
-    "de": "Schießangriff deaktivieren",
-    "fr": "Désactiver l'attaque de tir",
-    "tr": "Atış Saldırısını Devre Dışı Bırak",
-    "ru": "Отключить стрельбу"
+    "es": "Impedir ataques a distancia",
+    "pt": "Impedir ataques à distância",
+    "de": "Fernangriffe unterbinden",
+    "fr": "Empêcher les attaques à distance",
+    "tr": "Menzilli saldırıları devre dışı bırak",
+    "ru": "Запрет дальних атак"
   },
   "disabled": {
     "en": "Disabled",
-    "es": "Discapacitado",
+    "es": "Desactivado",
     "pt": "Desativado",
     "de": "Deaktiviert",
     "fr": "Désactivé",
@@ -5518,7 +5518,7 @@
   },
   "disconnected": {
     "en": "Disconnected",
-    "es": "desconectado",
+    "es": "Desconectado",
     "pt": "Desconectado",
     "de": "Nicht verbunden",
     "fr": "Déconnecté",
@@ -5536,7 +5536,7 @@
   },
   "dispel": {
     "en": "Dispel",
-    "es": "disipar",
+    "es": "Disipar",
     "pt": "Dissipar",
     "de": "Zerstreuen",
     "fr": "Dissiper",
@@ -5576,8 +5576,8 @@
     "pt": "Dano",
     "de": "Schaden",
     "fr": "Dmg",
-    "tr": "hasar",
-    "ru": "урон"
+    "tr": "Hasar",
+    "ru": "Урон"
   },
   "dmg_type": {
     "en": "Dmg Type",
@@ -5608,7 +5608,7 @@
   },
   "down": {
     "en": "Down",
-    "es": "abajo",
+    "es": "Abajo",
     "pt": "Para baixo",
     "de": "Runter",
     "fr": "Vers le bas",
@@ -5680,21 +5680,21 @@
   },
   "drop": {
     "en": "Drop",
-    "es": "soltar",
-    "pt": "Soltar",
-    "de": "Tropfen",
-    "fr": "Laisser tomber",
-    "tr": "Bırak",
-    "ru": "Падение"
+    "es": "Botín",
+    "pt": "Saque",
+    "de": "Beute",
+    "fr": "Butin",
+    "tr": "Ganimet",
+    "ru": "Добыча"
   },
   "drop_0_1": {
     "en": "Drop_{0}. {1}",
-    "es": "Soltar_ {0}.  {1}",
-    "pt": "Drop_ {0}.  {1}",
-    "de": "Drop_ {0}.  {1}",
-    "fr": "Déposez_ {0}.  {1}",
-    "tr": "Bırak_ {0}.  {1}",
-    "ru": "Drop_ {0}.  {1}"
+    "es": "Botín {0}. {1}",
+    "pt": "Saque {0}. {1}",
+    "de": "Beute {0}. {1}",
+    "fr": "Butin {0}. {1}",
+    "tr": "Ganimet {0}. {1}",
+    "ru": "Добыча {0}. {1}"
   },
   "drop_bags_list_sqlite": {
     "en": "Drop Bags List  ·  SQLite",
@@ -5734,12 +5734,12 @@
   },
   "drop_group": {
     "en": "Drop group",
-    "es": "grupo de abandono",
-    "pt": "Eliminar grupo",
-    "de": "Gruppe löschen",
-    "fr": "Supprimer le groupe",
-    "tr": "Grubu bırak",
-    "ru": "Удалить группу"
+    "es": "Grupo de botín",
+    "pt": "Grupo de saque",
+    "de": "Beutegruppe",
+    "fr": "Groupe de butin",
+    "tr": "Ganimet grubu",
+    "ru": "Группа добычи"
   },
   "drop_pool_size_0": {
     "en": "Drop pool size: {0}",
@@ -5815,8 +5815,8 @@
   },
   "dull": {
     "en": "Dull",
-    "es": "aburrido",
-    "pt": "maçante",
+    "es": "Aburrido",
+    "pt": "Maçante",
     "de": "Langweilig",
     "fr": "Terne",
     "tr": "Donuk",
@@ -5959,7 +5959,7 @@
   },
   "earth": {
     "en": "Earth",
-    "es": "tierra",
+    "es": "Tierra",
     "pt": "Terra",
     "de": "Erde",
     "fr": "Terre",
@@ -6040,7 +6040,7 @@
   },
   "edit_item": {
     "en": "Edit item…",
-    "es": "Editar elemento…",
+    "es": "Editar ítem…",
     "pt": "Editar item…",
     "de": "Artikel bearbeiten…",
     "fr": "Modifier l'élément…",
@@ -6238,7 +6238,7 @@
   },
   "elem_2": {
     "en": "Elem",
-    "es": "elem",
+    "es": "Elem",
     "pt": "Elemento",
     "de": "Elem",
     "fr": "Élém",
@@ -6283,7 +6283,7 @@
   },
   "elf": {
     "en": "Elf",
-    "es": "elfo",
+    "es": "Elfo",
     "pt": "Elfo",
     "de": "Elf",
     "fr": "Elfe",
@@ -6346,7 +6346,7 @@
   },
   "enchant_id": {
     "en": "Enchant ID",
-    "es": "Encantar ID",
+    "es": "ID de encantamiento",
     "pt": "Encantar ID",
     "de": "Verzaubere ID",
     "fr": "Enchanter ID",
@@ -6355,7 +6355,7 @@
   },
   "enchant_level": {
     "en": "Enchant level",
-    "es": "nivel de encantamiento",
+    "es": "Nivel de encantamiento",
     "pt": "Nível de encantamento",
     "de": "Verzauberungsebene",
     "fr": "Niveau d'enchantement",
@@ -6670,7 +6670,7 @@
   },
   "eraser": {
     "en": "Eraser",
-    "es": "borrador",
+    "es": "Borrador",
     "pt": "Borracha",
     "de": "Radiergummi",
     "fr": "Gomme",
@@ -6994,7 +6994,7 @@
   },
   "export_sentences_of_a_quest": {
     "en": "Export Sentences of a Quest…",
-    "es": "Exportar frases de una misión...",
+    "es": "Exportar frases de una misión…",
     "pt": "Exportar frases de uma missão…",
     "de": "Sätze einer Quest exportieren…",
     "fr": "Exporter les phrases d’une quête…",
@@ -7039,7 +7039,7 @@
   },
   "exporting_client_table": {
     "en": "Exporting client table…",
-    "es": "Exportando tabla de clientes...",
+    "es": "Exportando tabla de clientes…",
     "pt": "Exportando tabela de cliente…",
     "de": "Clienttabelle wird exportiert…",
     "fr": "Exportation de la table client…",
@@ -7066,7 +7066,7 @@
   },
   "exporting_quest_sentences": {
     "en": "Exporting quest sentences…",
-    "es": "Exportando frases de misión...",
+    "es": "Exportando frases de misión…",
     "pt": "Exportando frases de missão…",
     "de": "Questsätze werden exportiert…",
     "fr": "Exportation des phrases de quête…",
@@ -7075,7 +7075,7 @@
   },
   "ext_fast": {
     "en": "Ext. Fast",
-    "es": "ext. Rápido",
+    "es": "Extremadamente rápido",
     "pt": "Ext. Rápido",
     "de": "Ext. Schnell",
     "fr": "Poste Rapide",
@@ -7084,7 +7084,7 @@
   },
   "ext_slow": {
     "en": "Ext. Slow",
-    "es": "ext. Lento",
+    "es": "Extremadamente lento",
     "pt": "Ext. Lento",
     "de": "Ext. Langsam",
     "fr": "Poste Lent",
@@ -7138,7 +7138,7 @@
   },
   "faction_2": {
     "en": "Faction",
-    "es": "facción",
+    "es": "Facción",
     "pt": "Facção",
     "de": "Fraktion",
     "fr": "Faction",
@@ -7183,7 +7183,7 @@
   },
   "farm": {
     "en": "Farm",
-    "es": "granja",
+    "es": "Recolección",
     "pt": "Fazenda",
     "de": "Bauernhof",
     "fr": "Ferme",
@@ -7201,7 +7201,7 @@
   },
   "fear": {
     "en": "Fear",
-    "es": "miedo",
+    "es": "Miedo",
     "pt": "Medo",
     "de": "Angst",
     "fr": "Peur",
@@ -7246,12 +7246,12 @@
   },
   "fighter": {
     "en": "Fighter",
-    "es": "luchador",
+    "es": "Luchador",
     "pt": "Lutador",
     "de": "Kämpfer",
     "fr": "Combattant",
     "tr": "Dövüşçü",
-    "ru": "боец"
+    "ru": "Боец"
   },
   "fighter_warrior": {
     "en": "Fighter/Warrior",
@@ -7318,7 +7318,7 @@
   },
   "final": {
     "en": "Final",
-    "es": "finales",
+    "es": "Final",
     "pt": "Final",
     "de": "Endgültig",
     "fr": "Finale",
@@ -7516,7 +7516,7 @@
   },
   "fire": {
     "en": "Fire",
-    "es": "fuego",
+    "es": "Fuego",
     "pt": "Fogo",
     "de": "Feuer",
     "fr": "Feu",
@@ -7552,7 +7552,7 @@
   },
   "fire_thorn": {
     "en": "Fire Thorn",
-    "es": "espina de fuego",
+    "es": "Espina de fuego",
     "pt": "Espinho de Fogo",
     "de": "Feuerdorn",
     "fr": "Épine de feu",
@@ -7642,7 +7642,7 @@
   },
   "flat_damage": {
     "en": "Flat Damage",
-    "es": "Daño plano",
+    "es": "Daño fijo",
     "pt": "Dano plano",
     "de": "Flacher Schaden",
     "fr": "Dommages plats",
@@ -7669,7 +7669,7 @@
   },
   "fog": {
     "en": "Fog",
-    "es": "niebla",
+    "es": "Niebla",
     "pt": "Nevoeiro",
     "de": "Nebel",
     "fr": "Brouillard",
@@ -7772,7 +7772,7 @@
     "pt": "Formulário",
     "de": "Formular",
     "fr": "Formulaire",
-    "tr": "formu",
+    "tr": "Formu",
     "ru": "Форма"
   },
   "format": {
@@ -7885,7 +7885,7 @@
   },
   "general": {
     "en": "General",
-    "es": "generales",
+    "es": "General",
     "pt": "Geral",
     "de": "Allgemein",
     "fr": "Général",
@@ -7948,7 +7948,7 @@
   },
   "gloves": {
     "en": "Gloves",
-    "es": "guantes",
+    "es": "Guantes",
     "pt": "Luvas",
     "de": "Handschuhe",
     "fr": "Gants",
@@ -7957,16 +7957,16 @@
   },
   "glow": {
     "en": "Glow:",
-    "es": "Brillo:",
+    "es": "Resplandor:",
     "pt": "Brilho:",
-    "de": "Leuchten:",
+    "de": "Glühen:",
     "fr": "Lueur :",
     "tr": "Parıltı:",
     "ru": "Свечение:"
   },
   "glow_2": {
     "en": "Glow",
-    "es": "Resplandor",
+    "es": "Brillo",
     "pt": "Brilho",
     "de": "Glühen",
     "fr": "Lueur",
@@ -8002,7 +8002,7 @@
   },
   "gold": {
     "en": "Gold",
-    "es": "oro",
+    "es": "Oro",
     "pt": "Ouro",
     "de": "Gold",
     "fr": "Or",
@@ -8083,7 +8083,7 @@
   },
   "grass": {
     "en": "Grass",
-    "es": "hierba",
+    "es": "Hierba",
     "pt": "Grama",
     "de": "Gras",
     "fr": "Herbe",
@@ -8128,7 +8128,7 @@
   },
   "grow": {
     "en": "Grow",
-    "es": "crecer",
+    "es": "Crecer",
     "pt": "Crescer",
     "de": "Wachsen",
     "fr": "Grandir",
@@ -8146,16 +8146,16 @@
   },
   "guard": {
     "en": "Guard",
-    "es": "guardia",
+    "es": "Guardia",
     "pt": "Guarda",
     "de": "Wache",
     "fr": "Garde",
     "tr": "Muhafız",
-    "ru": "охранник"
+    "ru": "Охранник"
   },
   "guardian": {
     "en": "Guardian",
-    "es": "guardián",
+    "es": "Guardián",
     "pt": "Guardião",
     "de": "Wächter",
     "fr": "Gardien",
@@ -8299,7 +8299,7 @@
   },
   "heal": {
     "en": "Heal",
-    "es": "sanar",
+    "es": "Sanar",
     "pt": "Curar",
     "de": "Heilen",
     "fr": "Guérir",
@@ -8398,7 +8398,7 @@
   },
   "helmet": {
     "en": "Helmet",
-    "es": "casco",
+    "es": "Casco",
     "pt": "Capacete",
     "de": "Helm",
     "fr": "Casque",
@@ -8443,12 +8443,12 @@
   },
   "hits": {
     "en": "Hits",
-    "es": "Visitas",
-    "pt": "Acessos",
+    "es": "Golpes",
+    "pt": "Golpes",
     "de": "Treffer",
-    "fr": "Clics",
-    "tr": "İsabetler",
-    "ru": "Хиты"
+    "fr": "Coups",
+    "tr": "Vuruşlar",
+    "ru": "Удары"
   },
   "hours_persists_on_death": {
     "en": "Hours / persists on death",
@@ -8506,7 +8506,7 @@
   },
   "human": {
     "en": "Human",
-    "es": "humano",
+    "es": "Humano",
     "pt": "Humano",
     "de": "Menschlich",
     "fr": "Humain",
@@ -8515,7 +8515,7 @@
   },
   "hunter": {
     "en": "Hunter",
-    "es": "cazador",
+    "es": "Cazador",
     "pt": "Caçador",
     "de": "Jäger",
     "fr": "Chasseur",
@@ -8533,7 +8533,7 @@
   },
   "icon_id": {
     "en": "Icon ID:",
-    "es": "Icono ID:",
+    "es": "ID de ícono:",
     "pt": "Ícone ID:",
     "de": "Symbol ID:",
     "fr": "Icône ID:",
@@ -8569,20 +8569,20 @@
   },
   "idnt": {
     "en": "Idnt",
-    "es": "no identificado",
+    "es": "No identificado",
     "pt": "Eu não",
     "de": "Keine Ahnung",
     "fr": "Identifiant",
-    "tr": "bilmiyorum",
+    "tr": "Bilmiyorum",
     "ru": "Я не знаю"
   },
   "illness": {
     "en": "Illness",
-    "es": "enfermedad",
+    "es": "Enfermedad",
     "pt": "Doença",
     "de": "Krankheit",
     "fr": "Maladie",
-    "tr": "hastalık",
+    "tr": "Hastalık",
     "ru": "Болезнь"
   },
   "immediate": {
@@ -8591,7 +8591,7 @@
     "pt": "Imediato",
     "de": "Sofort",
     "fr": "Immédiat",
-    "tr": "hemen",
+    "tr": "Hemen",
     "ru": "Немедленно"
   },
   "immobilize": {
@@ -8601,11 +8601,11 @@
     "de": "Immobilisieren",
     "fr": "Immobiliser",
     "tr": "Hareketsizleştir",
-    "ru": "обездвижить"
+    "ru": "Обездвижить"
   },
   "immune": {
     "en": "Immune",
-    "es": "inmune",
+    "es": "Inmune",
     "pt": "Imune",
     "de": "Immun",
     "fr": "Immunisé",
@@ -8632,7 +8632,7 @@
   },
   "import_lightmap": {
     "en": "Import lightmap…",
-    "es": "Importar mapa de luz...",
+    "es": "Importar mapa de luz…",
     "pt": "Importar mapa de luz…",
     "de": "Lightmap importieren…",
     "fr": "Importer une carte lumineuse…",
@@ -8686,7 +8686,7 @@
   },
   "index": {
     "en": "Index",
-    "es": "índice",
+    "es": "Índice",
     "pt": "Índice",
     "de": "Index",
     "fr": "Indice",
@@ -8866,11 +8866,11 @@
   },
   "int_2": {
     "en": "Int",
-    "es": "internacional",
-    "pt": "Interno",
+    "es": "Int",
+    "pt": "Int",
     "de": "Int",
     "fr": "Int",
-    "tr": "Dahili",
+    "tr": "Int",
     "ru": "Int"
   },
   "intelligence_int": {
@@ -9514,30 +9514,30 @@
   },
   "item_sets": {
     "en": "Item Sets",
-    "es": "Conjuntos de artículos",
+    "es": "Conjuntos de ítems",
     "pt": "Conjuntos de itens",
-    "de": "Artikelsets",
-    "fr": "Ensembles d'articles",
-    "tr": "Öğe Setleri",
-    "ru": "Наборы предметов"
+    "de": "Gegenstandssets",
+    "fr": "Ensembles d’objets",
+    "tr": "Eşya setleri",
+    "ru": "Комплекты предметов"
   },
   "item_slot": {
     "en": "Item slot:",
-    "es": "Ranura de artículo:",
-    "pt": "Espaço para itens:",
+    "es": "Casilla de ítem:",
+    "pt": "Espaço do item:",
     "de": "Gegenstandsplatz:",
-    "fr": "Emplacement d'objet :",
-    "tr": "Öğe yuvası:",
-    "ru": "Слот для предмета:"
+    "fr": "Emplacement d’objet :",
+    "tr": "Eşya yuvası:",
+    "ru": "Ячейка предмета:"
   },
   "item_slot_2": {
     "en": "Item slot",
-    "es": "Ranura de artículo",
-    "pt": "Espaço de item",
+    "es": "Casilla de ítem",
+    "pt": "Espaço do item",
     "de": "Gegenstandsplatz",
-    "fr": "Emplacement d'objet",
-    "tr": "Öğe yuvası",
-    "ru": "Слот для предмета"
+    "fr": "Emplacement d’objet",
+    "tr": "Eşya yuvası",
+    "ru": "Ячейка предмета"
   },
   "item_type_and_id_must_each_be_between_1": {
     "en": "Item type and ID must each be between 1 and 255.",
@@ -9577,11 +9577,11 @@
   },
   "items": {
     "en": "Items",
-    "es": "Artículos",
+    "es": "Ítems",
     "pt": "Itens",
-    "de": "Artikel",
-    "fr": "Articles",
-    "tr": "Öğeler",
+    "de": "Gegenstände",
+    "fr": "Objets",
+    "tr": "Eşyalar",
     "ru": "Предметы"
   },
   "items_in_grade": {
@@ -9640,7 +9640,7 @@
   },
   "javelin": {
     "en": "Javelin",
-    "es": "jabalina",
+    "es": "Jabalina",
     "pt": "Dardo",
     "de": "Speer",
     "fr": "Javelot",
@@ -9667,38 +9667,38 @@
   },
   "keep_time": {
     "en": "Keep Time",
-    "es": "Mantener el tiempo",
-    "pt": "Mantenha o tempo",
-    "de": "Behalten Sie die Zeit",
-    "fr": "Gardez le temps",
-    "tr": "Zamanı Koru",
-    "ru": "Держите время"
+    "es": "Duración",
+    "pt": "Duração",
+    "de": "Dauer",
+    "fr": "Durée",
+    "tr": "Süre",
+    "ru": "Длительность"
   },
   "keep_time_2": {
     "en": "Keep Time:",
-    "es": "Mantener el tiempo:",
-    "pt": "Mantenha o tempo:",
-    "de": "Zeit behalten:",
-    "fr": "Gardez le temps :",
-    "tr": "Zamanı Koruyun:",
-    "ru": "Держите время:"
+    "es": "Duración:",
+    "pt": "Duração:",
+    "de": "Dauer:",
+    "fr": "Durée :",
+    "tr": "Süre:",
+    "ru": "Длительность:"
   },
   "keeptime": {
     "en": "KeepTime",
-    "es": "mantener el tiempo",
-    "pt": "Mantenha o tempo",
-    "de": "KeepTime",
-    "fr": "Garder l'heure",
-    "tr": "KeepTime",
-    "ru": "KeepTime"
+    "es": "Duración",
+    "pt": "Duração",
+    "de": "Dauer",
+    "fr": "Durée",
+    "tr": "Süre",
+    "ru": "Длительность"
   },
   "knuckles": {
     "en": "Knuckles",
-    "es": "nudillos",
+    "es": "Nudillos",
     "pt": "Nós dos dedos",
     "de": "Knöchel",
     "fr": "Jointures",
-    "tr": "eklemler",
+    "tr": "Eklemler",
     "ru": "Наклз"
   },
   "kwip_s_kurse": {
@@ -9748,52 +9748,52 @@
   },
   "lapis": {
     "en": "Lapis",
-    "es": "lapislázuli",
-    "pt": "Lápis",
+    "es": "Lapis",
+    "pt": "Lapis",
     "de": "Lapis",
-    "fr": "Lapis-lazuli",
+    "fr": "Lapis",
     "tr": "Lapis",
-    "ru": "Ляпис"
+    "ru": "Lapis"
   },
   "lapis_editor": {
     "en": "Lapis Editor",
-    "es": "Editor de lapislázuli",
-    "pt": "Editor de Lápis",
-    "de": "Lapis-Herausgeber",
+    "es": "Editor de lapis",
+    "pt": "Editor de lapis",
+    "de": "Lapis-Editor",
     "fr": "Éditeur de lapis",
-    "tr": "Lapis Düzenleyici",
-    "ru": "Редактор Ляпис"
+    "tr": "Lapis düzenleyicisi",
+    "ru": "Редактор лаписов"
   },
   "lapiscost": {
     "en": "LapisCost",
-    "es": "LapisCosto",
-    "pt": "LapisCusto",
-    "de": "LapisKosten",
-    "fr": "LapisCoût",
-    "tr": "LapisMaliyeti",
-    "ru": "Стоимость ляписа"
+    "es": "Costo de lapis",
+    "pt": "Custo do lapis",
+    "de": "Lapis-Kosten",
+    "fr": "Coût du lapis",
+    "tr": "Lapis maliyeti",
+    "ru": "Стоимость лаписа"
   },
   "lapisia_editor": {
     "en": "Lapisia Editor",
-    "es": "Editora Lapisia",
-    "pt": "Editora Lapisia",
-    "de": "Lapisia-Herausgeber",
-    "fr": "Éditeur de Lapisia",
-    "tr": "Lapisya Editörü",
-    "ru": "Редактор Лаписии"
+    "es": "Editor de lapisia",
+    "pt": "Editor de lapisia",
+    "de": "Lapisia-Editor",
+    "fr": "Éditeur de lapisia",
+    "tr": "Lapisia düzenleyicisi",
+    "ru": "Редактор лаписии"
   },
   "lapislevel": {
     "en": "LapisLevel",
-    "es": "Lapislázuli",
-    "pt": "Nível Lapis",
-    "de": "LapisLevel",
-    "fr": "Niveau Lapis",
-    "tr": "Lapis Seviyesi",
-    "ru": "Уровень Ляписа"
+    "es": "Nivel de lapis",
+    "pt": "Nível do lapis",
+    "de": "Lapis-Stufe",
+    "fr": "Niveau du lapis",
+    "tr": "Lapis seviyesi",
+    "ru": "Уровень лаписа"
   },
   "layer": {
     "en": "Layer",
-    "es": "capa",
+    "es": "Capa",
     "pt": "Camada",
     "de": "Schicht",
     "fr": "Calque",
@@ -9811,7 +9811,7 @@
   },
   "left_bracelet": {
     "en": "Left bracelet",
-    "es": "pulsera izquierda",
+    "es": "Pulsera izquierda",
     "pt": "Pulseira esquerda",
     "de": "Linkes Armband",
     "fr": "Bracelet gauche",
@@ -9820,7 +9820,7 @@
   },
   "left_ring": {
     "en": "Left ring",
-    "es": "anillo izquierdo",
+    "es": "Anillo izquierdo",
     "pt": "Anel esquerdo",
     "de": "Linker Ring",
     "fr": "Anneau gauche",
@@ -9892,7 +9892,7 @@
   },
   "level_range": {
     "en": "Level range",
-    "es": "rango de nivel",
+    "es": "Rango de nivel",
     "pt": "Faixa de nível",
     "de": "Level-Bereich",
     "fr": "Plage de niveaux",
@@ -10027,7 +10027,7 @@
   },
   "loaded": {
     "en": "Loaded",
-    "es": "cargado",
+    "es": "Cargado",
     "pt": "Carregado",
     "de": "Geladen",
     "fr": "Chargé",
@@ -10063,7 +10063,7 @@
   },
   "loading_item_boxes": {
     "en": "Loading item boxes…",
-    "es": "Cargando cajas de artículos...",
+    "es": "Cargando cajas de artículos…",
     "pt": "Carregando caixas de itens…",
     "de": "Artikelboxen werden geladen…",
     "fr": "Chargement des boîtes d'articles…",
@@ -10081,7 +10081,7 @@
   },
   "loading_item_sets": {
     "en": "Loading item sets…",
-    "es": "Cargando conjuntos de elementos...",
+    "es": "Cargando conjuntos de elementos…",
     "pt": "Carregando conjuntos de itens…",
     "de": "Artikelsätze werden geladen…",
     "fr": "Chargement des ensembles d'éléments…",
@@ -10117,7 +10117,7 @@
   },
   "loading_starter_items": {
     "en": "Loading starter items…",
-    "es": "Cargando artículos iniciales...",
+    "es": "Cargando artículos iniciales…",
     "pt": "Carregando itens iniciais…",
     "de": "Startartikel werden geladen…",
     "fr": "Chargement des éléments de démarrage…",
@@ -10207,7 +10207,7 @@
   },
   "lower": {
     "en": "Lower",
-    "es": "inferior",
+    "es": "Bajar",
     "pt": "Inferior",
     "de": "Niedriger",
     "fr": "Inférieur",
@@ -10243,20 +10243,20 @@
   },
   "luc_2": {
     "en": "Luc",
-    "es": "lucas",
-    "pt": "Lucas",
+    "es": "Luc",
+    "pt": "Luc",
     "de": "Luc",
     "fr": "Luc",
     "tr": "Luc",
-    "ru": "Люк"
+    "ru": "Luc"
   },
   "luck": {
     "en": "Luck",
-    "es": "suerte",
+    "es": "Suerte",
     "pt": "Sorte",
     "de": "Glück",
     "fr": "Chance",
-    "tr": "şans",
+    "tr": "Şans",
     "ru": "Удача"
   },
   "luck_luc": {
@@ -10270,7 +10270,7 @@
   },
   "lvl": {
     "en": "Lvl",
-    "es": "nivel",
+    "es": "Nivel",
     "pt": "Nível",
     "de": "Lvl",
     "fr": "Niveau",
@@ -10279,7 +10279,7 @@
   },
   "lvl_max": {
     "en": "Lvl max",
-    "es": "nivel máximo",
+    "es": "Nivel máximo",
     "pt": "Nível máximo",
     "de": "Level max",
     "fr": "Niveau maximum",
@@ -10288,7 +10288,7 @@
   },
   "lvl_min": {
     "en": "Lvl min",
-    "es": "nivel mínimo",
+    "es": "Nivel mínimo",
     "pt": "Nível mínimo",
     "de": "Lvl min",
     "fr": "Niv min",
@@ -10297,7 +10297,7 @@
   },
   "mage": {
     "en": "Mage",
-    "es": "mago",
+    "es": "Mago",
     "pt": "Mago",
     "de": "Magier",
     "fr": "Mage",
@@ -10342,7 +10342,7 @@
   },
   "magic_attack_2": {
     "en": "Magic attack",
-    "es": "ataque magico",
+    "es": "Ataque magico",
     "pt": "Ataque mágico",
     "de": "Magischer Angriff",
     "fr": "Attaque magique",
@@ -10369,12 +10369,12 @@
   },
   "magic_def": {
     "en": "Magic def.",
-    "es": "Derrota mágica.",
-    "pt": "Magia definida.",
-    "de": "Magie trotzt.",
-    "fr": "Magie déf.",
-    "tr": "Sihirli Def.",
-    "ru": "Магическая защита."
+    "es": "Defensa mágica",
+    "pt": "Defesa mágica",
+    "de": "Magieabwehr",
+    "fr": "Défense magique",
+    "tr": "Büyü savunması",
+    "ru": "Магическая защита"
   },
   "magic_evasion_rate": {
     "en": "Magic Evasion Rate",
@@ -10486,7 +10486,7 @@
   },
   "map_id": {
     "en": "Map ID",
-    "es": "Mapa ID",
+    "es": "ID de mapa",
     "pt": "Mapa ID",
     "de": "Karte ID",
     "fr": "Carte ID",
@@ -10540,7 +10540,7 @@
   },
   "max": {
     "en": "Max",
-    "es": "máx.",
+    "es": "Máx.",
     "pt": "Máx.",
     "de": "Max",
     "fr": "Max.",
@@ -10558,7 +10558,7 @@
   },
   "max_level": {
     "en": "Max level",
-    "es": "nivel máximo",
+    "es": "Nivel máximo",
     "pt": "Nível máximo",
     "de": "Maximales Level",
     "fr": "Niveau maximum",
@@ -10711,7 +10711,7 @@
   },
   "merchant": {
     "en": "Merchant",
-    "es": "comerciante",
+    "es": "Comerciante",
     "pt": "Comerciante",
     "de": "Kaufmann",
     "fr": "Marchand",
@@ -10747,7 +10747,7 @@
   },
   "min_level": {
     "en": "Min level",
-    "es": "nivel mínimo",
+    "es": "Nivel mínimo",
     "pt": "Nível mínimo",
     "de": "Mindestniveau",
     "fr": "Niveau minimum",
@@ -10819,11 +10819,11 @@
   },
   "misfortunate": {
     "en": "Misfortunate",
-    "es": "desafortunado",
+    "es": "Desafortunado",
     "pt": "Infeliz",
     "de": "Pech",
     "fr": "Malchanceux",
-    "tr": "talihsiz",
+    "tr": "Talihsiz",
     "ru": "Несчастный"
   },
   "missing_0": {
@@ -10864,7 +10864,7 @@
   },
   "missing_levels": {
     "en": "Missing levels",
-    "es": "niveles faltantes",
+    "es": "Niveles faltantes",
     "pt": "Níveis ausentes",
     "de": "Fehlende Level",
     "fr": "Niveaux manquants",
@@ -10927,12 +10927,12 @@
   },
   "mob": {
     "en": "Mob",
-    "es": "mafia",
-    "pt": "Multidão",
-    "de": "Mob",
-    "fr": "Foule",
-    "tr": "Mafya",
-    "ru": "Моб"
+    "es": "Monstruo",
+    "pt": "Monstro",
+    "de": "Monster",
+    "fr": "Monstre",
+    "tr": "Canavar",
+    "ru": "Монстр"
   },
   "mob1": {
     "en": "Mob1",
@@ -11026,21 +11026,21 @@
   },
   "mob_counter": {
     "en": "Mob Counter",
-    "es": "Contador de mafia",
-    "pt": "Contador de máfia",
-    "de": "Mob-Zähler",
-    "fr": "Compteur de foule",
-    "tr": "Mafya Sayacı",
-    "ru": "Счетчик мобов"
+    "es": "Contador de monstruos",
+    "pt": "Contador de monstros",
+    "de": "Monsterzähler",
+    "fr": "Compteur de monstres",
+    "tr": "Canavar sayacı",
+    "ru": "Счётчик монстров"
   },
   "mob_skill_editor": {
     "en": "Mob Skill Editor",
-    "es": "Editor de habilidades de la mafia",
-    "pt": "Editor de habilidades da multidão",
-    "de": "Mob-Skill-Editor",
-    "fr": "Éditeur de compétences de foule",
-    "tr": "Mafya Beceri Düzenleyicisi",
-    "ru": "Редактор навыков мобов"
+    "es": "Editor de habilidades de monstruos",
+    "pt": "Editor de habilidades de monstros",
+    "de": "Editor für Monsterfertigkeiten",
+    "fr": "Éditeur de compétences des monstres",
+    "tr": "Canavar becerisi düzenleyicisi",
+    "ru": "Редактор навыков монстров"
   },
   "mobid": {
     "en": "MobID",
@@ -11053,12 +11053,12 @@
   },
   "mobname": {
     "en": "MobName",
-    "es": "Nombre de la mafia",
-    "pt": "Nome da multidão",
-    "de": "MobName",
-    "fr": "Nom de la foule",
-    "tr": "MobAdı",
-    "ru": "имя моб."
+    "es": "Nombre del monstruo",
+    "pt": "Nome do monstro",
+    "de": "Monstername",
+    "fr": "Nom du monstre",
+    "tr": "Canavar adı",
+    "ru": "Имя монстра"
   },
   "mobs_skills": {
     "en": "Mobs Skills",
@@ -11107,7 +11107,7 @@
   },
   "model": {
     "en": "Model",
-    "es": "modelo",
+    "es": "Modelo",
     "pt": "Modelo",
     "de": "Modell",
     "fr": "Modèle",
@@ -11206,7 +11206,7 @@
   },
   "monster_editor": {
     "en": "Monster Editor",
-    "es": "editor de monstruos",
+    "es": "Editor de monstruos",
     "pt": "Editor de Monstros",
     "de": "Monster-Editor",
     "fr": "Éditeur de monstres",
@@ -11224,7 +11224,7 @@
   },
   "monster_id": {
     "en": "Monster ID",
-    "es": "Monstruo ID",
+    "es": "ID de monstruo",
     "pt": "Monstro ID",
     "de": "Monster ID",
     "fr": "Monstre ID",
@@ -11242,7 +11242,7 @@
   },
   "monster_preview": {
     "en": "Monster preview",
-    "es": "vista previa del monstruo",
+    "es": "Vista previa del monstruo",
     "pt": "Antevisão do monstro",
     "de": "Monster-Vorschau",
     "fr": "Aperçu du monstre",
@@ -11269,7 +11269,7 @@
   },
   "monsters": {
     "en": "Monsters",
-    "es": "monstruos",
+    "es": "Monstruos",
     "pt": "Monstros",
     "de": "Monster",
     "fr": "Monstres",
@@ -11278,7 +11278,7 @@
   },
   "more_monster_fields": {
     "en": "More Monster Fields…",
-    "es": "Más campos de monstruos...",
+    "es": "Más campos de monstruos…",
     "pt": "Mais campos de monstros…",
     "de": "Weitere Monsterfelder…",
     "fr": "Plus de champs de monstres…",
@@ -11296,52 +11296,52 @@
   },
   "mount_bone": {
     "en": "Mount bone",
-    "es": "montar hueso",
-    "pt": "Monte osso",
-    "de": "Knochen montieren",
-    "fr": "Monter l'os",
-    "tr": "Kemik Dağı",
-    "ru": "Крепление кости"
+    "es": "Hueso de la montura",
+    "pt": "Osso da montaria",
+    "de": "Reittierknochen",
+    "fr": "Os de la monture",
+    "tr": "Binek kemiği",
+    "ru": "Кость транспорта"
   },
   "mount_editor": {
     "en": "Mount Editor",
-    "es": "Editor de montaje",
-    "pt": "Editor de montagem",
-    "de": "Mount-Editor",
-    "fr": "Editeur de montures",
-    "tr": "Montaj Editörü",
-    "ru": "Редактор монтирования"
+    "es": "Editor de monturas",
+    "pt": "Editor de montarias",
+    "de": "Reittier-Editor",
+    "fr": "Éditeur de montures",
+    "tr": "Binek düzenleyicisi",
+    "ru": "Редактор транспорта"
   },
   "mount_zoom": {
     "en": "Mount zoom",
-    "es": "Montar zoom",
-    "pt": "Montar zoom",
-    "de": "Zoom montieren",
-    "fr": "Monter le zoom",
-    "tr": "Yakınlaştırmayı monte edin",
-    "ru": "Крепление масштабирования"
+    "es": "Zoom de la montura",
+    "pt": "Zoom da montaria",
+    "de": "Reittier-Zoom",
+    "fr": "Zoom sur la monture",
+    "tr": "Binek yakınlaştırması",
+    "ru": "Масштаб транспорта"
   },
   "mountcooldown": {
     "en": "MountCooldown",
-    "es": "Enfriamiento de montaje",
-    "pt": "Montar resfriamento",
-    "de": "MountCooldown",
-    "fr": "MontCooldown",
-    "tr": "BinekSoğuma Süresi",
-    "ru": "МаунтПерезарядка"
+    "es": "Tiempo de reutilización de la montura",
+    "pt": "Recarga da montaria",
+    "de": "Abklingzeit des Reittiers",
+    "fr": "Délai de réutilisation de la monture",
+    "tr": "Binek bekleme süresi",
+    "ru": "Время восстановления транспорта"
   },
   "mountmodel": {
     "en": "MountModel",
-    "es": "Modelo de montaje",
-    "pt": "Modelo de montagem",
-    "de": "MountModel",
-    "fr": "MontModèle",
-    "tr": "MontajModeli",
-    "ru": "МаунтМодель"
+    "es": "Modelo de montura",
+    "pt": "Modelo da montaria",
+    "de": "Reittiermodell",
+    "fr": "Modèle de monture",
+    "tr": "Binek modeli",
+    "ru": "Модель транспорта"
   },
   "mounts": {
     "en": "Mounts",
-    "es": "monturas",
+    "es": "Monturas",
     "pt": "Montagens",
     "de": "Reittiere",
     "fr": "Montures",
@@ -11350,12 +11350,12 @@
   },
   "mountseats": {
     "en": "MountSeats",
-    "es": "Asientos de montaje",
-    "pt": "Assentos de montagem",
-    "de": "MountSeats",
-    "fr": "MontSièges",
-    "tr": "MountSeats",
-    "ru": "КреплениеСиденья"
+    "es": "Asientos de la montura",
+    "pt": "Assentos da montaria",
+    "de": "Sitzplätze",
+    "fr": "Places de la monture",
+    "tr": "Binek koltukları",
+    "ru": "Места в транспорте"
   },
   "move": {
     "en": "Move",
@@ -11368,7 +11368,7 @@
   },
   "move_down": {
     "en": "Move Down…",
-    "es": "Mover hacia abajo...",
+    "es": "Mover hacia abajo…",
     "pt": "Mover para baixo…",
     "de": "Nach unten bewegen…",
     "fr": "Descendre…",
@@ -11440,7 +11440,7 @@
   },
   "movement": {
     "en": "Movement",
-    "es": "movimiento",
+    "es": "Movimiento",
     "pt": "Movimento",
     "de": "Bewegung",
     "fr": "Mouvement",
@@ -11530,7 +11530,7 @@
   },
   "music_boxes": {
     "en": "Music boxes",
-    "es": "cajas de musica",
+    "es": "Zonas de música",
     "pt": "Caixas de música",
     "de": "Spieluhren",
     "fr": "Boîtes à musique",
@@ -11551,7 +11551,7 @@
     "es": "Nombre:",
     "pt": "Nome:",
     "de": "Name:",
-    "fr": "Nom :",
+    "fr": "Nom :",
     "tr": "İsim:",
     "ru": "Имя:"
   },
@@ -11683,7 +11683,7 @@
   },
   "new_costume": {
     "en": "New costume",
-    "es": "nuevo disfraz",
+    "es": "Nuevo traje",
     "pt": "Novo traje",
     "de": "Neues Kostüm",
     "fr": "Nouveau déguisement",
@@ -11935,7 +11935,7 @@
   },
   "normal": {
     "en": "Normal",
-    "es": "normales",
+    "es": "Normal",
     "pt": "Normais",
     "de": "Normal",
     "fr": "Normale",
@@ -11944,7 +11944,7 @@
   },
   "normal_npc": {
     "en": "Normal NPC",
-    "es": "Normal NPC",
+    "es": "NPC normal",
     "pt": "Normal NPC",
     "de": "Normal NPC",
     "fr": "Normale NPC",
@@ -11971,7 +11971,7 @@
   },
   "normal_time": {
     "en": "Normal Time",
-    "es": "hora normal",
+    "es": "Hora normal",
     "pt": "Horário Normal",
     "de": "Normale Zeit",
     "fr": "Heure normale",
@@ -12286,7 +12286,7 @@
   },
   "odds": {
     "en": "Odds",
-    "es": "probabilidades",
+    "es": "Probabilidades",
     "pt": "Probabilidades",
     "de": "Quoten",
     "fr": "Chances",
@@ -12304,7 +12304,7 @@
   },
   "ogg_audio": {
     "en": "Ogg audio",
-    "es": "audio",
+    "es": "Audio Ogg",
     "pt": "Áudio Ogg",
     "de": "Ogg Audio",
     "fr": "Audio Ogg",
@@ -12336,11 +12336,11 @@
     "de": "Okay",
     "fr": "D'accord",
     "tr": "Tamam",
-    "ru": "ок"
+    "ru": "Ок"
   },
   "on": {
     "en": "On",
-    "es": "encendido",
+    "es": "Encendido",
     "pt": "Ligado",
     "de": "Auf",
     "fr": "Sur",
@@ -12439,16 +12439,16 @@
   },
   "open_asset": {
     "en": "Open Asset…",
-    "es": "Activo abierto...",
-    "pt": "Ativo aberto…",
-    "de": "Asset öffnen…",
-    "fr": "Actif ouvert…",
-    "tr": "Varlık Aç…",
-    "ru": "Открыть актив…"
+    "es": "Abrir recurso…",
+    "pt": "Abrir recurso…",
+    "de": "Ressource öffnen…",
+    "fr": "Ouvrir une ressource…",
+    "tr": "Kaynak aç…",
+    "ru": "Открыть ресурс…"
   },
   "open_auras": {
     "en": "Open Auras",
-    "es": "Auras abiertas",
+    "es": "Abrir auras",
     "pt": "Auras Abertas",
     "de": "Offene Auren",
     "fr": "Auras ouvertes",
@@ -12583,7 +12583,7 @@
   },
   "open_item": {
     "en": "Open item…",
-    "es": "Abrir elemento...",
+    "es": "Abrir ítem…",
     "pt": "Abrir item…",
     "de": "Artikel öffnen…",
     "fr": "Article ouvert…",
@@ -12862,7 +12862,7 @@
   },
   "opening_asset": {
     "en": "Opening asset…",
-    "es": "Activo de apertura...",
+    "es": "Activo de apertura…",
     "pt": "Abrindo ativo…",
     "de": "Vermögenswert eröffnen…",
     "fr": "Atout d’ouverture…",
@@ -12961,7 +12961,7 @@
   },
   "pagan": {
     "en": "Pagan",
-    "es": "pagano",
+    "es": "Pagano",
     "pt": "Pagão",
     "de": "Heide",
     "fr": "Païen",
@@ -12970,7 +12970,7 @@
   },
   "paint": {
     "en": "Paint",
-    "es": "pintar",
+    "es": "Pintar",
     "pt": "Pintar",
     "de": "Malen",
     "fr": "Peinture",
@@ -12979,7 +12979,7 @@
   },
   "panic": {
     "en": "Panic",
-    "es": "pánico",
+    "es": "Pánico",
     "pt": "Pânico",
     "de": "Panik",
     "fr": "Panique",
@@ -13078,30 +13078,30 @@
   },
   "party": {
     "en": "Party",
-    "es": "fiesta",
-    "pt": "Festa",
-    "de": "Party",
-    "fr": "Fête",
-    "tr": "Parti",
-    "ru": "Вечеринка"
+    "es": "Grupo",
+    "pt": "Grupo",
+    "de": "Gruppe",
+    "fr": "Groupe",
+    "tr": "Grup",
+    "ru": "Группа"
   },
   "party_field": {
     "en": "Party {0}",
-    "es": "Fiesta {0}",
-    "pt": "Festa {0}",
-    "de": "Party {0}",
-    "fr": "Fête {0}",
-    "tr": "Parti {0}",
-    "ru": "Вечеринка {0}"
+    "es": "Grupo · {0}",
+    "pt": "Grupo · {0}",
+    "de": "Gruppe · {0}",
+    "fr": "Groupe · {0}",
+    "tr": "Grup · {0}",
+    "ru": "Группа · {0}"
   },
   "party_nearby_allies": {
     "en": "Party / nearby allies",
-    "es": "Partido/aliados cercanos",
+    "es": "Grupo / aliados cercanos",
     "pt": "Grupo / aliados próximos",
     "de": "Gruppe / Verbündete in der Nähe",
-    "fr": "Groupe/alliés à proximité",
-    "tr": "Parti / yakındaki müttefikler",
-    "ru": "Группа/ближайшие союзники"
+    "fr": "Groupe / alliés proches",
+    "tr": "Grup / yakındaki müttefikler",
+    "ru": "Группа / союзники поблизости"
   },
   "passive": {
     "en": "Passive",
@@ -13159,12 +13159,12 @@
   },
   "patrolrogue": {
     "en": "Patrolrogue",
-    "es": "Patrullero",
-    "pt": "Patrulha",
-    "de": "Patrouille",
-    "fr": "Patrouilleur",
-    "tr": "Devriye haydutu",
-    "ru": "Патрульный жулик"
+    "es": "Guardabosques",
+    "pt": "Ranger",
+    "de": "Ranger",
+    "fr": "Ranger",
+    "tr": "Korucu",
+    "ru": "Рейнджер"
   },
   "pause": {
     "en": "Pause",
@@ -13186,7 +13186,7 @@
   },
   "per_level_formula": {
     "en": "Per-level formula…",
-    "es": "Fórmula por nivel...",
+    "es": "Fórmula por nivel…",
     "pt": "Fórmula por nível…",
     "de": "Formel pro Ebene…",
     "fr": "Formule par niveau…",
@@ -13213,7 +13213,7 @@
   },
   "periodic_type": {
     "en": "Periodic type",
-    "es": "tipo periódico",
+    "es": "Tipo periódico",
     "pt": "Tipo periódico",
     "de": "Periodischer Typ",
     "fr": "Type périodique",
@@ -13294,12 +13294,12 @@
   },
   "phys_defense": {
     "en": "Phys. defense",
-    "es": "Física. defensa",
-    "pt": "Física. defesa",
-    "de": "Physik. Verteidigung",
-    "fr": "Phys. défense",
-    "tr": "Fizik. savunma",
-    "ru": "Физ. защита"
+    "es": "Defensa física",
+    "pt": "Defesa física",
+    "de": "Physische Verteidigung",
+    "fr": "Défense physique",
+    "tr": "Fiziksel savunma",
+    "ru": "Физическая защита"
   },
   "physical": {
     "en": "Physical",
@@ -13388,53 +13388,53 @@
     "pt": "Peças",
     "de": "Stücke",
     "fr": "Pièces",
-    "tr": "adet",
-    "ru": "штук"
+    "tr": "Adet",
+    "ru": "Штук"
   },
   "pitch": {
     "en": "Pitch",
-    "es": "Tono",
-    "pt": "Argumento",
-    "de": "Tonhöhe",
-    "fr": "Emplacement",
-    "tr": "Saha",
-    "ru": "Подача"
+    "es": "Inclinación",
+    "pt": "Inclinação",
+    "de": "Neigungswinkel",
+    "fr": "Tangage",
+    "tr": "Dikey eğim",
+    "ru": "Тангаж"
   },
   "place": {
     "en": "Place",
-    "es": "Lugar",
-    "pt": "Lugar",
-    "de": "Platz",
-    "fr": "Lieu",
-    "tr": "Yer",
-    "ru": "Место"
+    "es": "Colocar",
+    "pt": "Posicionar",
+    "de": "Platzieren",
+    "fr": "Placer",
+    "tr": "Yerleştir",
+    "ru": "Разместить"
   },
   "place_group": {
     "en": "Place group",
-    "es": "Grupo de lugar",
-    "pt": "Grupo de locais",
-    "de": "Ortsgruppe",
-    "fr": "Placer un groupe",
-    "tr": "Yer grubu",
-    "ru": "Группа мест"
+    "es": "Colocar grupo",
+    "pt": "Posicionar grupo",
+    "de": "Gruppe platzieren",
+    "fr": "Placer le groupe",
+    "tr": "Grubu yerleştir",
+    "ru": "Разместить группу"
   },
   "place_one": {
     "en": "Place one",
-    "es": "Coloque uno",
-    "pt": "Coloque um",
-    "de": "Platziere eins",
-    "fr": "Placez-en un",
-    "tr": "Birini yerleştir",
-    "ru": "Разместите один"
+    "es": "Colocar uno",
+    "pt": "Posicionar um",
+    "de": "Einzeln platzieren",
+    "fr": "Placer un élément",
+    "tr": "Tek öğe yerleştir",
+    "ru": "Разместить один объект"
   },
   "play": {
     "en": "Play",
-    "es": "Jugar",
-    "pt": "Jogar",
-    "de": "Spielen",
-    "fr": "Jouer",
-    "tr": "Oyna",
-    "ru": "Играть"
+    "es": "Reproducir",
+    "pt": "Reproduzir",
+    "de": "Wiedergeben",
+    "fr": "Lire",
+    "tr": "Oynat",
+    "ru": "Воспроизвести"
   },
   "playback_position": {
     "en": "Playback Position",
@@ -13456,7 +13456,7 @@
   },
   "poison": {
     "en": "Poison",
-    "es": "veneno",
+    "es": "Veneno",
     "pt": "Veneno",
     "de": "Gift",
     "fr": "Poison",
@@ -13573,7 +13573,7 @@
   },
   "preview_place": {
     "en": "Preview & place",
-    "es": "lugar de vista previa",
+    "es": "Lugar de vista previa",
     "pt": "Local de visualização",
     "de": "Vorschauort",
     "fr": "Lieu d'aperçu",
@@ -13600,12 +13600,12 @@
   },
   "prevquest": {
     "en": "PrevQuest",
-    "es": "AnteriorBúsqueda",
-    "pt": "PrevQuest",
-    "de": "VorherigeQuest",
-    "fr": "PrécédentQuête",
-    "tr": "ÖncekiAraştırma",
-    "ru": "ПредыдущийКвест"
+    "es": "Búsqueda anterior ID",
+    "pt": "Missão anterior ID",
+    "de": "Vorherige Quest ID",
+    "fr": "Quête précédente ID",
+    "tr": "Önceki görev ID",
+    "ru": "Предыдущий квест ID"
   },
   "prevskillid": {
     "en": "PrevSkillID",
@@ -13789,21 +13789,21 @@
   },
   "provoke": {
     "en": "Provoke",
-    "es": "provocar",
+    "es": "Provocar",
     "pt": "Provocar",
     "de": "Provozieren",
     "fr": "Provoquer",
-    "tr": "kışkırtmak",
+    "tr": "Kışkırtmak",
     "ru": "Провоцировать"
   },
   "pts": {
     "en": "Pts",
-    "es": "puntos",
+    "es": "Puntos",
     "pt": "Pontos",
     "de": "Pkt",
     "fr": "Points",
     "tr": "Puan",
-    "ru": "оч"
+    "ru": "Оч"
   },
   "pulses_damage_around_the_caster_as_used_by_fire": {
     "en": "Pulses damage around the caster, as used by Fire Thorn and Frost Barrier.",
@@ -13816,30 +13816,30 @@
   },
   "pve": {
     "en": "PvE",
-    "es": "JcE",
+    "es": "PvE",
     "pt": "PvE",
     "de": "PvE",
     "fr": "PvE",
     "tr": "PvE",
-    "ru": "ПвЕ"
+    "ru": "PvE"
   },
   "pvp": {
     "en": "PvP",
-    "es": "JcJ",
-    "pt": "JxJ",
+    "es": "PvP",
+    "pt": "PvP",
     "de": "PvP",
     "fr": "PvP",
     "tr": "PvP",
-    "ru": "ПвП"
+    "ru": "PvP"
   },
   "pvp_kills": {
     "en": "PvP kills",
-    "es": "Muertes en JcJ",
-    "pt": "Mortes PvP",
-    "de": "PvP-Kills",
-    "fr": "Le PvP tue",
-    "tr": "PvP öldürür",
-    "ru": "PvP-убийства"
+    "es": "Bajas en PvP",
+    "pt": "Abates em PvP",
+    "de": "PvP-Siege",
+    "fr": "Éliminations en JcJ",
+    "tr": "PvP öldürmeleri",
+    "ru": "Убийства в PvP"
   },
   "pvp_manager": {
     "en": "PvP-Manager",
@@ -13870,7 +13870,7 @@
   },
   "qst_itm": {
     "en": "Qst Itm",
-    "es": "qst itm",
+    "es": "Qst itm",
     "pt": "Qst Itm",
     "de": "Qst Itm",
     "fr": "Article Qst",
@@ -13901,7 +13901,7 @@
     "pt": "Quantidade",
     "de": "Menge",
     "fr": "Quantité",
-    "tr": "miktar",
+    "tr": "Miktar",
     "ru": "Количество"
   },
   "quest_drop_index": {
@@ -13942,7 +13942,7 @@
   },
   "quest_info": {
     "en": "Quest Info:",
-    "es": "Información de la misión:",
+    "es": "Datos de la misión:",
     "pt": "Informações da missão:",
     "de": "Quest-Info:",
     "fr": "Informations sur la quête :",
@@ -13951,12 +13951,12 @@
   },
   "quest_item": {
     "en": "Quest Item",
-    "es": "Objeto de misión",
+    "es": "Ítem de misión",
     "pt": "Item de missão",
     "de": "Questgegenstand",
     "fr": "Objet de quête",
-    "tr": "Görev Öğesi",
-    "ru": "Квестовый предмет"
+    "tr": "Görev eşyası",
+    "ru": "Предмет задания"
   },
   "quest_links_must_reference_ids_listed_in_quests": {
     "en": "Quest links must reference IDs listed in Quests.",
@@ -14014,12 +14014,12 @@
   },
   "race_2": {
     "en": "Race",
-    "es": "carrera",
-    "pt": "Corrida",
-    "de": "Rennen",
-    "fr": "Course",
-    "tr": "Yarış",
-    "ru": "Гонка"
+    "es": "Raza",
+    "pt": "Raça",
+    "de": "Volk",
+    "fr": "Race",
+    "tr": "Irk",
+    "ru": "Раса"
   },
   "radius": {
     "en": "Radius",
@@ -14059,7 +14059,7 @@
   },
   "raise": {
     "en": "Raise",
-    "es": "elevar",
+    "es": "Elevar",
     "pt": "Aumentar",
     "de": "Erhöhen",
     "fr": "Augmenter",
@@ -14104,7 +14104,7 @@
   },
   "ranged": {
     "en": "Ranged",
-    "es": "a distancia",
+    "es": "A distancia",
     "pt": "À distância",
     "de": "Fernkampf",
     "fr": "À distance",
@@ -14113,7 +14113,7 @@
   },
   "ranged_attack": {
     "en": "Ranged attack",
-    "es": "ataque a distancia",
+    "es": "Ataque a distancia",
     "pt": "Ataque à distância",
     "de": "Fernangriff",
     "fr": "Attaque à distance",
@@ -14131,16 +14131,16 @@
   },
   "ranged_def": {
     "en": "Ranged def.",
-    "es": "Defensa a distancia.",
-    "pt": "Defesa à distância.",
-    "de": "Fernkampfverteidigung.",
-    "fr": "Défense à distance.",
-    "tr": "Menzilli Def.",
-    "ru": "Дальняя защита."
+    "es": "Defensa a distancia",
+    "pt": "Defesa à distância",
+    "de": "Fernkampfabwehr",
+    "fr": "Défense à distance",
+    "tr": "Menzilli savunma",
+    "ru": "Защита от дальних атак"
   },
   "ranger": {
     "en": "Ranger",
-    "es": "guardabosques",
+    "es": "Guardabosques",
     "pt": "Ranger",
     "de": "Ranger",
     "fr": "Ranger",
@@ -14284,7 +14284,7 @@
   },
   "reading_saved_sqlite_monster_values": {
     "en": "Reading saved SQLite monster values…",
-    "es": "Leyendo los valores del monstruo SQLite guardados...",
+    "es": "Leyendo los valores del monstruo SQLite guardados…",
     "pt": "Lendo valores de monstros SQLite salvos…",
     "de": "Gespeicherte SQLite-Monsterwerte werden gelesen…",
     "fr": "Lecture des valeurs de monstre SQLite enregistrées…",
@@ -14329,7 +14329,7 @@
   },
   "readytime": {
     "en": "ReadyTime",
-    "es": "Tiempo listo",
+    "es": "Tiempo de lanzamiento",
     "pt": "Tempo de preparação",
     "de": "ReadyTime",
     "fr": "Temps prêt",
@@ -14347,12 +14347,12 @@
   },
   "rec_2": {
     "en": "Rec",
-    "es": "rec",
-    "pt": "Rec.",
-    "de": "Empf",
-    "fr": "Enregistrer",
-    "tr": "Kayıt",
-    "ru": "запись"
+    "es": "Rec",
+    "pt": "Rec",
+    "de": "Rec",
+    "fr": "Rec",
+    "tr": "Rec",
+    "ru": "Rec"
   },
   "received_items": {
     "en": "Received items",
@@ -14365,7 +14365,7 @@
   },
   "recoveryhp": {
     "en": "RecoveryHP",
-    "es": "RecuperaciónHP",
+    "es": "Recuperación de HP",
     "pt": "RecuperaçãoHP",
     "de": "WiederherstellungHP",
     "fr": "RécupérationHP",
@@ -14374,7 +14374,7 @@
   },
   "recoverymp": {
     "en": "RecoveryMP",
-    "es": "RecuperaciónMP",
+    "es": "Recuperación de MP",
     "pt": "RecuperaçãoMP",
     "de": "RecoveryMP",
     "fr": "RécupérationMP",
@@ -14383,7 +14383,7 @@
   },
   "recoverysp": {
     "en": "RecoverySP",
-    "es": "RecuperaciónSP",
+    "es": "Recuperación de SP",
     "pt": "RecuperaçãoSP",
     "de": "WiederherstellungSP",
     "fr": "RécupérationSP",
@@ -14509,7 +14509,7 @@
   },
   "reload_2": {
     "en": "Reload",
-    "es": "recargar",
+    "es": "Recargar",
     "pt": "Recarregar",
     "de": "Neu laden",
     "fr": "Recharger",
@@ -14644,7 +14644,7 @@
   },
   "remove_piece": {
     "en": "Remove piece",
-    "es": "quitar pieza",
+    "es": "Quitar pieza",
     "pt": "Remover peça",
     "de": "Stück entfernen",
     "fr": "Retirer le morceau",
@@ -14716,7 +14716,7 @@
   },
   "repeat": {
     "en": "Repeat",
-    "es": "repetir",
+    "es": "Repetir",
     "pt": "Repetir",
     "de": "Wiederholen",
     "fr": "Répéter",
@@ -14734,7 +14734,7 @@
   },
   "repeatable": {
     "en": "Repeatable",
-    "es": "repetible",
+    "es": "Repetible",
     "pt": "Repetível",
     "de": "Wiederholbar",
     "fr": "Répétable",
@@ -14770,7 +14770,7 @@
   },
   "reqint": {
     "en": "ReqInt",
-    "es": "SolicitudInt",
+    "es": "INT requerida",
     "pt": "ReqInt",
     "de": "ReqInt",
     "fr": "ReqInt",
@@ -14779,12 +14779,12 @@
   },
   "reqlevel": {
     "en": "ReqLevel",
-    "es": "Nivel de solicitud",
-    "pt": "Nível necessário",
-    "de": "ReqLevel",
-    "fr": "Niveau requis",
-    "tr": "İstek Düzeyi",
-    "ru": "РекЛевел"
+    "es": "Nivel requerido",
+    "pt": "Nível",
+    "de": "Ebene",
+    "fr": "Niveau",
+    "tr": "Seviye",
+    "ru": "Уровень"
   },
   "reqluc": {
     "en": "ReqLuc",
@@ -14815,7 +14815,7 @@
   },
   "reqstr": {
     "en": "ReqStr",
-    "es": "SolicitudStr",
+    "es": "STR requerida",
     "pt": "ReqStr",
     "de": "ReqStr",
     "fr": "ReqStr",
@@ -14833,12 +14833,12 @@
   },
   "required_mob_slot": {
     "en": "Required mob slot",
-    "es": "Espacio de mafia requerido",
-    "pt": "Slot de mob necessário",
-    "de": "Erforderlicher Mob-Slot",
-    "fr": "Emplacement de foule requis",
-    "tr": "Gerekli mafya yuvası",
-    "ru": "Требуемый слот для моба"
+    "es": "Casilla del monstruo requerido",
+    "pt": "Espaço do monstro necessário",
+    "de": "Platz für benötigtes Monster",
+    "fr": "Emplacement du monstre requis",
+    "tr": "Gerekli canavar yuvası",
+    "ru": "Ячейка нужного монстра"
   },
   "required_time_s": {
     "en": "Required time (s)",
@@ -14855,7 +14855,7 @@
     "pt": "Requer:",
     "de": "Erfordert:",
     "fr": "Nécessite :",
-    "tr": "gerektirir:",
+    "tr": "Gerektirir:",
     "ru": "Требуется:"
   },
   "reqvg": {
@@ -14905,7 +14905,7 @@
   },
   "reset_time": {
     "en": "Reset Time:",
-    "es": "Tiempo de reinicio:",
+    "es": "Tiempo de reutilización:",
     "pt": "Tempo de reinicialização:",
     "de": "Rücksetzzeit:",
     "fr": "Temps de réinitialisation :",
@@ -14914,7 +14914,7 @@
   },
   "resettime": {
     "en": "ResetTime",
-    "es": "Restablecer tiempo",
+    "es": "Tiempo de reutilización",
     "pt": "Tempo de redefinição",
     "de": "ResetTime",
     "fr": "Réinitialiser l'heure",
@@ -14923,12 +14923,12 @@
   },
   "resist": {
     "en": "Resist",
-    "es": "Resistir",
-    "pt": "Resistir",
-    "de": "Widerstehen",
-    "fr": "Résister",
-    "tr": "Diren",
-    "ru": "Сопротивляться"
+    "es": "Resistencia",
+    "pt": "Resistência",
+    "de": "Resistenz",
+    "fr": "Résistance",
+    "tr": "Direnç",
+    "ru": "Сопротивление"
   },
   "resistance_to_debuffs": {
     "en": "Resistance to debuffs",
@@ -14986,7 +14986,7 @@
   },
   "resurrection": {
     "en": "Resurrection",
-    "es": "resurrección",
+    "es": "Resurrección",
     "pt": "Ressurreição",
     "de": "Auferstehung",
     "fr": "Résurrection",
@@ -15004,7 +15004,7 @@
   },
   "revert_item": {
     "en": "Revert item",
-    "es": "Revertir elemento",
+    "es": "Revertir ítem",
     "pt": "Reverter item",
     "de": "Artikel zurücksetzen",
     "fr": "Rétablir l'élément",
@@ -15022,7 +15022,7 @@
   },
   "reward": {
     "en": "Reward",
-    "es": "recompensa",
+    "es": "Recompensa",
     "pt": "Recompensa",
     "de": "Belohnung",
     "fr": "Récompense",
@@ -15103,7 +15103,7 @@
   },
   "right_bracelet": {
     "en": "Right bracelet",
-    "es": "pulsera derecha",
+    "es": "Pulsera derecha",
     "pt": "Pulseira direita",
     "de": "Richtiges Armband",
     "fr": "Bracelet droit",
@@ -15112,7 +15112,7 @@
   },
   "right_ring": {
     "en": "Right ring",
-    "es": "anillo derecho",
+    "es": "Anillo derecho",
     "pt": "Anel direito",
     "de": "Rechter Ring",
     "fr": "Bague droite",
@@ -15121,7 +15121,7 @@
   },
   "ring": {
     "en": "Ring",
-    "es": "anillo",
+    "es": "Anillo",
     "pt": "Anel",
     "de": "Klingeln",
     "fr": "Bague",
@@ -15130,12 +15130,12 @@
   },
   "roll": {
     "en": "Roll",
-    "es": "rodar",
-    "pt": "Rolar",
-    "de": "Rollen",
-    "fr": "Rouler",
-    "tr": "Rulo",
-    "ru": "Ролл"
+    "es": "Alabeo",
+    "pt": "Rolagem",
+    "de": "Rollwinkel",
+    "fr": "Roulis",
+    "tr": "Yana eğim",
+    "ru": "Крен"
   },
   "rot": {
     "en": "Rot°",
@@ -15193,7 +15193,7 @@
   },
   "rule": {
     "en": "Rule",
-    "es": "regla",
+    "es": "Regla",
     "pt": "Regra",
     "de": "Regel",
     "fr": "Règle",
@@ -15220,7 +15220,7 @@
   },
   "sacrifice": {
     "en": "Sacrifice",
-    "es": "sacrificio",
+    "es": "Sacrificio",
     "pt": "Sacrifício",
     "de": "Opfer",
     "fr": "Sacrifice",
@@ -15355,7 +15355,7 @@
   },
   "save_costumes": {
     "en": "Save Costumes",
-    "es": "Guardar disfraces",
+    "es": "Guardar trajes",
     "pt": "Salvar fantasias",
     "de": "Kostüme speichern",
     "fr": "Enregistrer les costumes",
@@ -15436,7 +15436,7 @@
   },
   "save_server": {
     "en": "Save server",
-    "es": "guardar servidor",
+    "es": "Guardar servidor",
     "pt": "Salvar servidor",
     "de": "Server speichern",
     "fr": "Enregistrer le serveur",
@@ -15679,7 +15679,7 @@
   },
   "saving_chaotic_squares": {
     "en": "Saving Chaotic Squares…",
-    "es": "Salvando cuadrados caóticos...",
+    "es": "Salvando cuadrados caóticos…",
     "pt": "Salvando quadrados caóticos…",
     "de": "Chaotische Quadrate retten…",
     "fr": "Sauver les carrés chaotiques…",
@@ -15697,7 +15697,7 @@
   },
   "saving_item_boxes": {
     "en": "Saving item boxes…",
-    "es": "Guardando cajas de elementos...",
+    "es": "Guardando cajas de elementos…",
     "pt": "Salvando caixas de itens…",
     "de": "Artikelboxen werden gespeichert…",
     "fr": "Enregistrement des boîtes d'articles…",
@@ -15715,7 +15715,7 @@
   },
   "saving_item_sets": {
     "en": "Saving item sets…",
-    "es": "Guardando conjuntos de elementos...",
+    "es": "Guardando conjuntos de elementos…",
     "pt": "Salvando conjuntos de itens…",
     "de": "Artikelsätze werden gespeichert…",
     "fr": "Enregistrement des ensembles d'éléments…",
@@ -15733,7 +15733,7 @@
   },
   "saving_safe_zones": {
     "en": "Saving safe zones…",
-    "es": "Guardando zonas seguras...",
+    "es": "Guardando zonas seguras…",
     "pt": "Salvando zonas seguras…",
     "de": "Sichere Zonen retten…",
     "fr": "Sauver les zones de sécurité…",
@@ -15823,7 +15823,7 @@
   },
   "scouting": {
     "en": "Scouting",
-    "es": "exploración",
+    "es": "Exploración",
     "pt": "Escotismo",
     "de": "Scouting",
     "fr": "Scoutisme",
@@ -16250,7 +16250,7 @@
     "pt": "Selecione Dados do servidor com game/WorldDrops.ini.",
     "de": "Wählen Sie Serverdaten mit game/WorldDrops.ini aus.",
     "fr": "Sélectionnez Données du serveur avec le game/WorldDrops.ini.",
-    "tr": "game/WorldDrops.ini içeren Sunucu Verilerini seçin.",
+    "tr": "Game/WorldDrops.ini içeren Sunucu Verilerini seçin.",
     "ru": "Выберите данные сервера с game/WorldDrops.ini."
   },
   "select_server_file": {
@@ -16336,7 +16336,7 @@
   },
   "select_weapon_family": {
     "en": "Select Weapon Family…",
-    "es": "Seleccionar familia de armas...",
+    "es": "Seleccionar familia de armas…",
     "pt": "Selecione Família de Armas…",
     "de": "Waffenfamilie auswählen…",
     "fr": "Sélectionnez la famille d'armes…",
@@ -16412,7 +16412,7 @@
     "pt": "Preço de venda",
     "de": "Verkaufspreis",
     "fr": "Prix de vente",
-    "tr": "Satış Fiyatı",
+    "tr": "Satış fiyatı",
     "ru": "Цена продажи"
   },
   "server": {
@@ -16552,7 +16552,7 @@
   },
   "service_id": {
     "en": "Service ID",
-    "es": "Servicio ID",
+    "es": "ID de servicio",
     "pt": "Serviço ID",
     "de": "Dienst ID",
     "fr": "Service ID",
@@ -16570,7 +16570,7 @@
   },
   "set": {
     "en": "Set",
-    "es": "conjunto",
+    "es": "Conjunto",
     "pt": "Definir",
     "de": "Set",
     "fr": "Ensemble",
@@ -16606,12 +16606,12 @@
   },
   "set_number": {
     "en": "Set number",
-    "es": "Número de configuración",
-    "pt": "Definir número",
-    "de": "Nummer festlegen",
-    "fr": "Définir le numéro",
-    "tr": "Numarayı ayarla",
-    "ru": "Установить номер"
+    "es": "Número de conjunto",
+    "pt": "Número do conjunto",
+    "de": "Setnummer",
+    "fr": "Numéro d’ensemble",
+    "tr": "Set numarası",
+    "ru": "Номер комплекта"
   },
   "set_numbers_go_from_1_to_0": {
     "en": "Set numbers go from 1 to {0}.",
@@ -16651,7 +16651,7 @@
   },
   "sex": {
     "en": "Sex",
-    "es": "sexo",
+    "es": "Sexo",
     "pt": "Sexo",
     "de": "Sex",
     "fr": "Sexe",
@@ -16669,7 +16669,7 @@
   },
   "shapes": {
     "en": "Shapes",
-    "es": "formas",
+    "es": "Formas",
     "pt": "Formas",
     "de": "Formen",
     "fr": "Formes",
@@ -16705,57 +16705,57 @@
   },
   "shooting_attack": {
     "en": "Shooting Attack",
-    "es": "Ataque de tiro",
-    "pt": "Ataque de tiro",
-    "de": "Schießangriff",
-    "fr": "Attaque de tir",
-    "tr": "Atış Saldırısı",
-    "ru": "Стрельба Атака"
+    "es": "Ataque a distancia",
+    "pt": "Ataque à distância",
+    "de": "Fernkampfangriff",
+    "fr": "Attaque à distance",
+    "tr": "Menzilli saldırı",
+    "ru": "Дальняя атака"
   },
   "shooting_attack_power": {
     "en": "Shooting Attack Power",
-    "es": "Poder de ataque de tiro",
-    "pt": "Poder de ataque de tiro",
-    "de": "Schussangriffskraft",
-    "fr": "Puissance d'attaque de tir",
-    "tr": "Atış Saldırı Gücü",
-    "ru": "Сила атаки при стрельбе"
+    "es": "Poder de ataque a distancia",
+    "pt": "Poder de ataque à distância",
+    "de": "Fernkampfstärke",
+    "fr": "Puissance d’attaque à distance",
+    "tr": "Menzilli saldırı gücü",
+    "ru": "Сила дальней атаки"
   },
   "shooting_attack_rate": {
     "en": "Shooting Attack Rate",
-    "es": "Tasa de ataque de tiro",
-    "pt": "Taxa de ataque de tiro",
-    "de": "Schussangriffsrate",
-    "fr": "Taux d'attaque de tir",
-    "tr": "Atış Saldırı Oranı",
-    "ru": "Скорость атаки при стрельбе"
+    "es": "Precisión a distancia",
+    "pt": "Precisão à distância",
+    "de": "Fernkampftrefferchance",
+    "fr": "Précision à distance",
+    "tr": "Menzilli isabet oranı",
+    "ru": "Точность дальних атак"
   },
   "shooting_defense": {
     "en": "Shooting Defense",
-    "es": "Defensa de tiro",
-    "pt": "Defesa de tiro",
-    "de": "Schießverteidigung",
-    "fr": "Défense de tir",
-    "tr": "Atış Savunması",
-    "ru": "Стрельба в обороне"
+    "es": "Defensa a distancia",
+    "pt": "Defesa à distância",
+    "de": "Fernkampfabwehr",
+    "fr": "Défense à distance",
+    "tr": "Menzilli savunma",
+    "ru": "Защита от дальних атак"
   },
   "shooting_evasion_rate": {
     "en": "Shooting Evasion Rate",
-    "es": "Tasa de evasión de tiro",
-    "pt": "Taxa de evasão de tiro",
-    "de": "Schussausweichrate",
-    "fr": "Taux d'évasion de tir",
-    "tr": "Atıştan Kaçınma Oranı",
-    "ru": "Скорость уклонения от стрельбы"
+    "es": "Evasión a distancia",
+    "pt": "Esquiva à distância",
+    "de": "Ausweichen im Fernkampf",
+    "fr": "Esquive à distance",
+    "tr": "Menzilli saldırıdan kaçınma",
+    "ru": "Уклонение от дальних атак"
   },
   "shootrogue": {
     "en": "Shootrogue",
-    "es": "tirador",
-    "pt": "Atirador",
-    "de": "Shootrogue",
-    "fr": "Tireur",
-    "tr": "Ateş etme hilesi",
-    "ru": "шутрогаг"
+    "es": "Arquero",
+    "pt": "Arqueiro",
+    "de": "Bogenschütze",
+    "fr": "Archer",
+    "tr": "Okçu",
+    "ru": "Арчер"
   },
   "shortcuts": {
     "en": "Shortcuts",
@@ -16831,7 +16831,7 @@
   },
   "show_helmet": {
     "en": "Show helmet",
-    "es": "mostrar casco",
+    "es": "Mostrar casco",
     "pt": "Mostrar capacete",
     "de": "Helm zeigen",
     "fr": "Montrer le casque",
@@ -16840,7 +16840,7 @@
   },
   "silence": {
     "en": "Silence",
-    "es": "silencio",
+    "es": "Silencio",
     "pt": "Silêncio",
     "de": "Stille",
     "fr": "Silence",
@@ -16876,12 +16876,12 @@
   },
   "skill_id": {
     "en": "Skill ID",
-    "es": "Habilidad ID",
-    "pt": "Habilidade ID",
-    "de": "Fertigkeit ID",
-    "fr": "Compétence ID",
-    "tr": "Beceri ID",
-    "ru": "Навык ID"
+    "es": "ID de habilidad",
+    "pt": "ID da habilidade",
+    "de": "Fertigkeits-ID",
+    "fr": "ID de compétence",
+    "tr": "Beceri kimliği",
+    "ru": "ID навыка"
   },
   "skill_info": {
     "en": "Skill Info:",
@@ -16922,11 +16922,11 @@
   "skillid": {
     "en": "SkillID",
     "es": "ID de habilidad",
-    "pt": "ID de habilidade",
-    "de": "SkillID",
+    "pt": "ID da habilidade",
+    "de": "Fertigkeits-ID",
     "fr": "ID de compétence",
-    "tr": "Beceri Kimliği",
-    "ru": "Идентификатор навыка"
+    "tr": "Beceri kimliği",
+    "ru": "ID навыка"
   },
   "skillpoint": {
     "en": "SkillPoint",
@@ -16939,7 +16939,7 @@
   },
   "sky": {
     "en": "Sky",
-    "es": "cielo",
+    "es": "Cielo",
     "pt": "Céu",
     "de": "Himmel",
     "fr": "Ciel",
@@ -16975,12 +16975,12 @@
   },
   "slots": {
     "en": "Slots",
-    "es": "Tragamonedas",
-    "pt": "Caça-níqueis",
-    "de": "Spielautomaten",
-    "fr": "Machines à sous",
+    "es": "Ranuras",
+    "pt": "Encaixes",
+    "de": "Sockel",
+    "fr": "Emplacements",
     "tr": "Yuvalar",
-    "ru": "Слоты"
+    "ru": "Ячейки"
   },
   "slow": {
     "en": "Slow",
@@ -16993,12 +16993,12 @@
   },
   "slumber": {
     "en": "Slumber",
-    "es": "sueño",
+    "es": "Sueño",
     "pt": "Dormir",
     "de": "Schlummer",
     "fr": "Sommeil",
-    "tr": "uyku",
-    "ru": "сон"
+    "tr": "Uyku",
+    "ru": "Сон"
   },
   "slump_shot": {
     "en": "Slump Shot",
@@ -17011,7 +17011,7 @@
   },
   "smooth": {
     "en": "Smooth",
-    "es": "Suave",
+    "es": "Suavizar",
     "pt": "Suave",
     "de": "Glatt",
     "fr": "Lisse",
@@ -17065,7 +17065,7 @@
   },
   "sound": {
     "en": "Sound",
-    "es": "sonido",
+    "es": "Sonido",
     "pt": "Som",
     "de": "Ton",
     "fr": "Son",
@@ -17074,16 +17074,16 @@
   },
   "sound_assets": {
     "en": "Sound assets",
-    "es": "Activos sólidos",
-    "pt": "Ativos sonoros",
-    "de": "Solide Vermögenswerte",
-    "fr": "Des atouts sonores",
-    "tr": "Sağlam varlıklar",
-    "ru": "Звуковые активы"
+    "es": "Recursos de sonido",
+    "pt": "Recursos de áudio",
+    "de": "Audiodateien",
+    "fr": "Ressources audio",
+    "tr": "Ses kaynakları",
+    "ru": "Звуковые ресурсы"
   },
   "sound_boxes": {
     "en": "Sound boxes",
-    "es": "cajas de sonido",
+    "es": "Zonas de sonido",
     "pt": "Caixas de som",
     "de": "Resonanzkörper",
     "fr": "Caisses de résonance",
@@ -17092,7 +17092,7 @@
   },
   "sound_index": {
     "en": "Sound index",
-    "es": "índice de sonido",
+    "es": "Índice de sonido",
     "pt": "Índice de som",
     "de": "Klangindex",
     "fr": "Indice sonore",
@@ -17128,7 +17128,7 @@
   },
   "sounds": {
     "en": "Sounds",
-    "es": "sonidos",
+    "es": "Sonidos",
     "pt": "Sons",
     "de": "Klingt",
     "fr": "Des sons",
@@ -17191,25 +17191,25 @@
   },
   "spawn_area": {
     "en": "Spawn area",
-    "es": "Área de generación",
-    "pt": "Área de desova",
-    "de": "Spawn-Bereich",
-    "fr": "Zone d'apparition",
+    "es": "Zona de aparición",
+    "pt": "Área de surgimento",
+    "de": "Spawngebiet",
+    "fr": "Zone d’apparition",
     "tr": "Doğma alanı",
     "ru": "Зона появления"
   },
   "spawn_areas": {
     "en": "Spawn areas",
-    "es": "Áreas de generación",
-    "pt": "Áreas de desova",
-    "de": "Spawn-Bereiche",
-    "fr": "Zones d'apparition",
+    "es": "Zonas de aparición",
+    "pt": "Áreas de surgimento",
+    "de": "Spawngebiete",
+    "fr": "Zones d’apparition",
     "tr": "Doğma alanları",
     "ru": "Зоны появления"
   },
   "spear": {
     "en": "Spear",
-    "es": "lanza",
+    "es": "Lanza",
     "pt": "Lança",
     "de": "Speer",
     "fr": "Lance",
@@ -17299,7 +17299,7 @@
   },
   "spell_group": {
     "en": "Spell group",
-    "es": "grupo de hechizos",
+    "es": "Grupo de hechizos",
     "pt": "Grupo de feitiços",
     "de": "Zaubergruppe",
     "fr": "Groupe de sorts",
@@ -17389,7 +17389,7 @@
   },
   "stack": {
     "en": "Stack",
-    "es": "pila",
+    "es": "Pila",
     "pt": "Pilha",
     "de": "Stapel",
     "fr": "Pile",
@@ -17398,12 +17398,12 @@
   },
   "stacks_carry_no_lapis": {
     "en": "Stacks carry no lapis.",
-    "es": "Las pilas no llevan lapislázuli.",
-    "pt": "As pilhas não contêm lápis-lazúli.",
-    "de": "Stapel tragen kein Lapis.",
-    "fr": "Les piles ne portent pas de lapis.",
-    "tr": "Yığınlar lapis taşımaz.",
-    "ru": "В стопках нет ляпис-ляписа."
+    "es": "Los ítems apilables no admiten lapis.",
+    "pt": "Itens empilháveis não aceitam lapis.",
+    "de": "Stapelbare Gegenstände können keine Lapis tragen.",
+    "fr": "Les objets empilables ne peuvent pas recevoir de lapis.",
+    "tr": "İstiflenebilir eşyalara lapis takılamaz.",
+    "ru": "В складываемые предметы нельзя вставить лаписы."
   },
   "stacks_carry_no_recreation_or_enchant": {
     "en": "Stacks carry no recreation or enchant.",
@@ -17416,21 +17416,21 @@
   },
   "staff": {
     "en": "Staff",
-    "es": "Personal",
-    "pt": "Pessoal",
-    "de": "Mitarbeiter",
-    "fr": "Personnel",
-    "tr": "Personel",
-    "ru": "Персонал"
+    "es": "Bastón",
+    "pt": "Cajado",
+    "de": "Stab",
+    "fr": "Bâton",
+    "tr": "Asa",
+    "ru": "Посох"
   },
   "stage_import": {
     "en": "Stage Import",
-    "es": "Importación de etapa",
-    "pt": "Importação de palco",
-    "de": "Bühnenimport",
-    "fr": "Importation d'étape",
-    "tr": "Aşama İçe Aktarma",
-    "ru": "Импорт сцены"
+    "es": "Preparar importación",
+    "pt": "Preparar importação",
+    "de": "Import vorbereiten",
+    "fr": "Préparer l’importation",
+    "tr": "İçe aktarmayı hazırla",
+    "ru": "Подготовить импорт"
   },
   "stamina_base": {
     "en": "Stamina (base)",
@@ -17578,7 +17578,7 @@
   },
   "stat": {
     "en": "Stat",
-    "es": "estadística",
+    "es": "Atributo",
     "pt": "Estatística",
     "de": "Stat",
     "fr": "Statistique",
@@ -17587,12 +17587,12 @@
   },
   "stat_points": {
     "en": "Stat points",
-    "es": "Puntos de estadísticas",
-    "pt": "Pontos de estatísticas",
-    "de": "Statistikpunkte",
-    "fr": "Points de statistiques",
-    "tr": "İstatistik puanları",
-    "ru": "Очки статистики"
+    "es": "Puntos de atributo",
+    "pt": "Pontos de atributo",
+    "de": "Attributpunkte",
+    "fr": "Points d’attribut",
+    "tr": "Özellik puanları",
+    "ru": "Очки характеристик"
   },
   "state": {
     "en": "State",
@@ -17677,7 +17677,7 @@
   },
   "stealth": {
     "en": "Stealth",
-    "es": "sigilo",
+    "es": "Sigilo",
     "pt": "Furtivo",
     "de": "Heimlichkeit",
     "fr": "Furtif",
@@ -17686,7 +17686,7 @@
   },
   "step": {
     "en": "Step",
-    "es": "paso",
+    "es": "Paso",
     "pt": "Passo",
     "de": "Schritt",
     "fr": "Étape",
@@ -17740,12 +17740,12 @@
   },
   "str_2": {
     "en": "Str",
-    "es": "str",
-    "pt": "Str.",
+    "es": "Str",
+    "pt": "Str",
     "de": "Str",
     "fr": "Str",
-    "tr": "Cadde",
-    "ru": "ул."
+    "tr": "Str",
+    "ru": "Str"
   },
   "strength": {
     "en": "Strength",
@@ -17767,7 +17767,7 @@
   },
   "stun": {
     "en": "Stun",
-    "es": "aturdir",
+    "es": "Aturdir",
     "pt": "Atordoar",
     "de": "Betäuben",
     "fr": "Étourdir",
@@ -17848,7 +17848,7 @@
   },
   "target_map": {
     "en": "Target map",
-    "es": "mapa de destino",
+    "es": "Mapa de destino",
     "pt": "Mapa de destino",
     "de": "Zielkarte",
     "fr": "Carte cible",
@@ -17857,21 +17857,21 @@
   },
   "target_pool_percentage_damage": {
     "en": "Target pool percentage damage",
-    "es": "Porcentaje de daño del grupo objetivo",
-    "pt": "Porcentagem de dano do pool alvo",
-    "de": "Prozentsatz des Schadens im Zielpool",
-    "fr": "Pourcentage de dégâts du pool cible",
-    "tr": "Hedef havuz yüzdesi hasarı",
-    "ru": "Процент урона целевого пула"
+    "es": "Daño porcentual al recurso del objetivo",
+    "pt": "Dano percentual ao recurso do alvo",
+    "de": "Prozentualer Ressourcenschaden am Ziel",
+    "fr": "Dégâts en pourcentage de la ressource de la cible",
+    "tr": "Hedef kaynağına yüzdelik hasar",
+    "ru": "Урон в процентах от ресурса цели"
   },
   "target_pool_percentage_reduction": {
     "en": "Target pool percentage reduction",
-    "es": "Reducción del porcentaje del grupo objetivo",
-    "pt": "Redução percentual do pool alvo",
-    "de": "Prozentuale Reduzierung des Zielpools",
-    "fr": "Pourcentage de réduction du pool cible",
-    "tr": "Hedef havuz yüzdesinin azaltılması",
-    "ru": "Процентное снижение целевого пула"
+    "es": "Reducción porcentual del recurso del objetivo",
+    "pt": "Redução percentual do recurso do alvo",
+    "de": "Prozentuale Ressourcenverringerung beim Ziel",
+    "fr": "Réduction en pourcentage de la ressource de la cible",
+    "tr": "Hedef kaynağında yüzdelik azalma",
+    "ru": "Снижение ресурса цели в процентах"
   },
   "target_s": {
     "en": "Target(s):",
@@ -17920,7 +17920,7 @@
   },
   "taunt": {
     "en": "Taunt",
-    "es": "burla",
+    "es": "Burla",
     "pt": "Provocação",
     "de": "Spott",
     "fr": "Provocation",
@@ -18010,7 +18010,7 @@
   },
   "texture": {
     "en": "Texture",
-    "es": "textura",
+    "es": "Textura",
     "pt": "Textura",
     "de": "Textur",
     "fr": "Textures",
@@ -18748,7 +18748,7 @@
   },
   "tile_size": {
     "en": "Tile size",
-    "es": "Tamaño del azulejo",
+    "es": "Tamaño de baldosa",
     "pt": "Tamanho do ladrilho",
     "de": "Fliesengröße",
     "fr": "Taille des carreaux",
@@ -18766,7 +18766,7 @@
   },
   "time": {
     "en": "Time",
-    "es": "tiempo",
+    "es": "Tiempo",
     "pt": "Hora",
     "de": "Zeit",
     "fr": "Temps",
@@ -18775,34 +18775,34 @@
   },
   "time_dmg": {
     "en": "Time Dmg",
-    "es": "Daño de tiempo",
-    "pt": "Tempo Dano",
-    "de": "Zeitschaden",
-    "fr": "Dégâts de temps",
-    "tr": "Zaman Hasarı",
-    "ru": "Временной урон"
+    "es": "Daño periódico",
+    "pt": "Dano periódico",
+    "de": "Periodischer Schaden",
+    "fr": "Dégâts périodiques",
+    "tr": "Süreli hasar",
+    "ru": "Периодический урон"
   },
   "time_dmg_type": {
     "en": "Time Dmg Type:",
-    "es": "Tipo de daño de tiempo:",
-    "pt": "Tipo de dano de tempo:",
-    "de": "Zeitschadentyp:",
-    "fr": "Type de dégâts temporels :",
-    "tr": "Zaman Hasarı Türü:",
-    "ru": "Тип временного урона:"
+    "es": "Tipo de daño periódico:",
+    "pt": "Tipo de dano periódico:",
+    "de": "Art des periodischen Schadens:",
+    "fr": "Type de dégâts périodiques :",
+    "tr": "Süreli hasar türü:",
+    "ru": "Тип периодического урона:"
   },
   "time_heal": {
     "en": "Time Heal",
-    "es": "Curación del tiempo",
-    "pt": "Cura do Tempo",
-    "de": "Zeitheilung",
-    "fr": "Guérison du temps",
-    "tr": "Zaman İyileşmesi",
-    "ru": "Время Исцеления"
+    "es": "Curación periódica",
+    "pt": "Cura periódica",
+    "de": "Periodische Heilung",
+    "fr": "Soins périodiques",
+    "tr": "Süreli iyileştirme",
+    "ru": "Периодическое лечение"
   },
   "time_limit_s": {
     "en": "Time limit (s)",
-    "es": "Límite(s) de tiempo",
+    "es": "Tiempo límite (s)",
     "pt": "Limite(s) de tempo",
     "de": "Zeitlimit(e)",
     "fr": "Délai(s)",
@@ -18811,16 +18811,16 @@
   },
   "timedamage": {
     "en": "TimeDamage",
-    "es": "Daño por tiempo",
-    "pt": "Dano temporal",
-    "de": "Zeitschaden",
-    "fr": "Dommages temporels",
-    "tr": "Zaman Hasarı",
-    "ru": "ВремяУрон"
+    "es": "Daño periódico",
+    "pt": "Dano periódico",
+    "de": "Periodischer Schaden",
+    "fr": "Dégâts périodiques",
+    "tr": "Süreli hasar",
+    "ru": "Периодический урон"
   },
   "timedamagetype": {
     "en": "TimeDamageType",
-    "es": "Tipo de daño por tiempo",
+    "es": "Tipo de daño periódico",
     "pt": "TimeDamageType",
     "de": "TimeDamageType",
     "fr": "TimeDamageType",
@@ -18829,12 +18829,12 @@
   },
   "timeheal": {
     "en": "TimeHeal",
-    "es": "tiempocurar",
-    "pt": "Tempo de cura",
-    "de": "TimeHeal",
-    "fr": "Guérison du temps",
-    "tr": "Zaman İyileştirmesi",
-    "ru": "ВремяИсцеление"
+    "es": "Curación periódica",
+    "pt": "Cura periódica",
+    "de": "Periodische Heilung",
+    "fr": "Soins périodiques",
+    "tr": "Süreli iyileştirme",
+    "ru": "Периодическое лечение"
   },
   "too_many_sah_entries": {
     "en": "Too many SAH entries.",
@@ -18883,7 +18883,7 @@
   },
   "toxin": {
     "en": "Toxin",
-    "es": "toxina",
+    "es": "Toxina",
     "pt": "Toxina",
     "de": "Gift",
     "fr": "Toxine",
@@ -18910,7 +18910,7 @@
   },
   "tree": {
     "en": "Tree",
-    "es": "árbol",
+    "es": "Árbol",
     "pt": "Árvore",
     "de": "Baum",
     "fr": "Arbre",
@@ -18919,7 +18919,7 @@
   },
   "trees": {
     "en": "Trees",
-    "es": "árboles",
+    "es": "Árboles",
     "pt": "Árvores",
     "de": "Bäume",
     "fr": "Arbres",
@@ -18964,7 +18964,7 @@
   },
   "two_riders": {
     "en": "Two riders",
-    "es": "dos jinetes",
+    "es": "Dos jinetes",
     "pt": "Dois cavaleiros",
     "de": "Zwei Reiter",
     "fr": "Deux cavaliers",
@@ -18985,13 +18985,13 @@
     "es": "Tipo:",
     "pt": "Tipo:",
     "de": "Typ:",
-    "fr": "Tapez :",
+    "fr": "Tapez :",
     "tr": "Tür:",
     "ru": "Тип:"
   },
   "type_id": {
     "en": "Type ID",
-    "es": "Tipo ID",
+    "es": "ID de tipo",
     "pt": "Digite ID",
     "de": "Typ ID",
     "fr": "Tapez ID",
@@ -19018,12 +19018,12 @@
   },
   "typeattack": {
     "en": "TypeAttack",
-    "es": "Tipoataque",
-    "pt": "TipoAttack",
-    "de": "TypeAttack",
-    "fr": "TypeAttaque",
-    "tr": "TürSaldırı",
-    "ru": "ТипАтака"
+    "es": "Tipo de ataque",
+    "pt": "Tipo de ataque",
+    "de": "Angriffstyp",
+    "fr": "Type d'attaque",
+    "tr": "Saldırı Türü",
+    "ru": "Тип атаки"
   },
   "typedetail": {
     "en": "TypeDetail",
@@ -19036,21 +19036,21 @@
   },
   "typeeffect": {
     "en": "TypeEffect",
-    "es": "TipoEfecto",
-    "pt": "TipoEfeito",
-    "de": "TypeEffect",
-    "fr": "TypeEffet",
-    "tr": "TipEfekt",
-    "ru": "ТипЭффект"
+    "es": "Efecto",
+    "pt": "Efeito",
+    "de": "Wirkung",
+    "fr": "Effet",
+    "tr": "Etki",
+    "ru": "Эффект"
   },
   "typeid": {
     "en": "TypeID",
-    "es": "TipoID",
-    "pt": "ID do tipo",
-    "de": "Typ-ID",
-    "fr": "ID de type",
-    "tr": "Tür Kimliği",
-    "ru": "Идентификатор типа"
+    "es": "TypeID",
+    "pt": "TypeID",
+    "de": "TypeID",
+    "fr": "TypeID",
+    "tr": "TypeID",
+    "ru": "TypeID"
   },
   "uid": {
     "en": "UID",
@@ -19063,7 +19063,7 @@
   },
   "ultimate": {
     "en": "Ultimate",
-    "es": "último",
+    "es": "Último",
     "pt": "Final",
     "de": "Ultimativ",
     "fr": "Ultime",
@@ -19279,12 +19279,12 @@
   },
   "unknown_or_duplicate_race_section": {
     "en": "Unknown or duplicate race section.",
-    "es": "Tramo de carrera desconocido o duplicado.",
-    "pt": "Seção de corrida desconhecida ou duplicada.",
-    "de": "Unbekannter oder doppelter Rennabschnitt.",
-    "fr": "Section de course inconnue ou en double.",
-    "tr": "Bilinmeyen veya yinelenen yarış bölümü.",
-    "ru": "Неизвестный или повторяющийся раздел гонки."
+    "es": "Sección de raza desconocida o duplicada.",
+    "pt": "Seção de raça desconhecida ou duplicada.",
+    "de": "Unbekannter oder doppelter Volksabschnitt.",
+    "fr": "Section de race inconnue ou en double.",
+    "tr": "Bilinmeyen veya yinelenen ırk bölümü.",
+    "ru": "Неизвестный или повторяющийся раздел расы."
   },
   "unknown_wld_map_format": {
     "en": "Unknown WLD map format.",
@@ -19441,7 +19441,7 @@
   },
   "untouchable": {
     "en": "Untouchable",
-    "es": "intocable",
+    "es": "Intocable",
     "pt": "Intocável",
     "de": "Unberührbar",
     "fr": "Intouchable",
@@ -19450,7 +19450,7 @@
   },
   "up": {
     "en": "Up",
-    "es": "arriba",
+    "es": "Arriba",
     "pt": "Acima",
     "de": "Auf",
     "fr": "Vers le haut",
@@ -19576,12 +19576,12 @@
   },
   "vail": {
     "en": "Vail",
-    "es": "vail",
+    "es": "Vail",
     "pt": "Vail",
     "de": "Vail",
     "fr": "Vail",
     "tr": "Vail",
-    "ru": "Вейл"
+    "ru": "Vail"
   },
   "value_level_1_value_added_per_level_level_1": {
     "en": "value = level 1 value + added per level × (level − 1), for every level of the chosen classes.",
@@ -19639,7 +19639,7 @@
   },
   "vary_group_yaw": {
     "en": "Vary group yaw",
-    "es": "Variar guiñada del grupo",
+    "es": "Variar el giro horizontal del grupo",
     "pt": "Variar a guinada do grupo",
     "de": "Gruppengieren variieren",
     "fr": "Varier le lacet de groupe",
@@ -19747,7 +19747,7 @@
   },
   "very_fast": {
     "en": "Very Fast",
-    "es": "muy rapido",
+    "es": "Muy rápido",
     "pt": "Muito rápido",
     "de": "Sehr schnell",
     "fr": "Très rapide",
@@ -19756,7 +19756,7 @@
   },
   "very_slow": {
     "en": "Very Slow",
-    "es": "muy lento",
+    "es": "Muy lento",
     "pt": "Muito lento",
     "de": "Sehr langsam",
     "fr": "Très lent",
@@ -19801,7 +19801,7 @@
   },
   "visual_id": {
     "en": "Visual ID:",
-    "es": "VisualID:",
+    "es": "ID visual:",
     "pt": "Visual ID:",
     "de": "Visuell ID:",
     "fr": "Visuel ID:",
@@ -19810,7 +19810,7 @@
   },
   "visual_scale": {
     "en": "Visual scale",
-    "es": "escala visual",
+    "es": "Escala visual",
     "pt": "Escala visual",
     "de": "Visuelle Skala",
     "fr": "Échelle visuelle",
@@ -19819,7 +19819,7 @@
   },
   "visualcode": {
     "en": "VisualCode",
-    "es": "código visual",
+    "es": "Código visual",
     "pt": "Código Visual",
     "de": "VisualCode",
     "fr": "Code visuel",
@@ -19846,7 +19846,7 @@
   },
   "walk_step": {
     "en": "Walk step",
-    "es": "caminar paso",
+    "es": "Longitud del paso",
     "pt": "Passo de caminhada",
     "de": "Gehen Sie Schritt",
     "fr": "Étape de marche",
@@ -19891,7 +19891,7 @@
   },
   "warrior": {
     "en": "Warrior",
-    "es": "guerrero",
+    "es": "Guerrero",
     "pt": "Guerreiro",
     "de": "Krieger",
     "fr": "Guerrier",
@@ -19909,7 +19909,7 @@
   },
   "water": {
     "en": "Water",
-    "es": "agua",
+    "es": "Agua",
     "pt": "Água",
     "de": "Wasser",
     "fr": "Eau",
@@ -19918,7 +19918,7 @@
   },
   "water_1": {
     "en": "Water 1",
-    "es": "agua 1",
+    "es": "Agua 1",
     "pt": "Água 1",
     "de": "Wasser 1",
     "fr": "Eau 1",
@@ -19927,7 +19927,7 @@
   },
   "water_2": {
     "en": "Water 2",
-    "es": "agua 2",
+    "es": "Agua 2",
     "pt": "Água 2",
     "de": "Wasser 2",
     "fr": "Eau 2",
@@ -19945,7 +19945,7 @@
   },
   "wav_audio": {
     "en": "WAV audio",
-    "es": "audio WAV",
+    "es": "Audio WAV",
     "pt": "Áudio WAV",
     "de": "WAV Audio",
     "fr": "Audio WAV",
@@ -19963,7 +19963,7 @@
   },
   "weapon": {
     "en": "Weapon",
-    "es": "arma",
+    "es": "Arma",
     "pt": "Arma",
     "de": "Waffe",
     "fr": "Arme",
@@ -19999,12 +19999,12 @@
   },
   "weapon_power_up": {
     "en": "Weapon Power Up",
-    "es": "Encendido de armas",
-    "pt": "Fortalecimento da arma",
-    "de": "Waffen-Power-Up",
-    "fr": "Mise sous tension des armes",
-    "tr": "Silah Güçlendirmesi",
-    "ru": "Увеличение мощности оружия"
+    "es": "Aumento del poder del arma",
+    "pt": "Aumento do poder da arma",
+    "de": "Waffenverstärkung",
+    "fr": "Renforcement de l’arme",
+    "tr": "Silah gücü artışı",
+    "ru": "Усиление оружия"
   },
   "weaponvalue": {
     "en": "Weaponvalue",
@@ -20071,7 +20071,7 @@
   },
   "wind": {
     "en": "Wind",
-    "es": "viento",
+    "es": "Viento",
     "pt": "Vento",
     "de": "Wind",
     "fr": "Vent",
@@ -20116,7 +20116,7 @@
   },
   "wings": {
     "en": "Wings",
-    "es": "alas",
+    "es": "Alas",
     "pt": "Asas",
     "de": "Flügel",
     "fr": "Ailes",
@@ -20134,12 +20134,12 @@
   },
   "wis_2": {
     "en": "Wis",
-    "es": "sabia",
-    "pt": "Sab",
+    "es": "Wis",
+    "pt": "Wis",
     "de": "Wis",
-    "fr": "Sagesse",
-    "tr": "Wi",
-    "ru": "Вис"
+    "fr": "Wis",
+    "tr": "Wis",
+    "ru": "Wis"
   },
   "wisdom": {
     "en": "Wisdom",
@@ -20197,12 +20197,12 @@
   },
   "world_draft": {
     "en": "World Draft",
-    "es": "Draft Mundial",
-    "pt": "Rascunho Mundial",
+    "es": "Borrador del mundo",
+    "pt": "Rascunho do mundo",
     "de": "Weltentwurf",
-    "fr": "Repêchage mondial",
-    "tr": "Dünya Taslağı",
-    "ru": "Мировой драфт"
+    "fr": "Brouillon du monde",
+    "tr": "Dünya taslağı",
+    "ru": "Черновик мира"
   },
   "world_drop_0": {
     "en": "World Drop {0}",
@@ -20224,12 +20224,12 @@
   },
   "world_layout": {
     "en": "World Layout",
-    "es": "Diseño mundial",
-    "pt": "Layout Mundial",
+    "es": "Diseño del mundo",
+    "pt": "Layout do mundo",
     "de": "Weltlayout",
-    "fr": "Disposition du monde",
-    "tr": "Dünya Düzeni",
-    "ru": "План мира"
+    "fr": "Agencement du monde",
+    "tr": "Dünya düzeni",
+    "ru": "Разметка мира"
   },
   "writing_ep5_4_catalogs": {
     "en": "Writing EP5.4 catalogs…",
@@ -20269,16 +20269,16 @@
   },
   "yaw": {
     "en": "Yaw",
-    "es": "guiñar",
-    "pt": "Guinada",
-    "de": "Gieren",
+    "es": "Giro horizontal",
+    "pt": "Rotação horizontal",
+    "de": "Gierwinkel",
     "fr": "Lacet",
-    "tr": "Yaw",
-    "ru": "рыскание"
+    "tr": "Yatay dönüş",
+    "ru": "Рыскание"
   },
   "yaw_radians": {
     "en": "Yaw (radians)",
-    "es": "Guiñada (radianes)",
+    "es": "Giro horizontal (radianes)",
     "pt": "Guinada (radianos)",
     "de": "Gier (Bogenmaß)",
     "fr": "Lacet (radians)",
