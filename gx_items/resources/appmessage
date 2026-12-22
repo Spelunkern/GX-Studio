@@ -1809,19 +1809,49 @@
     "ru": "Таблицы анимации и маскировки"
   },
   "app_client_file_0_sqlite_database_1_dated_backups_2": {
-    "en": "\n\nClient file\n{0}\n\nSQLite database\n{1}\n\nDated backups\n{2}"
+    "en": "\n\nClient file\n{0}\n\nSQLite database\n{1}\n\nDated backups\n{2}",
+    "es": "\n\nArchivo de cliente\n{0}\n\nSQLite base de datos\n{1}\n\nCopias de seguridad con fecha\n{2}",
+    "pt": "\n\nArquivo cliente\n{0}\n\nSQLite banco de dados\n{1}\n\nBackups datados\n{2}",
+    "de": "\n\nClientdatei\n{0}\n\nSQLite Datenbank\n{1}\n\nDatierte Sicherungen\n{2}",
+    "fr": "\n\nFichier client\n{0}\n\nSQLite base de données\n{1}\n\nSauvegardes datées\n{2}",
+    "tr": "\n\nİstemci dosyası\n{0}\n\nSQLite veritabanı\n{1}\n\nTarihli yedeklemeler\n{2}",
+    "ru": "\n\nФайл клиента\n{0}\n\nSQLite База данных\n{1}\n\nДатированные резервные копии\n{2}"
   },
   "app_no_matching_translation_loaded": {
-    "en": " · No matching translation loaded"
+    "en": " · No matching translation loaded",
+    "es": " · No se ha cargado ninguna traducción coincidente",
+    "pt": " · Nenhuma tradução correspondente carregada",
+    "de": " · Keine passende Übersetzung geladen",
+    "fr": " · Aucune traduction correspondante chargée",
+    "tr": " · Eşleşen çeviri yüklenmedi",
+    "ru": " · Не загружен соответствующий перевод"
   },
   "app_pending_edits_will_also_be_saved_to_the_client": {
-    "en": " Pending edits will also be saved to the client file."
+    "en": " Pending edits will also be saved to the client file.",
+    "es": " Las ediciones pendientes también se guardarán en el archivo del cliente.",
+    "pt": " As edições pendentes também serão salvas no arquivo do cliente.",
+    "de": " Ausstehende Änderungen werden auch in der Mandantendatei gespeichert.",
+    "fr": " Les modifications en attente seront également enregistrées dans le dossier client.",
+    "tr": " Bekleyen düzenlemeler de istemci dosyasına kaydedilecektir.",
+    "ru": " Ожидающие изменения также будут сохранены в файле клиента."
   },
   "app_restart_gx_world_to_load_the_updated_server_rules": {
-    "en": "\n\nRestart GX World to load the updated server rules."
+    "en": "\n\nRestart GX World to load the updated server rules.",
+    "es": "\n\nReinicie GX World para cargar las reglas del servidor actualizadas.",
+    "pt": "\n\nReinicie GX World para carregar as regras atualizadas do servidor.",
+    "de": "\n\nStarten Sie GX World neu, um die aktualisierten Serverregeln zu laden.",
+    "fr": "\n\nRedémarrez GX World pour charger les règles de serveur mises à jour.",
+    "tr": "\n\nGüncellenen sunucu kurallarını yüklemek için GX World'yi yeniden başlatın.",
+    "ru": "\n\nПерезапустите GX World, чтобы загрузить обновленные правила сервера."
   },
   "app_rows_missing_from_this_catalog_will_be_removed_from": {
-    "en": "Rows missing from this catalog will be removed from the table."
+    "en": "Rows missing from this catalog will be removed from the table.",
+    "es": "Las filas que falten en este catálogo se eliminarán de la tabla.",
+    "pt": "As linhas ausentes neste catálogo serão removidas da tabela.",
+    "de": "In diesem Katalog fehlende Zeilen werden aus der Tabelle entfernt.",
+    "fr": "Les lignes manquantes dans ce catalogue seront supprimées du tableau.",
+    "tr": "Bu katalogda eksik olan satırlar tablodan kaldırılacaktır.",
+    "ru": "Строки, отсутствующие в этом каталоге, будут удалены из таблицы."
   },
   "append_record": {
     "en": "Append Record…",
@@ -1977,22 +2007,58 @@
     "ru": "Ресурс"
   },
   "asset_view_asset_viewer": {
-    "en": " · Asset Viewer"
+    "en": " · Asset Viewer",
+    "es": " · Visor de activos",
+    "pt": " · Visualizador de ativos",
+    "de": " · Asset-Viewer",
+    "fr": " · Visionneuse d'actifs",
+    "tr": " · Varlık Görüntüleyici",
+    "ru": " · Средство просмотра активов"
   },
   "asset_view_discard_draft_removes_the_draft_and_its_undo_history": {
-    "en": "\nDiscard Draft removes the draft and its undo history."
+    "en": "\nDiscard Draft removes the draft and its undo history.",
+    "es": "\nDescartar borrador elimina el borrador y su historial de deshacer.",
+    "pt": "\nDescartar rascunho remove o rascunho e seu histórico de desfazer.",
+    "de": "\n„Entwurf verwerfen“ entfernt den Entwurf und seinen Rückgängig-Verlauf.",
+    "fr": "\nDiscard Draft supprime le brouillon et son historique d'annulation.",
+    "tr": "\nTaslağı At, taslağı ve geri alma geçmişini kaldırır.",
+    "ru": "\nОтменить черновик удаляет черновик и историю его отмены."
   },
   "asset_view_restart_gx_server_to_load_the_updated_svmap": {
-    "en": "\nRestart GX Server to load the updated SVMAP."
+    "en": "\nRestart GX Server to load the updated SVMAP.",
+    "es": "\nReinicie GX Server para cargar el SVMAP actualizado.",
+    "pt": "\nReinicie GX Server para carregar o SVMAP atualizado.",
+    "de": "\nStarten Sie GX Server neu, um das aktualisierte SVMAP zu laden.",
+    "fr": "\nRedémarrez GX Server pour charger le SVMAP mis à jour.",
+    "tr": "\nGüncellenmiş SVMAP'yi yüklemek için GX Server'yi yeniden başlatın.",
+    "ru": "\nПерезапустите GX Server, чтобы загрузить обновленный SVMAP."
   },
   "asset_view_server_map": {
-    "en": " · Server Map"
+    "en": " · Server Map",
+    "es": " · Mapa del servidor",
+    "pt": " · Mapa do Servidor",
+    "de": " · Serverkarte",
+    "fr": " · Carte du serveur",
+    "tr": " · Sunucu Haritası",
+    "ru": " · Карта серверов"
   },
   "asset_view_unsaved_changes": {
-    "en": " · Unsaved changes"
+    "en": " · Unsaved changes",
+    "es": " · Cambios no guardados",
+    "pt": " · Alterações não salvas",
+    "de": " · Nicht gespeicherte Änderungen",
+    "fr": " · Modifications non enregistrées",
+    "tr": " · Kaydedilmemiş değişiklikler",
+    "ru": " · Несохраненные изменения"
   },
   "asset_view_world_layout": {
-    "en": " · World Layout"
+    "en": " · World Layout",
+    "es": " · Diseño mundial",
+    "pt": " · Layout Mundial",
+    "de": " · Weltlayout",
+    "fr": " · Disposition du monde",
+    "tr": " · Dünya Düzeni",
+    "ru": " · План мира"
   },
   "asset_viewer": {
     "en": "Asset Viewer",
@@ -3039,19 +3105,49 @@
     "ru": "Cash.SData не прошла двустороннюю проверку."
   },
   "cash_view_details": {
-    "en": "Details"
+    "en": "Details",
+    "es": "Detalles",
+    "pt": "Detalhes",
+    "de": "Einzelheiten",
+    "fr": "Détails",
+    "tr": "Ayrıntılar",
+    "ru": "Подробности"
   },
   "cash_view_large_icons": {
-    "en": "Large Icons"
+    "en": "Large Icons",
+    "es": "Iconos grandes",
+    "pt": "Ícones grandes",
+    "de": "Große Symbole",
+    "fr": "Grandes icônes",
+    "tr": "Büyük Simgeler",
+    "ru": "Большие значки"
   },
   "cash_view_list": {
-    "en": "List"
+    "en": "List",
+    "es": "Lista",
+    "pt": "Lista",
+    "de": "Liste",
+    "fr": "Liste",
+    "tr": "Liste",
+    "ru": "Список"
   },
   "cash_view_small_icons": {
-    "en": "Small Icons"
+    "en": "Small Icons",
+    "es": "Iconos pequeños",
+    "pt": "Ícones pequenos",
+    "de": "Kleine Symbole",
+    "fr": "Petites icônes",
+    "tr": "Küçük Simgeler",
+    "ru": "Маленькие значки"
   },
   "cash_view_tiles": {
-    "en": "Tiles"
+    "en": "Tiles",
+    "es": "Azulejos",
+    "pt": "Azulejos",
+    "de": "Fliesen",
+    "fr": "Tuiles",
+    "tr": "Fayans",
+    "ru": "Плитка"
   },
   "cast": {
     "en": "Cast",
@@ -3747,28 +3843,76 @@
     "ru": "Модель клиента недоступна для этого MobID."
   },
   "client_model_view_cloak_mode": {
-    "en": "Cloak mode"
+    "en": "Cloak mode",
+    "es": "Modo de camuflaje",
+    "pt": "Modo de camuflagem",
+    "de": "Tarnmodus",
+    "fr": "Mode camouflage",
+    "tr": "Pelerin modu",
+    "ru": "Режим маскировки"
   },
   "client_model_view_grid_columns": {
-    "en": "Grid columns"
+    "en": "Grid columns",
+    "es": "Columnas de cuadrícula",
+    "pt": "Colunas de grade",
+    "de": "Rasterspalten",
+    "fr": "Colonnes de la grille",
+    "tr": "Izgara sütunları",
+    "ru": "Столбцы сетки"
   },
   "client_model_view_grid_rows": {
-    "en": "Grid rows"
+    "en": "Grid rows",
+    "es": "Filas de cuadrícula",
+    "pt": "Linhas de grade",
+    "de": "Rasterreihen",
+    "fr": "Lignes de grille",
+    "tr": "Izgara satırları",
+    "ru": "Строки сетки"
   },
   "client_model_view_mode_or_parameter_byte": {
-    "en": "Mode or parameter byte"
+    "en": "Mode or parameter byte",
+    "es": "Byte de modo o parámetro",
+    "pt": "Modo ou byte de parâmetro",
+    "de": "Modus- oder Parameterbyte",
+    "fr": "Octet de mode ou de paramètre",
+    "tr": "Mod veya parametre baytı",
+    "ru": "Байт режима или параметра"
   },
   "client_model_view_next_action": {
-    "en": "Next action"
+    "en": "Next action",
+    "es": "Siguiente acción",
+    "pt": "Próxima ação",
+    "de": "Nächste Aktion",
+    "fr": "Action suivante",
+    "tr": "Sonraki eylem",
+    "ru": "Следующее действие"
   },
   "client_model_view_no_preview_for_this_record": {
-    "en": "No preview for this record"
+    "en": "No preview for this record",
+    "es": "No hay vista previa para este registro",
+    "pt": "Nenhuma prévia para este registro",
+    "de": "Für diesen Datensatz gibt es keine Vorschau",
+    "fr": "Pas d'aperçu pour cet enregistrement",
+    "tr": "Bu kayıt için önizleme yok",
+    "ru": "Нет предварительного просмотра для этой записи"
   },
   "client_model_view_pin_bone": {
-    "en": "Pin bone"
+    "en": "Pin bone",
+    "es": "Hueso de anclaje",
+    "pt": "Osso de fixação",
+    "de": "Befestigungsknochen",
+    "fr": "Os d’ancrage",
+    "tr": "Sabitleme kemiği",
+    "ru": "Кость крепления"
   },
   "client_model_view_pin_vertex": {
-    "en": "Pin vertex"
+    "en": "Pin vertex",
+    "es": "Vértice de anclaje",
+    "pt": "Vértice de fixação",
+    "de": "Befestigungspunkt",
+    "fr": "Sommet d’ancrage",
+    "tr": "Sabitleme köşesi",
+    "ru": "Вершина крепления"
   },
   "client_monster_sdata": {
     "en": "Client · Monster.SData",
@@ -4347,10 +4491,22 @@
     "ru": "Костюм ID (модель предмета)"
   },
   "costume_view_no_costume_with_this_id": {
-    "en": "No costume with this ID."
+    "en": "No costume with this ID.",
+    "es": "Sin disfraz con este ID.",
+    "pt": "Nenhuma fantasia com este ID.",
+    "de": "Kein Kostüm mit diesem ID.",
+    "fr": "Pas de costume avec ce ID.",
+    "tr": "Bu ID ile kostüm yok.",
+    "ru": "Никакого костюма с этим ID."
   },
   "costume_view_unavailable_for_this_character_0": {
-    "en": "Unavailable for this character\n{0}"
+    "en": "Unavailable for this character\n{0}",
+    "es": "No disponible para este personaje\n{0}",
+    "pt": "Indisponível para este personagem\n{0}",
+    "de": "Für diesen Charakter\n{0} nicht verfügbar",
+    "fr": "Indisponible pour ce personnage\n{0}",
+    "tr": "Bu karakter için mevcut değil\n{0}",
+    "ru": "Недоступно для этого персонажа\n{0}"
   },
   "costumes": {
     "en": "Costumes",
@@ -5883,7 +6039,13 @@
     "ru": "Редактор добычи"
   },
   "drops_view_monster_preview_0": {
-    "en": "Monster preview: {0}"
+    "en": "Monster preview: {0}",
+    "es": "Vista previa del monstruo: {0}",
+    "pt": "Antevisão do monstro: {0}",
+    "de": "Monster-Vorschau: {0}",
+    "fr": "Aperçu du monstre : {0}",
+    "tr": "Canavar önizlemesi: {0}",
+    "ru": "Предварительный просмотр монстра: {0}"
   },
   "dual_swords": {
     "en": "Dual Swords",
@@ -6291,40 +6453,112 @@
     "ru": "Предварительный просмотр эффекта: {0}"
   },
   "effect_preview_bone_0_is_out_of_range_for_this_model": {
-    "en": "Bone {0} is out of range for this model."
+    "en": "Bone {0} is out of range for this model.",
+    "es": "Bone {0} está fuera del rango para este modelo.",
+    "pt": "Bone {0} está fora do alcance deste modelo.",
+    "de": "Bone {0} liegt für dieses Modell außerhalb des zulässigen Bereichs.",
+    "fr": "L'os {0} est hors de portée pour ce modèle.",
+    "tr": "Kemik {0} bu model için aralık dışındadır.",
+    "ru": "Bone {0} находится за пределами допустимого диапазона для этой модели."
   },
   "effect_preview_bone_effects_0": {
-    "en": "Bone effects: {0}"
+    "en": "Bone effects: {0}",
+    "es": "Efectos óseos: {0}",
+    "pt": "Efeitos ósseos: {0}",
+    "de": "Knocheneffekte: {0}",
+    "fr": "Effets osseux : {0}",
+    "tr": "Kemik efektleri: {0}",
+    "ru": "Эффекты костей: {0}"
   },
   "effect_preview_emitter_0_has_an_invalid_3de_mesh_index": {
-    "en": "Emitter {0} has an invalid 3DE mesh index."
+    "en": "Emitter {0} has an invalid 3DE mesh index.",
+    "es": "El emisor {0} tiene un índice de malla 3DE no válido.",
+    "pt": "O emissor {0} possui um índice de malha 3DE inválido.",
+    "de": "Der Emitter {0} hat einen ungültigen 3DE-Netzindex.",
+    "fr": "L'émetteur {0} a un index de maillage 3DE non valide.",
+    "tr": "Verici {0}'nin geçersiz bir 3DE ağ dizini var.",
+    "ru": "Эмиттер {0} имеет неверный индекс сетки 3DE."
   },
   "effect_preview_emitter_0_has_an_unsupported_blend_mode": {
-    "en": "Emitter {0} has an unsupported blend mode."
+    "en": "Emitter {0} has an unsupported blend mode.",
+    "es": "El emisor {0} tiene un modo de mezcla no compatible.",
+    "pt": "O emissor {0} possui um modo de mesclagem não suportado.",
+    "de": "Der Emitter {0} verfügt über einen nicht unterstützten Mischmodus.",
+    "fr": "L'émetteur {0} a un mode de fusion non pris en charge.",
+    "tr": "Verici {0}'nin desteklenmeyen bir karışım modu var.",
+    "ru": "Эмиттер {0} имеет неподдерживаемый режим наложения."
   },
   "effect_preview_emitter_0_has_no_valid_textures": {
-    "en": "Emitter {0} has no valid textures."
+    "en": "Emitter {0} has no valid textures.",
+    "es": "El emisor {0} no tiene texturas válidas.",
+    "pt": "O emissor {0} não possui texturas válidas.",
+    "de": "Emitter {0} hat keine gültigen Texturen.",
+    "fr": "L'émetteur {0} n'a pas de textures valides.",
+    "tr": "Verici {0}'nin geçerli dokusu yok.",
+    "ru": "Эмиттер {0} не имеет допустимых текстур."
   },
   "effect_preview_emitter_0_is_out_of_range": {
-    "en": "Emitter {0} is out of range."
+    "en": "Emitter {0} is out of range.",
+    "es": "El emisor {0} está fuera de rango.",
+    "pt": "O emissor {0} está fora do alcance.",
+    "de": "Der Sender {0} liegt außerhalb der Reichweite.",
+    "fr": "L'émetteur {0} est hors de portée.",
+    "tr": "Verici {0} aralık dışında.",
+    "ru": "Эмиттер {0} находится за пределами диапазона."
   },
   "effect_preview_expected_a_gx_eft_file": {
-    "en": "Expected a GX EFT file"
+    "en": "Expected a GX EFT file",
+    "es": "Se esperaba un archivo GX EFT",
+    "pt": "Esperado um arquivo GX EFT",
+    "de": "Erwartet wurde eine GX EFT-Datei",
+    "fr": "Attendu un fichier GX EFT",
+    "tr": "Bir GX EFT dosyası bekleniyordu",
+    "ru": "Ожидается файл GX EFT."
   },
   "effect_preview_invalid_3de_geometry_or_animation_size": {
-    "en": "Invalid 3DE geometry or animation size"
+    "en": "Invalid 3DE geometry or animation size",
+    "es": "Geometría 3DE o tamaño de animación no válido",
+    "pt": "Geometria 3DE ou tamanho de animação inválidos",
+    "de": "Ungültige 3DE-Geometrie oder Animationsgröße",
+    "fr": "Géométrie 3DE ou taille d'animation invalide",
+    "tr": "Geçersiz 3DE geometrisi veya animasyon boyutu",
+    "ru": "Неверная геометрия 3DE или размер анимации."
   },
   "effect_preview_invalid_eft_sequence_delay": {
-    "en": "Invalid EFT sequence delay"
+    "en": "Invalid EFT sequence delay",
+    "es": "Retraso de secuencia EFT no válido",
+    "pt": "Atraso de sequência EFT inválido",
+    "de": "Ungültige EFT-Sequenzverzögerung",
+    "fr": "Délai de séquence EFT non valide",
+    "tr": "Geçersiz EFT dizi gecikmesi",
+    "ru": "Неверная задержка последовательности EFT"
   },
   "effect_preview_invalid_emitter_values_0": {
-    "en": "Invalid emitter values: {0}"
+    "en": "Invalid emitter values: {0}",
+    "es": "Valores de emisor no válidos: {0}",
+    "pt": "Valores de emissor inválidos: {0}",
+    "de": "Ungültige Emitterwerte: {0}",
+    "fr": "Valeurs d'émetteur non valides : {0}",
+    "tr": "Geçersiz verici değerleri: {0}",
+    "ru": "Неверные значения эмиттера: {0}."
   },
   "effect_preview_no_eft_sequences": {
-    "en": "No EFT sequences"
+    "en": "No EFT sequences",
+    "es": "Sin secuencias EFT",
+    "pt": "Nenhuma sequência EFT",
+    "de": "Keine EFT-Sequenzen",
+    "fr": "Aucune séquence EFT",
+    "tr": "EFT dizisi yok",
+    "ru": "Нет последовательностей EFT"
   },
   "effect_preview_the_preview_shows_up_to_0_emitters": {
-    "en": "The preview shows up to {0} emitters."
+    "en": "The preview shows up to {0} emitters.",
+    "es": "La vista previa muestra hasta los emisores {0}.",
+    "pt": "A visualização mostra até emissores {0}.",
+    "de": "Die Vorschau zeigt bis zu {0}-Emitter.",
+    "fr": "L'aperçu affiche jusqu'aux émetteurs {0}.",
+    "tr": "Önizlemede {0} yayıcıya kadar gösterilir.",
+    "ru": "В предварительном просмотре отображаются эмиттеры до {0}."
   },
   "effects": {
     "en": "Effects",
@@ -6777,16 +7011,49 @@
     "ru": "Преобразование EP8 в EP5.4 недоступно."
   },
   "equipment_fields_up_to": {
-    "en": "up to"
+    "en": "up to",
+    "es": "hasta",
+    "pt": "até",
+    "de": "bis zu",
+    "fr": "jusqu'à",
+    "tr": "kadar",
+    "ru": "до"
+  },
+  "equipment_movement_speed": {
+    "en": "Movement speed",
+    "es": "Velocidad de movimiento",
+    "pt": "Velocidade de movimento",
+    "de": "Bewegungsgeschwindigkeit",
+    "fr": "Vitesse de déplacement",
+    "tr": "Hareket hızı",
+    "ru": "Скорость передвижения"
   },
   "equipment_preview_0_model_unavailable": {
-    "en": "{0} - Model unavailable"
+    "en": "{0} - Model unavailable",
+    "es": "{0} - Modelo no disponible",
+    "pt": "{0} - Modelo indisponível",
+    "de": "{0} – Modell nicht verfügbar",
+    "fr": "{0} - Modèle indisponible",
+    "tr": "{0} - Model kullanılamıyor",
+    "ru": "{0} - Модель недоступна"
   },
   "equipment_preview_no_3d_model_available": {
-    "en": "No 3D model available"
+    "en": "No 3D model available",
+    "es": "No hay modelo 3D disponible",
+    "pt": "Nenhum modelo 3D disponível",
+    "de": "Kein 3D-Modell verfügbar",
+    "fr": "Aucun modèle 3D disponible",
+    "tr": "3D model mevcut değil",
+    "ru": "Нет доступной 3D-модели"
   },
   "equipment_preview_no_3d_model_for_this_variant": {
-    "en": "No 3D model for this variant"
+    "en": "No 3D model for this variant",
+    "es": "No hay modelo 3D para esta variante.",
+    "pt": "Nenhum modelo 3D para esta variante",
+    "de": "Für diese Variante gibt es kein 3D-Modell",
+    "fr": "Pas de modèle 3D pour cette variante",
+    "tr": "Bu varyant için 3D model yok",
+    "ru": "Для этого варианта нет 3D-модели."
   },
   "equipped": {
     "en": "Equipped",
@@ -7365,52 +7632,148 @@
     "ru": "Полевая ловушка"
   },
   "fields_attack_tier_skill_level": {
-    "en": "Attack tier / skill level"
+    "en": "Attack tier / skill level",
+    "es": "Nivel de ataque/nivel de habilidad",
+    "pt": "Nível de ataque/nível de habilidade",
+    "de": "Angriffsstufe/Fähigkeitsstufe",
+    "fr": "Niveau d'attaque/niveau de compétence",
+    "tr": "Saldırı kademesi/beceri seviyesi",
+    "ru": "Уровень атаки/уровень навыка"
   },
   "fields_attack_variance": {
-    "en": "Attack variance"
+    "en": "Attack variance",
+    "es": "Variación de ataque",
+    "pt": "Variância de ataque",
+    "de": "Angriffsvarianz",
+    "fr": "Variation d'attaque",
+    "tr": "Saldırı varyansı",
+    "ru": "Вариант атаки"
   },
   "fields_base_attack": {
-    "en": "Base attack"
+    "en": "Base attack",
+    "es": "Ataque base",
+    "pt": "Ataque básico",
+    "de": "Basisangriff",
+    "fr": "Attaque de base",
+    "tr": "Temel saldırı",
+    "ru": "Базовая атака"
   },
   "fields_buy_price": {
-    "en": "Buy price"
+    "en": "Buy price",
+    "es": "Precio de compra",
+    "pt": "Preço de compra",
+    "de": "Kaufpreis",
+    "fr": "Prix d'achat",
+    "tr": "Fiyat satın al",
+    "ru": "Цена покупки"
   },
   "fields_character_restrictions": {
-    "en": "Character restrictions"
+    "en": "Character restrictions",
+    "es": "Restricciones de personajes",
+    "pt": "Restrições de caracteres",
+    "de": "Zeichenbeschränkungen",
+    "fr": "Restrictions de caractères",
+    "tr": "Karakter kısıtlamaları",
+    "ru": "Ограничения персонажей"
   },
   "fields_client_flag_2": {
-    "en": "Client flag 2"
+    "en": "Client flag 2",
+    "es": "Bandera de cliente 2",
+    "pt": "Sinalizador de cliente 2",
+    "de": "Client-Flag 2",
+    "fr": "Indicateur client 2",
+    "tr": "İstemci bayrağı 2",
+    "ru": "Флаг клиента 2"
   },
   "fields_client_flag_3": {
-    "en": "Client flag 3"
+    "en": "Client flag 3",
+    "es": "Bandera de cliente 3",
+    "pt": "Sinalizador de cliente 3",
+    "de": "Client-Flag 3",
+    "fr": "Indicateur client 3",
+    "tr": "İstemci bayrağı 3",
+    "ru": "Флаг клиента 3"
   },
   "fields_durability": {
-    "en": "Durability"
+    "en": "Durability",
+    "es": "Durabilidad",
+    "pt": "Durabilidade",
+    "de": "Haltbarkeit",
+    "fr": "Durabilité",
+    "tr": "Dayanıklılık",
+    "ru": "Долговечность"
   },
   "fields_flat_damage_absorption": {
-    "en": "Flat damage absorption"
+    "en": "Flat damage absorption",
+    "es": "Absorción de daño plano",
+    "pt": "Absorção de dano plano",
+    "de": "Flache Schadensabsorption",
+    "fr": "Absorption des dégâts à plat",
+    "tr": "Düz hasar emilimi",
+    "ru": "Плоское поглощение урона"
   },
   "fields_grow_flag": {
-    "en": "Grow flag"
+    "en": "Grow flag",
+    "es": "Crecer bandera",
+    "pt": "Crescer bandeira",
+    "de": "Flagge wachsen lassen",
+    "fr": "Cultiver le drapeau",
+    "tr": "Bayrağı büyüt",
+    "ru": "Вырастить флаг"
   },
   "fields_ig_parameter": {
-    "en": "IG parameter"
+    "en": "IG parameter",
+    "es": "Parámetro IG",
+    "pt": "Parâmetro IG",
+    "de": "IG-Parameter",
+    "fr": "Paramètre IG",
+    "tr": "IG parametresi",
+    "ru": "Параметр IG"
   },
   "fields_loot_group": {
-    "en": "Loot group"
+    "en": "Loot group",
+    "es": "Grupo de botín",
+    "pt": "Grupo de saque",
+    "de": "Beutegruppe",
+    "fr": "Groupe de butin",
+    "tr": "Yağma grubu",
+    "ru": "Группа добычи"
   },
   "fields_loot_limit_selector": {
-    "en": "Loot limit selector"
+    "en": "Loot limit selector",
+    "es": "Selector de límite de botín",
+    "pt": "Seletor de limite de saque",
+    "de": "Beutelimit-Auswahl",
+    "fr": "Sélecteur de limite de butin",
+    "tr": "Yağma sınırı seçici",
+    "ru": "Селектор лимита добычи"
   },
   "fields_magic_resistance": {
-    "en": "Magic resistance"
+    "en": "Magic resistance",
+    "es": "Resistencia mágica",
+    "pt": "Resistência mágica",
+    "de": "Magieresistenz",
+    "fr": "Résistance magique",
+    "tr": "Büyü direnci",
+    "ru": "Магическое сопротивление"
   },
   "fields_movement_speed": {
-    "en": "Movement speed"
+    "en": "Movement speed",
+    "es": "Velocidad de movimiento",
+    "pt": "Velocidade de movimento",
+    "de": "Bewegungsgeschwindigkeit",
+    "fr": "Vitesse de déplacement",
+    "tr": "Hareket hızı",
+    "ru": "Скорость движения"
   },
   "fields_native_stack_flag": {
-    "en": "Native stack flag"
+    "en": "Native stack flag",
+    "es": "Bandera de pila nativa",
+    "pt": "Sinalizador de pilha nativa",
+    "de": "Native Stack-Flag",
+    "fr": "Indicateur de pile native",
+    "tr": "Yerel yığın bayrağı",
+    "ru": "Флаг собственного стека"
   },
   "fields_only": {
     "en": "Fields only.",
@@ -7422,28 +7785,76 @@
     "ru": "Только поля."
   },
   "fields_range_low_byte_of_skill_id": {
-    "en": "Range / low byte of skill ID"
+    "en": "Range / low byte of skill ID",
+    "es": "Rango / byte bajo de habilidad ID",
+    "pt": "Faixa/byte baixo da habilidade ID",
+    "de": "Bereich/Low-Byte des Skills ID",
+    "fr": "Plage / octet faible de compétence ID",
+    "tr": "Beceri aralığı / düşük bayt ID",
+    "ru": "Диапазон/младший байт навыка ID"
   },
   "fields_required_level": {
-    "en": "Required level"
+    "en": "Required level",
+    "es": "Nivel requerido",
+    "pt": "Nível necessário",
+    "de": "Erforderliches Niveau",
+    "fr": "Niveau requis",
+    "tr": "Gerekli seviye",
+    "ru": "Требуемый уровень"
   },
   "fields_rogue": {
-    "en": "Rogue"
+    "en": "Rogue",
+    "es": "Pícaro",
+    "pt": "Ladino",
+    "de": "Schurke",
+    "fr": "Voleur",
+    "tr": "Haydut",
+    "ru": "Разбойник"
   },
   "fields_sell_price": {
-    "en": "Sell price"
+    "en": "Sell price",
+    "es": "Precio de venta",
+    "pt": "Preço de venda",
+    "de": "Verkaufspreis",
+    "fr": "Prix de vente",
+    "tr": "Satış fiyatı",
+    "ru": "Цена продажи"
   },
   "fields_server_flag": {
-    "en": "Server flag"
+    "en": "Server flag",
+    "es": "Bandera del servidor",
+    "pt": "Bandeira do servidor",
+    "de": "Server-Flag",
+    "fr": "Indicateur du serveur",
+    "tr": "Sunucu bayrağı",
+    "ru": "Флаг сервера"
   },
   "fields_sockets": {
-    "en": "Sockets"
+    "en": "Sockets",
+    "es": "Enchufes",
+    "pt": "Soquetes",
+    "de": "Steckdosen",
+    "fr": "Prises",
+    "tr": "Soketler",
+    "ru": "Розетки"
   },
   "fields_special_effect": {
-    "en": "Special effect"
+    "en": "Special effect",
+    "es": "Efecto especial",
+    "pt": "Efeito especial",
+    "de": "Spezialeffekt",
+    "fr": "Effet spécial",
+    "tr": "Özel efekt",
+    "ru": "Специальный эффект"
   },
   "fields_vg_parameter": {
-    "en": "VG parameter"
+    "en": "VG parameter",
+    "es": "Parámetro VG",
+    "pt": "Parâmetro VG",
+    "de": "VG-Parameter",
+    "fr": "Paramètre VG",
+    "tr": "VG parametresi",
+    "ru": "Параметр VG"
   },
   "fighter": {
     "en": "Fighter",
@@ -9588,40 +9999,112 @@
     "ru": "Ящики предметов"
   },
   "item_boxes_view_0_no_item_opens_it": {
-    "en": "{0}  · no item opens it"
+    "en": "{0}  · no item opens it",
+    "es": "{0} · ningún elemento lo abre",
+    "pt": "{0} · nenhum item abre",
+    "de": "{0} · Kein Element öffnet es",
+    "fr": "{0} · aucun élément ne l'ouvre",
+    "tr": "{0} · hiçbir öğe onu açmıyor",
+    "ru": "{0} · ни один элемент не открывает его"
   },
   "item_boxes_view_add_box": {
-    "en": "Add box"
+    "en": "Add box",
+    "es": "Agregar cuadro",
+    "pt": "Adicionar caixa",
+    "de": "Feld hinzufügen",
+    "fr": "Ajouter une boîte",
+    "tr": "Kutu ekle",
+    "ru": "Добавить ящик"
   },
   "item_boxes_view_connect_the_database_to_name_and_add_items": {
-    "en": "\nConnect the database to name and add items."
+    "en": "\nConnect the database to name and add items.",
+    "es": "\nConecte la base de datos para nombrar y agregar elementos.",
+    "pt": "\nConecte o banco de dados para nomear e adicionar itens.",
+    "de": "\nVerbinden Sie die Datenbank, um Elemente zu benennen und hinzuzufügen.",
+    "fr": "\nConnectez la base de données pour nommer et ajouter des éléments.",
+    "tr": "\nÖğeleri adlandırmak ve eklemek için veritabanını bağlayın.",
+    "ru": "\nПодключите базу данных для присвоения имен и добавления элементов."
   },
   "item_boxes_view_duplicate_box": {
-    "en": "Duplicate box"
+    "en": "Duplicate box",
+    "es": "Caja duplicada",
+    "pt": "Caixa duplicada",
+    "de": "Doppelte Box",
+    "fr": "Boîte en double",
+    "tr": "Yinelenen kutu",
+    "ru": "Дублировать коробку"
   },
   "item_boxes_view_grade_0_1_items_2_3": {
-    "en": "Grade {0}  · {1} items: {2}{3}"
+    "en": "Grade {0}  · {1} items: {2}{3}",
+    "es": "Grado {0} · {1} artículos: {2} {3}",
+    "pt": "Classe {0} · Itens {1}: {2} {3}",
+    "de": "Güteklasse {0} · {1} Artikel: {2} {3}",
+    "fr": "Catégorie {0} · Articles {1} : {2} {3}",
+    "tr": "Derece {0} · {1} öğeler: {2} {3}",
+    "ru": "Марка {0} · Элементы {1}: {2} {3}"
   },
   "item_boxes_view_grade_0_no_items_the_server_disables_this_box": {
-    "en": "Grade {0}  · no items (the server disables this box)"
+    "en": "Grade {0}  · no items (the server disables this box)",
+    "es": "Calificación {0} · sin elementos (el servidor desactiva esta casilla)",
+    "pt": "Nota {0} · nenhum item (o servidor desativa esta caixa)",
+    "de": "Note {0} · keine Elemente (der Server deaktiviert dieses Feld)",
+    "fr": "Grade {0} · aucun élément (le serveur désactive cette case)",
+    "tr": "Derece {0} · öğe yok (sunucu bu kutuyu devre dışı bırakır)",
+    "ru": "Оценка {0} · нет предметов (сервер отключает этот флажок)"
   },
   "item_boxes_view_no_item": {
-    "en": "No item"
+    "en": "No item",
+    "es": "Ningún artículo",
+    "pt": "Nenhum item",
+    "de": "Kein Artikel",
+    "fr": "Aucun article",
+    "tr": "Öğe yok",
+    "ru": "Нет товара"
   },
   "item_boxes_view_unnamed_item": {
-    "en": "Unnamed item"
+    "en": "Unnamed item",
+    "es": "Artículo sin nombre",
+    "pt": "Item sem nome",
+    "de": "Unbenannter Artikel",
+    "fr": "Élément sans nom",
+    "tr": "Adsız öğe",
+    "ru": "Безымянный предмет"
   },
   "item_controls_applies_the_lapis_hp_sp_and_mp_bonuses_to": {
-    "en": "Applies the lapis HP, SP and MP bonuses to recovery."
+    "en": "Applies the lapis HP, SP and MP bonuses to recovery.",
+    "es": "Aplica los bonos de lapislázuli HP, SP y MP a la recuperación.",
+    "pt": "Aplica os bônus lapis HP, SP e MP à recuperação.",
+    "de": "Wendet die Lapis-Boni HP, SP und MP auf die Wiederherstellung an.",
+    "fr": "Applique les bonus de lapis HP, SP et MP à la récupération.",
+    "tr": "İyileşmeye lapis HP, SP ve MP bonuslarını uygular.",
+    "ru": "Применяет бонусы lapis HP, SP и MP к восстановлению."
   },
   "item_controls_base_chance_0": {
-    "en": "Base chance: {0}%"
+    "en": "Base chance: {0}%",
+    "es": "Probabilidad base: {0} %",
+    "pt": "Chance básica: {0}%",
+    "de": "Basischance: {0} %",
+    "fr": "Chance de base : {0} %",
+    "tr": "Temel şans: {0} %",
+    "ru": "Базовый шанс: {0} %."
   },
   "item_controls_npc_skill": {
-    "en": "NPC skill"
+    "en": "NPC skill",
+    "es": "Habilidad NPC",
+    "pt": "Habilidade NPC",
+    "de": "NPC-Fähigkeit",
+    "fr": "Compétence NPC",
+    "tr": "NPC becerisi",
+    "ru": "NPC навык"
   },
   "item_controls_this_npc_skill_is_missing_from_the_client_catalog": {
-    "en": "This NPC skill is missing from the client catalog."
+    "en": "This NPC skill is missing from the client catalog.",
+    "es": "Esta habilidad NPC falta en el catálogo del cliente.",
+    "pt": "Esta habilidade NPC está faltando no catálogo do cliente.",
+    "de": "Dieser NPC-Skill fehlt im Client-Katalog.",
+    "fr": "Cette compétence NPC est absente du catalogue client.",
+    "tr": "Bu NPC becerisi istemci kataloğunda eksik.",
+    "ru": "Этот навык NPC отсутствует в каталоге клиентов."
   },
   "item_counter": {
     "en": "Item Counter",
@@ -9633,94 +10116,274 @@
     "ru": "Счетчик предметов"
   },
   "item_filters_accessory": {
-    "en": "Accessory"
+    "en": "Accessory",
+    "es": "Accesorio",
+    "pt": "Acessório",
+    "de": "Zubehör",
+    "fr": "Accessoire",
+    "tr": "Aksesuar",
+    "ru": "Аксессуар"
   },
   "item_filters_amulets": {
-    "en": "Amulets"
+    "en": "Amulets",
+    "es": "Amuletos",
+    "pt": "Amuletos",
+    "de": "Amulette",
+    "fr": "Amulettes",
+    "tr": "Muskalar",
+    "ru": "Амулеты"
   },
   "item_filters_armors": {
-    "en": "Armors"
+    "en": "Armors",
+    "es": "Armaduras",
+    "pt": "Armaduras",
+    "de": "Rüstungen",
+    "fr": "Armures",
+    "tr": "Zırhlar",
+    "ru": "Доспехи"
   },
   "item_filters_bows": {
-    "en": "Bows"
+    "en": "Bows",
+    "es": "Arcos",
+    "pt": "Arcos",
+    "de": "Bögen",
+    "fr": "Arcs",
+    "tr": "Yaylar",
+    "ru": "Луки"
   },
   "item_filters_caps": {
-    "en": "Caps"
+    "en": "Caps",
+    "es": "Gorras",
+    "pt": "Bonés",
+    "de": "Mützen",
+    "fr": "Casquettes",
+    "tr": "Kapaklar",
+    "ru": "Кепки"
   },
   "item_filters_crossbows": {
-    "en": "Crossbows"
+    "en": "Crossbows",
+    "es": "Ballestas",
+    "pt": "Bestas",
+    "de": "Armbrüste",
+    "fr": "Arbalètes",
+    "tr": "Arbaletler",
+    "ru": "Арбалеты"
   },
   "item_filters_daggers": {
-    "en": "Daggers"
+    "en": "Daggers",
+    "es": "Dagas",
+    "pt": "Adagas",
+    "de": "Dolche",
+    "fr": "Dagues",
+    "tr": "Hançerler",
+    "ru": "Кинжалы"
   },
   "item_filters_dual_axes": {
-    "en": "Dual Axes"
+    "en": "Dual Axes",
+    "es": "Ejes duales",
+    "pt": "Eixos duplos",
+    "de": "Doppelachsen",
+    "fr": "Deux axes",
+    "tr": "Çift Eksen",
+    "ru": "Двойные оси"
   },
   "item_filters_gear": {
-    "en": "Gear"
+    "en": "Gear",
+    "es": "Engranaje",
+    "pt": "Engrenagem",
+    "de": "Ausrüstung",
+    "fr": "Équipement",
+    "tr": "Dişli",
+    "ru": "Шестерня"
   },
   "item_filters_goods": {
-    "en": "Goods"
+    "en": "Goods",
+    "es": "Bienes",
+    "pt": "Bens",
+    "de": "Waren",
+    "fr": "Marchandises",
+    "tr": "Mallar",
+    "ru": "Товары"
   },
   "item_filters_helmets": {
-    "en": "Helmets"
+    "en": "Helmets",
+    "es": "Cascos",
+    "pt": "Capacetes",
+    "de": "Helme",
+    "fr": "Casques",
+    "tr": "Kasklar",
+    "ru": "Шлемы"
   },
   "item_filters_javelins": {
-    "en": "Javelins"
+    "en": "Javelins",
+    "es": "Jabalinas",
+    "pt": "Dardos",
+    "de": "Speere",
+    "fr": "Javelots",
+    "tr": "Ciritler",
+    "ru": "Джавелины"
   },
   "item_filters_leggings": {
-    "en": "Leggings"
+    "en": "Leggings",
+    "es": "Polainas",
+    "pt": "Legging",
+    "de": "Leggings",
+    "fr": "Jambières",
+    "tr": "Tayt",
+    "ru": "Леггинсы"
   },
   "item_filters_linkable_to": {
-    "en": "Linkable to"
+    "en": "Linkable to",
+    "es": "Vinculable a",
+    "pt": "Vinculável a",
+    "de": "Verknüpfbar mit",
+    "fr": "Liable à",
+    "tr": "Bağlanabilir",
+    "ru": "Связывается с"
   },
   "item_filters_loops": {
-    "en": "Loops"
+    "en": "Loops",
+    "es": "Bucles",
+    "pt": "Laços",
+    "de": "Schleifen",
+    "fr": "Boucles",
+    "tr": "Döngüler",
+    "ru": "Петли"
   },
   "item_filters_mufflers": {
-    "en": "Mufflers"
+    "en": "Mufflers",
+    "es": "Silenciadores",
+    "pt": "Silenciadores",
+    "de": "Schalldämpfer",
+    "fr": "Silencieux",
+    "tr": "Susturucular",
+    "ru": "Глушители"
   },
   "item_filters_one_hand_axes": {
-    "en": "One-Hand Axes"
+    "en": "One-Hand Axes",
+    "es": "Hachas de una mano",
+    "pt": "Eixos de uma mão",
+    "de": "Einhandäxte",
+    "fr": "Haches à une main",
+    "tr": "Tek El Eksenleri",
+    "ru": "Одноручные топоры"
   },
   "item_filters_one_hand_blunts": {
-    "en": "One-Hand Blunts"
+    "en": "One-Hand Blunts",
+    "es": "Blunts de una mano",
+    "pt": "Blunts com uma mão",
+    "de": "Einhand-Blunts",
+    "fr": "Blunts à une main",
+    "tr": "Tek Elle Küntler",
+    "ru": "Одноручные притупления"
   },
   "item_filters_one_hand_swords": {
-    "en": "One-Hand Swords"
+    "en": "One-Hand Swords",
+    "es": "Espadas de una mano",
+    "pt": "Espadas de uma mão",
+    "de": "Einhandschwerter",
+    "fr": "Épées à une main",
+    "tr": "Tek El Kılıçları",
+    "ru": "Одноручные мечи"
   },
   "item_filters_protectors": {
-    "en": "Protectors"
+    "en": "Protectors",
+    "es": "Protectores",
+    "pt": "Protetores",
+    "de": "Beschützer",
+    "fr": "Protecteurs",
+    "tr": "Koruyucular",
+    "ru": "Защитники"
   },
   "item_filters_quest_items": {
-    "en": "Quest Items"
+    "en": "Quest Items",
+    "es": "Artículos de misión",
+    "pt": "Itens de missão",
+    "de": "Questgegenstände",
+    "fr": "Objets de quête",
+    "tr": "Görev Öğeleri",
+    "ru": "Квестовые предметы"
   },
   "item_filters_reverse_swords": {
-    "en": "Reverse Swords"
+    "en": "Reverse Swords",
+    "es": "Espadas inversas",
+    "pt": "Espadas reversas",
+    "de": "Umgekehrte Schwerter",
+    "fr": "Épées inversées",
+    "tr": "Ters Kılıçlar",
+    "ru": "Перевернутые мечи"
   },
   "item_filters_rings": {
-    "en": "Rings"
+    "en": "Rings",
+    "es": "Anillos",
+    "pt": "Anéis",
+    "de": "Ringe",
+    "fr": "Anneaux",
+    "tr": "Yüzükler",
+    "ru": "Кольца"
   },
   "item_filters_shields": {
-    "en": "Shields"
+    "en": "Shields",
+    "es": "Escudos",
+    "pt": "Escudos",
+    "de": "Schilde",
+    "fr": "Boucliers",
+    "tr": "Kalkanlar",
+    "ru": "Щиты"
   },
   "item_filters_spears": {
-    "en": "Spears"
+    "en": "Spears",
+    "es": "Lanzas",
+    "pt": "Lanças",
+    "de": "Speere",
+    "fr": "Lances",
+    "tr": "Mızraklar",
+    "ru": "Спирс"
   },
   "item_filters_staffs": {
-    "en": "Staffs"
+    "en": "Staffs",
+    "es": "Bastones",
+    "pt": "Cajados",
+    "de": "Mitarbeiter",
+    "fr": "Personnels",
+    "tr": "Personel",
+    "ru": "Персонал"
   },
   "item_filters_two_hand_axes": {
-    "en": "Two-Hand Axes"
+    "en": "Two-Hand Axes",
+    "es": "Hachas de dos manos",
+    "pt": "Machados de duas mãos",
+    "de": "Zweihandäxte",
+    "fr": "Haches à deux mains",
+    "tr": "Çift El Eksenleri",
+    "ru": "Двуручные топоры"
   },
   "item_filters_two_hand_blunts": {
-    "en": "Two-Hand Blunts"
+    "en": "Two-Hand Blunts",
+    "es": "Blunts de dos manos",
+    "pt": "Blunts de duas mãos",
+    "de": "Zweihand-Blunts",
+    "fr": "Blunts à deux mains",
+    "tr": "İki El Küntleri",
+    "ru": "Двуручные дубины"
   },
   "item_filters_two_hand_swords": {
-    "en": "Two-Hand Swords"
+    "en": "Two-Hand Swords",
+    "es": "Espadas de dos manos",
+    "pt": "Espadas de duas mãos",
+    "de": "Zweihandschwerter",
+    "fr": "Épées à deux mains",
+    "tr": "İki El Kılıçlar",
+    "ru": "Двуручные мечи"
   },
   "item_filters_walkers": {
-    "en": "Walkers"
+    "en": "Walkers",
+    "es": "Caminantes",
+    "pt": "Caminhantes",
+    "de": "Wanderer",
+    "fr": "Marcheurs",
+    "tr": "Yürüteçler",
+    "ru": "Уокеры"
   },
   "item_grade": {
     "en": "Item grade",
@@ -9849,7 +10512,13 @@
     "ru": "Комплекты предметов"
   },
   "item_sets_view_the_two_copies_differ_saving_writes_the_server_s": {
-    "en": "\nThe two copies differ: saving writes the server's to both."
+    "en": "\nThe two copies differ: saving writes the server's to both.",
+    "es": "\nLas dos copias difieren: al guardar se escribe la del servidor en ambas.",
+    "pt": "\nAs duas cópias são diferentes: salvar grava as do servidor em ambas.",
+    "de": "\nDie beiden Kopien unterscheiden sich: Beim Speichern werden die Server auf beide kopiert.",
+    "fr": "\nLes deux copies diffèrent: la sauvegarde écrit celle du serveur sur les deux.",
+    "tr": "\nİki kopya farklıdır: kaydetme, sunucunun kopyalarını her ikisine de yazar.",
+    "ru": "\nЭти две копии различаются: при сохранении в обе копируются данные сервера."
   },
   "item_slot": {
     "en": "Item slot:",
@@ -9906,31 +10575,85 @@
     "ru": "Товар недоступен"
   },
   "item_view_auras_ini_id": {
-    "en": "Auras.ini ID:"
+    "en": "Auras.ini ID:",
+    "es": "Auras.ini ID:",
+    "pt": "Auras.ini ID:",
+    "de": "Auras.ini ID:",
+    "fr": "Auras.ini ID:",
+    "tr": "Auras.ini ID:",
+    "ru": "Auras.ini ID:"
   },
   "item_view_costume_id": {
-    "en": "Costume ID:"
+    "en": "Costume ID:",
+    "es": "Disfraz ID:",
+    "pt": "Traje ID:",
+    "de": "Kostüm ID:",
+    "fr": "Déguisement ID:",
+    "tr": "Kostüm ID:",
+    "ru": "Костюм ID:"
   },
   "item_view_gear_editor": {
-    "en": "Gear Editor"
+    "en": "Gear Editor",
+    "es": "Editor de engranajes",
+    "pt": "Editor de equipamentos",
+    "de": "Gear-Editor",
+    "fr": "Éditeur d'équipement",
+    "tr": "Dişli Düzenleyici",
+    "ru": "Редактор снаряжения"
   },
   "item_view_item_definition": {
-    "en": "Item Definition"
+    "en": "Item Definition",
+    "es": "Definición del artículo",
+    "pt": "Definição de item",
+    "de": "Artikeldefinition",
+    "fr": "Définition de l'article",
+    "tr": "Öğe Tanımı",
+    "ru": "Определение предмета"
   },
   "item_view_model": {
-    "en": "Model:"
+    "en": "Model:",
+    "es": "Modelo:",
+    "pt": "Modelo:",
+    "de": "Modell:",
+    "fr": "Modèle :",
+    "tr": "Modeli:",
+    "ru": "Модель:"
   },
   "item_view_pet_mon_record": {
-    "en": "pet.MON record:"
+    "en": "pet.MON record:",
+    "es": "mascota. Registro MON:",
+    "pt": "animal de estimação. Registro MON:",
+    "de": "Haustier. MON-Datensatz:",
+    "fr": "animal de compagnie. Enregistrement MON :",
+    "tr": "evcil hayvan. MON kaydı:",
+    "ru": "домашнее животное. MON запись:"
   },
   "item_view_shield_editor": {
-    "en": "Shield Editor"
+    "en": "Shield Editor",
+    "es": "Editor de escudos",
+    "pt": "Editor de escudo",
+    "de": "Schild-Editor",
+    "fr": "Éditeur de bouclier",
+    "tr": "Kalkan Düzenleyici",
+    "ru": "Редактор щитов"
   },
   "item_view_weapon_editor": {
-    "en": "Weapon Editor"
+    "en": "Weapon Editor",
+    "es": "Editor de armas",
+    "pt": "Editor de armas",
+    "de": "Waffeneditor",
+    "fr": "Éditeur d'armes",
+    "tr": "Silah Editörü",
+    "ru": "Редактор оружия"
   },
   "item_view_wing_mon_record": {
-    "en": "wing.MON record:"
+    "en": "wing.MON record:",
+    "es": "ala. Registro MON:",
+    "pt": "asa. Registro MON:",
+    "de": "Flügel. MON-Datensatz:",
+    "fr": "aile. Enregistrement MON :",
+    "tr": "kanat. MON kaydı:",
+    "ru": "крыло. MON запись:"
   },
   "items": {
     "en": "Items",
@@ -11175,10 +11898,22 @@
     "ru": "Минуровень"
   },
   "mipmap_view_0_unsupported_file_s_were_skipped": {
-    "en": " {0} unsupported file(s) were skipped."
+    "en": " {0} unsupported file(s) were skipped.",
+    "es": " Se omitieron los archivos no compatibles con {0}.",
+    "pt": " Os arquivos {0} não suportados foram ignorados.",
+    "de": " {0} nicht unterstützte Datei(en) wurden übersprungen.",
+    "fr": " Les fichiers {0} non pris en charge ont été ignorés.",
+    "tr": " {0} desteklenmeyen dosya(lar) atlandı.",
+    "ru": " Неподдерживаемые файлы {0} были пропущены."
   },
   "mipmap_view_generating_mipmaps": {
-    "en": "Generating mipmaps…"
+    "en": "Generating mipmaps…",
+    "es": "Generando mapas MIP...",
+    "pt": "Gerando mipmaps…",
+    "de": "Mipmaps werden erstellt…",
+    "fr": "Génération de mipmaps…",
+    "tr": "Mipmap'ler oluşturuluyor…",
+    "ru": "Создание MIP-карт…"
   },
   "misfortunate": {
     "en": "Misfortunate",
@@ -11280,7 +12015,13 @@
     "ru": "MLT не прошла двустороннюю проверку."
   },
   "mlt_view_dds_file": {
-    "en": "DDS File"
+    "en": "DDS File",
+    "es": "Archivo DDS",
+    "pt": "Arquivo DDS",
+    "de": "DDS-Datei",
+    "fr": "Fichier DDS",
+    "tr": "DDS Dosyası",
+    "ru": "Файл DDS"
   },
   "mo2_has_no_attach_effect_slot_continue_with_the": {
     "en": "MO2 has no Attach effect slot. Continue with the selected format?",
@@ -11553,19 +12294,49 @@
     "ru": "MON Редактор текстур вершин"
   },
   "mon_view_0_and_bones_ini": {
-    "en": "{0} and bones.ini"
+    "en": "{0} and bones.ini",
+    "es": "{0} y bones.ini",
+    "pt": "{0} e bones.ini",
+    "de": "{0} und bones.ini",
+    "fr": "{0} et bones.ini",
+    "tr": "{0} ve bones.ini",
+    "ru": "{0} и bones.ini"
   },
   "mon_view_3d_files": {
-    "en": "3D files:"
+    "en": "3D files:",
+    "es": "Archivos 3D:",
+    "pt": "Arquivos 3D:",
+    "de": "3D-Dateien:",
+    "fr": "Fichiers 3D :",
+    "tr": "3D dosyalar:",
+    "ru": "3D-файлы:"
   },
   "mon_view_bones_ini": {
-    "en": "bones.ini"
+    "en": "bones.ini",
+    "es": "bones.ini",
+    "pt": "bones.ini",
+    "de": "bones.ini",
+    "fr": "bones.ini",
+    "tr": "bones.ini",
+    "ru": "bones.ini"
   },
   "mon_view_save_mon": {
-    "en": "Save MON"
+    "en": "Save MON",
+    "es": "Guardar MON",
+    "pt": "Salvar MON",
+    "de": "MON speichern",
+    "fr": "Enregistrer MON",
+    "tr": "MON dosyasını kaydet",
+    "ru": "Сохранить MON"
   },
   "mon_view_save_vehicle_tables": {
-    "en": "Save Vehicle Tables"
+    "en": "Save Vehicle Tables",
+    "es": "Guardar tablas de vehículos",
+    "pt": "Salvar tabelas de veículos",
+    "de": "Fahrzeugtabellen speichern",
+    "fr": "Enregistrer les tableaux de véhicules",
+    "tr": "Araç Tablolarını Kaydet",
+    "ru": "Сохранение таблиц транспортных средств"
   },
   "money1": {
     "en": "Money1",
@@ -11649,40 +12420,112 @@
     "ru": "Monster.SData не прошла двустороннюю проверку."
   },
   "monster_view_0_field_changes_across_1_mobids": {
-    "en": "{0} field changes across {1} MobIDs."
+    "en": "{0} field changes across {1} MobIDs.",
+    "es": "El campo {0} cambia en los MobID {1}.",
+    "pt": "O campo {0} muda nos MobIDs {1}.",
+    "de": "{0}-Feldänderungen über {1} MobIDs hinweg.",
+    "fr": "Le champ {0} change dans les MobID {1}.",
+    "tr": "{0} alanı, {1} MobID'ler arasında değişir.",
+    "ru": "Поле {0} изменяется в {1} MobID."
   },
   "monster_view_0_source_values_do_not_fit_the_client_field": {
-    "en": "{0} source values do not fit the client field and will be skipped."
+    "en": "{0} source values do not fit the client field and will be skipped.",
+    "es": "Los valores de origen {0} no se ajustan al campo del cliente y se omitirán.",
+    "pt": "Os valores de origem {0} não cabem no campo do cliente e serão ignorados.",
+    "de": "{0}-Quellwerte passen nicht in das Client-Feld und werden übersprungen.",
+    "fr": "Les valeurs source {0} ne correspondent pas au champ client et seront ignorées.",
+    "tr": "{0} kaynak değerleri istemci alanına uymuyor ve atlanacak.",
+    "ru": "Исходные значения {0} не соответствуют полю клиента и будут пропущены."
   },
   "monster_view_and_0_more_changes": {
-    "en": "… and {0} more changes."
+    "en": "… and {0} more changes.",
+    "es": "…y {0} más cambios.",
+    "pt": "… e {0} mais mudanças.",
+    "de": "… und {0} weitere Änderungen.",
+    "fr": "… et {0} plus de changements.",
+    "tr": "… ve {0} daha fazla değişiklik.",
+    "ru": "… и еще {0} изменения."
   },
   "monster_view_and_0_more_skipped_values": {
-    "en": "… and {0} more skipped values."
+    "en": "… and {0} more skipped values.",
+    "es": "… y {0} más valores omitidos.",
+    "pt": "… e {0} mais valores ignorados.",
+    "de": "… und {0} weitere übersprungene Werte.",
+    "fr": "… et {0} davantage de valeurs ignorées.",
+    "tr": "… ve {0} daha fazla atlanan değer.",
+    "ru": "… и {0} еще несколько пропущенных значений."
   },
   "monster_view_client_monster_sdata": {
-    "en": "Client Monster.SData"
+    "en": "Client Monster.SData",
+    "es": "Cliente Monster.SData",
+    "pt": "Cliente Monster.SData",
+    "de": "Kunde Monster.SData",
+    "fr": "Client Monster.SData",
+    "tr": "İstemci Monster.SData",
+    "ru": "Клиент Monster.SData"
   },
   "monster_view_connect_a_gx_sqlite_database_containing_this_mobid_to": {
-    "en": "Connect a GX SQLite database containing this MobID to view server fields."
+    "en": "Connect a GX SQLite database containing this MobID to view server fields.",
+    "es": "Conecte una base de datos GX SQLite que contenga este MobID para ver los campos del servidor.",
+    "pt": "Conecte um banco de dados GX SQLite contendo este MobID para visualizar os campos do servidor.",
+    "de": "Verbinden Sie eine GX SQLite-Datenbank mit diesem MobID, um Serverfelder anzuzeigen.",
+    "fr": "Connectez une base de données GX SQLite contenant ce MobID pour afficher les champs du serveur.",
+    "tr": "Sunucu alanlarını görüntülemek için bu MobID'yi içeren bir GX SQLite veritabanına bağlanın.",
+    "ru": "Подключите базу данных GX SQLite, содержащую этот MobID, для просмотра полей сервера."
   },
   "monster_view_differs_from_monster_sdata_0": {
-    "en": "Differs from Monster.SData ({0})"
+    "en": "Differs from Monster.SData ({0})",
+    "es": "Se diferencia de Monster.SData ({0})",
+    "pt": "Difere de Monster.SData ({0})",
+    "de": "Unterscheidet sich von Monster.SData ({0})",
+    "fr": "Diffère de Monster.SData ({0})",
+    "tr": "Monster.SData'den ({0}) farklıdır",
+    "ru": "Отличается от Monster.SData ({0})"
   },
   "monster_view_grade_0_0_0_100_steps_of_1": {
-    "en": "Grade 0–{0}\n0–100% · steps of {1}"
+    "en": "Grade 0–{0}\n0–100% · steps of {1}",
+    "es": "Grado 0– {0}\n0–100% · pasos de {1}",
+    "pt": "Grau 0– {0}\n0–100% · etapas de {1}",
+    "de": "Note 0– {0}\n0–100 % · Schritte von {1}",
+    "fr": "Niveau 0– {0}\n0–100 % · étapes de {1}",
+    "tr": "Derece 0– {0}\n%0–100 · {1} adımları",
+    "ru": "Степень 0– {0}\n0–100 % · шаги {1}"
   },
   "monster_view_import_uses_saved_database_values_pending_sqlite_edits_are": {
-    "en": "Import uses saved database values. Pending SQLite edits are excluded."
+    "en": "Import uses saved database values. Pending SQLite edits are excluded.",
+    "es": "La importación utiliza valores de base de datos guardados. Se excluyen las ediciones pendientes de SQLite.",
+    "pt": "A importação usa valores salvos do banco de dados. As edições pendentes de SQLite são excluídas.",
+    "de": "Beim Import werden gespeicherte Datenbankwerte verwendet. Ausstehende SQLite-Änderungen sind ausgeschlossen.",
+    "fr": "L'importation utilise les valeurs de base de données enregistrées. Les modifications SQLite en attente sont exclues.",
+    "tr": "İçe aktarma, kayıtlı veritabanı değerlerini kullanır. Bekleyen SQLite düzenlemeleri hariç tutulur.",
+    "ru": "Импорт использует сохраненные значения базы данных. Ожидающие изменения SQLite исключены."
   },
   "monster_view_mixed_values_set_or_clear_to_apply_to_the": {
-    "en": "Mixed values · Set or Clear to apply to the selection.\n"
+    "en": "Mixed values · Set or Clear to apply to the selection.\n",
+    "es": "Valores mixtos · Establecer o Borrar para aplicar a la selección.\n",
+    "pt": "Valores mistos · Defina ou desmarque para aplicar à seleção.\n",
+    "de": "Gemischte Werte · Festlegen oder Löschen, um sie auf die Auswahl anzuwenden.\n",
+    "fr": "Valeurs mixtes · Définir ou Effacer pour appliquer à la sélection.\n",
+    "tr": "Karışık değerler · Seçime uygulamak için Ayarla veya Temizle.\n",
+    "ru": "Смешанные значения · Установите или Очистите, чтобы применить к выбору.\n"
   },
   "monster_view_save_client": {
-    "en": "Save Client"
+    "en": "Save Client",
+    "es": "Guardar cliente",
+    "pt": "Salvar cliente",
+    "de": "Kunde speichern",
+    "fr": "Enregistrer le client",
+    "tr": "İstemciyi Kaydet",
+    "ru": "Сохранить клиента"
   },
   "monster_view_this_mobid_has_no_client_record": {
-    "en": "This MobID has no client record."
+    "en": "This MobID has no client record.",
+    "es": "Este MobID no tiene registro de cliente.",
+    "pt": "Este MobID não possui registro de cliente.",
+    "de": "Dieses MobID hat keinen Kundendatensatz.",
+    "fr": "Ce MobID n’a aucun dossier client.",
+    "tr": "Bu MobID'nin müşteri kaydı yok.",
+    "ru": "У этого MobID нет записи клиента."
   },
   "monsters": {
     "en": "Monsters",
@@ -12567,13 +13410,31 @@
     "ru": "NPC навык ID"
   },
   "npc_skill_sheet_form": {
-    "en": "Form:"
+    "en": "Form:",
+    "es": "Forma:",
+    "pt": "Formulário:",
+    "de": "Formular:",
+    "fr": "Formulaire :",
+    "tr": "Biçim:",
+    "ru": "Форма:"
   },
   "npc_skill_sheet_monster_id": {
-    "en": "Monster ID:"
+    "en": "Monster ID:",
+    "es": "Monstruo ID:",
+    "pt": "Monstro ID:",
+    "de": "Monster ID:",
+    "fr": "Monstre ID:",
+    "tr": "Canavar ID:",
+    "ru": "Монстр ID:"
   },
   "npc_skill_sheet_rank": {
-    "en": "Rank:"
+    "en": "Rank:",
+    "es": "Rango:",
+    "pt": "Classificação:",
+    "de": "Rang:",
+    "fr": "Rang :",
+    "tr": "Sıra:",
+    "ru": "Ранг:"
   },
   "npc_type_must_fit_in_0_255_and_the": {
     "en": "NPC type must fit in 0–255 and the type ID in 0–65,535.",
@@ -12639,40 +13500,112 @@
     "ru": "NpcQuest.SData{0}"
   },
   "npcquest_view_0_no_limit": {
-    "en": "(0: no limit)"
+    "en": "(0: no limit)",
+    "es": "(0: sin límite)",
+    "pt": "(0: sem limite)",
+    "de": "(0: keine Begrenzung)",
+    "fr": "(0 : aucune limite)",
+    "tr": "(0: sınır yok)",
+    "ru": "(0: без ограничений)"
   },
   "npcquest_view_given_by": {
-    "en": "Given by:"
+    "en": "Given by:",
+    "es": "Dado por:",
+    "pt": "Dado por:",
+    "de": "Gegeben von:",
+    "fr": "Donné par:",
+    "tr": "Tarafından verilmiştir:",
+    "ru": "Предоставлено:"
   },
   "npcquest_view_items": {
-    "en": "# Items"
+    "en": "# Items",
+    "es": "# artículos",
+    "pt": "# Itens",
+    "de": "# Artikel",
+    "fr": "# articles",
+    "tr": "# Öğe",
+    "ru": "# предметов"
   },
   "npcquest_view_merchant_editor": {
-    "en": "Merchant Editor"
+    "en": "Merchant Editor",
+    "es": "Editor de comerciantes",
+    "pt": "Editor Comerciante",
+    "de": "Händlerredakteur",
+    "fr": "Éditeur marchand",
+    "tr": "Satıcı Editörü",
+    "ru": "Редактор мерчанта"
   },
   "npcquest_view_no_level_requirement": {
-    "en": "No level requirement"
+    "en": "No level requirement",
+    "es": "Sin requisito de nivel",
+    "pt": "Sem exigência de nível",
+    "de": "Keine Levelanforderung",
+    "fr": "Aucune exigence de niveau",
+    "tr": "Seviye zorunluluğu yok",
+    "ru": "Нет требований к уровню"
   },
   "npcquest_view_no_sockets": {
-    "en": "No sockets"
+    "en": "No sockets",
+    "es": "Sin enchufes",
+    "pt": "Sem tomadas",
+    "de": "Keine Steckdosen",
+    "fr": "Pas de prises",
+    "tr": "Soket yok",
+    "ru": "Нет розеток"
   },
   "npcquest_view_qst_in": {
-    "en": "#Qst In"
+    "en": "#Qst In",
+    "es": "#Qst en",
+    "pt": "#QstIn",
+    "de": "#Qst In",
+    "fr": "#Qst dans",
+    "tr": "#Qst In",
+    "ru": "#Qst In"
   },
   "npcquest_view_qst_out": {
-    "en": "#Qst Out"
+    "en": "#Qst Out",
+    "es": "#Qst fuera",
+    "pt": "#Qst Fora",
+    "de": "#Qst Out",
+    "fr": "#Qst sorti",
+    "tr": "#Qst Çıkışı",
+    "ru": "#Qst Out"
   },
   "npcquest_view_quest_details": {
-    "en": "Quest Details"
+    "en": "Quest Details",
+    "es": "Detalles de la misión",
+    "pt": "Detalhes da missão",
+    "de": "Questdetails",
+    "fr": "Détails de la quête",
+    "tr": "Görev Ayrıntıları",
+    "ru": "Подробности квеста"
   },
   "npcquest_view_quest_for": {
-    "en": "Quest for:"
+    "en": "Quest for:",
+    "es": "Búsqueda de:",
+    "pt": "Busca por:",
+    "de": "Suche nach:",
+    "fr": "Quête de :",
+    "tr": "Arayış:",
+    "ru": "Квест для:"
   },
   "npcquest_view_received_by": {
-    "en": "Received by:"
+    "en": "Received by:",
+    "es": "Recibido por:",
+    "pt": "Recebido por:",
+    "de": "Erhalten von:",
+    "fr": "Reçu par:",
+    "tr": "Tarafından alındı:",
+    "ru": "Получено:"
   },
   "npcquest_view_standard_npc": {
-    "en": "Standard NPC"
+    "en": "Standard NPC",
+    "es": "Estándar NPC",
+    "pt": "Padrão NPC",
+    "de": "Standard NPC",
+    "fr": "Norme NPC",
+    "tr": "Standart NPC",
+    "ru": "Стандартный NPC"
   },
   "npcquest_write_interrupted_recovery_files_are_in_0_1": {
     "en": "NpcQuest write interrupted. Recovery files are in {0}. {1}",
@@ -12775,21 +13708,21 @@
   },
   "oj_max": {
     "en": "OJ max",
-    "es": "OJ máximo",
-    "pt": "OJ máx.",
-    "de": "OJ max",
-    "fr": "OJ maximum",
-    "tr": "OJ maksimum",
-    "ru": "OJ макс."
+    "es": "Recreación máxima",
+    "pt": "Recriação máxima",
+    "de": "Maximaler Neuwurf",
+    "fr": "Recréation maximale",
+    "tr": "Azami yeniden oluşturma",
+    "ru": "Максимум пересоздания"
   },
   "oj_rolls": {
     "en": "OJ rolls",
-    "es": "Rollos OJ",
-    "pt": "Rolos OJ",
-    "de": "OJ rollt",
-    "fr": "Rouleaux OJ",
-    "tr": "OJ ruloları",
-    "ru": "OJ рулоны"
+    "es": "Número de recreaciones",
+    "pt": "Número de recriações",
+    "de": "Anzahl der Neuwürfe",
+    "fr": "Nombre de recréations",
+    "tr": "Yeniden oluşturma sayısı",
+    "ru": "Количество пересозданий"
   },
   "ok": {
     "en": "Ok",
@@ -13836,13 +14769,31 @@
     "ru": "Выберите спавн"
   },
   "pickers_no_description_available": {
-    "en": "No description available."
+    "en": "No description available.",
+    "es": "No hay descripción disponible.",
+    "pt": "Nenhuma descrição disponível.",
+    "de": "Keine Beschreibung verfügbar.",
+    "fr": "Aucune description disponible.",
+    "tr": "Açıklama mevcut değil.",
+    "ru": "Описание отсутствует."
   },
   "pickers_no_inventory_icon": {
-    "en": "No inventory icon"
+    "en": "No inventory icon",
+    "es": "Sin icono de inventario",
+    "pt": "Nenhum ícone de inventário",
+    "de": "Kein Inventarsymbol",
+    "fr": "Aucune icône d'inventaire",
+    "tr": "Envanter simgesi yok",
+    "ru": "Нет значка инвентаря"
   },
   "pickers_no_matches": {
-    "en": "No matches"
+    "en": "No matches",
+    "es": "No hay coincidencias",
+    "pt": "Nenhuma correspondência",
+    "de": "Keine Übereinstimmungen",
+    "fr": "Aucune correspondance",
+    "tr": "Eşleşme yok",
+    "ru": "Нет совпадений"
   },
   "picking": {
     "en": "Picking…",
@@ -14457,7 +15408,13 @@
     "ru": "Идентификаторы строк квестов должны оставаться последовательными."
   },
   "quest_view_unknown_name": {
-    "en": "Unknown name"
+    "en": "Unknown name",
+    "es": "Nombre desconocido",
+    "pt": "Nome desconhecido",
+    "de": "Unbekannter Name",
+    "fr": "Nom inconnu",
+    "tr": "Bilinmeyen ad",
+    "ru": "Неизвестное имя"
   },
   "questitemid": {
     "en": "QuestItemID",
@@ -14614,20 +15571,20 @@
   },
   "ranger": {
     "en": "Ranger",
-    "es": "Guardabosques",
+    "es": "Ranger",
     "pt": "Ranger",
     "de": "Ranger",
     "fr": "Ranger",
-    "tr": "Korucu",
+    "tr": "Ranger",
     "ru": "Рейнджер"
   },
   "ranger_assassin": {
     "en": "Ranger/Assassin",
-    "es": "Guardabosques/Asesino",
+    "es": "Ranger/Asesino",
     "pt": "Ranger/Assassino",
-    "de": "Waldläufer/Attentäter",
-    "fr": "Rôdeur/Assassin",
-    "tr": "Korucu/Suikastçı",
+    "de": "Ranger/Attentäter",
+    "fr": "Ranger/Assassin",
+    "tr": "Ranger/Suikastçı",
     "ru": "Рейнджер/Убийца"
   },
   "rank_0": {
@@ -17340,97 +18297,283 @@
     "ru": "Размер (высота)"
   },
   "skill_catalog_aggro": {
-    "en": "Aggro"
+    "en": "Aggro",
+    "es": "Agro",
+    "pt": "Aggro",
+    "de": "Aggro",
+    "fr": "Aggro",
+    "tr": "Aggro",
+    "ru": "Агро"
   },
   "skill_catalog_attack_type": {
-    "en": "Attack type"
+    "en": "Attack type",
+    "es": "Tipo de ataque",
+    "pt": "Tipo de ataque",
+    "de": "Angriffstyp",
+    "fr": "Type d'attaque",
+    "tr": "Saldırı türü",
+    "ru": "Тип атаки"
   },
   "skill_catalog_cast_range": {
-    "en": "Cast range"
+    "en": "Cast range",
+    "es": "Gama de fundición",
+    "pt": "Alcance de elenco",
+    "de": "Wurfweite",
+    "fr": "Gamme de fonte",
+    "tr": "Yayın aralığı",
+    "ru": "Диапазон применения"
   },
   "skill_catalog_cast_time_0_25_s_units": {
-    "en": "Cast time (0.25 s units)"
+    "en": "Cast time (0.25 s units)",
+    "es": "Tiempo de lanzamiento (unidades de 0,25 s)",
+    "pt": "Tempo de lançamento (unidades de 0,25 s)",
+    "de": "Zauberzeit (0,25 s-Einheiten)",
+    "fr": "Temps d'incantation (unités de 0,25 s)",
+    "tr": "Yayın süresi (0,25 sn. birim)",
+    "ru": "Время применения (единицы по 0,25 с)"
   },
   "skill_catalog_category": {
-    "en": "Category"
+    "en": "Category",
+    "es": "Categoría",
+    "pt": "Categoria",
+    "de": "Kategorie",
+    "fr": "Catégorie",
+    "tr": "Kategori",
+    "ru": "Категория"
   },
   "skill_catalog_cooldown_seconds": {
-    "en": "Cooldown (seconds)"
+    "en": "Cooldown (seconds)",
+    "es": "Enfriamiento (segundos)",
+    "pt": "Tempo de espera (segundos)",
+    "de": "Abklingzeit (Sekunden)",
+    "fr": "Temps de recharge (secondes)",
+    "tr": "Bekleme süresi (saniye)",
+    "ru": "Время восстановления (секунды)"
   },
   "skill_catalog_damage_type": {
-    "en": "Damage type"
+    "en": "Damage type",
+    "es": "Tipo de daño",
+    "pt": "Tipo de dano",
+    "de": "Schadensart",
+    "fr": "Type de dommage",
+    "tr": "Hasar türü",
+    "ru": "Тип урона"
   },
   "skill_catalog_defense_type": {
-    "en": "Defense type"
+    "en": "Defense type",
+    "es": "Tipo de defensa",
+    "pt": "Tipo de defesa",
+    "de": "Verteidigungstyp",
+    "fr": "Type de défense",
+    "tr": "Savunma türü",
+    "ru": "Тип защиты"
   },
   "skill_catalog_defense_value": {
-    "en": "Defense value"
+    "en": "Defense value",
+    "es": "Valor de defensa",
+    "pt": "Valor de defesa",
+    "de": "Verteidigungswert",
+    "fr": "Valeur de défense",
+    "tr": "Savunma değeri",
+    "ru": "Оборонная ценность"
   },
   "skill_catalog_duration": {
-    "en": "Duration"
+    "en": "Duration",
+    "es": "Duración",
+    "pt": "Duração",
+    "de": "Dauer",
+    "fr": "Durée",
+    "tr": "Süre",
+    "ru": "Продолжительность"
   },
   "skill_catalog_duration_mode": {
-    "en": "Duration mode"
+    "en": "Duration mode",
+    "es": "Modo de duración",
+    "pt": "Modo de duração",
+    "de": "Dauermodus",
+    "fr": "Mode durée",
+    "tr": "Süre modu",
+    "ru": "Режим продолжительности"
   },
   "skill_catalog_effect_detail": {
-    "en": "Effect detail"
+    "en": "Effect detail",
+    "es": "Detalle del efecto",
+    "pt": "Detalhe do efeito",
+    "de": "Effektdetail",
+    "fr": "Détail de l'effet",
+    "tr": "Efekt detayı",
+    "ru": "Детализация эффекта"
   },
   "skill_catalog_effect_radius": {
-    "en": "Effect radius"
+    "en": "Effect radius",
+    "es": "Radio de efecto",
+    "pt": "Raio de efeito",
+    "de": "Wirkungsradius",
+    "fr": "Rayon d'effet",
+    "tr": "Etki yarıçapı",
+    "ru": "Радиус эффекта"
   },
   "skill_catalog_hp_threshold": {
-    "en": "HP threshold"
+    "en": "HP threshold",
+    "es": "Umbral HP",
+    "pt": "Limite HP",
+    "de": "HP-Schwellenwert",
+    "fr": "Seuil HP",
+    "tr": "HP eşiği",
+    "ru": "Порог HP"
   },
   "skill_catalog_legacy_disable_flag": {
-    "en": "Legacy disable flag"
+    "en": "Legacy disable flag",
+    "es": "Bandera de desactivación heredada",
+    "pt": "Sinalizador de desativação herdado",
+    "de": "Legacy-Deaktivierungsflag",
+    "fr": "Indicateur de désactivation hérité",
+    "tr": "Eski devre dışı bırakma bayrağı",
+    "ru": "Флаг отключения устаревших версий"
   },
   "skill_catalog_legacy_growth": {
-    "en": "Legacy growth"
+    "en": "Legacy growth",
+    "es": "Crecimiento heredado",
+    "pt": "Crescimento legado",
+    "de": "Legacy-Wachstum",
+    "fr": "Croissance héritée",
+    "tr": "Eski büyüme",
+    "ru": "Унаследованный рост"
   },
   "skill_catalog_linked_cooldown_skill_id": {
-    "en": "Linked cooldown skill ID"
+    "en": "Linked cooldown skill ID",
+    "es": "Habilidad de enfriamiento vinculada ID",
+    "pt": "Habilidade de resfriamento vinculada ID",
+    "de": "Verknüpfte Abklingfähigkeit ID",
+    "fr": "Compétence de temps de recharge liée ID",
+    "tr": "Bağlantılı bekleme süresi becerisi ID",
+    "ru": "Связанное умение с перезарядкой ID"
   },
   "skill_catalog_mp_cost": {
-    "en": "MP cost"
+    "en": "MP cost",
+    "es": "Costo de MP",
+    "pt": "Custo MP",
+    "de": "MP Kosten",
+    "fr": "Coût MP",
+    "tr": "MP maliyeti",
+    "ru": "Стоимость MP"
   },
   "skill_catalog_multi_hit": {
-    "en": "Multi-hit"
+    "en": "Multi-hit",
+    "es": "Multi-golpe",
+    "pt": "Multi-hit",
+    "de": "Mehrfachtreffer",
+    "fr": "Coups multiples",
+    "tr": "Çoklu vuruş",
+    "ru": "Мультихит"
   },
   "skill_catalog_passive_weapon_1": {
-    "en": "Passive weapon 1"
+    "en": "Passive weapon 1",
+    "es": "Arma pasiva 1",
+    "pt": "Arma passiva 1",
+    "de": "Passive Waffe 1",
+    "fr": "Arme passive 1",
+    "tr": "Pasif silah 1",
+    "ru": "Пассивное оружие 1"
   },
   "skill_catalog_passive_weapon_2": {
-    "en": "Passive weapon 2"
+    "en": "Passive weapon 2",
+    "es": "Arma pasiva 2",
+    "pt": "Arma passiva 2",
+    "de": "Passive Waffe 2",
+    "fr": "Arme passive 2",
+    "tr": "Pasif silah 2",
+    "ru": "Пассивное оружие 2"
   },
   "skill_catalog_passive_weapon_bonus": {
-    "en": "Passive weapon bonus"
+    "en": "Passive weapon bonus",
+    "es": "Bonificación de arma pasiva",
+    "pt": "Bônus de arma passiva",
+    "de": "Passiver Waffenbonus",
+    "fr": "Bonus d'arme passive",
+    "tr": "Pasif silah bonusu",
+    "ru": "Бонус пассивного оружия"
   },
   "skill_catalog_periodic_damage_type": {
-    "en": "Periodic damage type"
+    "en": "Periodic damage type",
+    "es": "Tipo de daño periódico",
+    "pt": "Tipo de dano periódico",
+    "de": "Periodischer Schadenstyp",
+    "fr": "Type de dommage périodique",
+    "tr": "Periyodik hasar türü",
+    "ru": "Тип периодического урона"
   },
   "skill_catalog_required_character_level": {
-    "en": "Required character level"
+    "en": "Required character level",
+    "es": "Nivel de personaje requerido",
+    "pt": "Nível de personagem necessário",
+    "de": "Erforderliche Charakterstufe",
+    "fr": "Niveau de personnage requis",
+    "tr": "Gerekli karakter seviyesi",
+    "ru": "Требуемый уровень персонажа"
   },
   "skill_catalog_sp_cost": {
-    "en": "SP cost"
+    "en": "SP cost",
+    "es": "Costo de SP",
+    "pt": "Custo SP",
+    "de": "SP Kosten",
+    "fr": "Coût SP",
+    "tr": "SP maliyeti",
+    "ru": "Стоимость SP"
   },
   "skill_catalog_status_type": {
-    "en": "Status type"
+    "en": "Status type",
+    "es": "Tipo de estado",
+    "pt": "Tipo de status",
+    "de": "Statustyp",
+    "fr": "Type de statut",
+    "tr": "Durum türü",
+    "ru": "Тип статуса"
   },
   "skill_catalog_success_type": {
-    "en": "Success type"
+    "en": "Success type",
+    "es": "Tipo de éxito",
+    "pt": "Tipo de sucesso",
+    "de": "Erfolgstyp",
+    "fr": "Type de réussite",
+    "tr": "Başarı türü",
+    "ru": "Тип успеха"
   },
   "skill_catalog_success_value": {
-    "en": "Success value"
+    "en": "Success value",
+    "es": "Valor del éxito",
+    "pt": "Valor de sucesso",
+    "de": "Erfolgswert",
+    "fr": "Valeur de réussite",
+    "tr": "Başarı değeri",
+    "ru": "Значение успеха"
   },
   "skill_catalog_transformation_type": {
-    "en": "Transformation type"
+    "en": "Transformation type",
+    "es": "Tipo de transformación",
+    "pt": "Tipo de transformação",
+    "de": "Transformationstyp",
+    "fr": "Type de transformation",
+    "tr": "Dönüşüm türü",
+    "ru": "Тип трансформации"
   },
   "skill_catalog_transformation_value": {
-    "en": "Transformation value"
+    "en": "Transformation value",
+    "es": "Valor de transformación",
+    "pt": "Valor de transformação",
+    "de": "Transformationswert",
+    "fr": "Valeur de transformation",
+    "tr": "Dönüşüm değeri",
+    "ru": "Ценность трансформации"
   },
   "skill_catalog_visual_effect": {
-    "en": "Visual effect"
+    "en": "Visual effect",
+    "es": "Efecto visual",
+    "pt": "Efeito visual",
+    "de": "Visueller Effekt",
+    "fr": "Effet visuel",
+    "tr": "Görsel efekt",
+    "ru": "Визуальный эффект"
   },
   "skill_editor": {
     "en": "Skill Editor",
@@ -17460,55 +18603,157 @@
     "ru": "Информация о навыке:"
   },
   "skill_layout_0_fixed_periodic_damage": {
-    "en": "0 Fixed periodic damage"
+    "en": "0 Fixed periodic damage",
+    "es": "0 Daño periódico fijo",
+    "pt": "0 Dano periódico corrigido",
+    "de": "0 Regelmäßiger Schaden behoben",
+    "fr": "0 Correction des dégâts périodiques",
+    "tr": "0 Sabit periyodik hasar",
+    "ru": "0 Исправлен периодический урон"
   },
   "skill_layout_12_doubling_poison": {
-    "en": "12 Doubling poison"
+    "en": "12 Doubling poison",
+    "es": "12 Duplicar el veneno",
+    "pt": "12 Veneno duplicado",
+    "de": "12 Verdoppelungsgift",
+    "fr": "12 Doubler le poison",
+    "tr": "12 İki katına çıkan zehir",
+    "ru": "12 Удвоение яда"
   },
   "skill_layout_3_current_pool_multiplier": {
-    "en": "3 Current pool multiplier"
+    "en": "3 Current pool multiplier",
+    "es": "3 Multiplicador del grupo actual",
+    "pt": "3 Multiplicador do pool atual",
+    "de": "3 Aktueller Pool-Multiplikator",
+    "fr": "3 Multiplicateur de pool actuel",
+    "tr": "3 Mevcut havuz çarpanı",
+    "ru": "3 Множитель текущего пула"
   },
   "skill_layout_4_max_pool_percentage": {
-    "en": "4 Max pool percentage"
+    "en": "4 Max pool percentage",
+    "es": "4 Porcentaje máximo del grupo",
+    "pt": "4 Porcentagem máxima do pool",
+    "de": "4 Maximaler Pool-Prozentsatz",
+    "fr": "4 Pourcentage maximum du pool",
+    "tr": "4 Maksimum havuz yüzdesi",
+    "ru": "4 Максимальный процент пула"
   },
   "skill_layout_5_current_pool_percentage": {
-    "en": "5 Current pool percentage"
+    "en": "5 Current pool percentage",
+    "es": "5 Porcentaje actual del grupo",
+    "pt": "5 Porcentagem atual do pool",
+    "de": "5 Aktueller Pool-Prozentsatz",
+    "fr": "5 Pourcentage actuel du pool",
+    "tr": "5 Mevcut havuz yüzdesi",
+    "ru": "5 Текущий процент пула"
   },
   "skill_layout_6_attack_rec_multiplier": {
-    "en": "6 Attack + REC multiplier"
+    "en": "6 Attack + REC multiplier",
+    "es": "6 Ataque + multiplicador REC",
+    "pt": "6 Ataque + multiplicador REC",
+    "de": "6 Angriff + REC-Multiplikator",
+    "fr": "6 Attaque + multiplicateur REC",
+    "tr": "6 Saldırı + REC çarpanı",
+    "ru": "6 Атака + множитель REC"
   },
   "skill_layout_7_attack_rec_fixed_bonus": {
-    "en": "7 Attack + REC + fixed bonus"
+    "en": "7 Attack + REC + fixed bonus",
+    "es": "7 Ataque + REC + bonificación fija",
+    "pt": "7 Ataque + REC + bônus fixo",
+    "de": "7 Angriff + REC + fester Bonus",
+    "fr": "7 Attaque + REC + bonus fixe",
+    "tr": "7 Saldırı + REC + sabit bonus",
+    "ru": "7 Атака + REC + фиксированный бонус"
   },
   "skill_layout_add_damage": {
-    "en": "Add. Damage"
+    "en": "Add. Damage",
+    "es": "Añadir. Daño",
+    "pt": "Adicionar. Dano",
+    "de": "Hinzufügen. Schaden",
+    "fr": "Ajouter. Dommages",
+    "tr": "Ekle. Hasar",
+    "ru": "Добавить. Урон"
   },
   "skill_layout_base_damage": {
-    "en": "Base Damage"
+    "en": "Base Damage",
+    "es": "Daño básico",
+    "pt": "Dano Básico",
+    "de": "Grundschaden",
+    "fr": "Dommages de base",
+    "tr": "Temel Hasar",
+    "ru": "Базовый урон"
   },
   "skill_layout_degeneration": {
-    "en": "Degeneration"
+    "en": "Degeneration",
+    "es": "Degeneración",
+    "pt": "Degeneração",
+    "de": "Degeneration",
+    "fr": "Dégénérescence",
+    "tr": "Dejenerasyon",
+    "ru": "Вырождение"
   },
   "skill_layout_disguise": {
-    "en": "Disguise"
+    "en": "Disguise",
+    "es": "Disfrazarse",
+    "pt": "Disfarce",
+    "de": "Verkleidung",
+    "fr": "Déguisement",
+    "tr": "Kılık değiştir",
+    "ru": "Маскировка"
   },
   "skill_layout_evolution_1": {
-    "en": "Evolution 1"
+    "en": "Evolution 1",
+    "es": "Evolución 1",
+    "pt": "Evolução 1",
+    "de": "Entwicklung 1",
+    "fr": "Évolution 1",
+    "tr": "Evrim 1",
+    "ru": "Эволюция 1"
   },
   "skill_layout_evolution_2": {
-    "en": "Evolution 2"
+    "en": "Evolution 2",
+    "es": "Evolución 2",
+    "pt": "Evolução 2",
+    "de": "Entwicklung 2",
+    "fr": "Évolution 2",
+    "tr": "Evrim 2",
+    "ru": "Эволюция 2"
   },
   "skill_layout_evolution_3": {
-    "en": "Evolution 3"
+    "en": "Evolution 3",
+    "es": "Evolución 3",
+    "pt": "Evolução 3",
+    "de": "Entwicklung 3",
+    "fr": "Évolution 3",
+    "tr": "Evrim 3",
+    "ru": "Эволюция 3"
   },
   "skill_layout_heal_over_time": {
-    "en": "Heal over time"
+    "en": "Heal over time",
+    "es": "Sanar con el tiempo",
+    "pt": "Cure com o tempo",
+    "de": "Heile mit der Zeit",
+    "fr": "Guérir avec le temps",
+    "tr": "Zamanla iyileş",
+    "ru": "Выздоравливайте со временем"
   },
   "skill_layout_monster_copy": {
-    "en": "Monster Copy"
+    "en": "Monster Copy",
+    "es": "Copia del monstruo",
+    "pt": "Cópia Monstro",
+    "de": "Monsterkopie",
+    "fr": "Copie de monstre",
+    "tr": "Canavar Kopyası",
+    "ru": "Копия монстра"
   },
   "skill_layout_time_damage": {
-    "en": "Time Damage"
+    "en": "Time Damage",
+    "es": "Daño de tiempo",
+    "pt": "Dano Temporal",
+    "de": "Zeitschaden",
+    "fr": "Dégâts de temps",
+    "tr": "Zaman Hasarı",
+    "ru": "Временной урон"
   },
   "skill_names_and_descriptions": {
     "en": "Skill Names and Descriptions",
@@ -17538,31 +18783,85 @@
     "ru": "Ранг навыка {0}"
   },
   "skill_sheet_animation": {
-    "en": "Animation:"
+    "en": "Animation:",
+    "es": "Animación:",
+    "pt": "Animação:",
+    "de": "Animation:",
+    "fr": "Animations :",
+    "tr": "Animasyon:",
+    "ru": "Анимация:"
   },
   "skill_sheet_category": {
-    "en": "Category:"
+    "en": "Category:",
+    "es": "Categoría:",
+    "pt": "Categoria:",
+    "de": "Kategorie:",
+    "fr": "Catégorie :",
+    "tr": "Kategori:",
+    "ru": "Категория:"
   },
   "skill_sheet_in_mode": {
-    "en": "in mode:"
+    "en": "in mode:",
+    "es": "en modo:",
+    "pt": "no modo:",
+    "de": "im Modus:",
+    "fr": "en mode :",
+    "tr": "modunda:",
+    "ru": "в режиме:"
   },
   "skill_sheet_or": {
-    "en": "or"
+    "en": "or",
+    "es": "o",
+    "pt": "ou",
+    "de": "oder",
+    "fr": "ou",
+    "tr": "veya",
+    "ru": "или"
   },
   "skill_sheet_skill_usable_with": {
-    "en": "Skill usable with:"
+    "en": "Skill usable with:",
+    "es": "Habilidad utilizable con:",
+    "pt": "Habilidade utilizável com:",
+    "de": "Fähigkeit verwendbar mit:",
+    "fr": "Compétence utilisable avec:",
+    "tr": "Şunlarla kullanılabilen beceri:",
+    "ru": "Навык можно использовать с:"
   },
   "skill_sheet_stat_0": {
-    "en": "Stat. {0}:"
+    "en": "Stat. {0}:",
+    "es": "Estadística.  {0}:",
+    "pt": "Estado.  {0}:",
+    "de": "Stat.  {0}:",
+    "fr": "Stat.  {0}:",
+    "tr": "İstatistik  {0}:",
+    "ru": "Стат.  {0}:"
   },
   "skill_sheet_used_by": {
-    "en": "Used by:"
+    "en": "Used by:",
+    "es": "Utilizado por:",
+    "pt": "Usado por:",
+    "de": "Verwendet von:",
+    "fr": "Utilisé par :",
+    "tr": "Kullanan:",
+    "ru": "Используется:"
   },
   "skill_view_0_edited_ranks": {
-    "en": "    {0} edited ranks"
+    "en": "    {0} edited ranks",
+    "es": "    Rangos editados {0}",
+    "pt": "    Classificações editadas {0}",
+    "de": "    {0} bearbeitete Ränge",
+    "fr": "    Classements modifiés {0}",
+    "tr": "    {0} düzenlenmiş sıralamalar",
+    "ru": "    {0} отредактировал ранги"
   },
   "skill_view_0_skills": {
-    "en": "{0} skills"
+    "en": "{0} skills",
+    "es": "Habilidades {0}",
+    "pt": "Habilidades {0}",
+    "de": "{0}-Fähigkeiten",
+    "fr": "Compétences {0}",
+    "tr": "{0} becerileri",
+    "ru": "{0} навыки"
   },
   "skillid": {
     "en": "SkillID",
@@ -18033,13 +19332,31 @@
     "ru": "Значение SQLite"
   },
   "sqlite_view_forge_cost_reqig": {
-    "en": "Forge cost (ReqIg)"
+    "en": "Forge cost (ReqIg)",
+    "es": "Costo de forja (ReqIg)",
+    "pt": "Custo de forja (ReqIg)",
+    "de": "Schmiedekosten (ReqIg)",
+    "fr": "Coût de la forge (ReqIg)",
+    "tr": "Dövme maliyeti (ReqIg)",
+    "ru": "Стоимость кузницы (ReqIg)"
   },
   "sqlite_view_spell_group_reqig": {
-    "en": "Spell group (ReqIg)"
+    "en": "Spell group (ReqIg)",
+    "es": "Grupo de hechizos (ReqIg)",
+    "pt": "Grupo de feitiços (ReqIg)",
+    "de": "Zaubergruppe (ReqIg)",
+    "fr": "Groupe de sorts (ReqIg)",
+    "tr": "Yazım grubu (ReqIg)",
+    "ru": "Группа заклинаний (ReqIg)"
   },
   "sqlite_view_valid_values": {
-    "en": "Valid values: "
+    "en": "Valid values: ",
+    "es": "Valores válidos: ",
+    "pt": "Valores válidos: ",
+    "de": "Gültige Werte: ",
+    "fr": "Valeurs valides : ",
+    "tr": "Geçerli değerler: ",
+    "ru": "Допустимые значения: "
   },
   "stack": {
     "en": "Stack",
@@ -18213,16 +19530,40 @@
     "ru": "Отредактированы стартовые элементы; Save записывает их в SQLite."
   },
   "starter_items_health": {
-    "en": "Health"
+    "en": "Health",
+    "es": "Salud",
+    "pt": "Saúde",
+    "de": "Gesundheit",
+    "fr": "Santé",
+    "tr": "Sağlık",
+    "ru": "Здоровье"
   },
   "starter_items_intelligence": {
-    "en": "Intelligence"
+    "en": "Intelligence",
+    "es": "Inteligencia",
+    "pt": "Inteligência",
+    "de": "Intelligenz",
+    "fr": "Renseignement",
+    "tr": "İstihbarat",
+    "ru": "Интеллект"
   },
   "starter_items_mana": {
-    "en": "Mana"
+    "en": "Mana",
+    "es": "Maná",
+    "pt": "Mana",
+    "de": "Mana",
+    "fr": "Mana",
+    "tr": "Mana",
+    "ru": "Мана"
   },
   "starter_items_reaction": {
-    "en": "Reaction"
+    "en": "Reaction",
+    "es": "Reacción",
+    "pt": "Reação",
+    "de": "Reaktion",
+    "fr": "Réaction",
+    "tr": "Tepki",
+    "ru": "Реакция"
   },
   "starter_items_saved_backup_0": {
     "en": "Starter items saved · Backup {0}",
@@ -18234,16 +19575,40 @@
     "ru": "Начальные предметы сохранены · Резервная копия {0}"
   },
   "starter_items_stamina": {
-    "en": "Stamina"
+    "en": "Stamina",
+    "es": "Resistencia",
+    "pt": "Vigor",
+    "de": "Ausdauer",
+    "fr": "Endurance",
+    "tr": "Dayanıklılık",
+    "ru": "Выносливость"
   },
   "starter_items_view_granted_in_this_order": {
-    "en": "Granted in this order — "
+    "en": "Granted in this order — ",
+    "es": "Concedido en este orden - ",
+    "pt": "Concedido nesta ordem - ",
+    "de": "In dieser Reihenfolge erteilt – ",
+    "fr": "Accordé dans cet ordre : ",
+    "tr": "Bu sırayla verildi - ",
+    "ru": "Предоставляется в таком порядке — "
   },
   "starter_items_view_item_icons_0": {
-    "en": "Item icons: {0}"
+    "en": "Item icons: {0}",
+    "es": "Iconos de elementos: {0}",
+    "pt": "Ícones de itens: {0}",
+    "de": "Artikelsymbole: {0}",
+    "fr": "Icônes d'articles : {0}",
+    "tr": "Öğe simgeleri: {0}",
+    "ru": "Иконки предметов: {0}"
   },
   "starter_items_view_some_rows_do_not_fit_their_position_the_server": {
-    "en": "\n\nSome rows do not fit their position; the server will carry them in the bag."
+    "en": "\n\nSome rows do not fit their position; the server will carry them in the bag.",
+    "es": "\n\nAlgunas filas no encajan en su posición; el servidor los llevará en la bolsa.",
+    "pt": "\n\nAlgumas linhas não cabem em sua posição; o servidor os carregará na bolsa.",
+    "de": "\n\nEinige Zeilen passen nicht in ihre Position; Der Server trägt sie in der Tasche.",
+    "fr": "\n\nCertaines lignes ne correspondent pas à leur position ; le serveur les portera dans le sac.",
+    "tr": "\n\nBazı satırlar konumlarına uymuyor; sunucu bunları çantada taşıyacaktır.",
+    "ru": "\n\nНекоторые строки не соответствуют своему положению; сервер будет нести их в сумке."
   },
   "starting_attributes_including_the_racial_bonus_automatic_gains_per": {
     "en": "Starting attributes (including the racial bonus), automatic gains per level and the unspent stat and skill points granted on each level-up, for every playable race and class. Existing characters keep their saved attributes. Restart GX World after saving.",
@@ -18498,76 +19863,220 @@
     "ru": "Краткое описание: («Квестовая миссия» в окне квеста)"
   },
   "svmap_edit_map_record": {
-    "en": "Map record"
+    "en": "Map record",
+    "es": "Registro de mapa",
+    "pt": "Registro do mapa",
+    "de": "Kartenaufzeichnung",
+    "fr": "Enregistrement cartographique",
+    "tr": "Harita kaydı",
+    "ru": "Запись карты"
   },
   "svmap_view_area": {
-    "en": "Area"
+    "en": "Area",
+    "es": "Área",
+    "pt": "Área",
+    "de": "Bereich",
+    "fr": "Zone",
+    "tr": "Alan",
+    "ru": "Площадь"
   },
   "svmap_view_dest": {
-    "en": "Dest"
+    "en": "Dest",
+    "es": "Destino",
+    "pt": "Destino",
+    "de": "Ziel",
+    "fr": "Destination",
+    "tr": "Hedef",
+    "ru": "Место назначения"
   },
   "svmap_view_faction_portal_id": {
-    "en": "Faction / portal ID"
+    "en": "Faction / portal ID",
+    "es": "Facción / portal ID",
+    "pt": "Facção/portal ID",
+    "de": "Fraktion / Portal ID",
+    "fr": "Faction / portail ID",
+    "tr": "Grup / portal ID",
+    "ru": "Фракция/портал ID"
   },
   "svmap_view_indx": {
-    "en": "Indx"
+    "en": "Indx",
+    "es": "Índice",
+    "pt": "Índice",
+    "de": "Index",
+    "fr": "Index",
+    "tr": "Dizin",
+    "ru": "Индекс"
   },
   "svmap_view_l_max": {
-    "en": "L.Max"
+    "en": "L.Max",
+    "es": "L.máx.",
+    "pt": "L.Max",
+    "de": "L.Max",
+    "fr": "L.Max",
+    "tr": "L.Maks",
+    "ru": "Л.Макс"
   },
   "svmap_view_l_min": {
-    "en": "L.Min"
+    "en": "L.Min",
+    "es": "L.Min",
+    "pt": "L.min",
+    "de": "L.Min",
+    "fr": "L.Min",
+    "tr": "L.Min",
+    "ru": "Л.Мин"
   },
   "svmap_view_label": {
-    "en": "Label"
+    "en": "Label",
+    "es": "Etiqueta",
+    "pt": "Etiqueta",
+    "de": "Etikett",
+    "fr": "Étiquette",
+    "tr": "Etiket",
+    "ru": "Этикетка"
   },
   "svmap_view_ladders": {
-    "en": "Ladders"
+    "en": "Ladders",
+    "es": "Escaleras",
+    "pt": "Escadas",
+    "de": "Leitern",
+    "fr": "Échelles",
+    "tr": "Merdivenler",
+    "ru": "Лестницы"
   },
   "svmap_view_monster_areas": {
-    "en": "Monster Areas"
+    "en": "Monster Areas",
+    "es": "Áreas de monstruos",
+    "pt": "Áreas de Monstros",
+    "de": "Monstergebiete",
+    "fr": "Zones de monstres",
+    "tr": "Canavar Bölgeleri",
+    "ru": "Области монстров"
   },
   "svmap_view_monster_areas_2": {
-    "en": "Monster areas"
+    "en": "Monster areas",
+    "es": "Áreas de monstruos",
+    "pt": "Áreas de monstros",
+    "de": "Monstergebiete",
+    "fr": "Zones de monstres",
+    "tr": "Canavar alanları",
+    "ru": "Области монстров"
   },
   "svmap_view_monsters_in_area": {
-    "en": "Monsters in area"
+    "en": "Monsters in area",
+    "es": "Monstruos en el área",
+    "pt": "Monstros na área",
+    "de": "Monster in der Gegend",
+    "fr": "Monstres dans la zone",
+    "tr": "Bölgedeki canavarlar",
+    "ru": "Монстры на территории"
   },
   "svmap_view_name_mode": {
-    "en": "Name mode"
+    "en": "Name mode",
+    "es": "Modo de nombre",
+    "pt": "Modo de nome",
+    "de": "Namensmodus",
+    "fr": "Mode nom",
+    "tr": "Ad modu",
+    "ru": "Режим имени"
   },
   "svmap_view_named_areas": {
-    "en": "Named Areas"
+    "en": "Named Areas",
+    "es": "Áreas nombradas",
+    "pt": "Áreas Nomeadas",
+    "de": "Benannte Bereiche",
+    "fr": "Zones nommées",
+    "tr": "Adlandırılmış Alanlar",
+    "ru": "Именованные области"
   },
   "svmap_view_no_position": {
-    "en": "No position"
+    "en": "No position",
+    "es": "Sin posición",
+    "pt": "Sem posição",
+    "de": "Keine Position",
+    "fr": "Aucun poste",
+    "tr": "Pozisyon yok",
+    "ru": "Нет позиции"
   },
   "svmap_view_orient": {
-    "en": "Orient."
+    "en": "Orient.",
+    "es": "Oriente.",
+    "pt": "Oriente.",
+    "de": "Orient.",
+    "fr": "Orienter.",
+    "tr": "Oryantasyon.",
+    "ru": "Восток."
   },
   "svmap_view_patrol": {
-    "en": "Patrol"
+    "en": "Patrol",
+    "es": "Patrulla",
+    "pt": "Patrulha",
+    "de": "Patrouille",
+    "fr": "Patrouille",
+    "tr": "Devriye",
+    "ru": "Патруль"
   },
   "svmap_view_pos": {
-    "en": "Pos."
+    "en": "Pos.",
+    "es": "Pos.",
+    "pt": "Pos.",
+    "de": "Pos.",
+    "fr": "Pos.",
+    "tr": "Poz.",
+    "ru": "Поз."
   },
   "svmap_view_position_s": {
-    "en": "Position(s)"
+    "en": "Position(s)",
+    "es": "Posición(es)",
+    "pt": "Cargos",
+    "de": "Position(en)",
+    "fr": "Poste(s)",
+    "tr": "Pozisyon(lar)",
+    "ru": "Должность(я)"
   },
   "svmap_view_safe_areas": {
-    "en": "Safe Areas"
+    "en": "Safe Areas",
+    "es": "Áreas seguras",
+    "pt": "Áreas Seguras",
+    "de": "Sichere Bereiche",
+    "fr": "Zones sûres",
+    "tr": "Güvenli Alanlar",
+    "ru": "Безопасные зоны"
   },
   "svmap_view_source_file": {
-    "en": "Source file"
+    "en": "Source file",
+    "es": "Archivo fuente",
+    "pt": "Arquivo de origem",
+    "de": "Quelldatei",
+    "fr": "Fichier source",
+    "tr": "Kaynak dosyası",
+    "ru": "Исходный файл"
   },
   "svmap_view_spawn_boxes": {
-    "en": "Spawn boxes"
+    "en": "Spawn boxes",
+    "es": "Cajas de generación",
+    "pt": "Caixas de geração",
+    "de": "Spawn-Boxen",
+    "fr": "Boîtes d'apparition",
+    "tr": "Doğma kutuları",
+    "ru": "Ящики появления"
   },
   "svmap_view_spawns": {
-    "en": "Spawns"
+    "en": "Spawns",
+    "es": "Engendra",
+    "pt": "Gera",
+    "de": "Spawnt",
+    "fr": "Apparaît",
+    "tr": "Yumurtlamalar",
+    "ru": "Спавнится"
   },
   "svmap_view_stationary": {
-    "en": "Stationary"
+    "en": "Stationary",
+    "es": "Estacionario",
+    "pt": "Estacionário",
+    "de": "Stationär",
+    "fr": "Stationnaire",
+    "tr": "Sabit",
+    "ru": "Стационарный"
   },
   "swap_indices_0_and_1_other_gx_files_may": {
     "en": "Swap indices {0} and {1}? Other GX files may refer to these indices.",
@@ -20325,13 +21834,31 @@
     "ru": "Использование"
   },
   "utf8_view_0_file_s_could_not_be_checked_1": {
-    "en": "\n{0} file(s) could not be checked: {1}"
+    "en": "\n{0} file(s) could not be checked: {1}",
+    "es": "\nNo se pudieron verificar los archivos\n{0}: {1}",
+    "pt": "\nArquivo(s) {0} não puderam ser verificados: {1}",
+    "de": "\n{0} Datei(en) konnten nicht überprüft werden: {1}",
+    "fr": "\nLes fichiers\n{0} n'ont pas pu être vérifiés : {1}",
+    "tr": "\n{0} dosyaları kontrol edilemedi: {1}",
+    "ru": "\nНе удалось проверить файл(ы)\n{0}: {1}"
   },
   "utf8_view_checked_0_files_1_contain_text_that_is_not": {
-    "en": "Checked {0} files: {1} contain text that is not UTF-8."
+    "en": "Checked {0} files: {1} contain text that is not UTF-8.",
+    "es": "Archivos {0} comprobados: {1} contienen texto que no es UTF-8.",
+    "pt": "Arquivos {0} verificados: {1} contém texto que não é UTF-8.",
+    "de": "Überprüfte {0}-Dateien: {1} enthalten Text, der nicht UTF-8 ist.",
+    "fr": "Fichiers {0} vérifiés : {1} contient du texte qui n'est pas UTF-8.",
+    "tr": "Kontrol edilen {0} dosyaları: {1}, UTF-8 olmayan metin içeriyor.",
+    "ru": "Проверенные файлы {0}: {1} содержат текст, отличный от UTF-8."
   },
   "utf8_view_expand_each_file_and_check_that_its_text_reads": {
-    "en": "\nExpand each file and check that its text reads correctly before converting."
+    "en": "\nExpand each file and check that its text reads correctly before converting.",
+    "es": "\nExpanda cada archivo y verifique que su texto se lea correctamente antes de convertirlo.",
+    "pt": "\nExpanda cada arquivo e verifique se o texto é lido corretamente antes de converter.",
+    "de": "\nErweitern Sie jede Datei und überprüfen Sie vor der Konvertierung, ob der Text korrekt gelesen wird.",
+    "fr": "\nDéveloppez chaque fichier et vérifiez que son texte est lu correctement avant la conversion.",
+    "tr": "\nHer dosyayı genişletin ve dönüştürmeden önce metninin doğru okunup okunmadığını kontrol edin.",
+    "ru": "\nРазверните каждый файл и проверьте, правильно ли читается его текст перед преобразованием."
   },
   "vail": {
     "en": "Vail",
@@ -20424,10 +21951,22 @@
     "ru": "Транспортное средство. MON или bones.ini изменены на диске. Перезагрузите перед сохранением."
   },
   "vehicle_preview_a_mount_idle_ani_is_required_to_map_and": {
-    "en": "A mount idle ANI is required to map and preview seat bones."
+    "en": "A mount idle ANI is required to map and preview seat bones.",
+    "es": "Se necesita la animación ANI de reposo de la montura para ubicar y previsualizar los huesos de los asientos.",
+    "pt": "A animação ANI de repouso da montaria é necessária para localizar e visualizar os ossos dos assentos.",
+    "de": "Die Leerlaufanimation des Reittiers (ANI) wird zur Vorschau der Sitzknochen benötigt.",
+    "fr": "L’animation ANI de repos de la monture est nécessaire pour repérer et prévisualiser les os des sièges.",
+    "tr": "Koltuk kemiklerini eşlemek ve önizlemek için bineğin bekleme ANI animasyonu gerekir.",
+    "ru": "Для привязки и предпросмотра костей сидений нужна ANI-анимация покоя транспорта."
   },
   "vehicle_preview_seat_bone_0_is_outside_the_idle_skeleton": {
-    "en": "Seat bone {0} is outside the idle skeleton."
+    "en": "Seat bone {0} is outside the idle skeleton.",
+    "es": "El hueso del asiento {0} está fuera del esqueleto inactivo.",
+    "pt": "O osso do assento {0} está fora do esqueleto ocioso.",
+    "de": "Der Sitzknochen {0} liegt außerhalb des Leerlaufskeletts.",
+    "fr": "L'os du siège {0} se trouve à l'extérieur du squelette inactif.",
+    "tr": "Koltuk kemiği {0} boşta kalan iskeletin dışındadır.",
+    "ru": "Седалищная кость {0} находится за пределами холостого скелета."
   },
   "verified_0_in_1_verified_backups_2_restart_the": {
     "en": "Verified {0} in:\n{1}\n\nVerified backups:\n{2}\n\nRestart the GX client and GX World to load the changes.",
@@ -20772,31 +22311,85 @@
     "ru": "Усиление оружия"
   },
   "weapon_preview_invalid_or_repeated_seff_record_0": {
-    "en": "Invalid or repeated SEFF record {0}."
+    "en": "Invalid or repeated SEFF record {0}.",
+    "es": "Registro SEFF no válido o repetido {0}.",
+    "pt": "Registro SEFF inválido ou repetido {0}.",
+    "de": "Ungültiger oder wiederholter SEFF-Datensatz {0}.",
+    "fr": "Enregistrement SEFF invalide ou répété {0}.",
+    "tr": "Geçersiz veya tekrarlanan SEFF kaydı {0}.",
+    "ru": "Недействительная или повторяющаяся запись SEFF {0}."
   },
   "weapon_preview_invalid_seff_length": {
-    "en": "Invalid SEFF length."
+    "en": "Invalid SEFF length.",
+    "es": "Longitud SEFF no válida.",
+    "pt": "Comprimento SEFF inválido.",
+    "de": "Ungültige SEFF-Länge.",
+    "fr": "Longueur SEFF non valide.",
+    "tr": "Geçersiz SEFF uzunluğu.",
+    "ru": "Недопустимая длина SEFF."
   },
   "weapon_preview_invalid_values_in_seff_record_0": {
-    "en": "Invalid values in SEFF record {0}."
+    "en": "Invalid values in SEFF record {0}.",
+    "es": "Valores no válidos en el registro SEFF {0}.",
+    "pt": "Valores inválidos no registro SEFF {0}.",
+    "de": "Ungültige Werte im SEFF-Datensatz {0}.",
+    "fr": "Valeurs non valides dans l'enregistrement SEFF {0}.",
+    "tr": "SEFF kaydındaki geçersiz değerler {0}.",
+    "ru": "Неверные значения в записи SEFF {0}."
   },
   "weapon_preview_no_matching_recipe_in_weapon_seff": {
-    "en": "No matching recipe in Weapon.Seff."
+    "en": "No matching recipe in Weapon.Seff.",
+    "es": "No hay receta coincidente en Weapon.Seff.",
+    "pt": "Nenhuma receita correspondente em Weapon.Seff.",
+    "de": "Kein passendes Rezept in Weapon.Seff.",
+    "fr": "Aucune recette correspondante dans Weapon.Seff.",
+    "tr": "Weapon.Seff'te eşleşen tarif yok.",
+    "ru": "В Weapon.Seff нет подходящего рецепта."
   },
   "weapon_preview_seff_0_preview_limited_to_1_emitters": {
-    "en": "SEFF #{0}: preview limited to {1} emitters."
+    "en": "SEFF #{0}: preview limited to {1} emitters.",
+    "es": "SEFF # {0}: vista previa limitada a los emisores {1}.",
+    "pt": "SEFF # {0}: visualização limitada aos emissores {1}.",
+    "de": "SEFF # {0}: Vorschau auf {1}-Emitter beschränkt.",
+    "fr": "SEFF # {0}: aperçu limité aux émetteurs {1}.",
+    "tr": "SEFF # {0}: önizleme {1} yayıcılarla sınırlıdır.",
+    "ru": "SEFF # {0}: предварительный просмотр ограничен эмиттерами {1}."
   },
   "weapon_preview_seff_table_exceeds_gx_s_count_limits": {
-    "en": "SEFF table exceeds GX's count limits."
+    "en": "SEFF table exceeds GX's count limits.",
+    "es": "La tabla SEFF excede los límites de recuento de GX.",
+    "pt": "A tabela SEFF excede os limites de contagem de GX.",
+    "de": "Die Tabelle SEFF überschreitet die Zählgrenzen von GX.",
+    "fr": "La table SEFF dépasse les limites de nombre de GX.",
+    "tr": "SEFF tablosu GX'nin sayım sınırlarını aşıyor.",
+    "ru": "Таблица SEFF превышает ограничения на количество GX."
   },
   "weapon_preview_seff_texture_name_exceeds_256_utf_16_units": {
-    "en": "SEFF texture name exceeds 256 UTF-16 units."
+    "en": "SEFF texture name exceeds 256 UTF-16 units.",
+    "es": "El nombre de la textura SEFF supera las 256 UTF -16 unidades.",
+    "pt": "O nome da textura SEFF excede 256 unidades UTF -16.",
+    "de": "Der SEFF-Texturname überschreitet 256 UTF -16 Einheiten.",
+    "fr": "Le nom de la texture SEFF dépasse 256 unités UTF -16.",
+    "tr": "SEFF doku adı 256 UTF -16 birimi aşıyor.",
+    "ru": "Имя текстуры SEFF превышает 256 UTF -16 единиц."
   },
   "weapon_preview_unsupported_layer_0": {
-    "en": "Unsupported layer {0}."
+    "en": "Unsupported layer {0}.",
+    "es": "Capa no compatible {0}.",
+    "pt": "Camada não suportada {0}.",
+    "de": "Nicht unterstützter Layer {0}.",
+    "fr": "Couche {0} non prise en charge.",
+    "tr": "Desteklenmeyen katman {0}.",
+    "ru": "Неподдерживаемый слой {0}."
   },
   "weapon_preview_unsupported_seff_version_0": {
-    "en": "Unsupported SEFF version {0}."
+    "en": "Unsupported SEFF version {0}.",
+    "es": "Versión SEFF no compatible {0}.",
+    "pt": "Versão SEFF não suportada {0}.",
+    "de": "Nicht unterstützte SEFF-Version {0}.",
+    "fr": "Version SEFF non prise en charge {0}.",
+    "tr": "Desteklenmeyen SEFF sürümü {0}.",
+    "ru": "Неподдерживаемая версия SEFF {0}."
   },
   "weaponvalue": {
     "en": "Weaponvalue",
@@ -20952,43 +22545,121 @@
     "ru": "Мудрость (WIS)"
   },
   "wld_effects_loading_preview": {
-    "en": "Loading preview…"
+    "en": "Loading preview…",
+    "es": "Cargando vista previa…",
+    "pt": "Carregando visualização…",
+    "de": "Vorschau wird geladen…",
+    "fr": "Chargement de l'aperçu…",
+    "tr": "Önizleme yükleniyor…",
+    "ru": "Загрузка предварительного просмотра…"
   },
   "wld_effects_map_catalog_0": {
-    "en": "Map catalog: {0}"
+    "en": "Map catalog: {0}",
+    "es": "Catálogo de mapas: {0}",
+    "pt": "Catálogo de mapas: {0}",
+    "de": "Kartenkatalog: {0}",
+    "fr": "Catalogue de cartes : {0}",
+    "tr": "Harita kataloğu: {0}",
+    "ru": "Каталог карт: {0}"
   },
   "wld_effects_no_matching_effect": {
-    "en": "No matching effect"
+    "en": "No matching effect",
+    "es": "Sin efecto de coincidencia",
+    "pt": "Nenhum efeito de correspondência",
+    "de": "Kein passender Effekt",
+    "fr": "Aucun effet de correspondance",
+    "tr": "Eşleştirme etkisi yok",
+    "ru": "Нет соответствующего эффекта"
   },
   "wld_objects_loading_model": {
-    "en": "Loading model…"
+    "en": "Loading model…",
+    "es": "Cargando modelo…",
+    "pt": "Carregando modelo…",
+    "de": "Modell wird geladen…",
+    "fr": "Chargement du modèle…",
+    "tr": "Model yükleniyor…",
+    "ru": "Загрузка модели…"
   },
   "wld_objects_no_matching_model": {
-    "en": "No matching model"
+    "en": "No matching model",
+    "es": "Ningún modelo coincidente",
+    "pt": "Nenhum modelo correspondente",
+    "de": "Kein passendes Modell",
+    "fr": "Aucun modèle correspondant",
+    "tr": "Eşleşen model yok",
+    "ru": "Нет подходящей модели"
   },
   "wld_portal_view_changes_are_saved_together_the_wld_holds_the_activation": {
-    "en": "Changes are saved together. The WLD holds the activation box. The SVMAP holds the server trigger, access and arrival. GX Server can override trigger bounds and arrival Y."
+    "en": "Changes are saved together. The WLD holds the activation box. The SVMAP holds the server trigger, access and arrival. GX Server can override trigger bounds and arrival Y.",
+    "es": "Los cambios se guardan juntos. El WLD contiene la caja de activación. El SVMAP controla la activación, el acceso y la llegada del servidor.  GX Server puede anular los límites del disparador y la llegada Y.",
+    "pt": "As alterações são salvas juntas. O WLD contém a caixa de ativação. O SVMAP contém o disparo, acesso e chegada do servidor.  GX Server pode substituir os limites do gatilho e a chegada Y.",
+    "de": "Änderungen werden gemeinsam gespeichert. Der WLD enthält die Aktivierungsbox. Der SVMAP speichert den Server-Trigger, den Zugriff und die Ankunft.  GX Server kann Triggergrenzen und Ankunfts-Y überschreiben.",
+    "fr": "Les modifications sont enregistrées ensemble. Le WLD contient la boîte d'activation. Le SVMAP détient le déclencheur, l'accès et l'arrivée du serveur.  GX Server peut remplacer les limites de déclenchement et l'arrivée Y.",
+    "tr": "Değişiklikler birlikte kaydedilir. WLD aktivasyon kutusunu tutar. SVMAP sunucu tetikleyicisini, erişimini ve varışını tutar.  GX Server, tetikleme sınırlarını ve varış Y'yi geçersiz kılabilir.",
+    "ru": "Изменения сохраняются вместе. WLD содержит поле активации. SVMAP содержит триггер сервера, доступ и прибытие.  GX Server может переопределить границы триггера и достижение Y."
   },
   "wld_portal_view_client_maximum_xyz": {
-    "en": "Client maximum XYZ"
+    "en": "Client maximum XYZ",
+    "es": "Cliente máximo XYZ",
+    "pt": "Cliente máximo XYZ",
+    "de": "Client-Maximum XYZ",
+    "fr": "Client maximum XYZ",
+    "tr": "İstemci maksimum XYZ",
+    "ru": "Максимум клиента XYZ"
   },
   "wld_portal_view_client_minimum_xyz": {
-    "en": "Client minimum XYZ"
+    "en": "Client minimum XYZ",
+    "es": "Cliente mínimo XYZ",
+    "pt": "Cliente mínimo XYZ",
+    "de": "Client-Mindestwert XYZ",
+    "fr": "Minimum client XYZ",
+    "tr": "Müşteri minimum XYZ",
+    "ru": "Минимум клиента XYZ"
   },
   "wld_portal_view_matching_server_svmap_missing": {
-    "en": "Matching server .svmap missing."
+    "en": "Matching server .svmap missing.",
+    "es": "Falta el servidor.svmap coincidente.",
+    "pt": "Servidor correspondente.svmap ausente.",
+    "de": "Passende Server-.svmap fehlt.",
+    "fr": "Le serveur correspondant.svmap est manquant.",
+    "tr": "Eşleşen sunucunun.svmap'i eksik.",
+    "ru": "Отсутствует соответствующий серверный файл.svmap."
   },
   "wld_portal_view_read_only_portal_pair_unavailable": {
-    "en": "Read-only · Portal pair unavailable"
+    "en": "Read-only · Portal pair unavailable",
+    "es": "Sólo lectura · Par de portales no disponible",
+    "pt": "Somente leitura · Par de portais indisponível",
+    "de": "Schreibgeschützt · Portalpaar nicht verfügbar",
+    "fr": "Lecture seule · Paire de portails indisponibles",
+    "tr": "Salt okunur · Portal çifti kullanılamıyor",
+    "ru": "Только чтение · Пара порталов недоступна"
   },
   "wld_portal_view_select_a_gx_server_workspace_or_place_the_svmap": {
-    "en": "\nSelect a GX Server workspace or place the SVMAP beside the WLD."
+    "en": "\nSelect a GX Server workspace or place the SVMAP beside the WLD.",
+    "es": "\nSeleccione un espacio de trabajo GX Server o coloque el SVMAP al lado del WLD.",
+    "pt": "\nSelecione uma área de trabalho GX Server ou coloque SVMAP ao lado de WLD.",
+    "de": "\nWählen Sie einen GX Server-Arbeitsbereich aus oder platzieren Sie den SVMAP neben dem WLD.",
+    "fr": "\nSélectionnez un espace de travail GX Server ou placez le SVMAP à côté du WLD.",
+    "tr": "\nBir GX Server çalışma alanı seçin veya SVMAP'yi WLD'nin yanına yerleştirin.",
+    "ru": "\nВыберите рабочую область GX Server или поместите SVMAP рядом с WLD."
   },
   "wld_respawns_new_respawn": {
-    "en": "New respawn"
+    "en": "New respawn",
+    "es": "Nueva reaparición",
+    "pt": "Novo reaparecimento",
+    "de": "Neuer Respawn",
+    "fr": "Nouvelle réapparition",
+    "tr": "Yeni yeniden doğma",
+    "ru": "Новый респаун"
   },
   "wld_respawns_respawn_center": {
-    "en": "Respawn center"
+    "en": "Respawn center",
+    "es": "Centro de reaparición",
+    "pt": "Centro de reaparecimento",
+    "de": "Respawn-Zentrum",
+    "fr": "Centre de réapparition",
+    "tr": "Yeniden doğma merkezi",
+    "ru": "Центр возрождения"
   },
   "wld_section": {
     "en": "WLD section",
@@ -21000,13 +22671,31 @@
     "ru": "Раздел WLD"
   },
   "wld_x": {
-    "en": "X"
+    "en": "X",
+    "es": "X",
+    "pt": "X",
+    "de": "X",
+    "fr": "X",
+    "tr": "X",
+    "ru": "X"
   },
   "wld_y": {
-    "en": "Y"
+    "en": "Y",
+    "es": "Y",
+    "pt": "Y",
+    "de": "Y",
+    "fr": "Y",
+    "tr": "Y",
+    "ru": "Y"
   },
   "wld_z": {
-    "en": "Z"
+    "en": "Z",
+    "es": "Z",
+    "pt": "Z",
+    "de": "Z",
+    "fr": "Z",
+    "tr": "Z",
+    "ru": "Z"
   },
   "workspace_settings": {
     "en": "Workspace &Settings…",
@@ -21027,10 +22716,22 @@
     "ru": "Настройки рабочей области"
   },
   "workspace_view_select_gx_server_or_server_data_folder": {
-    "en": "Select GX Server or Server Data Folder"
+    "en": "Select GX Server or Server Data Folder",
+    "es": "Seleccione GX Server o Carpeta de datos del servidor",
+    "pt": "Selecione GX Server ou pasta de dados do servidor",
+    "de": "Wählen Sie GX Server oder Serverdatenordner",
+    "fr": "Sélectionnez GX Server ou le dossier de données du serveur",
+    "tr": "GX Server veya Sunucu Veri Klasörünü seçin",
+    "ru": "Выберите GX Server или папку данных сервера."
   },
   "workspace_view_selected_manually": {
-    "en": "Selected manually"
+    "en": "Selected manually",
+    "es": "Seleccionado manualmente",
+    "pt": "Selecionado manualmente",
+    "de": "Manuell ausgewählt",
+    "fr": "Sélectionné manuellement",
+    "tr": "Manuel olarak seçildi",
+    "ru": "Выбрано вручную"
   },
   "world_assets_changed_during_backup_0": {
     "en": "World assets changed during backup: {0}",

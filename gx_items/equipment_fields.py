@@ -50,7 +50,7 @@ def rows_for(family: int) -> tuple[tuple[str, tuple[StatRow, ...]], ...]:
             (Message("characteristics_2"), (
                 ((Message("base_atk"), "Attack"), (Message("max_atk"), "AttackAdd")),
                 ((Message("def"), "Def"), (Message("resist"), "Resist"), (Message("absorb"), "Exp")),
-                ((Message("atk_speed_2"), "AttackTime"), (Message("move"), "Speed")),
+                ((Message("atk_speed_2"), "AttackTime"), (Message("equipment_movement_speed"), "Speed")),
             )),
             (Message("bonuses"), (*STATS, POOLS)),
             ("", (CRAFT, PRICES)),
@@ -58,13 +58,13 @@ def rows_for(family: int) -> tuple[tuple[str, tuple[StatRow, ...]], ...]:
     if kind == "weapon":
         combat = (
             ((Message("attack_2"), "Attack"), (Message("equipment_fields_up_to"), "AttackAdd"), (Message("elem"), "Attribute")),
-            ((Message("range"), "Range"), (Message("atk_speed"), "AttackTime"), (Message("move"), "Speed")),
+            ((Message("range"), "Range"), (Message("atk_speed"), "AttackTime"), (Message("equipment_movement_speed"), "Speed")),
             ((Message("absorb"), "Exp"), (Message("slots"), "Slot")),
         )
     else:
         combat = (
             ((Message("def"), "Def"), (Message("resist"), "Resist"), (Message("absorb"), "Exp")),
-            ((Message("atk_speed_2"), "AttackTime"), (Message("move"), "Speed"), (Message("slots"), "Slot")),
+            ((Message("atk_speed_2"), "AttackTime"), (Message("equipment_movement_speed"), "Speed"), (Message("slots"), "Slot")),
         )
         if kind == "chest":
             combat += (((Message("elem"), "Attribute"), (Message("cloak_fit"), "ReqVG")),)
