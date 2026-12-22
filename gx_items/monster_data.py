@@ -8,7 +8,7 @@ from pathlib import Path
 from sqlite3 import connect
 from tempfile import mkdtemp
 
-from .apptext import apptext
+from .appmessage import Message, appmessage
 from . import seed
 from .catalog import Cursor, WORD, decode_game_text, read_file
 from .fields import MAX_LOOT_GRADE
@@ -20,12 +20,12 @@ DROPS = "PS_GameDefs_MobItems"
 U8, U16, U32 = 255, 65535, 4294967295
 BODY = 31
 NAME_BYTES = 255
-ELEMENTS = ("Neutral", "Fire", "Water", "Earth", "Wind")
+ELEMENTS = (Message("neutral"), Message("fire"), Message("water"), Message("earth"), Message("wind"))
 SCALES = ("0.6×", "1×", "1.3×", "1.6×", "2×", "5×", "0.4×")
-RESPAWNS = ("5 seconds", "30 seconds", "1 minute", "3 minutes", "5 minutes", "10 minutes",
-            "15 minutes", "30 minutes", "1 hour", "4 hours", "12 hours", "24 hours",
-            "3 days", "2 hours", "Immediate", "7 days")
-CONDITIONS = ("Disabled", "Always", "Always (2)", "20–40% HP", "At most 5% HP", "Below 20% HP", "Weakest target")
+RESPAWNS = (Message("5_seconds"), Message("30_seconds"), Message("1_minute"), Message("3_minutes"), Message("5_minutes"), Message("10_minutes"),
+            Message("15_minutes"), Message("30_minutes"), Message("1_hour"), Message("4_hours"), Message("12_hours"), Message("24_hours"),
+            Message("3_days"), Message("2_hours"), Message("immediate"), Message("7_days"))
+CONDITIONS = (Message("disabled"), Message("always"), Message("always_2"), Message("20_40_hp"), Message("at_most_5_hp"), Message("below_20_hp"), Message("weakest_target"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,14 +52,14 @@ class MobField:
     def parse(self, value):
         if self.is_text:
             if not isinstance(value, str) or "\0" in value or len(value.encode("utf-8")) > NAME_BYTES:
-                raise ValueError(apptext("0_accepts_up_to_1_utf_8_bytes_and", f'{self.label}', f'{NAME_BYTES}'))
+                raise ValueError(appmessage("0_accepts_up_to_1_utf_8_bytes_and", f'{self.label}', f'{NAME_BYTES}'))
             return value
         digits = str(value).strip()
         if digits.isascii() and digits.isdecimal() and len(digits) <= 10:
             number = int(digits)
             if self.minimum <= number <= self.maximum:
                 return number
-        raise ValueError(apptext("0_must_be_an_integer_in_1", f'{self.label}', f'{self.range_text}'))
+        raise ValueError(appmessage("0_must_be_an_integer_in_1", f'{self.label}', f'{self.range_text}'))
 
 
 def client(key, label, offset, width, note="", *, choices=()):
@@ -68,67 +68,67 @@ def client(key, label, offset, width, note="", *, choices=()):
 
 
 CLIENT_FIELDS = (
-    MobField("Name", "Name in the client", "", note="Localized name shown in game."),
-    client("Model", "MON model index", 0, 2, "Index in monster.MON."),
-    client("Level", "Displayed level", 2, 2, "Client presentation. Combat level comes from SQLite."),
-    client("AI", "Client AI metadata", 4, 1, "Stored client value. GX World controls AI."),
-    client("HP", "Client HP metadata", 5, 4, "Live HP comes from GX World."),
-    client("Day", "Visual scale", 9, 1, "Native Day byte controls model scale.", choices=SCALES),
-    client("Size", "Client targeting size", 10, 1, "Used for client targeting and approach. SQLite controls server reach."),
-    client("Attrib", "Displayed element", 11, 1, "Combat element comes from SQLite.", choices=ELEMENTS),
-    client("NormalTime", "Walk time (ms)", 12, 4, "Client interpolation."),
-    client("NormalStep", "Walk step", 16, 1),
-    client("ChaseTime", "Chase time (ms)", 17, 4, "Client interpolation. GX movement packets take precedence."),
-    client("ChaseStep", "Chase step", 21, 1),
+    MobField("Name", Message("name_in_the_client"), "", note=Message("localized_name_shown_in_game")),
+    client("Model", Message("mon_model_index"), 0, 2, Message("index_in_monster_mon")),
+    client("Level", Message("displayed_level"), 2, 2, Message("client_presentation_combat_level_comes_from_sqlite")),
+    client("AI", Message("client_ai_metadata"), 4, 1, Message("stored_client_value_gx_world_controls_ai")),
+    client("HP", Message("client_hp_metadata"), 5, 4, Message("live_hp_comes_from_gx_world")),
+    client("Day", Message("visual_scale"), 9, 1, Message("native_day_byte_controls_model_scale"), choices=SCALES),
+    client("Size", Message("client_targeting_size"), 10, 1, Message("used_for_client_targeting_and_approach_sqlite_controls_server")),
+    client("Attrib", Message("displayed_element"), 11, 1, Message("combat_element_comes_from_sqlite"), choices=ELEMENTS),
+    client("NormalTime", Message("walk_time_ms"), 12, 4, Message("client_interpolation")),
+    client("NormalStep", Message("walk_step"), 16, 1),
+    client("ChaseTime", Message("chase_time_ms"), 17, 4, Message("client_interpolation_gx_movement_packets_take_precedence")),
+    client("ChaseStep", Message("chase_step_2"), 21, 1),
     *(field for i in range(3) for field in (
         client(f"AttackType{i + 1}", f"Attack {i + 1} metadata", 22 + i * 2, 1,
-               "SQLite selects the attack skill."),
+               Message("sqlite_selects_the_attack_skill")),
         client(f"AttackAnimation{i + 1}", f"Attack {i + 1} animation", 23 + i * 2, 1,
-               "Selects a clip from the MON model.",
-               choices=("Default attack", "Attack 1" + (" / 2 for basic attacks" if i == 0 else ""),
-                        "Attack 2", "Attack 3")),
+               Message("selects_a_clip_from_the_mon_model"),
+               choices=(Message("default_attack"), "Attack 1" + (" / 2 for basic attacks" if i == 0 else ""),
+                        Message("attack_2_2"), Message("attack_3"))),
     )),
-    client("AttackPlus3", "Legacy attack metadata", 28, 1),
-    client("QuestItemID", "Client quest item metadata", 29, 2, "GX World controls quest drops."),
+    client("AttackPlus3", Message("legacy_attack_metadata"), 28, 1),
+    client("QuestItemID", Message("client_quest_item_metadata"), 29, 2, Message("gx_world_controls_quest_drops")),
 )
 
 DB_FIELDS = (
-    MobField("MobName", "Server name", "General"),
-    MobField("Level", "Combat level", "General", U16, 1),
-    MobField("HP", "Maximum HP", "General", U32, 1),
-    MobField("MP", "Maximum MP", "General"),
-    MobField("SP", "Maximum SP", "General"),
-    MobField("AI", "AI code", "General", U8, note="GX World uses this code to select a combat policy. AI 36 uses Bonfire as its regular attack and rolls for Low Health and Death Breath."),
-    MobField("Size", "Server reach size", "General", U8),
-    MobField("Attrib", "Combat element", "General", 4, choices=ELEMENTS),
-    MobField("Day", "Legacy day value", "General", U8, note="GX World does not use this column.", read_only=True),
-    MobField("Exp", "Experience reward", "Rewards"),
-    MobField("Money1", "Base gold", "Rewards", note="Gold = base plus a random amount below the random range."),
-    MobField("Money2", "Random gold range", "Rewards", note="The highest combined payout must fit in 4,294,967,295."),
-    MobField("QuestItemID", "Quest drop index", "Rewards", 2147483647,
-             note="0 disables it. Native ranges select item families 27, 28 and 29, with a byte-sized index."),
+    MobField("MobName", Message("server_name"), "General"),
+    MobField("Level", Message("combat_level"), "General", U16, 1),
+    MobField("HP", Message("maximum_hp"), "General", U32, 1),
+    MobField("MP", Message("maximum_mp"), "General"),
+    MobField("SP", Message("maximum_sp"), "General"),
+    MobField("AI", Message("ai_code"), "General", U8, note=Message("gx_world_uses_this_code_to_select_a_combat")),
+    MobField("Size", Message("server_reach_size"), "General", U8),
+    MobField("Attrib", Message("combat_element"), "General", 4, choices=ELEMENTS),
+    MobField("Day", Message("legacy_day_value"), "General", U8, note=Message("gx_world_does_not_use_this_column"), read_only=True),
+    MobField("Exp", Message("experience_reward"), "Rewards"),
+    MobField("Money1", Message("base_gold"), "Rewards", note=Message("gold_base_plus_a_random_amount_below_the_random")),
+    MobField("Money2", Message("random_gold_range"), "Rewards", note=Message("the_highest_combined_payout_must_fit_in_4_294")),
+    MobField("QuestItemID", Message("quest_drop_index"), "Rewards", 2147483647,
+             note=Message("0_disables_it_native_ranges_select_item_families_27")),
     *(MobField(key, label, "Combat stats", U16) for key, label in (
-        ("Dex", "Dexterity"), ("Wis", "Wisdom"), ("Luc", "Luck"), ("Defense", "Defense"), ("Magic", "Magic"),
+        ("Dex", Message("dexterity")), ("Wis", Message("wisdom")), ("Luc", Message("luck")), ("Defense", Message("defense")), ("Magic", Message("magic")),
     )),
-    MobField("NormalTime", "Walk time (ms)", "Movement"),
-    MobField("NormalStep", "Walk step", "Movement", U16),
-    MobField("ChaseTime", "Chase time (ms)", "Movement"),
-    MobField("ChaseStep", "Chase step", "Movement", U16),
-    MobField("ChaseRange", "Acquisition radius", "Movement", 2147483647),
+    MobField("NormalTime", Message("walk_time_ms"), "Movement"),
+    MobField("NormalStep", Message("walk_step"), "Movement", U16),
+    MobField("ChaseTime", Message("chase_time_ms"), "Movement"),
+    MobField("ChaseStep", Message("chase_step_2"), "Movement", U16),
+    MobField("ChaseRange", Message("acquisition_radius"), "Movement", 2147483647),
     *(field for n in (1, 2, 3) for field in (
-        MobField(f"AttackType{n}", "NPC skill ID", f"Attack {n}", U16, note="0 uses a basic attack. NPC skills use the reuse time in their skill definition."),
+        MobField(f"AttackType{n}", Message("npc_skill_id"), f"Attack {n}", U16, note=Message("0_uses_a_basic_attack_npc_skills_use_the")),
         MobField(f"AttackTime{n}", "Cooldown (ms)" if n < 3 else "Cooldown / shield defense", f"Attack {n}"),
-        MobField(f"Attackrange{n}", "Attack range", f"Attack {n}", U16),
+        MobField(f"Attackrange{n}", Message("attack_range_3"), f"Attack {n}", U16),
         MobField(f"Attack{n}", "Base damage" if n < 3 else "Recovery amount", f"Attack {n}", U16),
         MobField(f"Attackplus{n}", "Damage variance" if n < 3 else "Obelisk flag", f"Attack {n}",
-                 U16 if n < 3 else 1, choices=() if n < 3 else ("Off", "On")),
+                 U16 if n < 3 else 1, choices=() if n < 3 else (Message("off"), Message("on"))),
         MobField(f"Attackattrib{n}", "Attack element" if n < 3 else "Faction", f"Attack {n}",
-                 4 if n < 3 else 2, choices=ELEMENTS if n < 3 else ("None", "Light", "Fury")),
-        MobField(f"Attackok{n}", "Activation condition", f"Attack {n}", 6, choices=CONDITIONS),
+                 4 if n < 3 else 2, choices=ELEMENTS if n < 3 else (Message("none"), Message("light"), Message("fury"))),
+        MobField(f"Attackok{n}", Message("activation_condition"), f"Attack {n}", 6, choices=CONDITIONS),
         MobField(f"Attackspecial{n}", "Legacy special code" if n < 3 else "Respawn Time", f"Attack {n}",
                  U8 if n < 3 else 15, choices=() if n < 3 else RESPAWNS, read_only=n < 3),
     )),
-    *(MobField(f"ResistState{i}", f"State {i}", "Immunities", 1, choices=("Off", "Immune")) for i in range(1, 16)),
+    *(MobField(f"ResistState{i}", f"State {i}", "Immunities", 1, choices=(Message("off"), Message("immune"))) for i in range(1, 16)),
     *(MobField(f"ResistSkill{i}", f"Immune skill ID {i}", "Immunities", U16) for i in range(1, 7)),
 )
 CLIENT_BY_KEY = {field.key: field for field in CLIENT_FIELDS}
@@ -176,10 +176,10 @@ class MonsterCatalog:
         reader = Cursor(plain, "Monster.SData")
         count = reader.word()
         if count > min(U16 + 1, (len(plain) - reader.position) // (BODY + 4)):
-            raise ValueError(apptext("invalid_monster_sdata_record_count"))
+            raise ValueError(appmessage("invalid_monster_sdata_record_count"))
         self.records = tuple((reader.string(), reader.take(BODY)) for _ in range(count))
         if reader.position != len(plain):
-            raise ValueError(apptext("unexpected_trailing_bytes_in_monster_sdata"))
+            raise ValueError(appmessage("unexpected_trailing_bytes_in_monster_sdata"))
 
     read = staticmethod(read_file)
 
@@ -198,10 +198,10 @@ class MonsterCatalog:
         if not edits:
             return self.raw
         if not self.writable:
-            raise ValueError(apptext("this_monster_sdata_encryption_header_is_read_only"))
+            raise ValueError(appmessage("this_monster_sdata_encryption_header_is_read_only"))
         for mob_id in edits:
             if not 0 <= mob_id < len(self.records):
-                raise ValueError(apptext("unknown_client_mobid_0", f'{mob_id}'))
+                raise ValueError(appmessage("unknown_client_mobid_0", f'{mob_id}'))
         output = bytearray(WORD.pack(len(self.records)))
         expected = {}
         for mob_id, (name, payload) in enumerate(self.records):
@@ -225,7 +225,7 @@ class MonsterCatalog:
         raw = seed.encode_like(self.raw, bytes(output))
         checked = MonsterCatalog(raw)
         if any(checked.row(mob_id) != row for mob_id, row in expected.items()):
-            raise ValueError(apptext("monster_sdata_failed_round_trip_verification"))
+            raise ValueError(appmessage("monster_sdata_failed_round_trip_verification"))
         return raw
 
 
@@ -266,9 +266,9 @@ def read_monster_db(path):
 
 def save_mobs(path, baseline, edits, backup_root, *, drop_baseline=None, drop_edits=None):
     if not edits and not drop_edits:
-        raise ValueError(apptext("no_sqlite_edits_to_save"))
+        raise ValueError(appmessage("no_sqlite_edits_to_save"))
     if drop_edits and drop_baseline is None:
-        raise ValueError(apptext("reload_the_sqlite_drop_table_before_saving"))
+        raise ValueError(appmessage("reload_the_sqlite_drop_table_before_saving"))
     path = path.resolve(strict=True)
     with closing(connect(path.as_uri() + "?mode=rw", uri=True, timeout=5)) as database, database:
         database.execute("PRAGMA trusted_schema=OFF")
@@ -282,28 +282,28 @@ def save_mobs(path, baseline, edits, backup_root, *, drop_baseline=None, drop_ed
             assert_safe_table(database, DROPS)
             for mob_id, slots in drop_edits.items():
                 if mob_id not in current:
-                    raise ValueError(apptext("mob_0_is_missing_from_sqlite", f'{mob_id}'))
+                    raise ValueError(appmessage("mob_0_is_missing_from_sqlite", f'{mob_id}'))
                 for slot, (grade, rate) in slots.items():
                     previous = drop_baseline.get(mob_id, {}).get(slot, [])
                     stored = current_drops.get(mob_id, {}).get(slot, [])
                     if len(stored) > 1 or stored != previous:
-                        raise ValueError(apptext("mob_0_drop_slot_1_changed_or_is_duplicated", f'{mob_id}', f'{slot}'))
+                        raise ValueError(appmessage("mob_0_drop_slot_1_changed_or_is_duplicated", f'{mob_id}', f'{slot}'))
                     if not (1 <= slot <= 9 and 0 <= grade <= MAX_LOOT_GRADE and 0 <= rate <= drop_rate_max(slot)):
-                        raise ValueError(apptext("invalid_grade_or_chance_for_mob_0_drop_slot", f'{mob_id}', f'{slot}'))
+                        raise ValueError(appmessage("invalid_grade_or_chance_for_mob_0_drop_slot", f'{mob_id}', f'{slot}'))
         changes = {}
         for mob_id, patch in edits.items():
             old, stored = baseline.get(mob_id), current.get(mob_id)
             if old is None or stored is None or any(old[field] != stored[field] for field in patch):
-                raise ValueError(apptext("mob_0_changed_in_sqlite_reload_the_sqlite_data", f'{mob_id}'))
+                raise ValueError(appmessage("mob_0_changed_in_sqlite_reload_the_sqlite_data", f'{mob_id}'))
             fields = {}
             for name, value in patch.items():
                 field = DB_BY_KEY[name]
                 if field.read_only:
-                    raise ValueError(apptext("0_is_read_only", f'{name}'))
+                    raise ValueError(appmessage("0_is_read_only", f'{name}'))
                 fields[name] = field.parse(value)
             combined = stored | fields
             if fields.keys() & {"Money1", "Money2"} and combined["Money1"] + max(0, combined["Money2"] - 1) > U32:
-                raise ValueError(apptext("mob_0_the_highest_gold_payout_exceeds_1", f'{mob_id}', f'{U32:,}'))
+                raise ValueError(appmessage("mob_0_the_highest_gold_payout_exceeds_1", f'{mob_id}', f'{U32:,}'))
             changes[mob_id] = fields
         backup_root.mkdir(mode=0o700, parents=True, exist_ok=True)
         folder = Path(mkdtemp(prefix=datetime.now().strftime("%Y%m%d-%H%M%S-Mobs-"), dir=backup_root))
@@ -316,7 +316,7 @@ def save_mobs(path, baseline, edits, backup_root, *, drop_baseline=None, drop_ed
             values = ", ".join(f"{quote(name)} = ?" for name in fields)
             result = database.execute(f'UPDATE "{TABLE}" SET {values} WHERE "MobID" = ?', (*fields.values(), mob_id))
             if result.rowcount != 1:
-                raise ValueError(apptext("could_not_save_mob_0", f'{mob_id}'))
+                raise ValueError(appmessage("could_not_save_mob_0", f'{mob_id}'))
             current[mob_id] |= fields
         for mob_id, slots in (drop_edits or {}).items():
             for slot, (grade, rate) in slots.items():
@@ -327,7 +327,7 @@ def save_mobs(path, baseline, edits, backup_root, *, drop_baseline=None, drop_ed
                         (grade, rate, mob_id, slot),
                     )
                     if result.rowcount != 1:
-                        raise ValueError(apptext("could_not_save_mob_0_drop_slot_1", f'{mob_id}', f'{slot}'))
+                        raise ValueError(appmessage("could_not_save_mob_0_drop_slot_1", f'{mob_id}', f'{slot}'))
                 else:
                     database.execute(
                         f'INSERT INTO "{DROPS}" ("MobID", "ItemOrder", "Grade", "DropRate") VALUES (?, ?, ?, ?)',
@@ -335,7 +335,7 @@ def save_mobs(path, baseline, edits, backup_root, *, drop_baseline=None, drop_ed
                     )
                 existing[slot] = [(grade, rate)]
         if mob_rows(database) != current:
-            raise ValueError(apptext("could_not_verify_the_sqlite_mob_edits"))
+            raise ValueError(appmessage("could_not_verify_the_sqlite_mob_edits"))
         if drop_edits and drop_rows(database) != current_drops:
-            raise ValueError(apptext("could_not_verify_the_sqlite_drop_edits"))
+            raise ValueError(appmessage("could_not_verify_the_sqlite_drop_edits"))
     return (current, current_drops), backup

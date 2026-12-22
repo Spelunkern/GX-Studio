@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
     QScrollArea, QSizePolicy, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .equipment_models import ModelAssets, basename, dds_name
 from .image_assets import read_image
 from .world_assets import read_wtr
@@ -122,8 +122,8 @@ class LiveWorldView(QWidget):
             "dungeons", "object_ladders", "lightmaps",
         )
         for module_id in modules_by_id:
-            self.module.addItem(apptext(module_id), module_id)
-        self.module.setAccessibleName(apptext("editing_module"))
+            self.module.addItem(appmessage(module_id), module_id)
+        self.module.setAccessibleName(appmessage("editing_module"))
         sidebar.addWidget(self.module)
         modules = ModuleStack()
         modules.currentChanged.connect(modules.fit_current_page)
@@ -151,10 +151,10 @@ class LiveWorldView(QWidget):
         for control in (self.near, self.far):
             control.preview.connect(self.preview_fog)
             control.commit.connect(self.commit_edit)
-        form.addRow(apptext("fog_rgb"), self.color)
+        form.addRow(appmessage("fog_rgb"), self.color)
         form.addRow(self.rgb_panel)
-        form.addRow(apptext("fog_min"), self.near)
-        form.addRow(apptext("fog_max"), self.far)
+        form.addRow(appmessage("fog_min"), self.near)
+        form.addRow(appmessage("fog_max"), self.far)
         modules.addWidget(sky)
         water = QWidget()
         water_form = QFormLayout(water)
@@ -162,7 +162,7 @@ class LiveWorldView(QWidget):
         self.water = QComboBox()
         self.water.setIconSize(QSize(60, 32))
         self.water.activated.connect(self.choose_water)
-        water_form.addRow(apptext("water"), self.water)
+        water_form.addRow(appmessage("water"), self.water)
         modules.addWidget(water)
         self.sound_regions = RegionTools(document)
         self.label_regions = RegionTools(document, labels=True)
@@ -207,17 +207,17 @@ class LiveWorldView(QWidget):
         general = QFormLayout()
         self.distance, self.glow, self.brightness, self.reflections = (QComboBox() for _ in range(4))
         self.water_reflections = 1
-        self.reflections.addItems((apptext("off"), apptext("on")))
+        self.reflections.addItems((appmessage("off"), appmessage("on")))
         self.reflections.setCurrentIndex(self.water_reflections)
         self.reflections.currentIndexChanged.connect(self.remember_water_reflections)
-        self.distance.addItems((apptext("low"), apptext("medium"), apptext("high")))
+        self.distance.addItems((appmessage("low"), appmessage("medium"), appmessage("high")))
         self.glow.addItems(("0", "1", "2"))
         self.brightness.addItems(("0", "1", "2", "3", "4"))
         for label, combo in zip(("View range", "Glow", "Brightness"), (self.distance, self.glow, self.brightness)):
             combo.setCurrentIndex(2)
             combo.currentIndexChanged.connect(lambda _: self.view_changed.emit())
             general.addRow(label, combo)
-        general.addRow(apptext("water_reflections"), self.reflections)
+        general.addRow(appmessage("water_reflections"), self.reflections)
         self.reflections_label = general.labelForField(self.reflections)
         self.sound_on = QCheckBox(checked=True)
         self.music_on = QCheckBox(checked=True)
@@ -226,11 +226,11 @@ class LiveWorldView(QWidget):
             general.addRow(title, check)
         sidebar.addLayout(general)
         actions = QHBoxLayout()
-        actions.addWidget(QPushButton(apptext("undo"), clicked=self.undo))
-        actions.addWidget(QPushButton(apptext("redo"), clicked=self.redo))
+        actions.addWidget(QPushButton(appmessage("undo"), clicked=self.undo))
+        actions.addWidget(QPushButton(appmessage("redo"), clicked=self.redo))
         sidebar.addLayout(actions)
-        sidebar.addWidget(QPushButton(apptext("finish_editing"), clicked=self.finish))
-        self.message = QLabel(apptext("opening_gx_viewport"))
+        sidebar.addWidget(QPushButton(appmessage("finish_editing"), clicked=self.finish))
+        self.message = QLabel(appmessage("opening_gx_viewport"))
         self.message.setAlignment(Qt.AlignmentFlag.AlignCenter)
         viewport_host = QWidget()
         viewport_host.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -269,7 +269,7 @@ class LiveWorldView(QWidget):
                 continue
         for combo in self.choices:
             combo.clear()
-            combo.addItem(apptext("none"), "")
+            combo.addItem(appmessage("none"), "")
             for key, file in sorted(self.assets.items()):
                 combo.addItem(icons.get(key, QIcon()), file.name, file.name)
         self.load_water(workspace)
@@ -287,7 +287,7 @@ class LiveWorldView(QWidget):
 
     def load_water(self, workspace):
         self.water.clear()
-        self.water.addItem(apptext("none"), "")
+        self.water.addItem(appmessage("none"), "")
         if workspace is None:
             return
         assets = ModelAssets(workspace)
@@ -491,7 +491,7 @@ class LiveWorldView(QWidget):
         self.container.setAttribute(Qt.WidgetAttribute.WA_NativeWindow)
         self.container.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.container.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.container.setToolTip(apptext("wasd_to_fly_q_e_to_move_vertically_home"))
+        self.container.setToolTip(appmessage("wasd_to_fly_q_e_to_move_vertically_home"))
         self.message.hide()
         self.viewport.addWidget(self.container, 1)
         self.container.setFocus(Qt.FocusReason.OtherFocusReason)

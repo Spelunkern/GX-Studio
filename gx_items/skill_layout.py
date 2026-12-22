@@ -1,106 +1,108 @@
 import re
 
+from .appmessage import Message
+
 from .fields import CLASSES
 from .item_view import ELEMENTS, FACTIONS
 from .skill_catalog import LEGACY, SKILL_FIELDS, SKILL_FIELDS_BY_NAME
 
 TOON, NOSS = range(2)
-WEAPONS = ("1H Sword", "2H Sword", "1H Axe", "2H Axe", "Dual Swords", "Spear", "1H Blunt", "2H Blunt",
-           "Reverse Sword", "Dagger", "Javelin", "Staff", "Bow", "Crossbow", "Knuckles", "Shield")
+WEAPONS = (Message("1h_sword"), Message("2h_sword"), Message("1h_axe"), Message("2h_axe"), Message("dual_swords"), Message("spear"), Message("1h_blunt"), Message("2h_blunt"),
+           Message("reverse_sword"), Message("dagger"), Message("javelin"), Message("staff"), Message("bow"), Message("crossbow"), Message("knuckles"), Message("shield"))
 CLASS_FIELDS = tuple(key for _, key in CLASSES)
 WEAPON_FIELDS = (*(f"NeedWeapon{i}" for i in range(1, 16)), "Shield")
 FAMILIES = {
-    0: "None", 1: "Weapon Power Up", 2: "Backpack", 4: "Passive Defense", 5: "Interpretation",
-    6: "Potential Defense", 8: "Weapon Mastery", 10: "Defense Power Up", 21: "Unique Hit Attack",
-    22: "Multiple Hit Attack", 23: "Eraser", 25: "HP, MP, SP Reduction", 27: "Energy Drain", 41: "Healing",
-    42: "Dispel", 43: "Sacrifice", 61: "Periodical Debuff", 62: "Subtracting Debuff", 63: "Flite",
-    64: "Stun", 65: "Immobilize", 66: "Sleep", 67: "Prevent Attack", 68: "Remove Attribute", 69: "Taunt",
-    72: "Provoke", 74: "Energy Blackhole", 75: "Mental Storm, Confusion", 76: "Soul Menace",
-    77: "Mental Storm, Distortion", 81: "Periodical Heal", 82: "Buff, Noss", 83: "Damage Reflection",
-    84: "Fire Thorn", 85: "Block Magic Attack", 86: "Block Shooting Attack", 87: "Health Assistant",
-    88: "Stealth", 90: "Evolution / Degeneration", 91: "Ability Exchange", 92: "Untouchable", 93: "Detection",
-    94: "Elemental Attack", 95: "Elemental Protection", 96: "Dance of Death", 97: "Mass Ambush",
-    98: "Etain Shield", 101: "Trap", 102: "Fire Bush", 121: "Resurrection", 122: "Soul Burn",
-    123: "Scouting", 125: "Town Portal", 126: "Mental Impact", 1062: "Cure of Goddess",
+    0: Message("none"), 1: Message("weapon_power_up"), 2: Message("backpack"), 4: Message("passive_defense"), 5: Message("interpretation"),
+    6: Message("potential_defense"), 8: Message("weapon_mastery"), 10: Message("defense_power_up"), 21: Message("unique_hit_attack"),
+    22: Message("multiple_hit_attack"), 23: Message("eraser"), 25: Message("hp_mp_sp_reduction"), 27: Message("energy_drain"), 41: Message("healing"),
+    42: Message("dispel"), 43: Message("sacrifice"), 61: Message("periodical_debuff"), 62: Message("subtracting_debuff"), 63: Message("flite"),
+    64: Message("stun"), 65: Message("immobilize"), 66: Message("sleep"), 67: Message("prevent_attack"), 68: Message("remove_attribute"), 69: Message("taunt"),
+    72: Message("provoke"), 74: Message("energy_blackhole"), 75: Message("mental_storm_confusion"), 76: Message("soul_menace"),
+    77: Message("mental_storm_distortion"), 81: Message("periodical_heal"), 82: Message("buff_noss"), 83: Message("damage_reflection"),
+    84: Message("fire_thorn"), 85: Message("block_magic_attack"), 86: Message("block_shooting_attack"), 87: Message("health_assistant"),
+    88: Message("stealth"), 90: Message("evolution_degeneration"), 91: Message("ability_exchange"), 92: Message("untouchable"), 93: Message("detection"),
+    94: Message("elemental_attack"), 95: Message("elemental_protection"), 96: Message("dance_of_death"), 97: Message("mass_ambush"),
+    98: Message("etain_shield"), 101: Message("trap"), 102: Message("fire_bush"), 121: Message("resurrection"), 122: Message("soul_burn"),
+    123: Message("scouting"), 125: Message("town_portal"), 126: Message("mental_impact"), 1062: Message("cure_of_goddess"),
 }
 STATS = {
-    0: "None", 1: "Health (base)", 2: "Mana (base)", 3: "Stamina (base)", 4: "Strength (STR)",
-    5: "Reaction (REC)", 6: "Intelligence (INT)", 7: "Wisdom (WIS)", 8: "Dexterity (DEX)", 9: "Luck (LUC)",
-    10: "Health (regain)", 11: "Stamina (regain)", 12: "Mana (regain)", 13: "SP Cost Reduction", 14: "MP Cost Reduction",
-    15: "Attack Range", 16: "Attack Speed", 17: "Movement Speed", 18: "Critical Attack Rate", 19: "Spell Cooldown Time",
-    20: "Physical Attack Rate", 21: "Shooting Attack Rate", 22: "Magic Attack Rate", 23: "Physical Attack Power",
-    24: "Shooting Attack Power", 25: "Magic Attack Power", 26: "Physical Defense", 27: "Shooting Defense",
-    28: "Magic Resistance", 29: "Physical Evasion Rate", 30: "Shooting Evasion Rate", 31: "Magic Evasion Rate",
-    32: "Disable Physical Attack", 33: "Disable Shooting Attack", 34: "Disable Magic Attack",
-    35: "Experience Gain Rate", 38: "Experience Loss Rate", 39: "Warehouse Recall", 44: "Gold Drop Rate",
-    47: "47 Kill bonus", 48: "48 Damage absorption",
+    0: Message("none"), 1: Message("health_base"), 2: Message("mana_base"), 3: Message("stamina_base"), 4: Message("strength_str"),
+    5: Message("reaction_rec"), 6: Message("intelligence_int"), 7: Message("wisdom_wis"), 8: Message("dexterity_dex"), 9: Message("luck_luc"),
+    10: Message("health_regain"), 11: Message("stamina_regain"), 12: Message("mana_regain"), 13: Message("sp_cost_reduction"), 14: Message("mp_cost_reduction"),
+    15: Message("attack_range"), 16: Message("attack_speed"), 17: Message("movement_speed"), 18: Message("critical_attack_rate"), 19: Message("spell_cooldown_time"),
+    20: Message("physical_attack_rate"), 21: Message("shooting_attack_rate"), 22: Message("magic_attack_rate"), 23: Message("physical_attack_power"),
+    24: Message("shooting_attack_power"), 25: Message("magic_attack_power"), 26: Message("physical_defense"), 27: Message("shooting_defense"),
+    28: Message("magic_resistance"), 29: Message("physical_evasion_rate"), 30: Message("shooting_evasion_rate"), 31: Message("magic_evasion_rate"),
+    32: Message("disable_physical_attack"), 33: Message("disable_shooting_attack"), 34: Message("disable_magic_attack"),
+    35: Message("experience_gain_rate"), 38: Message("experience_loss_rate"), 39: Message("warehouse_recall"), 44: Message("gold_drop_rate"),
+    47: Message("47_kill_bonus"), 48: Message("48_damage_absorption"),
 }
-REFLECT_FIELDS = {f"AbilityValue{i + 1}": label for i, label in enumerate(("Physical", "Ranged", "Magic"))}
+REFLECT_FIELDS = {f"AbilityValue{i + 1}": label for i, label in enumerate((Message("physical"), Message("ranged"), Message("magic")))}
 COMBOS = {field: dict(enumerate(options)) for field, options in {
     "Country": FACTIONS,
-    "Grow": ("Easy or higher", "Normal or higher", "Difficult or higher", "Ultimate"),
-    "TypeShow": ("Noss / Other", "Passive", "Basic", "Combat", "Special"),
-    "TypeAttack": ("Passive", "Physical Attack", "Shooting Attack", "Magic Attack"),
-    "TypeEffect": ("Buff, Noss, …", "Basic Damage", "Healing, Dispel", "Debuff", "Buff", "Fixed Damage", "Other"),
-    "TargetType": ("Default", "Field Trap", "Caster", "Selected target", "Party", "Party / nearby allies",
-                   "Enemies near caster", "Enemies near target / selected ally", "Raid (healing or buff)"),
+    "Grow": (Message("easy_or_higher"), Message("normal_or_higher"), Message("difficult_or_higher"), Message("ultimate")),
+    "TypeShow": (Message("noss_other"), Message("passive"), Message("basic"), Message("combat"), Message("special_2")),
+    "TypeAttack": (Message("passive"), Message("physical_attack"), Message("shooting_attack"), Message("magic_attack")),
+    "TypeEffect": (Message("buff_noss_2"), Message("basic_damage"), Message("healing_dispel"), Message("debuff"), Message("buff"), Message("fixed_damage"), Message("other")),
+    "TargetType": (Message("default"), Message("field_trap"), Message("caster"), Message("selected_target"), Message("party"), Message("party_nearby_allies"),
+                   Message("enemies_near_caster"), Message("enemies_near_target_selected_ally"), Message("raid_healing_or_buff")),
     "AttrType": ELEMENTS,
-    "StateType": ("None", "Sleep", "Stun", "Silence", "Darkness", "Immobilize", "Slow", "Flat Damage",
-                  "Death's Touch", "HP damage over time", "SP damage over time", "MP damage over time",
-                  "Mental Smasher", "Lower Attack or Defense", "Slump Shot", "Misfortunate"),
-    "FixRange": ("Seconds", "Hours / persists on death", "Seconds / persists on death"),
-    "DefenceType": ("None", "Melee Attacks", "Ranged Attacks", "Magical Attacks"),
-    "DamageType": ("Fixed damage", "Attack power plus bonus", "Attack power multiplier", "Caster pool percentage",
-                   "Target pool percentage reduction", "Target pool percentage damage",
-                   "6 Attack + REC multiplier", "7 Attack + REC + fixed bonus"),
+    "StateType": (Message("none"), Message("sleep"), Message("stun"), Message("silence"), Message("darkness"), Message("immobilize"), Message("slow"), Message("flat_damage"),
+                  Message("death_s_touch"), Message("hp_damage_over_time"), Message("sp_damage_over_time"), Message("mp_damage_over_time"),
+                  Message("mental_smasher"), Message("lower_attack_or_defense"), Message("slump_shot"), Message("misfortunate")),
+    "FixRange": (Message("seconds"), Message("hours_persists_on_death"), Message("seconds_persists_on_death")),
+    "DefenceType": (Message("none"), Message("melee_attacks"), Message("ranged_attacks"), Message("magical_attacks")),
+    "DamageType": (Message("fixed_damage_2"), Message("attack_power_plus_bonus"), Message("attack_power_multiplier"), Message("caster_pool_percentage"),
+                   Message("target_pool_percentage_reduction"), Message("target_pool_percentage_damage"),
+                   Message("skill_layout_6_attack_rec_multiplier"), Message("skill_layout_7_attack_rec_fixed_bonus")),
 }.items()}
 COMBOS.update({f"AbilityType{i}": STATS for i in range(1, 4)})
 COMBOS["TypeDetail"] = FAMILIES
 COMBOS["TimeDamageType"] = {
-    0: "0 Fixed periodic damage",
-    3: "3 Current pool multiplier",
-    4: "4 Max pool percentage",
-    5: "5 Current pool percentage",
-    12: "12 Doubling poison",
+    0: Message("skill_layout_0_fixed_periodic_damage"),
+    3: Message("skill_layout_3_current_pool_multiplier"),
+    4: Message("skill_layout_4_max_pool_percentage"),
+    5: Message("skill_layout_5_current_pool_percentage"),
+    12: Message("skill_layout_12_doubling_poison"),
 }
 OPTION_HELP = {
     "TypeDetail": {
-        74: "Forced movement toward the caster. Attacks and spells are locked. Items and equipment remain usable.",
-        75: "Forced running in random directions. Attacks and spells are locked. Items and equipment remain usable.",
-        76: "Forced running away from the caster's position at impact. Attacks and spells are locked. Items and equipment remain usable.",
-        77: "Warps the affected player's view of the world in Vulkan.",
-        84: "Pulses damage around the caster, as used by Fire Thorn and Frost Barrier.",
-        96: "Bypasses spell preparation and chain requirements while active. Reuse timers still apply.",
-        97: "Conceals nearby allies and the caster. Movement, attacks and spells break that character's stealth.",
-        98: "Blocks the damage and status of incoming debuff skills.",
-        126: "Selects the caster once for the player or makes the hit monster turn to the caster.",
+        74: Message("forced_movement_toward_the_caster_attacks_and_spells_are"),
+        75: Message("forced_running_in_random_directions_attacks_and_spells_are"),
+        76: Message("forced_running_away_from_the_caster_s_position_at"),
+        77: Message("warps_the_affected_player_s_view_of_the_world"),
+        84: Message("pulses_damage_around_the_caster_as_used_by_fire"),
+        96: Message("bypasses_spell_preparation_and_chain_requirements_while_active_reuse"),
+        97: Message("conceals_nearby_allies_and_the_caster_movement_attacks_and"),
+        98: Message("blocks_the_damage_and_status_of_incoming_debuff_skills"),
+        126: Message("selects_the_caster_once_for_the_player_or_makes"),
     },
     "DamageType": {
-        6: "Adds effective REC multiplied by HP Damage to a normal hit.",
-        7: "Adds effective REC and the HP Damage value to a normal hit.",
+        6: Message("adds_effective_rec_multiplied_by_hp_damage_to_a"),
+        7: Message("adds_effective_rec_and_the_hp_damage_value_to"),
     },
     "TimeDamageType": {
-        12: "For detail 61, the Time Damage fields set the first pulse after 2 seconds. Each later pulse doubles up to 30,000 per pool. Only full intervals count.",
+        12: Message("for_detail_61_the_time_damage_fields_set_the"),
     },
 }
 for slot in range(1, 4):
     OPTION_HELP[f"AbilityType{slot}"] = {48: "Adds the listed amount of flat damage absorption."}
 
-COMBOS["Weapon1"] = COMBOS["Weapon2"] = {0: "None", **dict(enumerate(WEAPONS[:-1], 1)), 19: "Shield"}
-COMBOS["ChangeType"] = {0: "None", 10: "Evolution 1", 11: "Evolution 2", 12: "Evolution 3",
-                        100: "Disguise", 101: "Degeneration", 102: "Monster Copy"}
+COMBOS["Weapon1"] = COMBOS["Weapon2"] = {0: Message("none"), **dict(enumerate(WEAPONS[:-1], 1)), 19: Message("shield")}
+COMBOS["ChangeType"] = {0: Message("none"), 10: Message("skill_layout_evolution_1"), 11: Message("skill_layout_evolution_2"), 12: Message("skill_layout_evolution_3"),
+                        100: Message("skill_layout_disguise"), 101: Message("skill_layout_degeneration"), 102: Message("skill_layout_monster_copy")}
 
 LIST_FIELDS = (
-    ("ID", "ID", 78), ("Name", "Name", 135), ("StateType", "State", 50), ("TypeDetail", "Type", 156),
-    ("DamageType", "Dmg Type", 66), ("Description", "Desc", 250),
+    ("ID", Message("id"), 78), ("Name", Message("name_2"), 135), ("StateType", Message("state"), 50), ("TypeDetail", Message("type"), 156),
+    ("DamageType", Message("dmg_type"), 66), ("Description", Message("desc"), 250),
 )
 
 RANK_LABELS = {
-    "ReqLevel": "Lvl", "SkillPoint": "Pts", "SP": "Cost SP", "MP": "Cost MP", "ReadyTime": "Cast",
-    "ResetTime": "Reset", "Chance": "Chance", "AttrType": "Element", "TargetType": "Target", "AttackRange": "Dist.",
-    "ApplyRange": "Range", "MultiAttack": "Hits", "KeepTime": "Keep Time", "Weaponvalue": "Incr. Speed",
-    "LimitHP": "HP limit", "DefenceValue": "Defence", "Description": "Text", "Arrow": "Taunt",
-    "TimeDamageType": "Periodic type", "PrevSkillID": "Prev Skill", "ChangeLevel": "Monster ID", "ChangeType": "Form", "DamageHP": "HP Damage",
+    "ReqLevel": Message("lvl"), "SkillPoint": Message("pts"), "SP": Message("cost_sp"), "MP": Message("cost_mp"), "ReadyTime": Message("cast"),
+    "ResetTime": Message("reset"), "Chance": Message("chance"), "AttrType": Message("element"), "TargetType": Message("target"), "AttackRange": Message("dist"),
+    "ApplyRange": Message("range"), "MultiAttack": Message("hits"), "KeepTime": Message("keep_time"), "Weaponvalue": Message("incr_speed"),
+    "LimitHP": Message("hp_limit"), "DefenceValue": Message("defence"), "Description": Message("text"), "Arrow": Message("taunt"),
+    "TimeDamageType": Message("periodic_type"), "PrevSkillID": Message("prev_skill"), "ChangeLevel": Message("monster_id"), "ChangeType": Message("form"), "DamageHP": Message("hp_damage"),
     **{f"AbilityValue{i}": f"Stat. {i}" for i in range(1, 4)},
 }
 
@@ -113,13 +115,13 @@ def pools(label: str, prefix: str):
     return label, tuple(f"{prefix}{pool}" for pool in ("HP", "SP", "MP"))
 
 
-ABILITIES = ("Abilities", tuple(f"AbilityValue{i}" for i in range(1, 4)))
-BASE_DAMAGE = pools("Base Damage", "Damage")
-EXTRA_DAMAGE = pools("Add. Damage", "AddDamage")
-PERIODIC_DAMAGE = pools("Time Damage", "TimeDamage")
-HEAL = pools("Heal", "Heal")
-PERIODIC_HEAL = pools("Heal over time", "TimeHeal")
-REFLECTION = ("Reflection", tuple(REFLECT_FIELDS))
+ABILITIES = (Message("abilities_2"), tuple(f"AbilityValue{i}" for i in range(1, 4)))
+BASE_DAMAGE = pools(Message("skill_layout_base_damage"), "Damage")
+EXTRA_DAMAGE = pools(Message("skill_layout_add_damage"), "AddDamage")
+PERIODIC_DAMAGE = pools(Message("skill_layout_time_damage"), "TimeDamage")
+HEAL = pools(Message("heal"), "Heal")
+PERIODIC_HEAL = pools(Message("skill_layout_heal_over_time"), "TimeHeal")
+REFLECTION = (Message("reflection"), tuple(REFLECT_FIELDS))
 WEAPON_PASSIVES = frozenset((1, 8, 10))
 STAT_FAMILIES = frozenset((4, 6, 21, 22, 62, 64, 65, 67, 82, 91))
 DETAIL_COLUMNS = {

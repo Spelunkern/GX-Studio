@@ -4,7 +4,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFileDialog, QGridLayout, QLabel, QLineEdit
 from PySide6.QtWidgets import QMessageBox, QPushButton
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .gx_connection import probe, server_data_folder
 
 
@@ -12,7 +12,7 @@ class WorkspaceDialog(QDialog):
     def __init__(self, studio, focus="client"):
         super().__init__(studio)
         self.studio = studio
-        self.setWindowTitle(apptext("workspace_settings_2"))
+        self.setWindowTitle(appmessage("workspace_settings_2"))
         self.resize(675, 205)
         layout = QGridLayout(self)
         layout.setColumnStretch(1, 1)
@@ -23,27 +23,27 @@ class WorkspaceDialog(QDialog):
             ("sqlite", "SQLite", studio.manual_database, True),
         )):
             field = QLineEdit(str(path) if path else "")
-            field.setPlaceholderText(apptext("automatic") if automatic else apptext("no_folder_selected"))
+            field.setPlaceholderText(appmessage("automatic") if automatic else appmessage("no_folder_selected"))
             self.fields[key] = field
             heading = QLabel(label)
             heading.setBuddy(field)
-            browse = QPushButton(apptext("browse"))
+            browse = QPushButton(appmessage("browse"))
             browse.setAutoDefault(False)
             browse.clicked.connect(lambda _, key=key: self.browse(key))
-            clear = QPushButton(apptext("automatic") if automatic else apptext("clear"))
+            clear = QPushButton(appmessage("automatic") if automatic else appmessage("clear"))
             clear.setAutoDefault(False)
             clear.clicked.connect(field.clear)
             layout.addWidget(heading, row, 0)
             layout.addWidget(field, row, 1)
             layout.addWidget(browse, row, 2)
             layout.addWidget(clear, row, 3)
-        note = QLabel(apptext("server_data_contains_gx_world_files_such_as_game"))
+        note = QLabel(appmessage("server_data_contains_gx_world_files_such_as_game"))
         note.setWordWrap(True)
         layout.addWidget(note, 3, 1, 1, 3)
         backups = QLabel(str(studio.backup_folder()))
         backups.setTextFormat(Qt.TextFormat.PlainText)
         backups.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        layout.addWidget(QLabel(apptext("backups")), 4, 0)
+        layout.addWidget(QLabel(appmessage("backups")), 4, 0)
         layout.addWidget(backups, 4, 1, 1, 3)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
@@ -56,10 +56,10 @@ class WorkspaceDialog(QDialog):
         initial = field.text().strip() or str(self.studio.studio_dir)
         if key == "sqlite":
             path, _ = QFileDialog.getOpenFileName(
-                self, apptext("select_gx_sqlite"), initial, "SQLite (*.sqlite *.sqlite3 *.db);;All Files (*)",
+                self, appmessage("select_gx_sqlite"), initial, "SQLite (*.sqlite *.sqlite3 *.db);;All Files (*)",
             )
         else:
-            title = "Select Client Data Folder" if key == "client" else "Select GX Server or Server Data Folder"
+            title = appmessage("select_client_data_folder") if key == "client" else appmessage("workspace_view_select_gx_server_or_server_data_folder")
             path = QFileDialog.getExistingDirectory(self, title, initial)
         if path:
             field.setText(path)
@@ -75,14 +75,14 @@ class WorkspaceDialog(QDialog):
             if server is not None and server != studio.server_folder:
                 server = server.resolve(strict=True)
                 if server_data_folder(server) is None:
-                    raise ValueError(apptext("select_a_gx_server_install_folder_or_its_data"))
+                    raise ValueError(appmessage("select_a_gx_server_install_folder_or_its_data"))
             if database is not None and database != studio.manual_database:
-                status = probe(database, "Selected manually")
+                status = probe(database, appmessage("workspace_view_selected_manually"))
                 if not status.connected:
-                    raise ValueError(apptext("could_not_open_gx_sqlite_0_1", f'{database}', f'{status.detail}'))
+                    raise ValueError(appmessage("could_not_open_gx_sqlite_0_1", f'{database}', f'{status.detail}'))
                 database = status.path
         except (OSError, RuntimeError, ValueError) as error:
-            QMessageBox.warning(self, apptext("workspace_settings_2"), str(error))
+            QMessageBox.warning(self, appmessage("workspace_settings_2"), str(error))
             return
         if studio.apply_workspace(client, server, database):
             super().accept()

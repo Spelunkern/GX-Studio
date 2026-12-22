@@ -5,6 +5,8 @@ from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from struct import Struct
 
+from .appmessage import Message
+
 from .catalog import decode_text
 from .itm_catalog import ItmCatalog, name_at
 from .mlt_catalog import MltCatalog
@@ -13,7 +15,7 @@ from .mon_catalog import MonCatalog, slot_text
 I32 = Struct("<i")
 PC_ROW = Struct("<6I")
 PC_PIN = Struct("<III3f")
-GLOW_NAMES = ("Blue glow", "Red glow", "Green glow", "White glow")
+GLOW_NAMES = (Message("blue_glow"), Message("red_glow"), Message("green_glow"), Message("white_glow"))
 WEAPON_TYPES = dict(zip(range(1, 16), range(1, 16)))
 WEAPON_TYPES.update(zip(range(45, 66), (1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10, 11, 12, 12, 13, 13, 14, 15)))
 WEAPON_TYPES.update(dict.fromkeys((19, 34, 69, 75, 84, 90), 19))

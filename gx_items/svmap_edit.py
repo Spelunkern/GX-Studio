@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .mon_view import MonPreview, configure_table
 from .safe_zones import SafeZone
 from .svmap import BOUNDS, MONSTER, NAMED, PATROL, POINT, PORTAL, MonsterArea, NPC, SpawnArea
@@ -60,7 +60,7 @@ def parse_fields(codec, labels, fields):
                 raise ValueError
             Struct("<" + code).pack(value)
         except (ValueError, OverflowError, StructError) as error:
-            raise ValueError(apptext("enter_a_valid_value_for_0", f'{label}')) from error
+            raise ValueError(appmessage("enter_a_valid_value_for_0", f'{label}')) from error
         values.append(value)
     # Normalize floats to the precision stored in the file.
     return codec.unpack(codec.pack(*values))
@@ -82,7 +82,7 @@ class MobPreview(MonPreview):
         record = self.models[model] if isinstance(model, int) and 0 <= model < len(self.models) else None
         self.set_record(record, "monster.MON", reset_angle=True)
         if not self.choice:
-            self.missing.setText(apptext("monster_model_unavailable") if mob_id is not None else "")
+            self.missing.setText(appmessage("monster_model_unavailable") if mob_id is not None else "")
 
 
 class MobSelector(QWidget):
@@ -97,7 +97,7 @@ class MobSelector(QWidget):
             if row["Name"] and row.get("Level"):
                 search.addItem(f"{mob_id} · {row['Name']}", mob_id)
         search.setCurrentIndex(-1)
-        search.lineEdit().setPlaceholderText(apptext("search_by_monster_name_or_id"))
+        search.lineEdit().setPlaceholderText(appmessage("search_by_monster_name_or_id"))
         completer = QCompleter(search.model(), search)
         completer.setFilterMode(Qt.MatchFlag.MatchContains)
         completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
@@ -181,7 +181,7 @@ class MapRecordDialog(QDialog):
         else:
             codec = self.spec.nested_codec
             values = blank(codec) if operation == "add" else self.nested[row]
-            dialog = MapRecordDialog("Map record", self.spec.nested_columns, codec, values, self,
+            dialog = MapRecordDialog(appmessage("svmap_edit_map_record"), self.spec.nested_columns, codec, values, self,
                                      mob_context=self.mob_context)
             if dialog.exec() != QDialog.DialogCode.Accepted:
                 return
@@ -196,12 +196,12 @@ class MapRecordDialog(QDialog):
         try:
             self.values = parse_fields(self.codec, self.labels, self.fields)
             if self.spec is SPECS["NPC"] and not (0 <= self.values[0] <= 255 and 0 <= self.values[1] <= 65535):
-                raise ValueError(apptext("npc_type_must_fit_in_0_255_and_the"))
+                raise ValueError(appmessage("npc_type_must_fit_in_0_255_and_the"))
             if self.spec is SPECS["NPC"] and not self.nested:
-                raise ValueError(apptext("add_at_least_one_position_for_the_npc"))
+                raise ValueError(appmessage("add_at_least_one_position_for_the_npc"))
             if self.spec is SPECS["Portals"] and ((self.values[5] and self.values[4] > self.values[5])
                                                    or self.values[6] > 65535):
-                raise ValueError(apptext("check_the_level_range_and_target_map_id"))
+                raise ValueError(appmessage("check_the_level_range_and_target_map_id"))
         except ValueError as error:
             QMessageBox.warning(self, self.windowTitle(), str(error))
             return
@@ -257,7 +257,7 @@ def edit_map_record(data, title, index, operation, parent, *, drawn=None, mob_co
 class SafeZoneDialog(QDialog):
     def __init__(self, zone, parent):
         super().__init__(parent)
-        self.setWindowTitle(apptext("safe_zone"))
+        self.setWindowTitle(appmessage("safe_zone"))
         self.zone = zone
         layout = QVBoxLayout(self)
         form = QFormLayout()
@@ -265,10 +265,10 @@ class SafeZoneDialog(QDialog):
         self.name = QLineEdit(zone.name)
         self.faction = QComboBox()
         for faction in ("light", "fury", "both"):
-            self.faction.addItem(apptext(faction), apptext(faction, locale="en"))
+            self.faction.addItem(appmessage(faction), appmessage(faction, locale="en"))
         self.faction.setCurrentIndex(self.faction.findData(zone.faction))
-        form.addRow(apptext("name_2"), self.name)
-        form.addRow(apptext("protected_faction"), self.faction)
+        form.addRow(appmessage("name_2"), self.name)
+        form.addRow(appmessage("protected_faction"), self.faction)
         self.fields = []
         for index, point in enumerate(zone.points, 1):
             row = QHBoxLayout()
@@ -277,7 +277,7 @@ class SafeZoneDialog(QDialog):
                 field = QLineEdit(input_text(value))
                 self.fields.append(field)
                 row.addWidget(field)
-            form.addRow(apptext("vertex_0", f'{index}'), row)
+            form.addRow(appmessage("vertex_0", f'{index}'), row)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -289,6 +289,6 @@ class SafeZoneDialog(QDialog):
             points = tuple(zip(values[::2], values[1::2]))
             self.zone = SafeZone(self.name.text(), self.zone.map_id, self.faction.currentData(), points).validated()
         except ValueError as error:
-            QMessageBox.warning(self, apptext("safe_zone"), str(error))
+            QMessageBox.warning(self, appmessage("safe_zone"), str(error))
             return
         super().accept()

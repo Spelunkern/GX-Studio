@@ -15,8 +15,7 @@ LANGUAGES = {
 }
 
 RESOURCES = Path(__file__).with_name("resources")
-CATALOG = json.loads((RESOURCES / "apptext").read_text(encoding="utf-8"))
-_LABEL_IDS = {entry["en"]: text_id for text_id, entry in CATALOG.items()}
+CATALOG = json.loads((RESOURCES / "appmessage").read_text(encoding="utf-8"))
 _language = "en"
 
 
@@ -24,16 +23,27 @@ def language_code(value):
     return value if value in LANGUAGES else "en"
 
 
-def apptext(text_id, *values, locale=None):
+def appmessage(text_id, *values, locale=None):
     entry = CATALOG[text_id]
     result = entry.get(locale or _language, entry["en"])
     return result.format(*values) if values else result
 
 
-def labeltext(label):
-    """Localize metadata labels while leaving their original keys available to editors."""
-    text_id = _LABEL_IDS.get(label)
-    return apptext(text_id) if text_id else label
+class Message(str):
+    """Keep the English value used by editor metadata and its explicit message ID."""
+
+    def __new__(cls, message_id):
+        value = super().__new__(cls, CATALOG[message_id]["en"])
+        value.message_id = message_id
+        return value
+
+    def __getnewargs__(self):
+        return (self.message_id,)
+
+
+def display_message(value):
+    """Resolve a catalog reference at display time. Native and user data pass through."""
+    return appmessage(value.message_id) if isinstance(value, Message) else value
 
 
 def set_language(app, locale):

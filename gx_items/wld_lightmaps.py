@@ -10,7 +10,7 @@ from PySide6.QtCore import Qt, QSignalBlocker, Signal
 from PySide6.QtGui import QColor, QImage, QPixmap
 from PySide6.QtWidgets import QColorDialog, QComboBox, QFileDialog, QFormLayout, QLabel, QPushButton, QWidget
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .wld import WorldLayout
 from .wld_terrain import MaskSource, encode_mask, falloff
 from .wld_terrain_view import TerrainTools
@@ -89,16 +89,16 @@ class LightmapTools(QWidget):
         form = QFormLayout(self)
         form.setContentsMargins(0, 0, 0, 0)
         self.color_button = QPushButton(clicked=self.choose_color)
-        form.addRow(apptext("brush_rgb"), self.color_button)
+        form.addRow(appmessage("brush_rgb"), self.color_button)
         self.update_swatch()
         self.radius = TerrainTools.number(2, 256, 32, 0)
         self.opacity = TerrainTools.number(.01, 1, .65, 2)
         self.radius.valueChanged.connect(lambda _: self.brush_changed.emit())
-        form.addRow(apptext("radius"), self.radius)
-        form.addRow(apptext("opacity"), self.opacity)
+        form.addRow(appmessage("radius"), self.radius)
+        form.addRow(appmessage("opacity"), self.opacity)
         self.sector = QComboBox()
         self.sector.currentIndexChanged.connect(self.show_sector)
-        form.addRow(apptext("sector"), self.sector)
+        form.addRow(appmessage("sector"), self.sector)
         self.preview = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.preview.setFixedHeight(108)
         form.addRow(self.preview)
@@ -109,8 +109,8 @@ class LightmapTools(QWidget):
             control.setKeyboardTracking(False)
             control.valueChanged.connect(self.draw_preview)
             form.addRow(label, control)
-        self.apply = QPushButton(apptext("apply_adjustment"), clicked=self.apply_adjustment)
-        self.import_image = QPushButton(apptext("import_lightmap"), clicked=self.import_lightmap)
+        self.apply = QPushButton(appmessage("apply_adjustment"), clicked=self.apply_adjustment)
+        self.import_image = QPushButton(appmessage("import_lightmap"), clicked=self.import_lightmap)
         form.addRow(self.apply)
         form.addRow(self.import_image)
         self.status = QLabel(wordWrap=True)
@@ -212,7 +212,7 @@ class LightmapTools(QWidget):
 
     def draw_preview(self):
         if self.image is None:
-            self.preview.setText(apptext("no_lightmap"))
+            self.preview.setText(appmessage("no_lightmap"))
         else:
             thumb = ImageEnhance.Brightness(self.thumb).enhance(self.brightness.value())
             thumb = ImageEnhance.Contrast(thumb).enhance(self.contrast.value())
@@ -224,7 +224,7 @@ class LightmapTools(QWidget):
         self.apply.setEnabled(self.image is not None and (self.brightness.value(), self.contrast.value()) != (1, 1))
 
     def import_lightmap(self):
-        name, _ = QFileDialog.getOpenFileName(self, apptext("import_field_lightmap"), "", "Images (*.dds *.png *.tga *.bmp *.jpg *.jpeg)")
+        name, _ = QFileDialog.getOpenFileName(self, appmessage("import_field_lightmap"), "", "Images (*.dds *.png *.tga *.bmp *.jpg *.jpeg)")
         if not name:
             return
         try:
@@ -241,11 +241,11 @@ class LightmapTools(QWidget):
 
     def write(self, image):
         if image.width*image.height > 3_000_000:
-            raise ValueError(apptext("lightmaps_are_limited_to_three_million_pixels"))
+            raise ValueError(appmessage("lightmaps_are_limited_to_three_million_pixels"))
         mips = self.mips if self.image is not None else max(image.size).bit_length()
         raw = encode_mask(np.asarray(image.convert("RGBA")), mips)
         if len(raw) > 16 << 20:
-            raise ValueError(apptext("the_lightmap_exceeds_the_16_mib_draft_limit"))
+            raise ValueError(appmessage("the_lightmap_exceeds_the_16_mib_draft_limit"))
         data = self.document.data
         files = data.terrain_masks | {self.name: (self.digest, raw)}
         self.document.modify(WorldLayout(data.raw, files, data.server_edit))

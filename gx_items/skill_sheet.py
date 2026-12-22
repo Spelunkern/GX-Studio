@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, Q
 from PySide6.QtWidgets import QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea
 from PySide6.QtWidgets import QSpinBox, QTabWidget, QToolButton, QVBoxLayout, QWidget
 
-from .apptext import apptext, labeltext
+from .appmessage import appmessage, display_message
 from .item_view import DARK_CLASSES, LIGHT_CLASSES
 from .pickers import IconPicker
 from .skill_catalog import SKILL_FIELDS_BY_NAME, SkillEdits, SkillKey
@@ -33,7 +33,7 @@ class SkillSizedDialog(QDialog):
 
     @staticmethod
     def add_labeled(layout, title, control):
-        label = QLabel(labeltext(title))
+        label = QLabel(display_message(title))
         label.setBuddy(control)
         layout.addWidget(label)
         layout.addWidget(control)
@@ -46,18 +46,19 @@ class SkillSizedDialog(QDialog):
         elif choices is not None or name in COMBOS:
             control = QComboBox()
             for code, title in (COMBOS[name] if choices is None else choices).items():
+                title = display_message(title)
                 label = f"{code} - {title}" if name == "TypeDetail" else title
-                control.addItem(labeltext(label), code)
+                control.addItem(label, code)
             if help_by_code := OPTION_HELP.get(name):
                 for index in range(control.count()):
                     if help_text := help_by_code.get(control.itemData(index)):
-                        control.setItemData(index, help_text, Qt.ItemDataRole.ToolTipRole)
+                        control.setItemData(index, display_message(help_text), Qt.ItemDataRole.ToolTipRole)
                 control.currentIndexChanged.connect(
                     lambda _index: control.setToolTip(control.currentData(Qt.ItemDataRole.ToolTipRole) or "")
                 )
             index = control.findData(value)
             if index < 0 and name.startswith("AbilityType"):
-                control.setPlaceholderText(apptext("legacy_0", f'{value}'))
+                control.setPlaceholderText(appmessage("legacy_0", f'{value}'))
                 control.setProperty("legacyValue", value)
             elif index < 0:
                 control.addItem(str(value), value)
@@ -82,7 +83,7 @@ class SkillSizedDialog(QDialog):
             control.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
             control.setFixedWidth(width or 54)
         control.setEnabled(self.editable and enabled)
-        control.setAccessibleName(field.label)
+        control.setAccessibleName(display_message(field.label))
         if not isinstance(control, QCheckBox):
             control.setFixedHeight(max(20, control.fontMetrics().height() + 4))
         return control
@@ -101,7 +102,7 @@ class SkillSizedDialog(QDialog):
 class SkillTextDialog(SkillSizedDialog):
     def __init__(self, parent, rows: SkillEdits, current: SkillKey):
         super().__init__(parent, parent.settings, "text")
-        self.setWindowTitle(apptext("skill_names_and_descriptions"))
+        self.setWindowTitle(appmessage("skill_names_and_descriptions"))
         layout = QVBoxLayout(self)
         self.setMinimumSize(490, 330)
         self.ranks = QTabWidget()
@@ -109,20 +110,20 @@ class SkillTextDialog(SkillSizedDialog):
         for key, fields in rows.items():
             page = QWidget()
             form = QVBoxLayout(page)
-            label_name = QLabel(apptext("name"))
+            label_name = QLabel(appmessage("name"))
             name = QLineEdit(str(fields["Name"]))
-            name.setAccessibleName(apptext("rank_0_name", f'{key[1]}'))
+            name.setAccessibleName(appmessage("rank_0_name", f'{key[1]}'))
             label_name.setBuddy(name)
-            label_description = QLabel(apptext("description_2"))
+            label_description = QLabel(appmessage("description_2"))
             description = QPlainTextEdit(str(fields["Description"]))
-            description.setAccessibleName(apptext("rank_0_description", f'{key[1]}'))
+            description.setAccessibleName(appmessage("rank_0_description", f'{key[1]}'))
             label_description.setBuddy(description)
             form.addWidget(label_name)
             form.addWidget(name)
             form.addWidget(label_description)
             form.addWidget(description, 1)
             self.inputs[key] = (name, description, name.text(), description.toPlainText())
-            index = self.ranks.addTab(page, apptext("rank_0", f'{key[1]}'))
+            index = self.ranks.addTab(page, appmessage("rank_0", f'{key[1]}'))
             if key == current:
                 self.ranks.setCurrentIndex(index)
         self.inputs[current][1].setFocus()
@@ -160,7 +161,7 @@ class SkillDialog(SkillSizedDialog):
         self.profile_values: SkillEdits = {}
         self.overrides: SkillEdits = {}
         self.profile = None
-        self.setWindowTitle(apptext("noss_editor") if noss else apptext("toon_skill_editor"))
+        self.setWindowTitle(appmessage("noss_editor") if noss else appmessage("toon_skill_editor"))
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 14, 16, 12)
@@ -169,34 +170,34 @@ class SkillDialog(SkillSizedDialog):
         left = QVBoxLayout()
         left.setSpacing(4)
         left.addLayout(self.identity())
-        left.addWidget(QLabel(apptext("description_2")))
+        left.addWidget(QLabel(appmessage("description_2")))
         description = QHBoxLayout()
         self.preview = QPlainTextEdit(str(editor.value(first, "Description")))
         self.preview.setReadOnly(True)
         self.preview.setFixedHeight(77)
         description.addWidget(self.preview, 1)
-        edit = QPushButton(apptext("edit_text"))
-        edit.setToolTip(apptext("edit_names_and_descriptions_for_all_ranks"))
+        edit = QPushButton(appmessage("edit_text"))
+        edit.setToolTip(appmessage("edit_names_and_descriptions_for_all_ranks"))
         edit.setEnabled(self.editable)
         edit.clicked.connect(lambda: self.edit_text(self.first))
         description.addWidget(edit)
         left.addLayout(description)
-        left.addLayout(self.checks("Used by:", CLASS_FIELDS, LIGHT_CLASSES, 6))
+        left.addLayout(self.checks(appmessage("skill_sheet_used_by"), CLASS_FIELDS, LIGHT_CLASSES, 6))
         faction = QHBoxLayout()
         self.country = self.shared_control("Country")
         self.country.currentIndexChanged.connect(self.update_class_labels)
-        self.add_labeled(faction, "Faction:", self.country)
-        self.add_labeled(faction, "in mode:", self.make_field("Grow", editor.value(self.first, "Grow"), enabled=False))
+        self.add_labeled(faction, appmessage("faction"), self.country)
+        self.add_labeled(faction, appmessage("skill_sheet_in_mode"), self.make_field("Grow", editor.value(self.first, "Grow"), enabled=False))
         faction.addStretch()
         left.addLayout(faction)
         top.addLayout(left)
         effects = QHBoxLayout()
-        self.add_labeled(effects, "Type:", self.shared_control("TypeAttack"))
+        self.add_labeled(effects, appmessage("type_2"), self.shared_control("TypeAttack"))
         self.effect = self.shared_control("TypeEffect")
-        self.add_labeled(effects, "Effect:", self.effect)
+        self.add_labeled(effects, appmessage("effect_2"), self.effect)
         effects.addStretch()
         left.addLayout(effects)
-        left.addLayout(self.checks("Skill usable with:", WEAPON_FIELDS, WEAPONS, 4))
+        left.addLayout(self.checks(appmessage("skill_sheet_skill_usable_with"), WEAPON_FIELDS, WEAPONS, 4))
         top.addStretch()
         layout.addLayout(top)
         self.update_class_labels()
@@ -241,10 +242,10 @@ class SkillDialog(SkillSizedDialog):
         layout.setSpacing(5)
         family = self.family
         if family in WEAPON_PASSIVES:
-            layout.addLayout(self.shared_row((("Requires:", "Weapon1"), ("or", "Weapon2")), profile=True))
+            layout.addLayout(self.shared_row(((Message("requires"), "Weapon1"), (Message("skill_sheet_or"), "Weapon2")), profile=True))
         if family not in WEAPON_PASSIVES | {2, 4, 5, 6} and not 41 <= family <= 60:
-            modes = (("Def. Type:", "DefenceType"),) if family in (85, 86) else ()
-            layout.addLayout(self.shared_row((*modes, ("Damage Type:", "DamageType"), ("State Type:", "StateType")),
+            modes = ((Message("def_type"), "DefenceType"),) if family in (85, 86) else ()
+            layout.addLayout(self.shared_row((*modes, (Message("damage_type"), "DamageType"), (Message("state_type"), "StateType")),
                                              profile=True))
         if family in STAT_FAMILIES:
             stats = QHBoxLayout()
@@ -252,10 +253,10 @@ class SkillDialog(SkillSizedDialog):
                 name = f"AbilityType{index}"
                 value = next((value for rank in self.keys if (value := self.profile_value(rank, name))), 0)
                 control = self.shared_control(name, value=value, profile=True)
-                self.add_labeled(stats, f"Stat. {index}:", control)
+                self.add_labeled(stats, appmessage("skill_sheet_stat_0", index), control)
             stats.addStretch()
             if family == 4:
-                layout.addWidget(QLabel(apptext("enhanced_abilities")))
+                layout.addWidget(QLabel(appmessage("enhanced_abilities")))
             layout.addLayout(stats)
 
         columns = rank_columns(family, self.effect.currentData(), self.profile_value(self.first, "StateType"), noss=self.noss)
@@ -277,7 +278,7 @@ class SkillDialog(SkillSizedDialog):
         form.setHorizontalSpacing(6)
         form.setVerticalSpacing(4)
         self.icon = QPushButton()
-        self.icon.setAccessibleName(apptext("select_skill_icon"))
+        self.icon.setAccessibleName(appmessage("select_skill_icon"))
         self.icon.setFixedSize(39, 39)
         self.icon.setIconSize(QSize(32, 32))
         self.icon_value = int(self.editor.value(self.first, "Icon"))
@@ -288,15 +289,15 @@ class SkillDialog(SkillSizedDialog):
         form.addWidget(self.icon, 0, 0, 2, 1)
         self.name = self.shared_control("Name", value=rank_title(self.editor.value(self.first, "Name")))
         self.spell_effect = self.shared_control("TypeDetail")
-        for row, title, control in ((0, "Name:", self.name), (1, "Spell effect:", self.spell_effect)):
-            label = QLabel(labeltext(title))
+        for row, title, control in ((0, Message("name"), self.name), (1, Message("spell_effect"), self.spell_effect)):
+            label = QLabel(display_message(title))
             label.setBuddy(control)
             form.addWidget(label, row, 1)
             form.addWidget(control, row, 2)
         options = QHBoxLayout()
         self.category = self.shared_control("TypeShow")
-        self.add_labeled(options, "Category:", self.category)
-        self.add_labeled(options, "Animation:", self.shared_control("Animation"))
+        self.add_labeled(options, appmessage("skill_sheet_category"), self.category)
+        self.add_labeled(options, appmessage("skill_sheet_animation"), self.shared_control("Animation"))
         options.addStretch()
         form.addLayout(options, 2, 1, 1, 2)
         form.setColumnStretch(2, 1)
@@ -322,12 +323,12 @@ class SkillDialog(SkillSizedDialog):
         grid = QGridLayout()
         grid.setHorizontalSpacing(10)
         grid.setVerticalSpacing(1)
-        grid.addWidget(QLabel(labeltext(title)), 0, 0, 1, width)
+        grid.addWidget(QLabel(display_message(title)), 0, 0, 1, width)
         if fields == CLASS_FIELDS:
             self.class_checks = []
         for index, (name, text) in enumerate(zip(fields, labels)):
             control = self.shared_control(name)
-            control.setText(labeltext(text))
+            control.setText(display_message(text))
             grid.addWidget(control, index // width + 1, index % width)
             if fields == CLASS_FIELDS:
                 self.class_checks.append(control)
@@ -336,7 +337,7 @@ class SkillDialog(SkillSizedDialog):
     def update_class_labels(self, *_):
         classes = DARK_CLASSES if self.country.currentData() in (3, 4, 5) else LIGHT_CLASSES
         for control, label in zip(self.class_checks, classes):
-            control.setText(labeltext(label))
+            control.setText(display_message(label))
 
     def pick_icon(self):
         icons = self.editor.available_icons()
@@ -362,7 +363,7 @@ class SkillDialog(SkillSizedDialog):
 
     def rank_input(self, rank, name):
         if name == "Description":
-            control = QPushButton(apptext("edit_2"))
+            control = QPushButton(appmessage("edit_2"))
             control.setAutoDefault(False)
             control.setEnabled(self.editable)
             control.clicked.connect(lambda: self.edit_text(rank))
@@ -385,7 +386,7 @@ class SkillDialog(SkillSizedDialog):
         reflection = self.family == 83 and name in REFLECT_FIELDS
         control = self.bind_rank(rank, name, flag=reflection, width=width)
         if reflection:
-            control.setAccessibleName(apptext("rank_0_reflects_1_attacks", f'{rank[1]}', f'{labeltext(REFLECT_FIELDS[name]).lower()}'))
+            control.setAccessibleName(appmessage("rank_0_reflects_1_attacks", f'{rank[1]}', f'{display_message(REFLECT_FIELDS[name]).lower()}'))
         if name == "ChangeLevel":
             form = next(widget for key, field, widget, _ in self.per_rank if key == rank and field == "ChangeType")
 
@@ -394,7 +395,7 @@ class SkillDialog(SkillSizedDialog):
                 effect = self.effect.currentData()
                 control.setEnabled(self.editable and (effect == 3 and code == 101 or effect == 4 and code in (10, 11, 12)))
 
-            control.setAccessibleName(apptext("rank_0_monster_id", f'{rank[1]}'))
+            control.setAccessibleName(appmessage("rank_0_monster_id", f'{rank[1]}'))
             form.currentIndexChanged.connect(update_monster)
             update_monster()
         return control
@@ -404,7 +405,7 @@ class SkillDialog(SkillSizedDialog):
         if flag and name in REFLECT_FIELDS:
             value = value or self.profile_value(rank, "AbilityType" + name[-1])
         control = self.make_field(name, value, flag=flag, width=width)
-        control.setAccessibleName(apptext("rank_0_1", f'{rank[1]}', f'{SKILL_FIELDS_BY_NAME[name].label}'))
+        control.setAccessibleName(appmessage("rank_0_1", f'{rank[1]}', f'{SKILL_FIELDS_BY_NAME[name].label}'))
         self.per_rank.append((rank, name, control, self.control_value(control)))
         return control
 
@@ -421,7 +422,7 @@ class SkillDialog(SkillSizedDialog):
                 label = QToolButton()
                 label.setText(str(rank[1]))
                 label.setAutoRaise(True)
-                label.setToolTip(apptext("edit_rank_0_details", f'{rank[1]}'))
+                label.setToolTip(appmessage("edit_rank_0_details", f'{rank[1]}'))
                 label.clicked.connect(lambda _, key=rank: self.edit_rank(key, extra_fields))
             else:
                 label = QLabel(str(rank[1]))
@@ -430,7 +431,7 @@ class SkillDialog(SkillSizedDialog):
         for entry in columns:
             fields = (entry,) if isinstance(entry, str) else entry[1]
             if not isinstance(entry, str):
-                grid.addWidget(QLabel(labeltext(entry[0])), 0, column, 1, len(fields), centered)
+                grid.addWidget(QLabel(display_message(entry[0])), 0, column, 1, len(fields), centered)
             for name in fields:
                 if not isinstance(entry, str) and entry[0] == "Reflection":
                     label = REFLECT_FIELDS[name]
@@ -438,7 +439,7 @@ class SkillDialog(SkillSizedDialog):
                     label = name[-2:]
                 else:
                     label = column_label(name)
-                grid.addWidget(QLabel(labeltext(label)), 1, column, alignment=centered)
+                grid.addWidget(QLabel(display_message(label)), 1, column, alignment=centered)
                 for row, rank in enumerate(self.keys, 2):
                     grid.addWidget(self.rank_input(rank, name), row, column, alignment=centered)
                 column += 1
@@ -447,7 +448,7 @@ class SkillDialog(SkillSizedDialog):
     def edit_rank(self, rank: SkillKey, extra_fields):
         draft = self.draft_values()[rank]
         dialog = SkillSizedDialog(self, self.settings, "rank")
-        dialog.setWindowTitle(apptext("skill_rank_0", f'{rank[1]}'))
+        dialog.setWindowTitle(appmessage("skill_rank_0", f'{rank[1]}'))
         panel = QWidget()
         forms = QHBoxLayout(panel)
         inputs = {}
@@ -458,7 +459,7 @@ class SkillDialog(SkillSizedDialog):
                 value = draft.get(name, self.editor.value(rank, name))
                 control = self.make_field(name, value)
                 inputs[name] = control, self.control_value(control)
-                form.addRow(SKILL_FIELDS_BY_NAME[name].label + ":", control)
+                form.addRow(display_message(SKILL_FIELDS_BY_NAME[name].label) + ":", control)
             forms.addLayout(form, 1)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -517,7 +518,7 @@ class SkillDialog(SkillSizedDialog):
                 target = patch.get("TargetType", self.editor.value(rank, "TargetType"))
                 effect = patch.get("TypeEffect", self.editor.value(rank, "TypeEffect"))
                 if target == 8 and effect not in (2, 4):
-                    raise ValueError(apptext("rank_0_gx_uses_the_raid_target_for_healing", f'{rank[1]}'))
+                    raise ValueError(appmessage("rank_0_gx_uses_the_raid_target_for_healing", f'{rank[1]}'))
             if patch:
                 edits[rank] = patch
         return edits
@@ -528,6 +529,6 @@ class SkillDialog(SkillSizedDialog):
         try:
             self.edits = self.collect()
         except ValueError as error:
-            QMessageBox.warning(self, apptext("skill_editor"), str(error))
+            QMessageBox.warning(self, appmessage("skill_editor"), str(error))
             return
         super().accept()

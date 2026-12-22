@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QAbstractItemView, QComboBox, QDialog, QDialogButt
 from PySide6.QtWidgets import QMainWindow, QMessageBox, QPushButton, QTableView, QTableWidget, QTableWidgetItem
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .catalog import Scalar
 from .consumable_fields import CONSUMABLES
 from .equipment_fields import HIDDEN_EQUIPMENT_FIELDS, choices_for, editable_fields
@@ -84,7 +84,7 @@ class SQLiteItemDialog(QDialog):
             and (field.name not in HIDDEN_EQUIPMENT_FIELDS or not has_equipment_durability(self.family))
         )
         self.table = QTableWidget(len(self.fields), 2)
-        self.table.setHorizontalHeaderLabels((apptext("column"), apptext("sqlite_value")))
+        self.table.setHorizontalHeaderLabels((appmessage("column"), appmessage("sqlite_value")))
         self.table.setColumnWidth(0, 175)
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.verticalHeader().hide()
@@ -96,15 +96,15 @@ class SQLiteItemDialog(QDialog):
             lapisia_success = column == "Special" and self.family == LAPISIA
             label = {"ReqDex": "Name color (ReqDex)"}.get(column, column)
             if enchant:
-                label = "Enchant ID"
+                label = appmessage("enchant_id")
             elif lapis_cost:
-                label = "Forge cost (ReqIg)"
+                label = appmessage("sqlite_view_forge_cost_reqig")
             elif consumable_group:
-                label = "Spell group (ReqIg)"
+                label = appmessage("sqlite_view_spell_group_reqig")
             elif lapis_debuff:
                 label = "Debuff (Special)"
             elif lapisia_success:
-                label = "Upgrade success (Special)"
+                label = appmessage("upgrade_success_special")
             name = QTableWidgetItem(label)
             name.setFlags(name.flags() & ~Qt.ItemFlag.ItemIsEditable)
             self.table.setItem(row, 0, name)
@@ -141,7 +141,7 @@ class SQLiteItemDialog(QDialog):
                 self.table.setCellWidget(row, 1, combo)
             elif enchant and editable and pick_material:
                 self.enchant_id = QLineEdit(value.text())
-                browse = QPushButton(apptext("browse"))
+                browse = QPushButton(appmessage("browse"))
                 browse.clicked.connect(lambda: self.browse_enchant(pick_material))
                 cell = QWidget()
                 selection = QHBoxLayout(cell)
@@ -192,11 +192,11 @@ class SQLiteItemDialog(QDialog):
                 parsed = parse_sql_value(field, value)
                 options = choices_for(self.family, field.name)
                 if options and parsed not in dict(options):
-                    raise ValueError("Valid values: " + ", ".join(str(code) for code, _ in options))
+                    raise ValueError(appmessage("sqlite_view_valid_values") + ", ".join(str(code) for code, _ in options))
                 if self.family == 42 and column == "Range" and not 0 <= parsed <= 255:
-                    raise ValueError(apptext("a_mount_model_index_must_be_between_0_and"))
+                    raise ValueError(appmessage("a_mount_model_index_must_be_between_0_and"))
             except ValueError as error:
-                QMessageBox.warning(self, apptext("invalid_sqlite_value"), f"{column}: {error}")
+                QMessageBox.warning(self, appmessage("invalid_sqlite_value"), f"{column}: {error}")
                 self.table.setCurrentCell(row, 1)
                 return
             if parsed != original:
@@ -215,7 +215,7 @@ class SQLiteWindow(QMainWindow):
         server_quest: Callable[[], Path | None] | None = None,
     ):
         super().__init__(parent, Qt.WindowType.Window)
-        self.setWindowTitle(apptext("0_sqlite", f'{TABLE}'))
+        self.setWindowTitle(appmessage("0_sqlite", f'{TABLE}'))
         self.resize(810, 510)
         self.save = save
         self.client_descriptions = client_descriptions
@@ -232,7 +232,7 @@ class SQLiteWindow(QMainWindow):
         self.path.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.path.setWordWrap(True)
         self.search = QLineEdit()
-        self.search.setPlaceholderText(apptext("find_item_by_id_or_name"))
+        self.search.setPlaceholderText(appmessage("find_item_by_id_or_name"))
         self.search.textChanged.connect(self.proxy.setFilterFixedString)
         self.view = QTableView()
         self.view.setModel(self.proxy)
@@ -244,8 +244,8 @@ class SQLiteWindow(QMainWindow):
         self.view.setShowGrid(False)
         self.view.setSortingEnabled(True)
         self.view.doubleClicked.connect(lambda _: self.edit_selected())
-        self.menuBar().addMenu(apptext("file")).addAction(apptext("refresh"), "F5", refresh)
-        self.menuBar().addMenu(apptext("edit")).addAction(apptext("open_item"), "Return", self.edit_selected)
+        self.menuBar().addMenu(appmessage("file")).addAction(appmessage("refresh"), "F5", refresh)
+        self.menuBar().addMenu(appmessage("edit")).addAction(appmessage("open_item"), "Return", self.edit_selected)
         widget = QWidget()
         layout = QVBoxLayout(widget)
         layout.setContentsMargins(4, 4, 4, 0)
@@ -267,7 +267,7 @@ class SQLiteWindow(QMainWindow):
         self.view.sortByColumn(0, Qt.SortOrder.AscendingOrder)
         if previous is not None:
             previous.deleteLater()
-        self.statusBar().showMessage(apptext("0_items", f'{len(rows):,}'))
+        self.statusBar().showMessage(appmessage("0_items", f'{len(rows):,}'))
         if activate:
             self.showNormal()
             self.raise_()
@@ -289,8 +289,8 @@ class SQLiteWindow(QMainWindow):
             return
         columns = ", ".join(dialog.changes)
         answer = QMessageBox.question(
-            self, apptext("save_directly_to_sqlite"),
-            apptext("update_item_0_in_1_columns_2_gx_world", f'{item_id}', f'{path}', f'{columns}'),
+            self, appmessage("save_directly_to_sqlite"),
+            appmessage("update_item_0_in_1_columns_2_gx_world", f'{item_id}', f'{path}', f'{columns}'),
             QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         )
@@ -315,4 +315,4 @@ class SQLiteWindow(QMainWindow):
         self.model.rows[item_id].update(changes)
         row = self.model.ids.index(item_id)
         self.model.dataChanged.emit(self.model.index(row, 0), self.model.index(row, len(COLUMNS) - 1))
-        self.statusBar().showMessage(apptext("item_0_saved_to_sqlite", f'{item_id}'), 5000)
+        self.statusBar().showMessage(appmessage("item_0_saved_to_sqlite", f'{item_id}'), 5000)

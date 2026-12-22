@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, Q
 from PySide6.QtWidgets import QHBoxLayout, QInputDialog, QLabel, QLayout, QLineEdit, QMessageBox, QPlainTextEdit
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
-from .apptext import apptext, labeltext
+from .appmessage import Message, appmessage, display_message
 from .catalog import Edits, Item, Scalar
 from .consumable_fields import CONSUMABLES, resolved_skill_id
 from .pet_view import PetStrip
@@ -30,10 +30,10 @@ from .quest_view import quest_panel
 from .workspace import Workspace
 
 DISPLAY = Qt.ItemDataRole.DisplayRole
-FACTIONS = ("Human", "Elf", "Light", "Deatheater", "Vail", "Dark", "All factions")
-LIGHT_CLASSES = ("Fighter", "Defender", "Ranger", "Archer", "Mage", "Priest")
-DARK_CLASSES = ("Warrior", "Guardian", "Assassin", "Hunter", "Pagan", "Oracle")
-ELEMENTS = ("None", "Fire 1", "Water 1", "Earth 1", "Wind 1", "Fire 2", "Water 2", "Earth 2", "Wind 2")
+FACTIONS = (Message("human"), Message("elf"), Message("light"), Message("deatheater"), Message("vail"), Message("dark"), Message("all_factions"))
+LIGHT_CLASSES = (Message("fighter"), Message("defender"), Message("ranger"), Message("archer"), Message("mage"), Message("priest"))
+DARK_CLASSES = (Message("warrior"), Message("guardian"), Message("assassin"), Message("hunter"), Message("pagan"), Message("oracle"))
+ELEMENTS = (Message("none"), Message("fire_1"), Message("water_1"), Message("earth_1"), Message("wind_1"), Message("fire_2"), Message("water_2"), Message("earth_2"), Message("wind_2"))
 LIGHT_GEAR = frozenset((16, 17, 18, 20, 21, 66, 67, 68, 70, 71, 72, 73, 74, 76, 77))
 DARK_GEAR = frozenset((31, 32, 33, 35, 36, 81, 82, 83, 85, 86, 87, 88, 89, 91, 92))
 LIGHT_WEAPONS = frozenset((1, 2, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 19, 45, 46, 49, 51,
@@ -46,14 +46,19 @@ GEAR = BASE + ("MinLevel", "Faction", "Slot", "Model", "Icon")
 WEAPONS = BASE + ("Model", "Icon", "MinLevel", "Faction", "Slot")
 LAPIS_COLUMNS = BASE + ("Icon", "LapisLevel", "Str", "Dex", "Rec", "Int", "Wis", "Luc",
                         "RecoveryHP", "RecoverySP", "RecoveryMP", "LapisCost", "Grade")
-ALL_ITEMS = "All Items"
+ALL_ITEMS = Message("all_items")
 HIDE_PLACEHOLDERS = frozenset(("Accessories", "Lapis", "Capes", "Consumables"))
 HEADINGS = {
-    "MinLevel": "Level", "Slot": "Slots", "BuyPrice": "Buy", "SellPrice": "Sell",
-    "AttackAdd": "Atk Add", "Attribute": "Attrib", "RecoveryHP": "HP", "RecoverySP": "SP",
-    "RecoveryMP": "MP", "ReqVG": "ReqVg", "ReqOG": "ReqOg",
-    "MountModel": "Model", "MountSeats": "Seats", "MountCooldown": "Cooldown",
-    "LapisLevel": "Level", "LapisCost": "Forge cost", "SkillID": "Skill ID",
+    "Type": Message("type"), "TypeID": Message("typeid"), "Name": Message("name_2"),
+    "Icon": Message("icon"), "Model": Message("model"), "Faction": Message("faction_2"),
+    "Grade": Message("grade"), "Special": Message("special_2"), "Grow": Message("grow"),
+    "Str": Message("str_2"), "Dex": Message("dex_2"), "Rec": Message("rec_2"),
+    "Int": Message("int_2"), "Wis": Message("wis_2"), "Luc": Message("luc_2"),
+    "MinLevel": Message("level"), "Slot": Message("slots"), "BuyPrice": Message("buy"), "SellPrice": Message("sell"),
+    "AttackAdd": Message("atk_add"), "Attribute": Message("attrib"), "RecoveryHP": Message("hp"), "RecoverySP": Message("sp"),
+    "RecoveryMP": Message("mp"), "ReqVG": Message("reqvg_2"), "ReqOG": Message("reqog_2"),
+    "MountModel": Message("model"), "MountSeats": Message("seats"), "MountCooldown": Message("cooldown"),
+    "LapisLevel": Message("level"), "LapisCost": Message("forge_cost"), "SkillID": Message("skill_id"),
     **{name: f"Class{i}" for i, (_, name) in enumerate(CLASSES, 1)},
 }
 SPECIAL_ICON_SHEETS = {
@@ -70,21 +75,21 @@ SPECIAL_ICON_SHEETS = {
     **dict.fromkeys(LAPIS_FAMILIES, ("icon_rapis_dds.png", 8)),
 }
 PAGES = (
-    ("Light Gears", LIGHT_GEAR, GEAR, (0, 1, 2, 6)),
-    ("Dark Gears", DARK_GEAR, GEAR, (3, 4, 5, 6)),
-    ("Light Weapons", LIGHT_WEAPONS, WEAPONS, (2, 6)),
-    ("Dark Weapons", DARK_WEAPONS, WEAPONS, (5, 6)),
-    ("Accessories", ACCESSORIES, WEAPONS[:-1] + ("Grade", "Slot"), ()),
-    ("Lapis", LAPIS_FAMILIES, LAPIS_COLUMNS, ()),
-    ("Capes", frozenset((24, 39)), WEAPONS[:-1] + ("Grow",), ()),
-    ("Mounts", frozenset((42,)),
-     ("TypeID", "Name", "Faction", "Icon", "MountModel", "MinLevel", "MountSeats", "MountCooldown"), ()),
-    ("Consumables", CONSUMABLES, BASE + ("Icon", "Slot", "Faction", "MinLevel", "SkillID", "Special"), ()),
-    ("Pets", frozenset((120,)), BASE + ("Icon", "Model", "MinLevel", "Faction"), ()),
-    ("Wings", frozenset((121,)), BASE + ("Icon", "Model", "MinLevel", "Faction"), ()),
-    ("Auras", frozenset((125,)), BASE + ("Icon", "Model", "MinLevel", "Faction"), ()),
-    ("Costumes", frozenset((150,)), BASE + ("Icon", "Model", "MinLevel", "Faction", "Grade"), ()),
-    ("Grades", frozenset(), (), ()),
+    (Message("light_gears"), LIGHT_GEAR, GEAR, (0, 1, 2, 6)),
+    (Message("dark_gears"), DARK_GEAR, GEAR, (3, 4, 5, 6)),
+    (Message("light_weapons"), LIGHT_WEAPONS, WEAPONS, (2, 6)),
+    (Message("dark_weapons"), DARK_WEAPONS, WEAPONS, (5, 6)),
+    (Message("accessories"), ACCESSORIES, WEAPONS[:-1] + ("Grade", "Slot"), ()),
+    (Message("lapis"), LAPIS_FAMILIES, LAPIS_COLUMNS, ()),
+    (Message("capes"), frozenset((24, 39)), WEAPONS[:-1] + ("Grow",), ()),
+    (Message("mounts"), frozenset((42,)),
+     (Message("typeid"), "Name", "Faction", "Icon", "MountModel", "MinLevel", "MountSeats", "MountCooldown"), ()),
+    (Message("consumables"), CONSUMABLES, BASE + ("Icon", "Slot", "Faction", "MinLevel", "SkillID", "Special"), ()),
+    (Message("pets"), frozenset((120,)), BASE + ("Icon", "Model", "MinLevel", "Faction"), ()),
+    (Message("wings"), frozenset((121,)), BASE + ("Icon", "Model", "MinLevel", "Faction"), ()),
+    (Message("auras"), frozenset((125,)), BASE + ("Icon", "Model", "MinLevel", "Faction"), ()),
+    (Message("costumes"), frozenset((150,)), BASE + ("Icon", "Model", "MinLevel", "Faction", "Grade"), ()),
+    (Message("grades"), frozenset(), (), ()),
     (ALL_ITEMS, frozenset(), BASE + ("Icon", "Model", "MinLevel", "Faction", "Slot"), ()),
 )
 
@@ -243,7 +248,7 @@ class ItemModel(QAbstractTableModel):
     def headerData(self, section, orientation, role=DISPLAY):
         if role == DISPLAY and orientation == Qt.Orientation.Horizontal:
             column = self.columns[section]
-            return labeltext(HEADINGS.get(column, column))
+            return display_message(HEADINGS.get(column, column))
         return None
 
     def value(self, item: Item, name: str) -> Scalar:
@@ -287,7 +292,7 @@ class ItemModel(QAbstractTableModel):
             return None
         if column == "Faction":
             country = int(self.value(item, "Country"))
-            return labeltext(FACTIONS[country]) if country < len(FACTIONS) else str(country)
+            return display_message(FACTIONS[country]) if country < len(FACTIONS) else str(country)
         column = {"MountModel": "Range", "MountSeats": "AttackTime", "MountCooldown": "ReqIg"}.get(column, column)
         return self.value(item, column)
 
@@ -359,17 +364,17 @@ class ItemModel(QAbstractTableModel):
 
 
 PRIMARY_ROWS = (
-    (("Level", "MinLevel"), ("Slots", "Slot"), ("Faction", "Country")),
-    (("Attack", "Attack"), ("up to", "AttackAdd"), ("Elem.", "Attribute")),
-    (("Range", "Range"), ("Special", "Special"), ("Speed", "AttackTime")),
-    (("STR", "Str"), ("DEX", "Dex"), ("REC", "Rec")),
-    (("LUC", "Luc"), ("INT", "Int"), ("WIS", "Wis")),
+    ((Message("level"), "MinLevel"), (Message("slots"), "Slot"), (Message("faction_2"), "Country")),
+    ((Message("attack_2"), "Attack"), (Message("equipment_fields_up_to"), "AttackAdd"), (Message("elem"), "Attribute")),
+    ((Message("range"), "Range"), (Message("special_2"), "Special"), (Message("speed"), "AttackTime")),
+    ((Message("str"), "Str"), (Message("dex"), "Dex"), (Message("rec"), "Rec")),
+    ((Message("luc"), "Luc"), (Message("int"), "Int"), (Message("wis"), "Wis")),
 )
 PRICE_ROWS = (
-    (("Drop group", "Grade"), ("Stack", "Count")),
-    (("Buy", "BuyPrice"), ("Sell", "SellPrice"), ("Restr.", "ReqOG")),
+    ((Message("drop_group"), "Grade"), (Message("stack"), "Count")),
+    ((Message("buy"), "BuyPrice"), (Message("sell"), "SellPrice"), (Message("restr"), "ReqOG")),
 )
-HP_ROW = (("HP", "RecoveryHP"), ("SP", "RecoverySP"), ("MP", "RecoveryMP"))
+HP_ROW = ((Message("hp"), "RecoveryHP"), (Message("sp"), "RecoverySP"), (Message("mp"), "RecoveryMP"))
 
 
 class ItemDialog(QDialog):
@@ -391,15 +396,15 @@ class ItemDialog(QDialog):
         gear = family in LIGHT_GEAR | DARK_GEAR
         weapon = family in LIGHT_WEAPONS | DARK_WEAPONS
         self.attack_as_max = self.equipment_profile == "weapon"
-        title = "Shield Editor" if self.equipment_profile == "shield" else "Weapon Editor" if weapon else "Gear Editor" if gear else next(
+        title = Message("item_view_shield_editor") if self.equipment_profile == "shield" else Message("item_view_weapon_editor") if weapon else Message("item_view_gear_editor") if gear else next(
             (label for types, label in (
-                (ACCESSORIES, "Accessory Editor"), (CONSUMABLES, "Goods Editor"),
-                ({24, 39}, "Cape Editor"), ({30, 98}, "Lapis Editor"), ({95}, "Lapisia Editor"),
-                ({42}, "Mount Editor"),
-                ({120}, "Pet Editor"), ({121}, "Wing Editor"), ({125}, "Aura Editor"), ({150}, "Costume Editor"),
-            ) if family in types), "Item Definition",
+                (ACCESSORIES, Message("accessory_editor")), (CONSUMABLES, Message("goods_editor")),
+                ({24, 39}, Message("cape_editor")), ({30, 98}, Message("lapis_editor")), ({95}, Message("lapisia_editor")),
+                ({42}, Message("mount_editor")),
+                ({120}, Message("pet_editor")), ({121}, Message("wing_editor")), ({125}, Message("aura_editor")), ({150}, Message("costume_editor")),
+            ) if family in types), Message("item_view_item_definition"),
         )
-        self.setWindowTitle(apptext("accessory_editor") if self.equipment_profile == "accessory" else title)
+        self.setWindowTitle(appmessage("accessory_editor") if self.equipment_profile == "accessory" else display_message(title))
         self.setObjectName("itemEditor")  # styled by the current theme
         layout = QVBoxLayout(self)
         layout.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
@@ -415,10 +420,10 @@ class ItemDialog(QDialog):
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(3 if compact_armor else 4)
 
-        if title == "Item Definition":
+        if isinstance(title, Message) and title.message_id == "item_view_item_definition":
             keys = QHBoxLayout()
-            for label, value in (("Type", family), ("TypeID", item.type_id)):
-                keys.addWidget(QLabel(labeltext(label) + ":"))
+            for label, value in ((Message("type"), family), (Message("typeid"), item.type_id)):
+                keys.addWidget(QLabel(display_message(label) + ":"))
                 field = QLineEdit(str(value))
                 field.setReadOnly(True)
                 field.setFixedWidth(45)
@@ -437,20 +442,20 @@ class ItemDialog(QDialog):
         self.icon = QPushButton()
         self.icon.setFixedSize(54, 36)
         self.icon.setIconSize(QSize(32, 32))
-        self.icon.setAccessibleName(apptext("select_inventory_icon_2"))
+        self.icon.setAccessibleName(appmessage("select_inventory_icon_2"))
         self.icon.setShortcut(QKeySequence(Qt.Key.Key_F4))
         self.icon.clicked.connect(self.pick_icon)
         self.control("Icon").hide()
         first.addWidget(self.icon, 0, 0, 2, 1, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        identity = (("Name", "Name:"),)
+        identity = (("Name", Message("name")),)
         if self.model_kind or family in (120, 121, 125, 150):
-            identity += ((self.model_field, "Costume ID:" if family == 150 else "pet.MON record:" if family == 120 else "wing.MON record:" if family == 121 else "Auras.ini ID:" if family == 125 else "Model:"),)
-        identity += (("ReqDex", "Color:"),)
+            identity += ((self.model_field, Message("item_view_costume_id") if family == 150 else Message("item_view_pet_mon_record") if family == 120 else Message("item_view_wing_mon_record") if family == 121 else Message("item_view_auras_ini_id") if family == 125 else Message("item_view_model")),)
+        identity += (("ReqDex", Message("color")),)
         for row, (name, label) in enumerate(identity):
-            first.addWidget(QLabel(labeltext(label)), row, 1)
+            first.addWidget(QLabel(display_message(label)), row, 1)
             first.addWidget(self.control(name), row, 2)
         outer.addLayout(first)
-        outer.addWidget(QLabel(apptext("description_2")))
+        outer.addWidget(QLabel(appmessage("description_2")))
         description = self.control("Description")
         lines = 2 if compact_armor else 3
         description.setFixedHeight(lines * self.fontMetrics().lineSpacing() + 8)
@@ -458,7 +463,7 @@ class ItemDialog(QDialog):
 
         if self.equipment_profile:
             outer.addSpacing(3)
-            outer.addWidget(self.section_label(apptext("can_be_equipped_by")))
+            outer.addWidget(self.section_label(appmessage("can_be_equipped_by")))
             classes = QGridLayout()
             classes.setHorizontalSpacing(8)
             classes.setVerticalSpacing(1)
@@ -484,7 +489,7 @@ class ItemDialog(QDialog):
                     continue
                 if heading:
                     outer.addSpacing(2)
-                    outer.addWidget(self.section_label(heading + ":"))
+                    outer.addWidget(self.section_label(display_message(heading) + ":"))
                 if not heading or self.equipment_profile == "mount" or (compact_armor and heading == "Characteristics"):
                     for row in rows:
                         outer.addLayout(self.labeled_rows((row,), compact=compact_armor))
@@ -493,31 +498,31 @@ class ItemDialog(QDialog):
         elif self.is_lapis:
             self.add_lapis_sections(outer)
         elif family in CONSUMABLES:
-            outer.addLayout(self.labeled_rows(((("Used by", "Country"), ("Level", "MinLevel")),), compact=True))
-            outer.addWidget(self.section_label(apptext("stats_boost")))
+            outer.addLayout(self.labeled_rows((((Message("used_by"), "Country"), (Message("level"), "MinLevel")),), compact=True))
+            outer.addWidget(self.section_label(appmessage("stats_boost")))
             outer.addLayout(self.labeled_rows((HP_ROW, *PRIMARY_ROWS[3:]), compact=True, stat_width=61))
-            quest_fields = (("Quest Item", "Slot"),)
+            quest_fields = ((Message("quest_item"), "Slot"),)
             if "Quality" not in hidden:
-                quest_fields += (("Drop Rate", "Quality"),)
+                quest_fields += ((Message("drop_rate"), "Quality"),)
             for heading, fields in (
-                ("Quest Info:", quest_fields),
-                ("Skill Info:", (("Skill ID", "Range"), ("Level", "AttackTime"))),
-                ("Special Info:", (("Effect", "Special"), ("Variant", "ReqVG"))),
+                (Message("quest_info"), quest_fields),
+                (Message("skill_info"), ((Message("skill_id"), "Range"), (Message("level"), "AttackTime"))),
+                (Message("special_info"), ((Message("effect"), "Special"), (Message("variant"), "ReqVG"))),
             ):
                 group = QHBoxLayout()
-                label = self.section_label(heading)
-                label.setMinimumWidth(self.fontMetrics().horizontalAdvance("Special Info:") + 10)
+                label = self.section_label(display_message(heading))
+                label.setMinimumWidth(self.fontMetrics().horizontalAdvance(Message("special_info")) + 10)
                 group.addWidget(label)
                 group.addLayout(self.labeled_rows((fields,), compact=True), 1)
                 outer.addLayout(group)
-            outer.addWidget(self.section_label(apptext("other_info")))
+            outer.addWidget(self.section_label(appmessage("other_info")))
             outer.addLayout(self.labeled_rows((
-                (("Spell group", "ReqIg"), ("Drop group", "Grade"), ("Stack", "Count")),
+                ((Message("spell_group"), "ReqIg"), (Message("drop_group"), "Grade"), (Message("stack"), "Count")),
                 PRICE_ROWS[1],
             )))
         else:
             if title != "Item Definition":
-                outer.addWidget(self.section_label(apptext("characteristics")))
+                outer.addWidget(self.section_label(appmessage("characteristics")))
                 outer.addLayout(self.labeled_rows((REQUIREMENTS,), compact=True))
             outer.addLayout(self.labeled_rows(tuple(
                 tuple((label, name) for label, name in row if name not in hidden) for row in PRICE_ROWS
@@ -585,11 +590,11 @@ class ItemDialog(QDialog):
         for label, (_, name) in zip(labels, CLASSES):
             control = self.controls[name]
             if isinstance(control, QCheckBox):
-                control.setText(labeltext(label))
+                control.setText(display_message(label))
 
     def add_lapis_sections(self, outer: QVBoxLayout):
         lapisia = self.item.family == LAPISIA
-        outer.addWidget(self.section_label(apptext("can_be_used_on") if lapisia else apptext("can_be_linked_to")))
+        outer.addWidget(self.section_label(appmessage("can_be_used_on") if lapisia else appmessage("can_be_linked_to")))
         targets = QGridLayout()
         targets.setVerticalSpacing(1)
         for row, fields in enumerate(TARGET_ROWS):
@@ -597,22 +602,22 @@ class ItemDialog(QDialog):
                 targets.addWidget(self.control(name, checkbox=label), row, column)
         outer.addLayout(targets)
         if lapisia:
-            outer.addWidget(self.section_label(apptext("characteristics")))
-            outer.addLayout(self.labeled_rows(((("Cost", "ReqIg"),), (("Upgrade success (Special)", "Special"),)), compact=True))
+            outer.addWidget(self.section_label(appmessage("characteristics")))
+            outer.addLayout(self.labeled_rows((((Message("cost_3"), "ReqIg"),), ((Message("upgrade_success_special"), "Special"),)), compact=True))
             misc = PRICE_ROWS[:1]
         else:
             outer.addLayout(self.labeled_rows((
-                (("Legacy level", "ReqInt"), ("Uses", "Slot"), ("Cost / Base %", "ReqIg")),
+                ((Message("legacy_level"), "ReqInt"), (Message("uses"), "Slot"), (Message("cost_base"), "ReqIg")),
             ), compact=True))
-            outer.addWidget(self.section_label(apptext("stats")))
+            outer.addWidget(self.section_label(appmessage("stats")))
             outer.addLayout(self.labeled_rows(STAT_ROWS, compact=True, stat_width=58))
-            outer.addWidget(self.section_label(apptext("attack")))
+            outer.addWidget(self.section_label(appmessage("attack")))
             outer.addLayout(self.labeled_rows((
-                (("Base atk +", "Attack"), ("Max atk +", "AttackAdd"), ("Range +", "Range"), ("Atk speed +", "AttackTime")),
+                ((Message("base_atk"), "Attack"), (Message("max_atk"), "AttackAdd"), (Message("range_2"), "Range"), (Message("atk_speed_2"), "AttackTime")),
             ), compact=True))
-            outer.addWidget(self.section_label(apptext("special")))
-            outer.addLayout(self.labeled_rows(((("Move speed +", "Speed"), ("Debuff", "Special")),), compact=True))
-            misc = ((*PRICE_ROWS[0], ("Elem.", "Attribute")),)
+            outer.addWidget(self.section_label(appmessage("special")))
+            outer.addLayout(self.labeled_rows((((Message("move_speed"), "Speed"), (Message("debuff"), "Special")),), compact=True))
+            misc = ((*PRICE_ROWS[0], (Message("elem"), "Attribute")),)
         outer.addLayout(self.labeled_rows(misc, compact=True))
         outer.addLayout(self.labeled_rows((PRICE_ROWS[1],), compact=True))
 
@@ -651,10 +656,10 @@ class ItemDialog(QDialog):
         elif options and isinstance(value, int):
             control = QComboBox()
             for code, label in options:
-                control.addItem(labeltext(label), code)
+                control.addItem(display_message(label), code)
             index = control.findData(value)
             if index < 0:
-                control.addItem(apptext("0_original", f'{value}'), value)
+                control.addItem(appmessage("0_original", f'{value}'), value)
                 index = control.count() - 1
             control.setCurrentIndex(index)
             if name == "ReqOG":
@@ -662,7 +667,7 @@ class ItemDialog(QDialog):
         else:
             control = QLineEdit(str(value))
             if name == "Range" and self.has_skill_id:
-                control.setToolTip(apptext("gx_skill_id_item_sdata_stores_the_low_byte"))
+                control.setToolTip(appmessage("gx_skill_id_item_sdata_stores_the_low_byte"))
             if field.size:
                 control.setAlignment(Qt.AlignmentFlag.AlignRight)
                 control.setMaxLength(10)
@@ -690,12 +695,12 @@ class ItemDialog(QDialog):
                 layout.setColumnMinimumWidth(pair * 2 + 1, stat_width)
         for row, entries in enumerate(rows):
             for pair, (label, name) in enumerate(entries):
-                layout.addWidget(QLabel(labeltext(label) + ":"), row, pair * 2)
+                layout.addWidget(QLabel(display_message(label) + ":"), row, pair * 2)
                 control = self.control(name)
                 if isinstance(control, QLineEdit):
                     control.setFixedWidth(68 if name in ("BuyPrice", "SellPrice") else 55 if name == "ReqLuc" else 40)
                 if name == "ReqLuc":
-                    browse = QPushButton(apptext("browse"))
+                    browse = QPushButton(appmessage("browse"))
                     browse.setMaximumHeight(self.field_height)
                     browse.setEnabled(control.isEnabled())
                     browse.clicked.connect(self.pick_material)
@@ -756,7 +761,7 @@ class ItemDialog(QDialog):
             and (number == current or not is_blank_icon(pixmap))
         ]
         if not icons:
-            number, accepted = QInputDialog.getInt(self, apptext("select_inventory_icon"), apptext("icon_id"), current, 0, 255)
+            number, accepted = QInputDialog.getInt(self, appmessage("select_inventory_icon"), appmessage("icon_id"), current, 0, 255)
             if accepted:
                 control.setText(str(number))
             return
@@ -813,11 +818,11 @@ class ItemDialog(QDialog):
                         rank = FIELDS_BY_NAME["AttackTime"].parse(self.controls["AttackTime"].text())
                         special = FIELDS_BY_NAME["Special"].parse(self.controls["Special"].text())
                         if resolved_skill_id(self.item.item_id, skill & 0xff, rank, special) != skill:
-                            raise ValueError(apptext("this_skill_id_cannot_be_represented_for_this_item"))
+                            raise ValueError(appmessage("this_skill_id_cannot_be_represented_for_this_item"))
                         text = str(skill & 0xff)
                 result[name] = FIELDS_BY_NAME[name].parse(text)
             except ValueError as error:
-                QMessageBox.warning(self, apptext("invalid_value"), f"{name}: {error}")
+                QMessageBox.warning(self, appmessage("invalid_value"), f"{name}: {error}")
                 control.setFocus()
                 return
         if self.attack_as_max:
@@ -826,11 +831,11 @@ class ItemDialog(QDialog):
             if control.isEnabled() and (maximum != self.initial["AttackAdd"] or "Attack" in result):
                 try:
                     if not maximum.isascii() or not maximum.isdecimal():
-                        raise ValueError(apptext("enter_an_integer_attack_maximum"))
+                        raise ValueError(appmessage("enter_an_integer_attack_maximum"))
                     minimum = int(result.get("Attack", self.model.value(self.item, "Attack")))
                     variance = FIELDS_BY_NAME["AttackAdd"].parse(str(int(maximum) - minimum))
                 except ValueError as error:
-                    QMessageBox.warning(self, apptext("invalid_attack_range"), str(error))
+                    QMessageBox.warning(self, appmessage("invalid_attack_range"), str(error))
                     control.setFocus()
                     return
                 result["AttackAdd"] = variance

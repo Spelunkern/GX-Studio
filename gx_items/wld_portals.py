@@ -3,7 +3,7 @@
 from hashlib import sha256
 from math import isfinite
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .equipment_models import ModelAssets
 from .svmap import BOUNDS, ServerMap
 from .wld import I32, WorldLayout
@@ -34,7 +34,7 @@ class ServerLayoutPair:
             return self.original
         path, digest, raw = edit
         if (path, digest) != (self.path, self.digest):
-            raise ValueError(apptext("the_linked_svmap_changed_on_disk_the_paired_draft"))
+            raise ValueError(appmessage("the_linked_svmap_changed_on_disk_the_paired_draft"))
         if raw is not self.current.raw:
             self.current = ServerMap.read(raw, self.path.name)
         return self.current
@@ -45,9 +45,9 @@ class PortalPair(ServerLayoutPair):
         server = self.server(layout)
         section = layout.sections["Portals"]
         if section.count != len(server.portals):
-            raise ValueError(apptext("portal_counts_differ_0_client_1_server_open_a", f'{section.count}', f'{len(server.portals)}'))
+            raise ValueError(appmessage("portal_counts_differ_0_client_1_server_open_a", f'{section.count}', f'{len(server.portals)}'))
         if section.count > 256:
-            raise ValueError(apptext("gx_supports_at_most_256_indexed_portals_per_map"))
+            raise ValueError(appmessage("gx_supports_at_most_256_indexed_portals_per_map"))
         return server, section
 
     def update(self, layout, operation, index, bounds=(), values=()):
@@ -58,12 +58,12 @@ class PortalPair(ServerLayoutPair):
                    for offset in range(section.offset, section.end, stride)]
         if operation == "add":
             if len(entries) == 256:
-                raise ValueError(apptext("gx_supports_at_most_256_indexed_portals_per_map"))
+                raise ValueError(appmessage("gx_supports_at_most_256_indexed_portals_per_map"))
             index = len(entries)
             records.append(bytes(stride))
             entries.append(values)
         if not 0 <= index < len(entries):
-            raise ValueError(apptext("select_a_portal"))
+            raise ValueError(appmessage("select_a_portal"))
         if operation == "remove":
             del records[index]
             del entries[index]
@@ -78,7 +78,7 @@ class PortalPair(ServerLayoutPair):
             if (not all(isfinite(v) for v in (*bounds, *values))
                     or any(low >= high for low, high in zip(bounds[:3], bounds[3:]))
                     or not 0 <= values[4] <= values[5] <= 65535 or not 0 <= values[6] <= 65535):
-                raise ValueError(apptext("check_xyz_bounds_level_range_and_destination_map_id"))
+                raise ValueError(appmessage("check_xyz_bounds_level_range_and_destination_map_id"))
             records[index] = BOUNDS.pack(*bounds) + records[index][BOUNDS.size:]
             entries[index] = values
         raw = server.replace_portals(entries)

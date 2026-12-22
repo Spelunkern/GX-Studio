@@ -4,7 +4,7 @@ from struct import unpack_from
 
 from PySide6.QtGui import QPixmap
 
-from .apptext import apptext
+from .appmessage import appmessage
 from . import seed
 from .catalog import Cursor, decode_game_text, read_file
 from .equipment_models import ModelAssets
@@ -29,7 +29,7 @@ def read_npc_skills(raw: bytes) -> dict[int, NPCSkill]:
     cursor = Cursor(plain)
     groups = cursor.word()
     if groups > min(65535, (len(plain) - 4) // (SKILL_RANKS * (SKILL_BYTES + 8))):
-        raise ValueError(apptext("invalid_npc_skill_group_count"))
+        raise ValueError(appmessage("invalid_npc_skill_group_count"))
     skills = {}
     for skill_id in range(1, groups + 1):
         for _ in range(SKILL_RANKS):
@@ -43,7 +43,7 @@ def read_npc_skills(raw: bytes) -> dict[int, NPCSkill]:
                         record[21], record[54], record[55],
                     )
     if cursor.position != len(plain):
-        raise ValueError(apptext("unexpected_bytes_after_the_npc_skill_catalog"))
+        raise ValueError(appmessage("unexpected_bytes_after_the_npc_skill_catalog"))
     return skills
 
 

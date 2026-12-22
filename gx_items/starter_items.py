@@ -14,28 +14,28 @@ from pathlib import Path
 from sqlite3 import connect
 from tempfile import mkdtemp
 
-from .apptext import apptext
+from .appmessage import Message, appmessage
 from .install import backup_sqlite, sync_folder
 from .workspace import assert_safe_table, quote, read_database
 
 TABLE = "PS_GameDefs_BaseItemsDefs"
 COLUMNS = ("RowID", "Family", "Job", "ItemID", "Type", "TypeID", "Count", "Bag", "Slot",
            "Gem1", "Gem2", "Gem3", "Gem4", "Gem5", "Gem6", "Craftname")
-RACES = ("Human", "Elf", "Deatheater", "Vail")
-CLASSES = (("Fighter", "Defender", "Ranger", "Archer", "Mage", "Priest"),
-           ("Fighter", "Defender", "Ranger", "Archer", "Mage", "Priest"),
-           ("Warrior", "Guardian", "Assassin", "Hunter", "Pagan", "Oracle"),
-           ("Warrior", "Guardian", "Assassin", "Hunter", "Pagan", "Oracle"))
+RACES = (Message("human"), Message("elf"), Message("deatheater"), Message("vail"))
+CLASSES = ((Message("fighter"), Message("defender"), Message("ranger"), Message("archer"), Message("mage"), Message("priest")),
+           (Message("fighter"), Message("defender"), Message("ranger"), Message("archer"), Message("mage"), Message("priest")),
+           (Message("warrior"), Message("guardian"), Message("assassin"), Message("hunter"), Message("pagan"), Message("oracle")),
+           (Message("warrior"), Message("guardian"), Message("assassin"), Message("hunter"), Message("pagan"), Message("oracle")))
 PLAYABLE_MASKS = (0x23, 0x1c, 0x34, 0x0b)
-EQUIPMENT_SLOTS = ("Helmet", "Upper armor", "Lower armor", "Gloves", "Boots", "Weapon", "Shield",
-                   "Cape", "Necklace", "Left ring", "Right ring", "Left bracelet", "Right bracelet", "Vehicle")
+EQUIPMENT_SLOTS = (Message("helmet"), Message("upper_armor"), Message("lower_armor"), Message("gloves"), Message("boots"), Message("weapon"), Message("shield"),
+                   Message("cape"), Message("necklace"), Message("left_ring"), Message("right_ring"), Message("left_bracelet"), Message("right_bracelet"), Message("vehicle"))
 BAGS = 5
 BAG_SLOTS = 24
 GEM_TYPE = 30
 MOUNT_TYPE = 42
 DEFAULT_ENCHANT_CAP = 20
 MAX_ENCHANT_CAP = 49
-STATS = ("Strength", "Dexterity", "Reaction", "Intelligence", "Wisdom", "Luck", "Health", "Mana", "Stamina")
+STATS = (Message("strength"), Message("dexterity"), Message("starter_items_reaction"), Message("starter_items_intelligence"), Message("wisdom"), Message("luck"), Message("starter_items_health"), Message("starter_items_mana"), Message("starter_items_stamina"))
 # Real item type each equipment slot takes (0: any weapon), as in the server.
 SLOT_TYPES = {0: 16, 1: 17, 2: 18, 3: 20, 4: 21, 5: 0, 6: 19, 7: 24, 8: 23, 9: 22, 10: 22, 11: 25, 12: 25}
 ONE_HANDED = (1, 3, 7, 9)
@@ -272,9 +272,9 @@ def read_starter_rows(path):
     with closing(read_database(path)) as database:
         if not database.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=? COLLATE NOCASE",
                                 (TABLE,)).fetchone():
-            raise ValueError(apptext("the_database_has_no_0_table", f'{TABLE}'))
+            raise ValueError(appmessage("the_database_has_no_0_table", f'{TABLE}'))
         if not has_identity_columns(database):
-            raise ValueError(apptext("the_database_predates_starter_item_identity_start_the_current"))
+            raise ValueError(appmessage("the_database_predates_starter_item_identity_start_the_current"))
         columns = ", ".join(quote(name) for name in COLUMNS)
         return [row_from_record(r) for r in database.execute(f"SELECT {columns} FROM {quote(TABLE)} ORDER BY RowID")]
 
@@ -282,13 +282,13 @@ def read_starter_rows(path):
 def check_row(row):
     if not (playable(row.family, row.job) and 1 <= row.type <= 255 and 1 <= row.type_id <= 255
             and 1 <= row.count <= 65535 and len(row.gems) == 6 and all(0 <= g <= 255 for g in row.gems)):
-        raise ValueError(apptext("invalid_starter_row_for_race_0_class_1_item", f'{row.family}', f'{row.job}', f'{row.item_id}'))
+        raise ValueError(appmessage("invalid_starter_row_for_race_0_class_1_item", f'{row.family}', f'{row.job}', f'{row.item_id}'))
     if row.craft and parse_craft(row.craft) is None:
-        raise ValueError(apptext("item_0_craftname_must_be_20_digits", f'{row.item_id}'))
+        raise ValueError(appmessage("item_0_craftname_must_be_20_digits", f'{row.item_id}'))
     if (row.bag is None) != (row.slot is None):
-        raise ValueError(apptext("item_0_bag_and_slot_are_set_together", f'{row.item_id}'))
+        raise ValueError(appmessage("item_0_bag_and_slot_are_set_together", f'{row.item_id}'))
     if row.placed and not (0 <= row.bag <= BAGS and 0 <= row.slot < BAG_SLOTS):
-        raise ValueError(apptext("item_0_position_out_of_range", f'{row.item_id}'))
+        raise ValueError(appmessage("item_0_position_out_of_range", f'{row.item_id}'))
 
 
 def save_starter_rows(path, baseline, edited, backup_root):
@@ -297,7 +297,7 @@ def save_starter_rows(path, baseline, edited, backup_root):
     changed = [k for k in sorted(keys)
                if [r for r in baseline if (r.family, r.job) == k] != [r for r in edited if (r.family, r.job) == k]]
     if not changed:
-        raise ValueError(apptext("no_starter_item_edits_to_save"))
+        raise ValueError(appmessage("no_starter_item_edits_to_save"))
     for row in edited:
         check_row(row)
     path = path.resolve(strict=True)
@@ -312,10 +312,10 @@ def save_starter_rows(path, baseline, edited, backup_root):
         database.execute("BEGIN IMMEDIATE")
         assert_safe_table(database, TABLE)
         if not has_identity_columns(database):
-            raise ValueError(apptext("the_database_predates_starter_item_identity_start_the_current_2"))
+            raise ValueError(appmessage("the_database_predates_starter_item_identity_start_the_current_2"))
         stored = current_rows(database)
         if stored != list(baseline):
-            raise ValueError(apptext("the_starter_items_changed_in_sqlite_reload_them_and"))
+            raise ValueError(appmessage("the_starter_items_changed_in_sqlite_reload_them_and"))
         backup_root.mkdir(mode=0o700, parents=True, exist_ok=True)
         folder = Path(mkdtemp(prefix=datetime.now().strftime("%Y%m%d-%H%M%S-StarterItems-"), dir=backup_root))
         backup_sqlite(path, folder / "rapture.sqlite", lambda copy: current_rows(copy) == stored)
@@ -335,5 +335,5 @@ def save_starter_rows(path, baseline, edited, backup_root):
         for key in changed:
             if ([replace(r, row_id=0) for r in final if (r.family, r.job) == key] !=
                     [replace(r, row_id=0) for r in edited if (r.family, r.job) == key]):
-                raise ValueError(apptext("could_not_save_the_starter_items"))
+                raise ValueError(appmessage("could_not_save_the_starter_items"))
     return folder, read_starter_rows(path)

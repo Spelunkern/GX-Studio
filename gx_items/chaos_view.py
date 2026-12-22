@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .chaos import CELLS, FILE_NAME, SQUARE_EFFECT, Recipe, encode, parse, read, save
 from .gx_connection import read_catalog
 from .catalog import Catalog
@@ -51,7 +51,7 @@ class ChaoticSquareWindow(QMainWindow):
         self.path = self.before = None
         self.recipes, self.saved, self.items = (), (), {}
         self.icons, self.icon_codes = None, {}
-        self.setWindowTitle(apptext("chaotic_squares"))
+        self.setWindowTitle(appmessage("chaotic_squares"))
         self.resize(1080, 600)
         page = QWidget()
         layout = QVBoxLayout(page)
@@ -104,27 +104,27 @@ class ChaoticSquareWindow(QMainWindow):
         self.rate.setSuffix(" %")
         self.count.valueChanged.connect(lambda value: self.change(count=value))
         self.rate.valueChanged.connect(lambda value: self.change(rate=value))
-        fields.addRow(apptext("chaotic_square"), self.square)
-        fields.addRow(apptext("product"), self.product)
-        fields.addRow(apptext("quantity"), self.count)
-        fields.addRow(apptext("success_rate"), self.rate)
+        fields.addRow(appmessage("chaotic_square"), self.square)
+        fields.addRow(appmessage("product"), self.product)
+        fields.addRow(appmessage("quantity"), self.count)
+        fields.addRow(appmessage("success_rate"), self.rate)
         form.addLayout(fields)
-        form.addWidget(QLabel(apptext("material_cells_up_to_0_filled_left_to_right", f'{CELLS}')))
+        form.addWidget(QLabel(appmessage("material_cells_up_to_0_filled_left_to_right", f'{CELLS}')))
         self.materials = QTableWidget(0, 2)
         self.materials.setIconSize(QSize(32, 32))
         self.materials.verticalHeader().setDefaultSectionSize(36)
-        self.materials.setHorizontalHeaderLabels([apptext("material"), apptext("quantity")])
+        self.materials.setHorizontalHeaderLabels([appmessage("material"), appmessage("quantity")])
         self.materials.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.materials.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.materials.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.materials.itemSelectionChanged.connect(self.update_actions)
         form.addWidget(self.materials, 1)
         row = QHBoxLayout()
-        self.add_cell_button = QPushButton(apptext("add_cell"))
-        self.fill_button = QPushButton(apptext("repeat_cell"))
-        self.change_cell_button = QPushButton(apptext("change_item"))
-        self.cell_count_button = QPushButton(apptext("set_quantity"))
-        self.remove_cell_button = QPushButton(apptext("remove_cell"))
+        self.add_cell_button = QPushButton(appmessage("add_cell"))
+        self.fill_button = QPushButton(appmessage("repeat_cell"))
+        self.change_cell_button = QPushButton(appmessage("change_item"))
+        self.cell_count_button = QPushButton(appmessage("set_quantity"))
+        self.remove_cell_button = QPushButton(appmessage("remove_cell"))
         for button, action in ((self.add_cell_button, self.add_cell), (self.fill_button, self.repeat_cell),
                                (self.change_cell_button, self.change_cell),
                                (self.cell_count_button, self.cell_count), (self.remove_cell_button, self.remove_cell)):
@@ -136,8 +136,8 @@ class ChaoticSquareWindow(QMainWindow):
         columns.setSizes([420, 660])
         layout.addWidget(columns, 1)
         row = QHBoxLayout()
-        self.reload_button = QPushButton(apptext("reload_2"))
-        self.save_button = QPushButton(apptext("save_server"))
+        self.reload_button = QPushButton(appmessage("reload_2"))
+        self.save_button = QPushButton(appmessage("save_server"))
         self.reload_button.clicked.connect(lambda: self.open(reload=True))
         self.save_button.clicked.connect(self.save)
         row.addWidget(self.reload_button)
@@ -159,7 +159,7 @@ class ChaoticSquareWindow(QMainWindow):
             return
         path = self.configured_path()
         if path is None or not path.parent.is_dir():
-            QMessageBox.warning(self.studio, apptext("chaotic_squares"), apptext("select_server_data_2"))
+            QMessageBox.warning(self.studio, appmessage("chaotic_squares"), appmessage("select_server_data_2"))
             return
         connection = self.studio.connection
         database = connection.path if connection.connected else None
@@ -167,7 +167,7 @@ class ChaoticSquareWindow(QMainWindow):
             self.studio.show_editor(self)
             return
         if reload and self.changed() and QMessageBox.question(
-            self, apptext("unsaved_recipes"), apptext("discard_staged_edits_and_load_the_file"),
+            self, appmessage("unsaved_recipes"), appmessage("discard_staged_edits_and_load_the_file"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
@@ -184,12 +184,12 @@ class ChaoticSquareWindow(QMainWindow):
             self.icons = ItemIcons(client) if self.icon_codes else None
             self.path = path
             self.recipes = self.saved = grouped(recipes)
-            note = "" if self.items else "\nConnect the database to name and add items."
-            self.source.setText(apptext("server_0_the_client_receives_the_recipes_from_gx", f'{path}', f'{note}'))
+            note = "" if self.items else appmessage("item_boxes_view_connect_the_database_to_name_and_add_items")
+            self.source.setText(appmessage("server_0_the_client_receives_the_recipes_from_gx", f'{path}', f'{note}'))
             self.refresh()
             self.studio.show_editor(self)
 
-        self.studio.run_task(apptext("loading_chaotic_squares"), load, loaded)
+        self.studio.run_task(appmessage("loading_chaotic_squares"), load, loaded)
 
     # --- selection -----------------------------------------------------
     def index(self):
@@ -280,7 +280,7 @@ class ChaoticSquareWindow(QMainWindow):
 
     # --- editing -------------------------------------------------------
     def pick(self, current=0, allowed=None):
-        entries = [ItemEntry(identity, name or "Unnamed item") for identity, (name, _) in sorted(self.items.items())
+        entries = [ItemEntry(identity, name or appmessage("item_boxes_view_unnamed_item")) for identity, (name, _) in sorted(self.items.items())
                    if allowed is None or identity in allowed]
         dialog = ItemPicker(self, entries, current, self.pixmap)
         if dialog.exec() == QDialog.DialogCode.Accepted and dialog.selected_id:
@@ -368,7 +368,7 @@ class ChaoticSquareWindow(QMainWindow):
 
     def cell_count(self):
         current = self.recipe().materials[self.materials.currentRow()][1]
-        count, ok = QInputDialog.getInt(self, apptext("quantity"), apptext("items_this_cell_takes"), current, 1, 255)
+        count, ok = QInputDialog.getInt(self, appmessage("quantity"), appmessage("items_this_cell_takes"), current, 1, 255)
         if ok:
             def put(materials, row):
                 materials[row] = (materials[row][0], count)
@@ -396,6 +396,6 @@ class ChaoticSquareWindow(QMainWindow):
             self.before = raw
             self.recipes = self.saved = grouped(parse(raw))
             self.refresh()
-            self.statusBar().showMessage(apptext("saved_restart_gx_world_to_apply_backup_0", f'{backup}'))
+            self.statusBar().showMessage(appmessage("saved_restart_gx_world_to_apply_backup_0", f'{backup}'))
 
-        self.studio.run_task(apptext("saving_chaotic_squares"), write, saved)
+        self.studio.run_task(appmessage("saving_chaotic_squares"), write, saved)

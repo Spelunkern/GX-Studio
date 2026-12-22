@@ -6,7 +6,7 @@ from struct import Struct
 from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtWidgets import QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSizePolicy, QTabWidget, QWidget
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .asset_models import AssetRenderer, Scene
 from .effect_preview import read_eft
 from .equipment_preview import AnimatedPreview
@@ -26,7 +26,7 @@ def rotate_effect_basis(basis, axis, degrees):
     pivot = ((0, 1, 0), cross(up, forward), forward)[axis]
     length = hypot(*pivot)
     if not length:
-        raise ValueError(apptext("the_effect_has_an_invalid_orientation"))
+        raise ValueError(appmessage("the_effect_has_an_invalid_orientation"))
     pivot = tuple(value/length for value in pivot)
     angle = radians(degrees)
     c, s = cos(angle), sin(angle)
@@ -44,7 +44,7 @@ class CatalogPreview(AnimatedPreview):
         super().__init__(204, 110, parent)
         self.key = None
         self.effect_status.setMaximumWidth(204)
-        self.pane.setToolTip(apptext("drag_to_rotate_the_effect_preview"))
+        self.pane.setToolTip(appmessage("drag_to_rotate_the_effect_preview"))
 
     def show_effect(self, library, sequence):
         key = (id(library), sequence) if library is not None and sequence is not None else None
@@ -54,14 +54,14 @@ class CatalogPreview(AnimatedPreview):
         self.choice = Scene(eft=(library, library.sequences[sequence])) if key else None
         self.model_revision += 1
         self.turn = 0
-        self.pane.display("Loading preview…" if key else "No matching effect")
+        self.pane.display(appmessage("wld_effects_loading_preview") if key else appmessage("wld_effects_no_matching_effect"))
         self.restart_effects()
 
     def queue(self):
         if self.choice is None:
             self.timer.stop()
             self.generation += 1
-            self.pane.display("No matching effect")
+            self.pane.display(appmessage("wld_effects_no_matching_effect"))
         else:
             super().queue()
 
@@ -92,8 +92,8 @@ class EffectTools(QWidget):
         form.addRow(self.tabs)
         catalog = QWidget()
         map_tools = QWidget()
-        self.tabs.addTab(catalog, apptext("catalog"))
-        self.tabs.addTab(map_tools, apptext("on_map"))
+        self.tabs.addTab(catalog, appmessage("catalog"))
+        self.tabs.addTab(map_tools, appmessage("on_map"))
         edit_form = QFormLayout(map_tools)
         edit_form.setContentsMargins(3, 4, 3, 4)
         catalog_form = QFormLayout(catalog)
@@ -101,26 +101,26 @@ class EffectTools(QWidget):
         self.area = QComboBox()
         RegionTools.limit_combo(self.area)
         self.area.currentIndexChanged.connect(self.selection)
-        edit_form.addRow(apptext("on_map"), self.area)
-        self.move = QPushButton(apptext("move"), clicked=lambda: self.start("move"))
-        self.go = QPushButton(apptext("go_to"), clicked=self.go_to)
-        self.remove = QPushButton(apptext("delete"), clicked=self.delete)
+        edit_form.addRow(appmessage("on_map"), self.area)
+        self.move = QPushButton(appmessage("move"), clicked=lambda: self.start("move"))
+        self.go = QPushButton(appmessage("go_to"), clicked=self.go_to)
+        self.remove = QPushButton(appmessage("delete"), clicked=self.delete)
         edit_form.addRow(self.row(self.move, self.go, self.remove))
         self.height = RegionTools.number()
         self.height.editingFinished.connect(self.apply_height)
-        edit_form.addRow(apptext("position_y"), self.height)
+        edit_form.addRow(appmessage("position_y"), self.height)
         self.axis = QComboBox()
-        self.axis.addItems((apptext("yaw"), apptext("pitch"), apptext("roll")))
+        self.axis.addItems((appmessage("yaw"), appmessage("pitch"), appmessage("roll")))
         self.angle = RegionTools.number()
         self.angle.setRange(1, 180)
         self.angle.setDecimals(1)
         self.angle.setValue(15)
-        edit_form.addRow(apptext("rotate"), self.row(self.axis, self.angle))
-        self.left = QPushButton(apptext("rotate_2"), clicked=lambda: self.rotate(-1))
-        self.right = QPushButton(apptext("rotate_3"), clicked=lambda: self.rotate(1))
+        edit_form.addRow(appmessage("rotate"), self.row(self.axis, self.angle))
+        self.left = QPushButton(appmessage("rotate_2"), clicked=lambda: self.rotate(-1))
+        self.right = QPushButton(appmessage("rotate_3"), clicked=lambda: self.rotate(1))
         edit_form.addRow(self.row(self.left, self.right))
         self.search = QLineEdit()
-        self.search.setPlaceholderText(apptext("search_effect_name_or_id"))
+        self.search.setPlaceholderText(appmessage("search_effect_name_or_id"))
         self.search.textChanged.connect(self.filter_catalog)
         catalog_form.addRow(self.search)
         self.catalog = QComboBox()
@@ -129,7 +129,7 @@ class EffectTools(QWidget):
         catalog_form.addRow(self.catalog)
         self.preview = CatalogPreview(self)
         catalog_form.addRow(self.preview)
-        self.add = QPushButton(apptext("preview_place"), clicked=self.toggle_add)
+        self.add = QPushButton(appmessage("preview_place"), clicked=self.toggle_add)
         form.addRow(self.add)
         self.hint = QLabel(wordWrap=True)
         self.hint.setMaximumWidth(215)
@@ -174,11 +174,11 @@ class EffectTools(QWidget):
             self.library_name = library
             self.library = None
             self.effect_names = ()
-            self.problem = "" if library.casefold() == UNIVERSAL_LIBRARY else f"Map catalog: {library}"
+            self.problem = "" if library.casefold() == UNIVERSAL_LIBRARY else appmessage("wld_effects_map_catalog_0", library)
             try:
                 path = self.assets.resolve(f"Effect/{library}") if self.assets is not None else None
                 if path is None:
-                    raise ValueError(apptext("missing_effect_library_0", f'{library}'))
+                    raise ValueError(appmessage("missing_effect_library_0", f'{library}'))
                 self.library = read_eft(path.read_bytes())
                 self.effect_names = tuple(name or f"Effect {i}" for i, name in enumerate(self.library.sequence_names))
             except (OSError, ValueError) as error:
@@ -221,7 +221,7 @@ class EffectTools(QWidget):
         self.height.setEnabled(selected and not active)
         self.height.setValue(self.record()[1] if selected else 0)
         self.shown_height = self.height.value()
-        self.add.setText(apptext("cancel") if active else apptext("preview_place"))
+        self.add.setText(appmessage("cancel") if active else appmessage("preview_place"))
         self.add.setVisible(active or self.tabs.currentIndex() == 0)
         self.add.setEnabled(active or self.catalog.currentData() is not None)
         self.selection_changed.emit()
@@ -254,8 +254,8 @@ class EffectTools(QWidget):
         self.token = abs(self.token)+1
         if action == "move":
             self.token = -self.token
-        self.hint.setText(apptext("aim_at_the_map_to_preview_click_to_place") if action == "add"
-                          else apptext("click_the_new_position"))
+        self.hint.setText(appmessage("aim_at_the_map_to_preview_click_to_place") if action == "add"
+                          else appmessage("click_the_new_position"))
         self.selection()
 
     def cancel_placement(self):
@@ -277,7 +277,7 @@ class EffectTools(QWidget):
 
     def preview_error(self, token, message):
         if self.action == "add" and self.token == token:
-            self.hint.setText(apptext("cannot_place_this_effect_0", f'{message}'))
+            self.hint.setText(appmessage("cannot_place_this_effect_0", f'{message}'))
 
     def place_point(self, token, x, y, z, yaw=0):
         if self.action is None or token != self.token:
@@ -323,6 +323,6 @@ class EffectTools(QWidget):
         self.write(self.document.data, self.area.currentIndex(), (*values[:3], *basis, values[9]))
 
     def delete(self):
-        if QMessageBox.question(self, apptext("delete_effect"), apptext("delete_this_effect_from_the_map")) == QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, appmessage("delete_effect"), appmessage("delete_this_effect_from_the_map")) == QMessageBox.StandardButton.Yes:
             data = self.document.data
             self.document.modify(data.remove_record(data.sections["Effects"], self.area.currentIndex()))

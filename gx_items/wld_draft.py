@@ -9,7 +9,7 @@ from tempfile import mkdtemp
 from sqlite3 import connect
 from zlib import compress, decompress
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .equipment_models import ModelAssets
 from .install import create_file, replace_file, sync_folder
 from .svmap import ServerMap
@@ -109,12 +109,12 @@ def recover_world_draft(source, backup_root):
             elif Path(name).name == name and name.lower().endswith(".dds"):
                 target, relative = mask_directory(source) / name, Path("terrain") / name
             else:
-                raise ValueError(apptext("invalid_terrain_recovery_record_0", f'{marker}'))
+                raise ValueError(appmessage("invalid_terrain_recovery_record_0", f'{marker}'))
             before = read_existing(folder / "previous" / relative)
             after = (folder / "installed" / relative).read_bytes()
             current = read_existing(target)
             if current not in (before, after):
-                raise ValueError(apptext("0_changed_during_an_interrupted_install_backups_1", f'{target.name}', f'{folder}'))
+                raise ValueError(appmessage("0_changed_during_an_interrupted_install_backups_1", f'{target.name}', f'{folder}'))
             files.append((target, before, after))
         if transaction.get("server"):
             target = Path(transaction["server"])
@@ -122,7 +122,7 @@ def recover_world_draft(source, backup_root):
             before = (folder / "previous" / relative).read_bytes()
             after = (folder / "installed" / relative).read_bytes()
             if read_existing(target) not in (before, after):
-                raise ValueError(apptext("0_changed_during_an_interrupted_install_backups_1", f'{target.name}', f'{folder}'))
+                raise ValueError(appmessage("0_changed_during_an_interrupted_install_backups_1", f'{target.name}', f'{folder}'))
             files.insert(0, (target, before, after))
         rollback_world_files(files)
         marker.rename(folder / "world-rolled-back.json")
@@ -150,14 +150,14 @@ def install_world_draft(source, original, data, new_file, backup_root, draft=Non
 
 def server_map_backup(source, target):
     if not target.is_absolute() or target.name.casefold() != f"{source.stem}.svmap".casefold():
-        raise ValueError(apptext("the_server_map_filename_must_match_the_wld_map"))
+        raise ValueError(appmessage("the_server_map_filename_must_match_the_wld_map"))
     return Path("server") / target.name
 
 
 def write_world_draft(source, original, data, new_file, backup_root, draft=None):
     before = None if new_file else original.raw
     if read_existing(source) != before:
-        raise ValueError(apptext("the_wld_changed_on_disk_your_draft_is_still"))
+        raise ValueError(appmessage("the_wld_changed_on_disk_your_draft_is_still"))
     previous_files = [(source, before, data.raw, Path(source.name))]
     server = None
     if data.server_edit is not None:
@@ -165,24 +165,24 @@ def write_world_draft(source, original, data, new_file, backup_root, draft=None)
         relative = server_map_backup(source, server)
         old = read_existing(server)
         if old is None or sha256(old).hexdigest() != digest:
-            raise ValueError(apptext("the_svmap_changed_on_disk_your_draft_is_still"))
+            raise ValueError(appmessage("the_svmap_changed_on_disk_your_draft_is_still"))
         old_portals, new_portals = ServerMap.read(old).portals, ServerMap.read(raw).portals
         old_section, new_section = original.sections["Portals"], data.sections["Portals"]
         client_changed = original.raw[old_section.start:old_section.end] != data.raw[new_section.start:new_section.end]
         if (client_changed or old_portals != new_portals) and len(new_portals) != new_section.count:
-            raise ValueError(apptext("the_wld_and_svmap_portal_counts_must_match"))
+            raise ValueError(appmessage("the_wld_and_svmap_portal_counts_must_match"))
         previous_files.append((server, old, raw, relative))
     destination = mask_directory(source)
     for name, (digest, raw) in data.terrain_masks.items():
         if Path(name).name != name or not name.lower().endswith(".dds"):
-            raise ValueError(apptext("invalid_terrain_mask_filename"))
+            raise ValueError(appmessage("invalid_terrain_mask_filename"))
         target = destination / name
         found = ModelAssets(destination).resolve(name)
         if found is not None and found.name != name:
-            raise ValueError(apptext("0_changed_case_on_disk_your_draft_is_still", f'{name}'))
+            raise ValueError(appmessage("0_changed_case_on_disk_your_draft_is_still", f'{name}'))
         old = read_existing(target)
         if (sha256(old).hexdigest() if old is not None else None) != digest:
-            raise ValueError(apptext("0_changed_on_disk_your_draft_is_still_saved", f'{target.name}'))
+            raise ValueError(appmessage("0_changed_on_disk_your_draft_is_still_saved", f'{target.name}'))
         previous_files.append((target, old, raw, Path("terrain") / name))
 
     folder = Path(mkdtemp(prefix=f"WLD-{source.stem}-", dir=backup_root))
@@ -194,15 +194,15 @@ def write_world_draft(source, original, data, new_file, backup_root, draft=None)
             path.parent.mkdir(parents=True, exist_ok=True)
             create_file(path, raw)
             if path.read_bytes() != raw:
-                raise ValueError(apptext("installation_backup_could_not_be_verified_0", f'{folder}'))
+                raise ValueError(appmessage("installation_backup_could_not_be_verified_0", f'{folder}'))
     if draft is not None:
         with closing(connect(draft.path)) as history, closing(connect(folder / "history.sqlite")) as copy:
             history.backup(copy)
         with closing(connect(folder / "history.sqlite")) as copy:
             if copy.execute("PRAGMA quick_check").fetchone() != ("ok",):
-                raise ValueError(apptext("draft_backup_could_not_be_verified_0", f'{folder}'))
+                raise ValueError(appmessage("draft_backup_could_not_be_verified_0", f'{folder}'))
     if any(read_existing(target) != old for target, old, _, _ in previous_files):
-        raise ValueError(apptext("world_assets_changed_during_backup_0", f'{folder}'))
+        raise ValueError(appmessage("world_assets_changed_during_backup_0", f'{folder}'))
     pending = folder / "world-pending.json"
     create_file(pending, dumps({"source": str(source.resolve()), "masks": list(data.terrain_masks),
                                 "server": str(server) if server else None}).encode())
@@ -217,7 +217,7 @@ def write_world_draft(source, original, data, new_file, backup_root, draft=None)
             else:
                 replace_file(target, new)
         if any(read_existing(target) != new for target, _, new in written):
-            raise ValueError(apptext("the_installed_map_files_failed_verification"))
+            raise ValueError(appmessage("the_installed_map_files_failed_verification"))
         saved = WorldLayout.open(source)
         pending.rename(folder / "world-install.json")
         sync_folder(folder)

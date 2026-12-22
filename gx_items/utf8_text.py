@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 from unicodedata import normalize
 
-from .apptext import apptext
+from .appmessage import appmessage
 from . import seed
 from .cash_catalog import HEADER, SLOT, SLOTS, CashCatalog
 from .catalog import BODY_SIZE, MAX_BYTES, WORD, Catalog, Cursor, read_file
@@ -143,11 +143,11 @@ class TextFile:
             cursor = TextCursor(plain, path.name)
             texts(cursor)
             if cursor.position != len(plain):
-                raise ValueError(apptext("unexpected_bytes_after_the_0_catalog", f'{path.name}'))
+                raise ValueError(appmessage("unexpected_bytes_after_the_0_catalog", f'{path.name}'))
             spans = cursor.spans
         file = cls(name, path, raw, plain, spans, catalog)
         if not writable and file.legacy():
-            raise ValueError(apptext("this_encrypted_file_is_read_only"))
+            raise ValueError(appmessage("this_encrypted_file_is_read_only"))
         return file
 
     def texts(self):
@@ -165,7 +165,7 @@ class TextFile:
                 continue
             text = decode(text, page)
             if "\ufffd" in text:
-                raise ValueError(apptext("0_some_text_could_not_be_read_choose_another", f'{self.name}'))
+                raise ValueError(appmessage("0_some_text_could_not_be_read_choose_another", f'{self.name}'))
             expected.append(text.encode("utf-8"))
             data = expected[-1] + nul + suffix
             if self.catalog is None:
@@ -176,9 +176,9 @@ class TextFile:
         output += self.plain[offset:]
         raw = bytes(output) if self.catalog is None else seed.encode_like(self.raw, bytes(output))
         if len(raw) > MAX_BYTES:
-            raise ValueError(apptext("0_would_exceed_the_gx_limit_of_16_mib", f'{self.name}'))
+            raise ValueError(appmessage("0_would_exceed_the_gx_limit_of_16_mib", f'{self.name}'))
         if TextFile.read(self.name, self.path, raw).texts() != expected:
-            raise ValueError(apptext("0_failed_verification", f'{self.name}'))
+            raise ValueError(appmessage("0_failed_verification", f'{self.name}'))
         return raw
 
 
@@ -209,14 +209,14 @@ def apply(files, page: str | None, backups: Path) -> Path:
     results = [(file, file.convert(page)) for file in files]
     for file, _ in results:
         if read_file(file.path) != file.raw:
-            raise ValueError(apptext("0_changed_on_disk_rescan_before_converting", f'{file.name}'))
+            raise ValueError(appmessage("0_changed_on_disk_rescan_before_converting", f'{file.name}'))
     folder = backups / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     for file, _ in results:
         target = folder.joinpath(*file.name.split("/"))
         target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         replace_file(target, file.raw, allow_create=True)
         if target.read_bytes() != file.raw:
-            raise ValueError(apptext("could_not_verify_the_backup_of_0_in_1", f'{file.name}', f'{folder}'))
+            raise ValueError(appmessage("could_not_verify_the_backup_of_0_in_1", f'{file.name}', f'{folder}'))
     replaced = []
     try:
         for file, raw in results:

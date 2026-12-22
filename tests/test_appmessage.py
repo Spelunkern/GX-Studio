@@ -8,13 +8,13 @@ from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication, QMessageBox, QTreeWidgetItem
 
 from gx_items.app import Window
-from gx_items.apptext import CATALOG, LANGUAGE_KEY, LANGUAGES, apptext, labeltext, set_language
+from gx_items.appmessage import CATALOG, LANGUAGE_KEY, LANGUAGES, appmessage, Message, display_message, set_language
 from gx_items.item_controls import NameColorCombo
 from gx_items.wld import WorldLayout
 from gx_items.wld_view import WorldLayoutView
 
 
-class AppTextTest(unittest.TestCase):
+class AppMessageTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
@@ -22,10 +22,23 @@ class AppTextTest(unittest.TestCase):
     def tearDown(self):
         set_language(self.app, "en")
 
+    def test_references_use_ids_and_preserve_untranslated_text(self):
+        set_language(self.app, "es")
+        with patch.dict(CATALOG, {
+            "test.action": {"en": "Set", "es": "Asignar"},
+            "test.group": {"en": "Set", "es": "Conjunto"},
+            "test.new": {"en": "  Original {0}…\n"},
+        }):
+            self.assertEqual(display_message(Message("test.action")), "Asignar")
+            self.assertEqual(display_message(Message("test.group")), "Conjunto")
+            self.assertEqual(display_message("Set"), "Set")
+            self.assertEqual(appmessage("test.new", 3), "  Original 3…\n")
+
     def test_numbered_placeholders_survive_translation(self):
         formatter = Formatter()
         for text_id, translations in CATALOG.items():
-            self.assertEqual(set(translations), set(LANGUAGES), text_id)
+            self.assertIn("en", translations, text_id)
+            self.assertLessEqual(set(translations), set(LANGUAGES), text_id)
             english = translations["en"]
             if "{0}" not in english:
                 continue
@@ -44,7 +57,7 @@ class AppTextTest(unittest.TestCase):
             self.assertEqual(window.menuBar().actions()[-1], menu.menuAction())
             self.assertIn("🇺🇸", menu.title())
             self.assertEqual([action.text() for action in menu.actions()],
-                             [apptext(name, locale=code) for code, (_, name) in LANGUAGES.items()])
+                             [appmessage(name, locale=code) for code, (_, name) in LANGUAGES.items()])
             with patch.object(QMessageBox, "information") as restart_notice:
                 menu.actions()[1].trigger()
                 restart_notice.assert_called_once()
@@ -74,7 +87,7 @@ class AppTextTest(unittest.TestCase):
             view.sections.setCurrentIndex(index)
             self.assertEqual(view.sections.currentText(), "Capas de terreno")
             self.assertEqual(view.section.name, "Terrain layers")
-            with self.assertRaisesRegex(ValueError, apptext("expected_a_fld_or_dun_world")):
+            with self.assertRaisesRegex(ValueError, appmessage("expected_a_fld_or_dun_world")):
                 WorldLayout.new(b"BAD")
 
     def test_visible_color_and_encryption_labels_use_the_selected_language(self):
@@ -107,9 +120,9 @@ class AppTextTest(unittest.TestCase):
                                   tr="Savunma", ru="Защита").items():
             set_language(self.app, code)
             for field in ("Def", "Defense", "Defence"):
-                self.assertEqual(labeltext(field), defense)
+                self.assertEqual(display_message(Message(field.lower())), defense)
             for stat in ("Str", "Dex", "Rec", "Int", "Wis", "Luc"):
-                self.assertEqual(labeltext(stat), stat)
+                self.assertEqual(display_message(Message(stat.lower()+"_2")), stat)
 
     def test_initial_capitals_in_translated_labels(self):
         for text_id, row in CATALOG.items():

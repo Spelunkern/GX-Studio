@@ -5,7 +5,7 @@ from PySide6.QtCore import QObject, QRunnable, QSize, QThreadPool, QTimer, Qt, S
 from PySide6.QtGui import QImage, QIntValidator, QMouseEvent, QPixmap
 from PySide6.QtWidgets import QComboBox, QFormLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
-from .apptext import apptext, labeltext
+from .appmessage import appmessage, display_message
 from .equipment_models import ARMOR_TYPES, GLOW_NAMES, HUMAN, WEAPON_TYPES, Body, ModelAssets, ModelChoice, eligible_bodies
 from .model_render import PreviewRenderer
 
@@ -99,7 +99,7 @@ class RenderJob(QRunnable):
             if self.cancelled.is_set():
                 return
             if choice is None:
-                results.append("No 3D model for this variant")
+                results.append(appmessage("equipment_preview_no_3d_model_for_this_variant"))
                 continue
             try:
                 result = self.render_frame(choice, width, height)
@@ -175,7 +175,7 @@ class AnimatedPreview(QWidget):
         self.generation += 1
         if self.choice is None:
             self.timer.stop()
-            self.pane.display("No 3D model available")
+            self.pane.display(appmessage("equipment_preview_no_3d_model_available"))
         elif not self.paused and self.isVisible() and self.job is None:
             self.timer.start(0)
 
@@ -266,7 +266,7 @@ class EquipmentPreview(QWidget):
         self.body = QComboBox()
         self.body.setMaximumWidth(155)
         self.sex = QComboBox()
-        self.sex.addItems((apptext("male"), apptext("female")))
+        self.sex.addItems((appmessage("male"), appmessage("female")))
         self.fit = QComboBox()
         self.fit.addItems([str(i) for i in range(1, 9)])
         layout = QVBoxLayout(self)
@@ -274,12 +274,12 @@ class EquipmentPreview(QWidget):
         layout.setSpacing(3)
         options = QFormLayout()
         if kind in ("armor", "cape"):
-            options.addRow(apptext("body"), self.body)
+            options.addRow(appmessage("body"), self.body)
         elif kind == "mount":
-            options.addRow(apptext("race"), self.body)
+            options.addRow(appmessage("race"), self.body)
         if kind == "cape":
-            options.addRow(apptext("body_model"), self.sex)
-            options.addRow(apptext("chest_fit"), self.fit)
+            options.addRow(appmessage("body_model"), self.sex)
+            options.addRow(appmessage("chest_fit"), self.fit)
         if options.rowCount():
             layout.addLayout(options)
         self.panes = []
@@ -340,7 +340,7 @@ class EquipmentPreview(QWidget):
         self.combo.setEditable(not choices)
         if choices:
             for index, choice in sorted(choices.items()):
-                glow = f" ({labeltext(GLOW_NAMES[choice.glow])})" if 0 <= choice.glow < len(GLOW_NAMES) else ""
+                glow = f" ({display_message(GLOW_NAMES[choice.glow])})" if 0 <= choice.glow < len(GLOW_NAMES) else ""
                 self.combo.addItem(f"{index} - {choice.name}{glow}", index)
                 files = "\n".join((choice.table, *(spec.mesh for spec in choice.surfaces)))
                 self.combo.setItemData(self.combo.count() - 1, files, Qt.ItemDataRole.ToolTipRole)
@@ -350,7 +350,7 @@ class EquipmentPreview(QWidget):
                 index = next(iter(choices))
             row = self.combo.findData(index)
             if row < 0:
-                self.combo.insertItem(0, f"{index} - Model unavailable", index)
+                self.combo.insertItem(0, appmessage("equipment_preview_0_model_unavailable", index), index)
                 row = 0
             self.combo.setCurrentIndex(row)
         else:
@@ -377,7 +377,7 @@ class EquipmentPreview(QWidget):
             self.timer.stop()
             self.pending_frame = False
             for pane in self.panes:
-                pane.display("No 3D model available")
+                pane.display(appmessage("equipment_preview_no_3d_model_available"))
         elif self.job is not None:
             self.pending_frame = True
         elif not self.timer.isActive():

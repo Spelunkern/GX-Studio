@@ -4,7 +4,7 @@ from pathlib import Path
 from PySide6.QtWidgets import QComboBox, QDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel
 from PySide6.QtWidgets import QMessageBox, QPushButton, QVBoxLayout, QWidget
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .catalog import read_file
 from .costume_view import CostumePreview
 from .effect_preview import MonPreviewRenderer
@@ -33,15 +33,15 @@ class AuraCatalog:
             if section := re.fullmatch(r"\[Aura_([0-9]+)\]", line, re.I):
                 key = int(section[1])
                 if key > 255 or key in self.rows:
-                    raise ValueError(apptext("invalid_or_duplicate_aura_id_0_in_auras_ini", f'{key}'))
+                    raise ValueError(appmessage("invalid_or_duplicate_aura_id_0_in_auras_ini", f'{key}'))
                 self.rows[key] = ""
                 continue
             name, _, value = (part.strip() for part in line.partition("="))
             if key is None or name.lower() != "effect" or not re.fullmatch(r"[^\\/]+\.eft", value, re.I):
-                raise ValueError(apptext("invalid_auras_ini_line_0", f'{line}'))
+                raise ValueError(appmessage("invalid_auras_ini_line_0", f'{line}'))
             self.rows[key] = value
         if not all(self.rows.values()):
-            raise ValueError(apptext("every_aura_needs_an_effect_file"))
+            raise ValueError(appmessage("every_aura_needs_an_effect_file"))
 
     @classmethod
     def open(cls, path):
@@ -99,22 +99,22 @@ class AuraVisualEditor(QWidget):
         self.backups = backups
         self.source = assets.resolve(AURAS_INI)
         if self.source is None:
-            raise ValueError(apptext("missing_0", f'{AURAS_INI}'))
+            raise ValueError(appmessage("missing_0", f'{AURAS_INI}'))
         self.catalog = AuraCatalog.open(self.source)
         if not 0 < offset <= 255:
-            raise ValueError(apptext("the_aura_model_goes_from_1_to_255"))
+            raise ValueError(appmessage("the_aura_model_goes_from_1_to_255"))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         form = QFormLayout()
         layout.addLayout(form)
-        form.addRow(QLabel(apptext("item_model_0_auras_ini_aura_1", f'{offset}', f'{offset}')))
+        form.addRow(QLabel(appmessage("item_model_0_auras_ini_aura_1", f'{offset}', f'{offset}')))
         self.effect = QComboBox()
         files = effect_files(assets)
         current = self.catalog.rows.get(offset, "")
         if not current:
-            self.effect.addItem(apptext("no_effect_yet"), "")
+            self.effect.addItem(appmessage("no_effect_yet"), "")
         elif current not in files:
-            self.effect.addItem(apptext("0_missing", f'{current}'), current)
+            self.effect.addItem(appmessage("0_missing", f'{current}'), current)
         for name in files:
             self.effect.addItem(name, name)
         self.effect.setCurrentIndex(self.effect.findData(current))
@@ -123,10 +123,10 @@ class AuraVisualEditor(QWidget):
             self.body.addItem(body.label, body)
         self.body.setCurrentIndex(self.body.findData(HUMAN))
         self.sex = QComboBox()
-        self.sex.addItems((apptext("male"), apptext("female")))
-        form.addRow(apptext("effect"), self.effect)
-        form.addRow(apptext("reference_character"), self.body)
-        form.addRow(apptext("reference_sex"), self.sex)
+        self.sex.addItems((appmessage("male"), appmessage("female")))
+        form.addRow(appmessage("effect"), self.effect)
+        form.addRow(appmessage("reference_character"), self.body)
+        form.addRow(appmessage("reference_sex"), self.sex)
         self.preview = AuraPreview(assets, self)
         layout.addWidget(self.preview)
         for control in (self.effect, self.body, self.sex):
@@ -147,7 +147,7 @@ class AuraVisualEditor(QWidget):
             self.catalog, _ = save_model_table(self.source, self.catalog, self.catalog.encode(rows), self.backups,
                                                 format_name="Auras", read=AuraCatalog.read)
         except (OSError, ValueError) as error:
-            QMessageBox.warning(self, apptext("save_aura_effect"), str(error))
+            QMessageBox.warning(self, appmessage("save_aura_effect"), str(error))
             return False
         return True
 
@@ -157,26 +157,26 @@ class AuraDialog(QDialog):
 
     def __init__(self, parent, data, backups):
         super().__init__(parent)
-        self.setWindowTitle(apptext("auras_ini"))
+        self.setWindowTitle(appmessage("auras_ini"))
         self.assets, self.backups = ModelAssets(data), backups
         self.editor = None
         self.layout_ = QVBoxLayout(self)
         source = self.assets.resolve(AURAS_INI)
         if source is None:
-            raise ValueError(apptext("missing_0", f'{AURAS_INI}'))
+            raise ValueError(appmessage("missing_0", f'{AURAS_INI}'))
         rows = AuraCatalog.open(source).rows
         self.selection = QComboBox()
         for key in sorted(rows):
-            self.selection.addItem(apptext("aura_0", f'{key}'), key)
+            self.selection.addItem(appmessage("aura_0", f'{key}'), key)
         top = QHBoxLayout()
         top.addWidget(self.selection, 1)
-        add = QPushButton(apptext("add_aura"))
+        add = QPushButton(appmessage("add_aura"))
         add.clicked.connect(self.add)
         top.addWidget(add)
         self.layout_.addLayout(top)
-        save = QPushButton(apptext("save_2"))
+        save = QPushButton(appmessage("save_2"))
         save.clicked.connect(lambda: self.editor and self.editor.save())
-        close = QPushButton(apptext("close_2"))
+        close = QPushButton(appmessage("close_2"))
         close.clicked.connect(self.reject)
         self.layout_.addWidget(save)
         self.layout_.addWidget(close)
@@ -186,16 +186,16 @@ class AuraDialog(QDialog):
 
     def discard(self):
         return self.editor is None or not self.editor.changed() or QMessageBox.question(
-            self, apptext("unsaved_aura_change"), apptext("discard_the_unsaved_change")) == QMessageBox.StandardButton.Yes
+            self, appmessage("unsaved_aura_change"), appmessage("discard_the_unsaved_change")) == QMessageBox.StandardButton.Yes
 
     def add(self):
         used = {self.selection.itemData(i) for i in range(self.selection.count())}
         free = next((key for key in range(1, 256) if key not in used), 1)
-        key, accepted = QInputDialog.getInt(self, apptext("new_aura"), apptext("aura_id_item_model"), free, 1, 255)
+        key, accepted = QInputDialog.getInt(self, appmessage("new_aura"), appmessage("aura_id_item_model"), free, 1, 255)
         if not accepted:
             return
         if key not in used:
-            self.selection.addItem(apptext("aura_0", f'{key}'), key)
+            self.selection.addItem(appmessage("aura_0", f'{key}'), key)
         self.selection.setCurrentIndex(self.selection.findData(key))
 
     def show_selected(self):
@@ -214,7 +214,7 @@ class AuraDialog(QDialog):
         try:
             self.editor = AuraVisualEditor(self, self.assets, key, self.backups)
         except (OSError, ValueError) as error:
-            QMessageBox.warning(self, apptext("auras_ini"), str(error))
+            QMessageBox.warning(self, appmessage("auras_ini"), str(error))
             return
         self.layout_.insertWidget(1, self.editor)
 

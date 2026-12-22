@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .install import replace_file
 
 HEADER = 128
@@ -55,26 +55,26 @@ class Layout:
 
 def read_layout(raw: bytes) -> Layout:
     if len(raw) < HEADER or raw[:4] != b"DDS ":
-        raise ValueError(apptext("not_a_dds_file"))
+        raise ValueError(appmessage("not_a_dds_file"))
     u = lambda offset: struct.unpack_from("<I", raw, offset)[0]
     if u(4) != 124 or u(76) != 32 or u(112) != 0 or u(24) > 1:
-        raise ValueError(apptext("not_a_legacy_2d_dds_header"))
+        raise ValueError(appmessage("not_a_legacy_2d_dds_header"))
     height, width, flags, count, pf, cc, bits = u(12), u(16), u(8), u(28), u(80), raw[84:88], u(88)
     if not (0 < width <= 16384 and 0 < height <= 16384):
-        raise ValueError(apptext("invalid_size"))
+        raise ValueError(appmessage("invalid_size"))
     if pf & 4:
         kind = {b"DXT1": "dxt1", b"DXT3": "dxt3", b"DXT5": "dxt5", b"DXT2": "dxt3", b"DXT4": "dxt5"}.get(cc)
         if kind is None:
-            raise ValueError(apptext("unsupported_compression"))
+            raise ValueError(appmessage("unsupported_compression"))
     elif bits in (24, 32):
         kind = "raw"
     else:
-        raise ValueError(apptext("unsupported_pixel_format"))
+        raise ValueError(appmessage("unsupported_pixel_format"))
     declared = max(1, count) if flags & DDSD_MIPMAPCOUNT else 1
     layout = Layout(width, height, kind, declared, max(width, height).bit_length(), bits,
                     (u(92), u(96), u(100), u(104)))
     if sum(layout.level_size(i) for i in range(declared)) + HEADER > len(raw):
-        raise ValueError(apptext("truncated_levels"))
+        raise ValueError(appmessage("truncated_levels"))
     return layout
 
 
@@ -238,7 +238,7 @@ def complete(raw: bytes) -> bytes:
     authored = HEADER + sum(layout.level_size(i) for i in range(layout.declared))
     full = HEADER + sum(layout.level_size(i) for i in range(layout.expected))
     if len(raw) not in (authored, full):
-        raise ValueError(apptext("unexpected_data_after_the_declared_levels"))
+        raise ValueError(appmessage("unexpected_data_after_the_declared_levels"))
     last = layout.declared - 1
     w, h = max(1, layout.width >> last), max(1, layout.height >> last)
     start = HEADER + sum(layout.level_size(i) for i in range(last))
@@ -257,7 +257,7 @@ def complete(raw: bytes) -> bytes:
             out += data
             pixels = decode(layout, data, w, h)
     if len(out) != full:
-        raise ValueError(apptext("the_completed_texture_has_an_unexpected_size"))
+        raise ValueError(appmessage("the_completed_texture_has_an_unexpected_size"))
     return bytes(out)
 
 

@@ -6,7 +6,7 @@ from pathlib import Path
 from sqlite3 import Error as SQLiteError
 from struct import Struct, iter_unpack
 
-from .apptext import apptext
+from .appmessage import appmessage
 from . import seed
 from .catalog import Cursor, decode_game_text, read_file
 from .equipment_models import ModelAssets
@@ -39,7 +39,7 @@ def skip_npcs(cursor: Cursor):
     for group in range(1, 14):
         count = cursor.word()
         if count > 65535:
-            raise ValueError(apptext("invalid_npc_count_in_npcquest_sdata"))
+            raise ValueError(appmessage("invalid_npc_count_in_npcquest_sdata"))
         for _ in range(count):
             cursor.take(20 if group == 1 else 19)
             cursor.string()  # Name
@@ -71,7 +71,7 @@ def read_quests(raw: bytes) -> tuple[dict[int, Quest], dict[int, set[int]]]:
 
     count = cursor.word()
     if count > 65535:
-        raise ValueError(apptext("invalid_quest_count_in_npcquest_sdata"))
+        raise ValueError(appmessage("invalid_quest_count_in_npcquest_sdata"))
     quests = {}
     for quest_id in range(1, count + 1):
         cursor.take(2)  # GX uses the one-based row ID for quest links.
@@ -104,7 +104,7 @@ def read_quests(raw: bytes) -> tuple[dict[int, Quest], dict[int, set[int]]]:
             cursor.string()  # Result and journal text
         quests[quest_id] = Quest(name, objectives)
     if cursor.position != len(plain):
-        raise ValueError(apptext("unexpected_bytes_after_the_quest_catalog"))
+        raise ValueError(appmessage("unexpected_bytes_after_the_quest_catalog"))
     return quests, dict(by_item)
 
 
@@ -113,14 +113,14 @@ def read_monsters(raw: bytes) -> dict[int, Mob]:
     cursor = Cursor(plain)
     count = cursor.word()
     if count > 65536:
-        raise ValueError(apptext("invalid_monster_count_in_monster_sdata"))
+        raise ValueError(appmessage("invalid_monster_count_in_monster_sdata"))
     mobs = {}
     for mob_id in range(count):
         name = decode_game_text(cursor.string()).strip()
         quest_item, = MONSTER_RECORD.unpack(cursor.take(MONSTER_RECORD.size))
         mobs[mob_id] = Mob(name, quest_item)
     if cursor.position != len(plain):
-        raise ValueError(apptext("unexpected_bytes_after_the_monster_catalog"))
+        raise ValueError(appmessage("unexpected_bytes_after_the_monster_catalog"))
     return mobs
 
 

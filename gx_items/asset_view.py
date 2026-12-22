@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
     QMessageBox, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .asset_models import (
     ASSET_EXTENSIONS, AUDIO_EXTENSIONS, FONT_EXTENSIONS, IMAGE_EXTENSIONS, MODEL_EXTENSIONS, cloth_texture_paths,
     effect_components, open_model,
@@ -168,7 +168,7 @@ def read_document(source, workspace, server_data=None):
         if not source.is_file():
             raise FileNotFoundError(source.name)
         return "audio", source
-    raise ValueError(apptext("this_asset_format_has_no_viewer"))
+    raise ValueError(appmessage("this_asset_format_has_no_viewer"))
 
 
 class AssetPreview(AnimatedPreview):
@@ -293,8 +293,8 @@ class AudioView(QWidget):
         self.output = QAudioOutput(self)
         self.player = QMediaPlayer(self)
         self.player.setAudioOutput(self.output)
-        self.play_button = QPushButton(apptext("play"))
-        self.stop_button = QPushButton(apptext("stop"))
+        self.play_button = QPushButton(appmessage("play"))
+        self.stop_button = QPushButton(appmessage("stop"))
         self.seek = QSlider(Qt.Orientation.Horizontal)
         self.seek.setEnabled(False)
         self.clock = QLabel("0:00 / 0:00")
@@ -302,8 +302,8 @@ class AudioView(QWidget):
         self.volume.setRange(0, 100)
         self.volume.setValue(settings.value("asset/volume", 70, type=int))
         self.output.setVolume(self.volume.value() / 100)
-        self.volume.setAccessibleName(apptext("volume"))
-        self.seek.setAccessibleName(apptext("playback_position"))
+        self.volume.setAccessibleName(appmessage("volume"))
+        self.seek.setAccessibleName(appmessage("playback_position"))
         self.issue = QLabel()
         self.issue.setWordWrap(True)
         self.issue.setTextFormat(Qt.TextFormat.PlainText)
@@ -315,7 +315,7 @@ class AudioView(QWidget):
         for child in (self.play_button, self.stop_button, self.clock):
             transport.addWidget(child)
         transport.addStretch(1)
-        transport.addWidget(QLabel(apptext("volume")))
+        transport.addWidget(QLabel(appmessage("volume")))
         transport.addWidget(self.volume, 1)
         layout.addLayout(transport)
         layout.addWidget(self.issue)
@@ -348,7 +348,7 @@ class AudioView(QWidget):
             self.player.play()
 
     def state(self, *_):
-        self.play_button.setText(apptext("pause") if self.player.isPlaying() else apptext("play"))
+        self.play_button.setText(appmessage("pause") if self.player.isPlaying() else appmessage("play"))
 
     def seek_action(self, _):
         if not self.seek.isSliderDown():
@@ -371,7 +371,7 @@ class AudioView(QWidget):
 class AssetWindow(QMainWindow):
     def __init__(self, studio):
         super().__init__(studio, Qt.WindowType.Window)
-        self.setWindowTitle(apptext("asset_viewer"))
+        self.setWindowTitle(appmessage("asset_viewer"))
         self.resize(740, 545)
         self.studio = studio
         self.settings = studio.settings
@@ -381,33 +381,33 @@ class AssetWindow(QMainWindow):
         self.mode = ""
         self.font_id = -1
         self.audio = None
-        menu = self.menuBar().addMenu(apptext("file"))
-        self.save_layout = menu.addAction(apptext("install_world_layout"), "Ctrl+S", self.save_world_layout)
+        menu = self.menuBar().addMenu(appmessage("file"))
+        self.save_layout = menu.addAction(appmessage("install_world_layout"), "Ctrl+S", self.save_world_layout)
         self.save_layout.setVisible(False)
-        self.save_map = menu.addAction(apptext("save_server_map"), "Ctrl+S", self.save_server_map)
+        self.save_map = menu.addAction(appmessage("save_server_map"), "Ctrl+S", self.save_server_map)
         self.save_map.setVisible(False)
-        self.save_zones = menu.addAction(apptext("save_safezones_ini"), "Ctrl+Shift+S", self.save_safe_zones)
+        self.save_zones = menu.addAction(appmessage("save_safezones_ini"), "Ctrl+Shift+S", self.save_safe_zones)
         self.save_zones.setVisible(False)
-        menu.addAction(apptext("close"), "Ctrl+W", self.close)
+        menu.addAction(appmessage("close"), "Ctrl+W", self.close)
         body = QWidget()
         layout = QVBoxLayout(body)
         controls = QHBoxLayout()
         self.selector = QComboBox()
-        self.selector.setAccessibleName(apptext("preview_selection"))
+        self.selector.setAccessibleName(appmessage("preview_selection"))
         self.selector.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.selector.currentIndexChanged.connect(self.select_variant)
         controls.addWidget(self.selector, 1)
         self.components = QComboBox()
-        self.components.setAccessibleName(apptext("effect_component"))
+        self.components.setAccessibleName(appmessage("effect_component"))
         self.components.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.components.currentIndexChanged.connect(self.select_component)
         controls.addWidget(self.components, 1)
-        self.animation = QPushButton(apptext("pause"), checkable=True, checked=True)
+        self.animation = QPushButton(appmessage("pause"), checkable=True, checked=True)
         self.animation.toggled.connect(self.toggle_animation)
         controls.addWidget(self.animation)
         self.zoom = QComboBox()
-        self.zoom.setAccessibleName(apptext("zoom"))
-        self.zoom.addItem(apptext("fit"), None)
+        self.zoom.setAccessibleName(appmessage("zoom"))
+        self.zoom.addItem(appmessage("fit"), None)
         for scale in (.25, .5, 1, 2, 4):
             self.zoom.addItem(f"{scale * 100:.0f}%", scale)
         self.zoom.currentIndexChanged.connect(self.set_zoom)
@@ -435,7 +435,7 @@ class AssetWindow(QMainWindow):
         self.preview_jump = 0
         self.preview_output = b""
         self.preview_partial = b""
-        self.preview_button = QPushButton(apptext("open_live_3d_view"), clicked=self.open_world_preview)
+        self.preview_button = QPushButton(appmessage("open_live_3d_view"), clicked=self.open_world_preview)
         self.preview_button.hide()
         controls.insertWidget(0, self.preview_button)
         self.world_layout = WorldLayoutView(self)
@@ -458,7 +458,7 @@ class AssetWindow(QMainWindow):
         self.server_map.edited.connect(self.update_map_status)
         self.server_map.save_zones_requested.connect(self.save_safe_zones)
         self.font_sample = QLabel(
-            apptext("abcdefghijklmnopqrstuvwxyz_abcdefghijklmnopqrstuvwxyz_0123456789_the_quick_brown_fox_jumps_over")
+            appmessage("abcdefghijklmnopqrstuvwxyz_abcdefghijklmnopqrstuvwxyz_0123456789_the_quick_brown_fox_jumps_over")
         )
         self.font_sample.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.font_sample.setWordWrap(True)
@@ -472,7 +472,7 @@ class AssetWindow(QMainWindow):
         self.mode, data = document
         if self.mode in ("server_map", "world_layout") and not self.isMaximized():
             self.resize(max(self.width(), 995), max(self.height(), 565))
-        self.setWindowTitle(source.name + " · Asset Viewer")
+        self.setWindowTitle(source.name + appmessage("asset_view_asset_viewer"))
         self.zoom.setVisible(self.mode in ("image", "textures", "model"))
         with QSignalBlocker(self.zoom):
             self.zoom.setCurrentIndex(0)
@@ -488,7 +488,7 @@ class AssetWindow(QMainWindow):
                 self.world_layout.load(*data, minimap=world_minimap(source, self.studio.client_data),
                                        drafts=self.studio.studio_dir / "world-drafts", source=source)
             except (OSError, ValueError, SQLiteError) as error:
-                QMessageBox.warning(self, apptext("world_draft"), str(error))
+                QMessageBox.warning(self, appmessage("world_draft"), str(error))
                 self.clear()
                 return
             self.update_map_status()
@@ -511,19 +511,19 @@ class AssetWindow(QMainWindow):
                 self.font_sample.setFont(QFont(families[0], 21))
                 self.statusBar().showMessage(" · ".join(families))
             else:
-                self.statusBar().showMessage(apptext("the_font_could_not_be_opened"))
+                self.statusBar().showMessage(appmessage("the_font_could_not_be_opened"))
         elif self.mode == "audio":
             if self.audio is None:
                 try:
                     self.audio = AudioView(self.settings)
                 except ImportError:
-                    self.statusBar().showMessage(apptext("the_qt_multimedia_module_is_unavailable"))
+                    self.statusBar().showMessage(appmessage("the_qt_multimedia_module_is_unavailable"))
                 else:
                     self.pages.addWidget(self.audio)
             if self.audio is not None:
                 self.pages.setCurrentWidget(self.audio)
                 self.audio.load(source)
-                self.statusBar().showMessage(apptext("wav_audio") if source.suffix.casefold() == ".wav" else apptext("ogg_audio"))
+                self.statusBar().showMessage(appmessage("wav_audio") if source.suffix.casefold() == ".wav" else appmessage("ogg_audio"))
         with QSignalBlocker(self.selector):
             self.selector.clear()
             self.selector.addItems([name for name, _ in self.variants])
@@ -561,17 +561,17 @@ class AssetWindow(QMainWindow):
         if self.mode == "world_layout":
             if not self.world_has_draft():
                 return True
-            box = QMessageBox(QMessageBox.Icon.Question, apptext("close_world_layout"),
-                              apptext("keep_the_draft_for_next_time_or_discard_all"), parent=self)
-            keep = box.addButton(apptext("keep_draft"), QMessageBox.ButtonRole.AcceptRole)
-            discard = box.addButton(apptext("discard_draft"), QMessageBox.ButtonRole.DestructiveRole)
+            box = QMessageBox(QMessageBox.Icon.Question, appmessage("close_world_layout"),
+                              appmessage("keep_the_draft_for_next_time_or_discard_all"), parent=self)
+            keep = box.addButton(appmessage("keep_draft"), QMessageBox.ButtonRole.AcceptRole)
+            discard = box.addButton(appmessage("discard_draft"), QMessageBox.ButtonRole.DestructiveRole)
             cancel = box.addButton(QMessageBox.StandardButton.Cancel)
             box.setDefaultButton(cancel)
             box.exec()
             choice = box.clickedButton()
             return choice == keep or (choice == discard and self.discard_world_draft())
         return not self.changed() or QMessageBox.question(
-            self, apptext("unsaved_map"), apptext("discard_unsaved_map_edits"),
+            self, appmessage("unsaved_map"), appmessage("discard_unsaved_map_edits"),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
         ) == QMessageBox.StandardButton.Discard
 
@@ -592,8 +592,8 @@ class AssetWindow(QMainWindow):
                     self.wld_bounds_key = layout_name
                     self.wld_bounds = dungeon_bounds(self.studio.client_data, layout_name)
                 summary = dungeon_summary(self.wld_bounds)
-            pending = " · Unsaved changes" if self.changed() else ""
-            self.setWindowTitle(self.source.name + (" *" if self.changed() else "") + " · World Layout")
+            pending = appmessage("asset_view_unsaved_changes") if self.changed() else ""
+            self.setWindowTitle(self.source.name + (" *" if self.changed() else "") + appmessage("asset_view_world_layout"))
             self.statusBar().showMessage(summary + pending)
         visible = self.mode == "server_map"
         self.save_map.setVisible(visible)
@@ -603,9 +603,9 @@ class AssetWindow(QMainWindow):
         self.server_map.update_safe_save(self.save_zones.isEnabled())
         if visible:
             data = self.server_map.data
-            pending = " · Unsaved changes" if self.changed() else ""
-            self.setWindowTitle(self.source.name + (" *" if self.changed() else "") + " · Server Map")
-            self.statusBar().showMessage(apptext("0_1_cell_size_2_3", f'{data.size:,}', f'{data.size:,}', f'{data.cell_size}', f'{pending}'))
+            pending = appmessage("asset_view_unsaved_changes") if self.changed() else ""
+            self.setWindowTitle(self.source.name + (" *" if self.changed() else "") + appmessage("asset_view_server_map"))
+            self.statusBar().showMessage(appmessage("0_1_cell_size_2_3", f'{data.size:,}', f'{data.size:,}', f'{data.cell_size}', f'{pending}'))
 
     def open_world_preview(self):
         if self.preview_process.state() != QProcess.ProcessState.NotRunning:
@@ -613,7 +613,7 @@ class AssetWindow(QMainWindow):
             return
         data = self.studio.client_data
         if data is None:
-            QMessageBox.warning(self, apptext("live_3d_view"), apptext("open_a_gx_workspace_with_loose_client_data_first"))
+            QMessageBox.warning(self, appmessage("live_3d_view"), appmessage("open_a_gx_workspace_with_loose_client_data_first"))
             return
         executable = environ.get("GX_STUDIO_WORLD_PREVIEW", "")
         if not executable or not Path(executable).is_file():
@@ -621,7 +621,7 @@ class AssetWindow(QMainWindow):
         if not executable or not Path(executable).is_file():
             directory = str(data.parent)
             executable, _ = QFileDialog.getOpenFileName(
-                self, apptext("select_shaiya_gx_with_world_preview_support"), directory,
+                self, appmessage("select_shaiya_gx_with_world_preview_support"), directory,
             )
             if not executable:
                 return
@@ -638,13 +638,13 @@ class AssetWindow(QMainWindow):
         try:
             publish_preview_draft(draft_path, self.world_layout.data, self.preview_base_masks)
         except OSError as error:
-            self.statusBar().showMessage(apptext("could_not_open_live_draft_0", f'{error}'))
+            self.statusBar().showMessage(appmessage("could_not_open_live_draft_0", f'{error}'))
             self.stop_world_preview()
             return
         self.preview_actor_source = None
         self.live_world.load(data, self.source, self.studio.server_data, lambda: load_mob_context(ModelAssets(data)))
         self.pages.setCurrentWidget(self.live_world)
-        self.preview_button.setText(apptext("finish_live_editing"))
+        self.preview_button.setText(appmessage("finish_live_editing"))
         self.showMaximized()
         self.write_preview_view()
         self.write_preview_tools()
@@ -656,7 +656,7 @@ class AssetWindow(QMainWindow):
         elif platform_name == "windows":
             args.append("-map-embed")
         else:
-            self.live_world.message.setText(apptext("gx_is_rendering_in_its_own_window"))
+            self.live_world.message.setText(appmessage("gx_is_rendering_in_its_own_window"))
         self.preview_process.start(executable, args)
 
     def write_preview_view(self):
@@ -733,7 +733,7 @@ class AssetWindow(QMainWindow):
         try:
             finished.result()
         except OSError as error:
-            self.statusBar().showMessage(apptext("could_not_update_live_draft_0", f'{error}'))
+            self.statusBar().showMessage(appmessage("could_not_update_live_draft_0", f'{error}'))
         if self.preview_write_pending:
             self.preview_write_pending = False
             self.write_world_preview()
@@ -811,7 +811,7 @@ class AssetWindow(QMainWindow):
         active = self.preview_temp is not None
         self.stop_world_preview()
         if active and code != 0:
-            self.statusBar().showMessage(report.splitlines()[-1] if report else apptext("live_3d_view_exited_with_code_0", f'{code}'))
+            self.statusBar().showMessage(report.splitlines()[-1] if report else appmessage("live_3d_view_exited_with_code_0", f'{code}'))
             self.settings.remove("asset/worldPreviewExecutable")
 
     def world_preview_error(self, error):
@@ -843,7 +843,7 @@ class AssetWindow(QMainWindow):
             self.pages.setCurrentWidget(self.world_layout)
         if draft is not None:
             draft.cleanup()
-        self.preview_button.setText(apptext("open_live_3d_view"))
+        self.preview_button.setText(appmessage("open_live_3d_view"))
 
     def save_world_layout(self, *, finish=False, close_after=False):
         if not self.save_layout.isEnabled() and not (finish and self.world_has_draft()):
@@ -854,19 +854,19 @@ class AssetWindow(QMainWindow):
         destination = f"Client .wld · {source}"
         if data.server_edit is not None:
             destination += f"\nServer .svmap · {data.server_edit[0]}"
-        box = QMessageBox(QMessageBox.Icon.Question, apptext("finish_world_layout") if finish else apptext("install_world_layout_2"),
-                          apptext("install_the_draft_0", f'{destination}'), parent=self)
+        box = QMessageBox(QMessageBox.Icon.Question, appmessage("finish_world_layout") if finish else appmessage("install_world_layout_2"),
+                          appmessage("install_the_draft_0", f'{destination}'), parent=self)
         box.setTextFormat(Qt.TextFormat.PlainText)
-        box.setInformativeText(apptext("verified_backups_and_the_draft_history_will_be_saved", f'{backups}'))
+        box.setInformativeText(appmessage("verified_backups_and_the_draft_history_will_be_saved", f'{backups}'))
         if data.server_edit is not None:
-            box.setInformativeText(box.informativeText() + "\nRestart GX Server to load the updated SVMAP.")
-        install = box.addButton(apptext("install_2"), QMessageBox.ButtonRole.AcceptRole)
+            box.setInformativeText(box.informativeText() + appmessage("asset_view_restart_gx_server_to_load_the_updated_svmap"))
+        install = box.addButton(appmessage("install_2"), QMessageBox.ButtonRole.AcceptRole)
         install.setEnabled(view.changed())
         keep = discard = None
         if finish:
-            keep = box.addButton(apptext("keep_draft"), QMessageBox.ButtonRole.ActionRole)
-            discard = box.addButton(apptext("discard_draft"), QMessageBox.ButtonRole.DestructiveRole)
-            box.setInformativeText(box.informativeText() + "\nDiscard Draft removes the draft and its undo history.")
+            keep = box.addButton(appmessage("keep_draft"), QMessageBox.ButtonRole.ActionRole)
+            discard = box.addButton(appmessage("discard_draft"), QMessageBox.ButtonRole.DestructiveRole)
+            box.setInformativeText(box.informativeText() + appmessage("asset_view_discard_draft_removes_the_draft_and_its_undo_history"))
         cancel = box.addButton(QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(cancel)
         box.exec()
@@ -901,9 +901,9 @@ class AssetWindow(QMainWindow):
             if close_after:
                 self.close()
             else:
-                self.statusBar().showMessage(apptext("installed_backup_0", f'{backup}'))
+                self.statusBar().showMessage(appmessage("installed_backup_0", f'{backup}'))
 
-        self.studio.run_task(apptext("installing_world_layout"), write, saved)
+        self.studio.run_task(appmessage("installing_world_layout"), write, saved)
 
     def save_server_map(self):
         if not self.save_map.isEnabled():
@@ -911,7 +911,7 @@ class AssetWindow(QMainWindow):
         source, data, original = self.source, self.server_map.data, self.server_map.original
         backups = self.studio.backup_folder()
         if QMessageBox.question(
-            self, apptext("save_server_map_2"), apptext("save_edits_to_0_backup_folder_1", f'{source}', f'{backups}'),
+            self, appmessage("save_server_map_2"), appmessage("save_edits_to_0_backup_folder_1", f'{source}', f'{backups}'),
             QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Save:
             return
@@ -925,9 +925,9 @@ class AssetWindow(QMainWindow):
             catalog, backup = result
             self.server_map.mark_saved(catalog)
             self.update_map_status()
-            self.statusBar().showMessage(apptext("saved_backup_0", f'{backup}'))
+            self.statusBar().showMessage(appmessage("saved_backup_0", f'{backup}'))
 
-        self.studio.run_task(apptext("saving_server_map"), write, saved)
+        self.studio.run_task(appmessage("saving_server_map"), write, saved)
 
     def save_safe_zones(self):
         if not self.save_zones.isEnabled():
@@ -935,7 +935,7 @@ class AssetWindow(QMainWindow):
         view = self.server_map
         path, original, zones, map_id = view.safe_path, view.safe_config, view.zones, view.map_id
         if QMessageBox.question(
-            self, apptext("save_safe_zones"), apptext("save_zones_for_map_0_to_1", f'{map_id}', f'{path}'),
+            self, appmessage("save_safe_zones"), appmessage("save_zones_for_map_0_to_1", f'{map_id}', f'{path}'),
             QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Save:
             return
@@ -946,9 +946,9 @@ class AssetWindow(QMainWindow):
             view.safe_config = config
             view.zones = config.for_map(map_id)
             self.update_map_status()
-            self.statusBar().showMessage(apptext("saved_safezones_ini_backup_0", f'{backup}'))
+            self.statusBar().showMessage(appmessage("saved_safezones_ini_backup_0", f'{backup}'))
 
-        self.studio.run_task(apptext("saving_safe_zones"), lambda: original.save(path, map_id, zones, backups), saved)
+        self.studio.run_task(appmessage("saving_safe_zones"), lambda: original.save(path, map_id, zones, backups), saved)
 
     def select_variant(self, index):
         if not 0 <= index < len(self.variants):
@@ -964,7 +964,7 @@ class AssetWindow(QMainWindow):
         elif self.mode == "textures":
             try:
                 image = read_image(Path(selected)) if selected else None
-                self.statusBar().showMessage(image.description if image else apptext("referenced_texture_is_unavailable"))
+                self.statusBar().showMessage(image.description if image else appmessage("referenced_texture_is_unavailable"))
             except (OSError, ValueError, DecompressionBombError) as error:
                 image = None
                 self.statusBar().showMessage(str(error))
@@ -984,12 +984,12 @@ class AssetWindow(QMainWindow):
         self.model.show_scene(scene, kind)
         with QSignalBlocker(self.animation):
             self.animation.setChecked(True)
-            self.animation.setText(apptext("pause"))
+            self.animation.setText(appmessage("pause"))
         self.animation.setVisible(scene.animated)
         self.statusBar().showMessage(scene.information)
 
     def toggle_animation(self, playing):
-        self.animation.setText(apptext("pause") if playing else apptext("play"))
+        self.animation.setText(appmessage("pause") if playing else appmessage("play"))
         self.model.set_playing(playing)
 
     def set_zoom(self, *_):

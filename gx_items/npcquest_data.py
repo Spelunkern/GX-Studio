@@ -3,7 +3,7 @@ from math import isfinite
 from pathlib import Path
 from struct import Struct
 
-from .apptext import apptext
+from .appmessage import appmessage
 from . import seed
 from .catalog import MAX_BYTES, Cursor, WORD, decode_game_text, read_file
 
@@ -51,7 +51,7 @@ def text_bytes(value: str, before: bytes) -> bytes:
     data = value.encode("utf-8")
     _, nul, suffix = before.partition(b"\0")
     if len(data) + len(suffix) + len(nul) > MAX_BYTES or b"\0" in data:
-        raise ValueError(apptext("the_text_exceeds_the_gx_data_size_limit_or"))
+        raise ValueError(appmessage("the_text_exceeds_the_gx_data_size_limit_or"))
     return data + nul + suffix
 
 
@@ -123,7 +123,7 @@ class NPCQuestCatalog:
         def count(maximum):
             value = cursor.word()
             if value > maximum:
-                raise ValueError(apptext("invalid_npcquest_count_0_at_byte_1", f'{value}', f'{cursor.position}'))
+                raise ValueError(appmessage("invalid_npcquest_count_0_at_byte_1", f'{value}', f'{cursor.position}'))
             return value
 
         def text(key):
@@ -171,21 +171,21 @@ class NPCQuestCatalog:
             texts = (summary, *(text(("quest", row, label)) for label in QUEST_TEXTS[1:]))
             data.quests[row] = Quest(values, name, texts)
         if cursor.position != len(self.plain):
-            raise ValueError(apptext("unexpected_bytes_after_the_npcquest_catalog"))
+            raise ValueError(appmessage("unexpected_bytes_after_the_npcquest_catalog"))
         return data
 
     def encode(self, data: QuestData):
         if data == self.data:
             return self.raw
         if not self.writable:
-            raise ValueError(apptext("this_encrypted_file_is_read_only"))
+            raise ValueError(appmessage("this_encrypted_file_is_read_only"))
         output = bytearray()
 
         def fields(values, schema):
             for name, codec in schema:
                 value = values[name]
                 if codec is FLOAT and not isfinite(value):
-                    raise ValueError(apptext("0_must_be_a_finite_coordinate", f'{name}'))
+                    raise ValueError(appmessage("0_must_be_a_finite_coordinate", f'{name}'))
                 output.extend(codec.pack(value))
 
         def text(key, value):
@@ -201,7 +201,7 @@ class NPCQuestCatalog:
         for group in range(1, 14):
             keys = sorted(key for key in data.npcs if key[0] == group)
             if keys != [(group, row) for row in range(1, len(keys) + 1)]:
-                raise ValueError(apptext("npc_group_0_must_keep_contiguous_row_ids", f'{group}'))
+                raise ValueError(appmessage("npc_group_0_must_keep_contiguous_row_ids", f'{group}'))
             output.extend(WORD.pack(len(keys)))
             for key in keys:
                 npc = data.npcs[key]
@@ -217,7 +217,7 @@ class NPCQuestCatalog:
                         output.extend(bytes(product))
                 if group == 2:
                     if len(npc.gates) != 3:
-                        raise ValueError(apptext("gatekeepers_require_three_native_destination_slots"))
+                        raise ValueError(appmessage("gatekeepers_require_three_native_destination_slots"))
                     for slot, gate in enumerate(npc.gates, 1):
                         fields(gate.fields, GATE_FIELDS[:-1])
                         text(("gate", key, slot), gate.label)
@@ -233,7 +233,7 @@ class NPCQuestCatalog:
                 links(data.item_links.get((family, type_id), EMPTY_LINKS))
 
         if sorted(data.quests) != list(range(1, len(data.quests) + 1)):
-            raise ValueError(apptext("quest_row_ids_must_stay_contiguous"))
+            raise ValueError(appmessage("quest_row_ids_must_stay_contiguous"))
         output.extend(WORD.pack(len(data.quests)))
         for row, quest in sorted(data.quests.items()):
             fields(quest.fields, QUEST_FIELDS[:1])
@@ -245,7 +245,7 @@ class NPCQuestCatalog:
 
         raw = seed.encode_like(self.raw, bytes(output))
         if len(raw) > MAX_BYTES or NPCQuestCatalog(raw).data != data:
-            raise ValueError(apptext("npcquest_failed_round_trip_verification"))
+            raise ValueError(appmessage("npcquest_failed_round_trip_verification"))
         return raw
 
 
@@ -279,7 +279,7 @@ def server_catalog(before: QuestData, after: QuestData, server: QuestData, *, fu
                 if original is None and existing is None:
                     target[key] = edited
                 elif original is None or existing is None:
-                    raise ValueError(apptext("0_1_differs_between_the_files_use_install_to", f'{title.title()}', f'{key}'))
+                    raise ValueError(appmessage("0_1_differs_between_the_files_use_install_to", f'{title.title()}', f'{key}'))
                 elif isinstance(edited, (NPC, Quest)):
                     updates = {"fields": changed_fields(original.fields, edited.fields, existing.fields)}
                     if edited.name != original.name:

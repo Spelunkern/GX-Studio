@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from .apptext import apptext, labeltext
+from .appmessage import Message, appmessage, display_message
 from . import themes
 from .equipment_models import ModelAssets
 from .fields import MAX_LOOT_GRADE
@@ -41,7 +41,7 @@ def comparison(client, sql_key, value):
     if client_key in client:
         before = client[client_key]
         if value != before:
-            return themes.current().bad, f"Differs from Monster.SData ({before})"
+            return themes.current().bad, appmessage("monster_view_differs_from_monster_sdata_0", before)
         return themes.current().ok, "Matches Monster.SData"
     return themes.current().ok, "SQLite value"
 
@@ -67,12 +67,12 @@ class DropPanel(QWidget):
         self.mixed = set()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(4, 0, 0, 0)
-        layout.addWidget(QLabel(apptext("drop_bags_list_sqlite")))
+        layout.addWidget(QLabel(appmessage("drop_bags_list_sqlite")))
         row = QHBoxLayout()
         layout.addLayout(row)
         self.bags = QTableWidget(9, 3)
         configure_table(self.bags)
-        self.bags.setHorizontalHeaderLabels((apptext("slot"), apptext("grade"), apptext("rate")))
+        self.bags.setHorizontalHeaderLabels((appmessage("slot"), appmessage("grade"), appmessage("rate")))
         self.bags.verticalHeader().setMinimumSectionSize(19)
         self.bags.verticalHeader().setDefaultSectionSize(19)
         self.bags.horizontalHeader().setStretchLastSection(True)
@@ -89,12 +89,12 @@ class DropPanel(QWidget):
         self.rate = QLineEdit()
         self.grade.setMaximumWidth(73)
         self.rate.setMaximumWidth(73)
-        form.addRow(apptext("grade"), self.grade)
-        form.addRow(apptext("rate"), self.rate)
-        self.set_button = QPushButton(apptext("set"))
+        form.addRow(appmessage("grade"), self.grade)
+        form.addRow(appmessage("rate"), self.rate)
+        self.set_button = QPushButton(appmessage("set"))
         self.set_button.setAutoDefault(False)
         self.set_button.clicked.connect(self.apply_slot)
-        self.clear_button = QPushButton(apptext("clear"))
+        self.clear_button = QPushButton(appmessage("clear"))
         self.clear_button.setAutoDefault(False)
         self.clear_button.clicked.connect(self.clear_slot)
         controls.addWidget(self.set_button)
@@ -104,10 +104,10 @@ class DropPanel(QWidget):
         controls.addWidget(self.limits)
         controls.addStretch(1)
         row.setAlignment(controls, Qt.AlignmentFlag.AlignTop)
-        layout.addWidget(QLabel(apptext("items_in_grade")))
+        layout.addWidget(QLabel(appmessage("items_in_grade")))
         self.grade_items = QTableWidget(0, 2)
         configure_table(self.grade_items)
-        self.grade_items.setHorizontalHeaderLabels((apptext("item_id"), apptext("name_2")))
+        self.grade_items.setHorizontalHeaderLabels((appmessage("item_id"), appmessage("name_2")))
         self.grade_items.setColumnWidth(0, 82 if icon_for else 61)
         if icon_for:
             self.grade_items.setIconSize(QSize(24, 24))
@@ -159,8 +159,8 @@ class DropPanel(QWidget):
         for widget in (self.grade, self.rate, self.set_button, self.clear_button):
             widget.setEnabled(self.editable and not duplicate)
         step = "1%" if slot < 7 else "0.0001%"
-        hint = "Mixed values · Set or Clear to apply to the selection.\n" if mixed else ""
-        self.limits.setText(apptext("duplicate_sqlite_rows") if duplicate else hint + f"Grade 0–{MAX_LOOT_GRADE:,}\n0–100% · steps of {step}")
+        hint = appmessage("monster_view_mixed_values_set_or_clear_to_apply_to_the") if mixed else ""
+        self.limits.setText(appmessage("duplicate_sqlite_rows") if duplicate else hint + appmessage("monster_view_grade_0_0_0_100_steps_of_1", f'{MAX_LOOT_GRADE:,}', step))
 
     def show_grade(self, text):
         grade = int(text) if text.isascii() and text.isdecimal() and len(text) <= 5 else 0
@@ -195,7 +195,7 @@ class DropPanel(QWidget):
             if not 0 <= grade <= MAX_LOOT_GRADE:
                 raise ValueError
         except ValueError:
-            QMessageBox.warning(self, apptext("drop_grade"), apptext("enter_a_grade_from_0_to_0", f'{MAX_LOOT_GRADE:,}'))
+            QMessageBox.warning(self, appmessage("drop_grade"), appmessage("enter_a_grade_from_0_to_0", f'{MAX_LOOT_GRADE:,}'))
             return False
         try:
             chance = Decimal(self.rate.text())
@@ -203,7 +203,7 @@ class DropPanel(QWidget):
             if not chance.is_finite() or not 0 <= chance <= 100 or chance.quantize(step) != chance:
                 raise InvalidOperation
         except InvalidOperation:
-            QMessageBox.warning(self, apptext("drop_chance"), apptext("enter_0_100_in_steps_of_0", f'{step}'))
+            QMessageBox.warning(self, appmessage("drop_chance"), appmessage("enter_0_100_in_steps_of_0", f'{step}'))
             return False
         self.set_slot((grade, int(chance * (drop_rate_max(slot) // 100))))
         return True
@@ -223,13 +223,13 @@ class DropPanel(QWidget):
 class MonsterDialog(SkillSizedDialog):
     def __init__(self, window, mob_id, client, server, drops):
         super().__init__(window, window.settings, "monster-editor-reference")
-        self.setWindowTitle(apptext("monster_editor_mobid_0", f'{mob_id}'))
+        self.setWindowTitle(appmessage("monster_editor_mobid_0", f'{mob_id}'))
         self.sources = client, server
         self.controls = ([], [])
         self.field_info = {}
         self.window = window
         self.panel = None
-        self.field_status = QLabel(apptext("select_a_field_to_see_its_source_and_editable"))
+        self.field_status = QLabel(appmessage("select_a_field_to_see_its_source_and_editable"))
         self.field_status.setWordWrap(True)
         self.field_status.setTextFormat(Qt.TextFormat.PlainText)
 
@@ -252,7 +252,7 @@ class MonsterDialog(SkillSizedDialog):
         if server is not None:
             form.addWidget(self.immunities())
         elif not window.studio.legacy:
-            form.addWidget(QLabel(apptext("server_combat_stats_immunities_and_loot_require_a_gx")))
+            form.addWidget(QLabel(appmessage("server_combat_stats_immunities_and_loot_require_a_gx")))
         loot = self.loots()
         form.addWidget(loot)
         loot.setVisible(not window.studio.legacy)
@@ -278,8 +278,8 @@ class MonsterDialog(SkillSizedDialog):
             self.model_control.currentIndexChanged.connect(self.refresh_preview)
 
         sources = QHBoxLayout()
-        sources.addWidget(QLabel(source_legend() if server is not None else apptext("client_monster_sdata")), 1)
-        values = QPushButton(apptext("more_monster_fields"))
+        sources.addWidget(QLabel(source_legend() if server is not None else appmessage("client_monster_sdata")), 1)
+        values = QPushButton(appmessage("more_monster_fields"))
         values.setAutoDefault(False)
         values.clicked.connect(self.open_sources)
         sources.addWidget(values)
@@ -316,7 +316,7 @@ class MonsterDialog(SkillSizedDialog):
             widget = QComboBox()
             widget.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
             for index, label in names:
-                widget.addItem(labeltext(label), index)
+                widget.addItem(display_message(label), index)
             selected = widget.findData(value)
             if selected < 0:
                 widget.addItem("—" if value is None else str(value), value)
@@ -331,19 +331,19 @@ class MonsterDialog(SkillSizedDialog):
         widget.setFixedHeight(20 if checkbox else 22)
         enabled = (self.window.catalog.writable if source == CLIENT else self.window.can_write_sqlite())
         widget.setEnabled(values is not None and enabled and not field.read_only)
-        widget.setAccessibleName(labeltext(field.label))
+        widget.setAccessibleName(display_message(field.label))
         widget.setProperty("mobSource", "client" if source == CLIENT else "sqlite")
         if values is not None:
             self.controls[source].append((field, widget))
-        text_source = f"{apptext('client')} · Monster.SData" if source == CLIENT else f"SQLite · {TABLE}"
-        limit = apptext("read_only") if field.read_only else field.range_text
-        info = f"{labeltext(field.label)} · {text_source} · {field.key} · {limit}"
+        text_source = f"{appmessage('client')} · Monster.SData" if source == CLIENT else f"SQLite · {TABLE}"
+        limit = appmessage("read_only") if field.read_only else field.range_text
+        info = f"{display_message(field.label)} · {text_source} · {field.key} · {limit}"
         if field.note:
-            info += "  " + labeltext(field.note)
+            info += "  " + display_message(field.note)
         if values is None and source == SQLITE:
-            info += "  " + apptext("gx_sqlite_mob_required")
+            info += "  " + appmessage("gx_sqlite_mob_required")
         elif values is not None and not enabled:
-            info += "  " + apptext("source_is_read_only", text_source)
+            info += "  " + appmessage("source_is_read_only", text_source)
         self.field_info[widget] = info
         widget.setToolTip(info)
         widget.setAccessibleDescription(info)
@@ -401,7 +401,7 @@ class MonsterDialog(SkillSizedDialog):
 
     @staticmethod
     def pair(grid, row, col, label, control, span=1):
-        caption = QLabel(labeltext(label))
+        caption = QLabel(display_message(label))
         caption.setBuddy(control)
         grid.addWidget(caption, row, col)
         grid.addWidget(control, row, col + 1, 1, span)
@@ -409,53 +409,53 @@ class MonsterDialog(SkillSizedDialog):
     def header(self):
         widget = QWidget()
         grid = compact_grid(widget)
-        self.pair(grid, 0, 0, apptext("name_2"), self.preferred("Name"), 2)
-        self.pair(grid, 1, 0, apptext("model"), self.control(CLIENT, "Model"))
+        self.pair(grid, 0, 0, appmessage("name_2"), self.preferred("Name"), 2)
+        self.pair(grid, 1, 0, appmessage("model"), self.control(CLIENT, "Model"))
         self.preview_button = QPushButton(">>")
         self.preview_button.setFixedWidth(35)
-        self.preview_button.setAccessibleName(apptext("3d_preview"))
+        self.preview_button.setAccessibleName(appmessage("3d_preview"))
         self.preview_button.setAutoDefault(False)
         self.preview_button.clicked.connect(lambda: self.toggle_panel(0))
         grid.addWidget(self.preview_button, 1, 2)
-        self.pair(grid, 0, 3, apptext("level"), self.preferred("Level", width=73))
-        self.pair(grid, 1, 3, apptext("ai"), self.preferred("AI", width=73))
+        self.pair(grid, 0, 3, appmessage("level"), self.preferred("Level", width=73))
+        self.pair(grid, 1, 3, appmessage("ai"), self.preferred("AI", width=73))
         grid.setColumnStretch(1, 1)
         return widget
 
     def characteristics(self):
-        widget, grid = self.group(apptext("characteristics_2"))
+        widget, grid = self.group(appmessage("characteristics_2"))
         for row, cells in enumerate((
-            (("HP", "HP"), ("SP", "SP"), ("MP", "MP")),
-            (("Dex", "Dex"), ("Wis", "Wis"), ("Luc", "Luc")),
-            (("Def", "Defense"), ("Resist", "Magic"), ("Elem", "Attrib")),
+            ((Message("hp"), "HP"), (Message("sp"), "SP"), (Message("mp"), "MP")),
+            ((Message("dex_2"), "Dex"), (Message("wis_2"), "Wis"), (Message("luc_2"), "Luc")),
+            ((Message("def"), "Defense"), (Message("resist"), "Magic"), (Message("elem_2"), "Attrib")),
         ), 1):
             for column, (label, key) in enumerate(cells):
                 if self.window.studio.legacy and key not in CLIENT_BY_KEY:
                     continue
                 self.pair(grid, row, column * 2, label, self.preferred(key, width=91 if key in ("HP", "SP", "MP") else 68))
-        self.pair(grid, 4, 0, apptext("height_2"), self.control(CLIENT, "Day", width=75))
-        self.pair(grid, 4, 2, apptext("radius"), self.preferred("Size", width=68))
+        self.pair(grid, 4, 0, appmessage("height_2"), self.control(CLIENT, "Day", width=75))
+        self.pair(grid, 4, 2, appmessage("radius"), self.preferred("Size", width=68))
         return widget
 
     def movement(self):
-        widget, grid = self.group(apptext("movement"))
-        grid.addWidget(QLabel(apptext("normal")), 1, 1)
-        grid.addWidget(QLabel(apptext("chase")), 1, 2)
-        for row, (label, suffix) in enumerate((("Delay", "Time"), ("Step", "Step")), 2):
-            grid.addWidget(QLabel(labeltext(label)), row, 0)
+        widget, grid = self.group(appmessage("movement"))
+        grid.addWidget(QLabel(appmessage("normal")), 1, 1)
+        grid.addWidget(QLabel(appmessage("chase")), 1, 2)
+        for row, (label, suffix) in enumerate(((Message("delay"), "Time"), (Message("step"), "Step")), 2):
+            grid.addWidget(QLabel(display_message(label)), row, 0)
             grid.addWidget(self.preferred(f"Normal{suffix}", width=92), row, 1)
             grid.addWidget(self.preferred(f"Chase{suffix}", width=92), row, 2)
         if not self.window.studio.legacy:
-            self.pair(grid, 4, 0, apptext("vision"), self.control(SQLITE, "ChaseRange"), 2)
-        self.pair(grid, 5, 0, apptext("quest_item"), self.preferred("QuestItemID"), 2)
+            self.pair(grid, 4, 0, appmessage("vision"), self.control(SQLITE, "ChaseRange"), 2)
+        self.pair(grid, 5, 0, appmessage("quest_item"), self.preferred("QuestItemID"), 2)
         return widget
 
     def attacks(self):
         offline = self.sources[SQLITE] is None
-        widget, grid = self.group(apptext("client_attack_settings") if offline else apptext("attacks"))
+        widget, grid = self.group(appmessage("client_attack_settings") if offline else appmessage("attacks"))
         if offline:
             for column, title in enumerate(("Animation", "Client attack metadata"), 1):
-                grid.addWidget(QLabel(labeltext(title)), 1, column)
+                grid.addWidget(QLabel(display_message(title)), 1, column)
             for slot in range(1, 4):
                 grid.addWidget(QLabel(str(slot)), slot + 1, 0)
                 grid.addWidget(self.control(CLIENT, f"AttackAnimation{slot}"), slot + 1, 1)
@@ -464,12 +464,12 @@ class MonsterDialog(SkillSizedDialog):
             grid.setColumnStretch(2, 1)
             return widget
         columns = (
-            ("Mode", "Attackok", 78), ("Damage", "Attack", 61), ("Addit.", "Attackplus", 57),
-            ("Delay", "AttackTime", 91), ("Range", "Attackrange", 48), ("Attack Type", "AttackType", None),
-            ("Param.", "Attackspecial", 84), ("Element", "Attackattrib", 65),
+            (Message("mode"), "Attackok", 78), (Message("damage"), "Attack", 61), (Message("addit"), "Attackplus", 57),
+            (Message("delay"), "AttackTime", 91), (Message("range"), "Attackrange", 48), (Message("attack_type"), "AttackType", None),
+            (Message("param"), "Attackspecial", 84), (Message("element"), "Attackattrib", 65),
         )
         for column, (label, _, _) in enumerate(columns, 1):
-            grid.addWidget(QLabel(labeltext(label)), 1, column)
+            grid.addWidget(QLabel(display_message(label)), 1, column)
         for slot in range(1, 4):
             grid.addWidget(QLabel(str(slot)), slot + 1, 0)
             for column, (_, prefix, width) in enumerate(columns, 1):
@@ -484,12 +484,12 @@ class MonsterDialog(SkillSizedDialog):
         widget = QWidget()
         row = QHBoxLayout(widget)
         row.setContentsMargins(0, 0, 0, 0)
-        states, state_grid = self.group(apptext("resistance_to_debuffs"))
+        states, state_grid = self.group(appmessage("resistance_to_debuffs"))
         row.addWidget(states, 1)
         for index in range(15):
             control = self.control(SQLITE, f"ResistState{index+1}", checkbox=True)
             state_grid.addWidget(control, index % 5 + 1, index // 5)
-        spells, spell_grid = self.group(apptext("resistance_to_spells"))
+        spells, spell_grid = self.group(appmessage("resistance_to_spells"))
         row.addWidget(spells, 1, Qt.AlignmentFlag.AlignTop)
         for index in range(6):
             self.pair(spell_grid, index // 2 + 1, (index % 2) * 2, f"#{index+1}",
@@ -498,10 +498,10 @@ class MonsterDialog(SkillSizedDialog):
         return widget
 
     def loots(self):
-        widget, grid = self.group(apptext("loots"))
-        for column, (label, key) in enumerate((("XP", "Exp"), ("Gold", "Money1"), ("Random", "Money2"))):
+        widget, grid = self.group(appmessage("loots"))
+        for column, (label, key) in enumerate(((Message("xp"), "Exp"), (Message("gold"), "Money1"), (Message("random"), "Money2"))):
             self.pair(grid, 1, column * 2, label, self.control(SQLITE, key, width=90))
-        self.drops_button = QPushButton(apptext("drops"))
+        self.drops_button = QPushButton(appmessage("drops"))
         self.drops_button.setAutoDefault(False)
         self.drops_button.clicked.connect(lambda: self.toggle_panel(1))
         grid.addWidget(self.drops_button, 1, 6)
@@ -510,11 +510,11 @@ class MonsterDialog(SkillSizedDialog):
 
     def build_source_dialog(self):
         dialog = QDialog(self)
-        dialog.setWindowTitle(apptext("more_monster_fields_2"))
+        dialog.setWindowTitle(appmessage("more_monster_fields_2"))
         layout = QVBoxLayout(dialog)
         tabs = QTabWidget()
         layout.addWidget(tabs)
-        self.detail_status = QLabel(apptext("select_a_field_to_see_its_editable_range"))
+        self.detail_status = QLabel(appmessage("select_a_field_to_see_its_editable_range"))
         self.detail_status.setWordWrap(True)
         entries = [("Client — Monster.SData", CLIENT_FIELDS)]
         if not self.window.studio.legacy:
@@ -528,8 +528,8 @@ class MonsterDialog(SkillSizedDialog):
             scroll.setWidget(content)
             tabs.addTab(scroll, title)
             if self.sources[source] is None:
-                message = ("This MobID has no client record." if source == CLIENT
-                           else "Connect a GX SQLite database containing this MobID to view server fields.")
+                message = (appmessage("monster_view_this_mobid_has_no_client_record") if source == CLIENT
+                           else appmessage("monster_view_connect_a_gx_sqlite_database_containing_this_mobid_to"))
                 form.addRow(QLabel(message))
                 continue
             shown = {field.key for field, _ in self.controls[source]}
@@ -537,7 +537,7 @@ class MonsterDialog(SkillSizedDialog):
                 if field.key in shown:
                     continue
                 control = self.control(source, field.key)
-                form.addRow(f"{field.label} ({'read-only' if field.read_only else field.range_text})", control)
+                form.addRow(f"{display_message(field.label)} ({appmessage('read_only').lower() if field.read_only else field.range_text})", control)
                 self.detail_controls.append(control)
         layout.addWidget(self.detail_status)
         dialog_buttons(dialog, layout)
@@ -566,7 +566,7 @@ class MonsterDialog(SkillSizedDialog):
             self.layout().activate()
             self.resize(width + (difference if self.panel is not None else -difference), self.height())
         self.preview_button.setText("<<" if self.panel == 0 else ">>")
-        self.drops_button.setText(apptext("drops_2") if self.panel == 1 else apptext("drops"))
+        self.drops_button.setText(appmessage("drops_2") if self.panel == 1 else appmessage("drops"))
         if index == 0:
             self.settings.setValue("monster/showPreview", self.panel == 0)
         if self.panel == 0:
@@ -608,7 +608,7 @@ class MonsterDialog(SkillSizedDialog):
                         edits[field.key] = validated
                 result.append(edits)
         except ValueError as error:
-            QMessageBox.warning(self, apptext("monster_editor"), str(error))
+            QMessageBox.warning(self, appmessage("monster_editor"), str(error))
             return
         self.result_edits = result
         self.result_drops = self.drop_panel.edits
@@ -620,17 +620,17 @@ class MonsterDialog(SkillSizedDialog):
         QDialog.done(self, result)
 
 
-BASE_COLUMNS = (("MobID", "MobID"), ("Name", "Name"), ("Level", "Level"),
-                ("Model", "Model"), ("Exp", "Exp"), ("AI", "AI"))
-DEFAULT_COLUMNS = (("Height", "Day"), ("Elem", "Attrib"), ("Qst Itm", "QuestItemID"),
+BASE_COLUMNS = ((Message("mobid"), "MobID"), (Message("name_2"), "Name"), (Message("level"), "Level"),
+                (Message("model"), "Model"), (Message("exp"), "Exp"), (Message("ai"), "AI"))
+DEFAULT_COLUMNS = ((Message("height_2"), "Day"), (Message("elem_2"), "Attrib"), (Message("qst_itm"), "QuestItemID"),
                    *((f"Atk Mode {slot}", f"AttackAnimation{slot}") for slot in range(1, 4)))
 COLUMN_GROUPS = {
     "Statistics": (
-        ("Money1", "Money1"), ("Money2", "Money2"), ("Qst Itm", "QuestItemID"), ("HP", "HP"),
-        ("SP", "SP"), ("MP", "MP"), ("Dex", "Dex"), ("Wis", "Wis"), ("Luc", "Luc"),
-        ("Height", "Day"), ("Size", "Size"), ("Elem", "Attrib"), ("Defense", "Defense"), ("Magic", "Magic"),
-        ("Normal Time", "NormalTime"), ("Normal Step", "NormalStep"), ("Chase Time", "ChaseTime"),
-        ("Chase Step", "ChaseStep"), ("Chase Range", "ChaseRange"),
+        (Message("money1"), "Money1"), (Message("money2"), "Money2"), (Message("qst_itm"), "QuestItemID"), (Message("hp"), "HP"),
+        (Message("sp"), "SP"), (Message("mp"), "MP"), (Message("dex_2"), "Dex"), (Message("wis_2"), "Wis"), (Message("luc_2"), "Luc"),
+        (Message("height_2"), "Day"), (Message("size"), "Size"), (Message("elem_2"), "Attrib"), (Message("defense"), "Defense"), (Message("magic"), "Magic"),
+        (Message("normal_time"), "NormalTime"), (Message("normal_step"), "NormalStep"), (Message("chase_time"), "ChaseTime"),
+        (Message("chase_step"), "ChaseStep"), (Message("chase_range"), "ChaseRange"),
     ),
     "Resistances": (
         *((f"Res.State {i}", f"ResistState{i}") for i in range(1, 16)),
@@ -638,8 +638,8 @@ COLUMN_GROUPS = {
     ),
     "Attacks": tuple((f"Atk {slot} {label}", f"{prefix}{slot}")
                     for slot in range(1, 4) for label, prefix in (
-                        ("Type", "AttackType"), ("Time", "AttackTime"), ("Range", "Attackrange"), ("Dmg", "Attack"),
-                        ("Plus", "Attackplus"), ("Elem", "Attackattrib"), ("Spec", "Attackspecial"), ("Mode", "Attackok"),
+                        (Message("type"), "AttackType"), (Message("time"), "AttackTime"), (Message("range"), "Attackrange"), (Message("dmg"), "Attack"),
+                        (Message("plus"), "Attackplus"), (Message("elem_2"), "Attackattrib"), (Message("spec"), "Attackspecial"), (Message("mode"), "Attackok"),
                     )),
 }
 
@@ -663,7 +663,7 @@ class MonsterListModel(QAbstractTableModel):
 
     def headerData(self, section, orientation, role=DISPLAY):
         if orientation == Qt.Orientation.Horizontal and role == DISPLAY:
-            return labeltext(self.columns[section][0])
+            return display_message(self.columns[section][0])
         return None
 
     def data(self, index, role=DISPLAY):
@@ -695,18 +695,18 @@ class MonsterListModel(QAbstractTableModel):
 class MonsterImportDialog(QDialog):
     def __init__(self, window, rows):
         super().__init__(window)
-        self.setWindowTitle(apptext("import_sqlite_values"))
+        self.setWindowTitle(appmessage("import_sqlite_values"))
         self.resize(650, 425)
         self.window, self.rows = window, rows
         layout = QVBoxLayout(self)
         options = QHBoxLayout()
         layout.addLayout(options)
         self.scope = QComboBox()
-        self.scope.addItem(apptext("all_matching_mobids"), None)
+        self.scope.addItem(appmessage("all_matching_mobids"), None)
         if window.selected() in rows:
-            self.scope.addItem(apptext("selected_mobid_0", f'{window.selected()}'), window.selected())
+            self.scope.addItem(appmessage("selected_mobid_0", f'{window.selected()}'), window.selected())
         options.addWidget(self.scope)
-        self.names = QCheckBox(apptext("include_localized_names"))
+        self.names = QCheckBox(appmessage("include_localized_names"))
         options.addWidget(self.names)
         options.addStretch()
         self.summary = QLabel()
@@ -714,9 +714,9 @@ class MonsterImportDialog(QDialog):
         layout.addWidget(self.summary)
         self.preview = QPlainTextEdit(readOnly=True)
         layout.addWidget(self.preview, 1)
-        layout.addWidget(QLabel(apptext("import_stages_edits_to_monster_sdata_save_client_writes")))
+        layout.addWidget(QLabel(appmessage("import_stages_edits_to_monster_sdata_save_client_writes")))
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
-        self.import_button = buttons.addButton(apptext("stage_import"), QDialogButtonBox.ButtonRole.AcceptRole)
+        self.import_button = buttons.addButton(appmessage("stage_import"), QDialogButtonBox.ButtonRole.AcceptRole)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
@@ -730,20 +730,20 @@ class MonsterImportDialog(QDialog):
             self.window.catalog, self.window.client_edits, self.rows,
             sorted(self.rows) if selection is None else (selection,), include_names=self.names.isChecked(),
         )
-        messages = [f"{len(self.changes):,} field changes across {len({row[0] for row in self.changes}):,} MobIDs."]
+        messages = [appmessage("monster_view_0_field_changes_across_1_mobids", f'{len(self.changes):,}', f'{len({row[0] for row in self.changes}):,}')]
         if skipped:
-            messages.append(f"{len(skipped):,} source values do not fit the client field and will be skipped.")
+            messages.append(appmessage("monster_view_0_source_values_do_not_fit_the_client_field", f'{len(skipped):,}'))
         if self.window.sql_edits:
-            messages.append("Import uses saved database values. Pending SQLite edits are excluded.")
+            messages.append(appmessage("monster_view_import_uses_saved_database_values_pending_sqlite_edits_are"))
         self.summary.setText(" ".join(messages))
         lines = [f"{mob_id} · {CLIENT_BY_KEY[key].label}   {before} → {after}"
                  for mob_id, key, before, after in self.changes[:1000]]
         if len(self.changes) > 1000:
-            lines.append(f"… and {len(self.changes) - 1000:,} more changes.")
+            lines.append(appmessage("monster_view_and_0_more_changes", f'{len(self.changes) - 1000:,}'))
         lines.extend(f"Skipped {mob_id} · {label}: {value!r} · allowed {limits}"
                      for mob_id, label, value, limits in skipped[:100])
         if len(skipped) > 100:
-            lines.append(f"… and {len(skipped) - 100:,} more skipped values.")
+            lines.append(appmessage("monster_view_and_0_more_skipped_values", f'{len(skipped) - 100:,}'))
         self.preview.setPlainText("\n".join(lines))
         self.import_button.setEnabled(bool(self.changes))
 
@@ -760,23 +760,23 @@ class MonsterWindow(QMainWindow):
         self.database_status = ""
         self.client_edits, self.sql_edits, self.drop_edits = {}, {}, {}
         self.resize(840, 500)
-        menu = self.menuBar().addMenu(apptext("file"))
-        self.save_client_action = menu.addAction(apptext("save_client_monster_sdata"), "Ctrl+S", self.save_client)
-        self.save_sql_action = menu.addAction(apptext("save_sqlite_mobs"), "Ctrl+Shift+S", self.save_sqlite)
-        self.reload_action = menu.addAction(apptext("reload_client"), self.reload_client)
-        self.database_action = menu.addAction(apptext("reload_sqlite"), self.reload_sqlite)
-        menu.addAction(apptext("select_sqlite"), studio.choose_database).setVisible(not studio.legacy)
+        menu = self.menuBar().addMenu(appmessage("file"))
+        self.save_client_action = menu.addAction(appmessage("save_client_monster_sdata"), "Ctrl+S", self.save_client)
+        self.save_sql_action = menu.addAction(appmessage("save_sqlite_mobs"), "Ctrl+Shift+S", self.save_sqlite)
+        self.reload_action = menu.addAction(appmessage("reload_client"), self.reload_client)
+        self.database_action = menu.addAction(appmessage("reload_sqlite"), self.reload_sqlite)
+        menu.addAction(appmessage("select_sqlite"), studio.choose_database).setVisible(not studio.legacy)
         self.save_sql_action.setVisible(not studio.legacy)
         self.database_action.setVisible(not studio.legacy)
         menu.addSeparator()
-        menu.addAction(apptext("close"), "Ctrl+W", self.close)
-        edit = self.menuBar().addMenu(apptext("edit"))
-        self.edit_action = edit.addAction(apptext("edit_monster"), "Return", self.edit)
-        tools = self.menuBar().addMenu(apptext("tools"))
-        self.import_action = tools.addAction(apptext("import_sqlite_values_2"), self.import_database)
+        menu.addAction(appmessage("close"), "Ctrl+W", self.close)
+        edit = self.menuBar().addMenu(appmessage("edit"))
+        self.edit_action = edit.addAction(appmessage("edit_monster"), "Return", self.edit)
+        tools = self.menuBar().addMenu(appmessage("tools"))
+        self.import_action = tools.addAction(appmessage("import_sqlite_values_2"), self.import_database)
         tools.menuAction().setVisible(not studio.legacy)
-        view = self.menuBar().addMenu(apptext("views"))
-        self.show_empty = view.addAction(apptext("show_empty_monsters"))
+        view = self.menuBar().addMenu(appmessage("views"))
+        self.show_empty = view.addAction(appmessage("show_empty_monsters"))
         self.show_empty.setCheckable(True)
         self.show_empty.setChecked(self.settings.value("monster/showEmpty", False, type=bool))
         self.show_empty.toggled.connect(lambda checked: self.change_view("showEmpty", checked))
@@ -814,7 +814,7 @@ class MonsterWindow(QMainWindow):
         self.table.doubleClicked.connect(self.edit)
         self.table.selectionModel().currentChanged.connect(self.update_actions)
         layout.addWidget(self.table, 1)
-        search = QLineEdit(placeholderText=apptext("find_a_mobid_or_name"), clearButtonEnabled=True)
+        search = QLineEdit(placeholderText=appmessage("find_a_mobid_or_name"), clearButtonEnabled=True)
         search.textChanged.connect(self.proxy.setFilterFixedString)
         layout.addWidget(search)
         layout.addWidget(self.client_label)
@@ -907,10 +907,10 @@ class MonsterWindow(QMainWindow):
         self.import_action.setEnabled(not busy and self.catalog is not None and self.catalog.writable and self.sqlite_loaded())
         self.legend.setVisible(self.sqlite_loaded())
         self.setWindowTitle("Monster.SData" + (" *" if self.changed() else ""))
-        self.client_label.setText(apptext("client_0", f'{self.source}') if self.source else apptext("client_no_monster_file_open"))
+        self.client_label.setText(appmessage("client_0", f'{self.source}') if self.source else appmessage("client_no_monster_file_open"))
         state = ("Connected" if self.can_write_sqlite() else "Read-only") if self.sqlite_loaded() else "Disconnected"
-        self.sql_label.setText(apptext("sqlite_0_1_2", f'{TABLE}', f'{state}', f'{self.database}') if self.database else
-                               apptext("sqlite_0", f'{self.database_status or self.studio.connection.status}'))
+        self.sql_label.setText(appmessage("sqlite_0_1_2", f'{TABLE}', f'{state}', f'{self.database}') if self.database else
+                               appmessage("sqlite_0", f'{self.database_status or self.studio.connection.status}'))
 
     def edit(self, *_):
         mob_id = self.selected()
@@ -967,18 +967,18 @@ class MonsterWindow(QMainWindow):
                 self.rows = rows
             self.refresh(self.selected())
 
-        self.studio.run_task(apptext("reading_saved_sqlite_monster_values"), lambda: read_mobs(path), loaded)
+        self.studio.run_task(appmessage("reading_saved_sqlite_monster_values"), lambda: read_mobs(path), loaded)
 
     def review(self, title, destination, action):
-        box = QMessageBox(QMessageBox.Icon.Question, title, apptext("save_the_staged_edits_to_0", f'{destination}'), parent=self)
+        box = QMessageBox(QMessageBox.Icon.Question, title, appmessage("save_the_staged_edits_to_0", f'{destination}'), parent=self)
         box.setTextFormat(Qt.TextFormat.PlainText)
-        box.setInformativeText(apptext("0_backups_1", f'{action}', f'{self.studio.backup_folder()}'))
+        box.setInformativeText(appmessage("0_backups_1", f'{action}', f'{self.studio.backup_folder()}'))
         box.setStandardButtons(QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel)
         box.setDefaultButton(QMessageBox.StandardButton.Cancel)
         return box.exec() == QMessageBox.StandardButton.Save
 
     def save_client(self):
-        if not self.save_client_action.isEnabled() or not self.review("Save Client", self.source, "Client Monster.SData"):
+        if not self.save_client_action.isEnabled() or not self.review(appmessage("monster_view_save_client"), self.source, appmessage("monster_view_client_monster_sdata")):
             return
         source, catalog, edits, selected = self.source, self.catalog, self.client_edits.copy(), self.selected()
         backups = self.studio.backup_folder()
@@ -992,16 +992,16 @@ class MonsterWindow(QMainWindow):
             self.client_edits.clear()
             self.refresh(selected)
             self.studio.update_catalog_nodes()
-            self.statusBar().showMessage(apptext("client_saved_backup_0", f'{backup}'))
+            self.statusBar().showMessage(appmessage("client_saved_backup_0", f'{backup}'))
 
-        self.studio.run_task(apptext("saving_client_monster_sdata"), write, saved)
+        self.studio.run_task(appmessage("saving_client_monster_sdata"), write, saved)
 
     def save_sqlite(self):
         tables = f"{TABLE}\n{DROPS}" if self.drop_edits else TABLE
-        if not self.save_sql_action.isEnabled() or not self.review("Save SQLite", self.database, tables):
+        if not self.save_sql_action.isEnabled() or not self.review(appmessage("save_sqlite"), self.database, tables):
             return
         if not self.can_write_sqlite():
-            QMessageBox.warning(self, apptext("save_sqlite"), apptext("the_active_gx_database_changed_reload_sqlite_to_continue"))
+            QMessageBox.warning(self, appmessage("save_sqlite"), appmessage("the_active_gx_database_changed_reload_sqlite_to_continue"))
             return
         path, rows, edits, selected = self.database, self.rows, self.sql_edits.copy(), self.selected()
         drops, drop_edits = self.drops, self.drop_edits.copy()
@@ -1012,12 +1012,12 @@ class MonsterWindow(QMainWindow):
             self.sql_edits.clear()
             self.drop_edits.clear()
             self.refresh(selected)
-            self.statusBar().showMessage(apptext("sqlite_saved_backup_0", f'{backup}'))
+            self.statusBar().showMessage(appmessage("sqlite_saved_backup_0", f'{backup}'))
 
         def write():
             return save_mobs(path, rows, edits, backups, drop_baseline=drops, drop_edits=drop_edits)
 
-        self.studio.run_task(apptext("saving_sqlite_mobs"), write, saved)
+        self.studio.run_task(appmessage("saving_sqlite_mobs"), write, saved)
 
     def reload_client(self):
         if self.source:
@@ -1028,7 +1028,7 @@ class MonsterWindow(QMainWindow):
         if not self.database_action.isEnabled():
             return
         if (self.sql_edits or self.drop_edits) and QMessageBox.question(
-            self, apptext("reload_sqlite_2"), apptext("discard_staged_sqlite_edits"), QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+            self, appmessage("reload_sqlite_2"), appmessage("discard_staged_sqlite_edits"), QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
             return
         path = connection.path
@@ -1042,7 +1042,7 @@ class MonsterWindow(QMainWindow):
             self.drop_edits.clear()
             self.refresh(selected)
 
-        self.studio.run_task(apptext("reading_sqlite_mobs"), lambda: read_monster_db(path), loaded)
+        self.studio.run_task(appmessage("reading_sqlite_mobs"), lambda: read_monster_db(path), loaded)
 
     def closeEvent(self, event):
         if self.isVisible():

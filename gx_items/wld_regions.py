@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
     QSizePolicy, QWidget,
 )
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .equipment_models import ModelAssets
 from .svmap import read_area_text
 
@@ -42,17 +42,17 @@ class RegionTools(QWidget):
         form = QFormLayout(self)
         form.setContentsMargins(0, 0, 0, 0)
         self.category = QComboBox()
-        self.category.addItems((apptext("sound_spheres"), apptext("music_boxes"), apptext("sound_boxes")))
+        self.category.addItems((appmessage("sound_spheres"), appmessage("music_boxes"), appmessage("sound_boxes")))
         self.category.currentIndexChanged.connect(self.refresh)
         if not labels:
             form.addRow(self.category)
         self.area = QComboBox()
         self.limit_combo(self.area)
         self.area.currentIndexChanged.connect(self.show_record)
-        form.addRow(apptext("region"), self.area)
+        form.addRow(appmessage("region"), self.area)
         self.coordinates = []
-        self.minimum_header = QLabel(apptext("min_center"))
-        self.maximum_header = QLabel(apptext("max"))
+        self.minimum_header = QLabel(appmessage("min_center"))
+        self.maximum_header = QLabel(appmessage("max"))
         headings = QHBoxLayout()
         headings.addWidget(self.minimum_header)
         headings.addWidget(self.maximum_header)
@@ -65,13 +65,13 @@ class RegionTools(QWidget):
                 self.coordinates.append(control)
             form.addRow(axis, row)
         self.radius = self.number()
-        self.radius_label = QLabel(apptext("radius"))
+        self.radius_label = QLabel(appmessage("radius"))
         form.addRow(self.radius_label, self.radius)
         self.mode = QComboBox()
-        self.mode.addItem(apptext("localized_text"), 0)
-        self.mode.addItem(apptext("banner_image"), 2)
+        self.mode.addItem(appmessage("localized_text"), 0)
+        self.mode.addItem(appmessage("banner_image"), 2)
         if labels:
-            form.addRow(apptext("label_type"), self.mode)
+            form.addRow(appmessage("label_type"), self.mode)
             self.mode.currentIndexChanged.connect(self.show_label_reference)
         self.asset = QComboBox(editable=True)
         self.asset.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
@@ -84,7 +84,7 @@ class RegionTools(QWidget):
         self.reference.setFixedHeight(62)
         self.reference.setMaximumWidth(226)
         self.reference.hide()
-        self.asset_label = QLabel(apptext("file_2"))
+        self.asset_label = QLabel(appmessage("file_2"))
         form.addRow(self.asset_label, self.asset)
         form.addRow(self.reference)
         self.link_row = QWidget()
@@ -96,13 +96,13 @@ class RegionTools(QWidget):
         links.addWidget(QPushButton("−", clicked=self.remove_link))
         links.addWidget(QPushButton("+", clicked=self.add_link))
         form.addRow(self.link_row)
-        apply = QPushButton(apptext("apply"), clicked=self.apply)
+        apply = QPushButton(appmessage("apply"), clicked=self.apply)
         form.addRow(apply)
         self.apply_button = apply
-        self.goto = QPushButton(apptext("go_to_region"), clicked=self.go_to_region)
+        self.goto = QPushButton(appmessage("go_to_region"), clicked=self.go_to_region)
         form.addRow(self.goto)
-        self.add = QPushButton(apptext("add_here"), clicked=self.add_at_listener)
-        self.add.setToolTip(apptext("create_a_region_at_the_map_audio_listener_below"))
+        self.add = QPushButton(appmessage("add_here"), clicked=self.add_at_listener)
+        self.add.setToolTip(appmessage("create_a_region_at_the_map_audio_listener_below"))
         if not labels:
             form.addRow(self.add)
         self.add.setEnabled(False)
@@ -183,7 +183,7 @@ class RegionTools(QWidget):
         self.radius.setVisible(kind in (1, 2, 4))
         self.radius_label.setVisible(kind in (1, 2, 4))
         # Music boxes turn about their first corner; the value is not a range.
-        self.radius_label.setText(apptext("yaw_radians") if kind == 2 else apptext("radius"))
+        self.radius_label.setText(appmessage("yaw_radians") if kind == 2 else appmessage("radius"))
         self.link_row.setVisible(kind == 3)
         self.show_record()
 
@@ -222,7 +222,7 @@ class RegionTools(QWidget):
                 with QSignalBlocker(self.mode):
                     target = self.mode.findData(row[9])
                     if target == -1:
-                        self.mode.addItem(apptext("mode_0", f'{row[9]}'), row[9])
+                        self.mode.addItem(appmessage("mode_0", f'{row[9]}'), row[9])
                         target = self.mode.count() - 1
                     self.mode.setCurrentIndex(target)
                 self.asset.setCurrentText(row[7])
@@ -231,7 +231,7 @@ class RegionTools(QWidget):
         else:
             self.reference.setVisible(index < 0 and kind == 2)
             if index < 0 and kind == 2:
-                self.reference.setPlainText(apptext("this_wld_has_no_music_zones"))
+                self.reference.setPlainText(appmessage("this_wld_has_no_music_zones"))
         self.show_links()
         self.selection_changed.emit()
 
@@ -307,11 +307,11 @@ class RegionTools(QWidget):
         low = tuple(a - b for a, b in zip(center, (12, 6, 12))) if add else coords[::2]
         high = tuple(a + b for a, b in zip(center, (12, 6, 12))) if add else coords[1::2]
         if kind != 1 and any(a > b for a, b in zip(low, high)):
-            self.document.error(ValueError(apptext("each_minimum_coordinate_must_be_less_than_or_equal")))
+            self.document.error(ValueError(appmessage("each_minimum_coordinate_must_be_less_than_or_equal")))
             return
         radius = {1: 16, 2: 0}.get(kind, 48) if add else self.radius.value()
         if kind not in (2, 3) and radius < 0:
-            self.document.error(ValueError(apptext("radius_cannot_be_negative")))
+            self.document.error(ValueError(appmessage("radius_cannot_be_negative")))
             return
         name = self.asset.currentText().strip()
         try:
@@ -332,7 +332,7 @@ class RegionTools(QWidget):
                     data = data.add_record(data.sections[SECTION[kind]])
                 if kind in (1, 2):
                     if not name:
-                        raise ValueError(apptext("choose_an_audio_file_first"))
+                        raise ValueError(appmessage("choose_an_audio_file_first"))
                     catalog = "Music assets" if kind == 2 else "Sound assets"
                     data, asset = self.asset_index(data, catalog, name)
                     edits = enumerate((asset, *center, radius) if kind == 1 else (*low, *high, radius, asset))
@@ -343,7 +343,7 @@ class RegionTools(QWidget):
                     if mode == 2 and (original[9] != 2 or name != original[7]):
                         available = {Path(image).stem.casefold() for image in self.images}
                         if not name or Path(name).stem.casefold() not in available:
-                            raise ValueError(apptext("choose_a_banner_image_from_the_workspace"))
+                            raise ValueError(appmessage("choose_a_banner_image_from_the_workspace"))
                         edits.append((7, name))
                 for column, value in edits:
                     section = data.sections[SECTION[kind]]

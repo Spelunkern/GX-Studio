@@ -6,7 +6,7 @@ from functools import lru_cache
 import numpy as np
 from PIL import Image, ImageDraw
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .equipment_models import DEATH, ELF, HUMAN, VILE, armor_choice, table_rows
 from .model_render import BACKGROUND, camera_axes, fit_frame, model_buffers, read_animation
 
@@ -33,7 +33,7 @@ def rider_surfaces(renderer, race, board, female):
     if not board or renderer.assets.resolve(pose) is None:
         pose = f"{folder}/ANI/{prefix}_021_veh_br.ANI"
     if renderer.assets.resolve(pose) is None:
-        raise FileNotFoundError(apptext("missing_rider_animation_0", f'{pose}'))
+        raise FileNotFoundError(appmessage("missing_rider_animation_0", f'{pose}'))
     parts = []
     for name in ("upper", "lower", "hand", "foot", "face", "hair"):
         file = f"{folder}/{prefix}_{name}.MLT"
@@ -45,7 +45,7 @@ def rider_surfaces(renderer, race, board, female):
             if part and renderer.assets.resolve(part.surfaces[0].mesh):
                 parts.append(renderer.prepare(part.surfaces[0]))
     if not parts:
-        raise ValueError(apptext("no_rider_meshes_found_for_0", f'{race}'))
+        raise ValueError(appmessage("no_rider_meshes_found_for_0", f'{race}'))
     return tuple(parts)
 
 
@@ -66,10 +66,10 @@ def vehicle_base(renderer, choice, width, height, turn, overlay, zoom, show_effe
     seats = tuple((index, color, female) for index, color, female in
                   zip((overlay.rider, overlay.passenger), SEAT_COLORS, (False, True)) if index >= 0)
     if not len(points):
-        problems.append("A mount idle ANI is required to map and preview seat bones.")
+        problems.append(appmessage("vehicle_preview_a_mount_idle_ani_is_required_to_map_and"))
     for index, _, female in seats:
         if index >= len(points):
-            problems.append(f"Seat bone {index} is outside the idle skeleton.")
+            problems.append(appmessage("vehicle_preview_seat_bone_0_is_outside_the_idle_skeleton", index))
             continue
         try:
             rider = rider_surfaces(renderer.effects, overlay.race, overlay.model in (6, 9, 11), female)

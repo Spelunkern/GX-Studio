@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
     QAbstractSpinBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QSizePolicy, QSpinBox, QTabWidget, QWidget,
 )
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .wld_portals import PortalPair, matching_svmap
 from .wld_regions import RegionTools
 
@@ -34,13 +34,13 @@ class PortalTools(QWidget):
         RegionTools.limit_combo(self.area)
         self.area.currentIndexChanged.connect(self.show_record)
         form.addRow(self.area)
-        self.add = QPushButton(apptext("new"), clicked=self.prepare_add)
-        self.place = QPushButton(apptext("reposition"), clicked=self.toggle_place)
-        self.goto = QPushButton(apptext("go_to"), clicked=self.go_to)
+        self.add = QPushButton(appmessage("new"), clicked=self.prepare_add)
+        self.place = QPushButton(appmessage("reposition"), clicked=self.toggle_place)
+        self.goto = QPushButton(appmessage("go_to"), clicked=self.go_to)
         form.addRow(self.row(self.add, self.place, self.goto))
         self.fields = QTabWidget()
         self.fields.setUsesScrollButtons(False)
-        geometry = self.tab(apptext("box"))
+        geometry = self.tab(appmessage("box"))
         self.size = self.vector(geometry, "Width X / Height Y / Depth Z")
         for field in self.size:
             field.setRange(.01, 2000000)
@@ -48,37 +48,37 @@ class PortalTools(QWidget):
             field.valueChanged.connect(self.resize_box)
         self.hint = QLabel(wordWrap=True)
         geometry.addRow(self.hint)
-        exact = self.tab(apptext("xyz"))
-        low = self.vector(exact, "Client minimum XYZ", arrows=False)
-        high = self.vector(exact, "Client maximum XYZ", arrows=False)
+        exact = self.tab(appmessage("xyz"))
+        low = self.vector(exact, appmessage("wld_portal_view_client_minimum_xyz"), arrows=False)
+        high = self.vector(exact, appmessage("wld_portal_view_client_maximum_xyz"), arrows=False)
         self.bounds = [*low, *high]
         for field in self.bounds:
             field.valueChanged.connect(self.bounds_changed)
 
-        settings = self.tab(apptext("server"))
+        settings = self.tab(appmessage("server"))
         self.position = self.vector(settings, "Trigger", inline=True, arrows=False)
         self.destination = self.vector(settings, "Arrival", inline=True, arrows=False)
         self.target = QSpinBox()
         self.target.setRange(-1, 65535)
-        self.target.setSpecialValueText(apptext("choose"))
-        settings.addRow(apptext("target_map"), self.target)
+        self.target.setSpecialValueText(appmessage("choose"))
+        settings.addRow(appmessage("target_map"), self.target)
         self.access = QSpinBox()
         self.access.setRange(-2147483648, 2147483647)
-        self.access.setToolTip(apptext("0_unrestricted_1_2_faction_other_ids_may_be"))
-        settings.addRow(apptext("faction_id"), self.access)
+        self.access.setToolTip(appmessage("0_unrestricted_1_2_faction_other_ids_may_be"))
+        settings.addRow(appmessage("faction_id"), self.access)
         self.minimum, self.maximum = QSpinBox(), QSpinBox()
         for field in (self.minimum, self.maximum):
             field.setRange(0, 65535)
-        settings.addRow(apptext("level_range"), self.row(self.minimum, self.maximum))
+        settings.addRow(appmessage("level_range"), self.row(self.minimum, self.maximum))
         # Use each page's own preferred height. Hidden pages must not size the small sidebar.
         self.fields.currentChanged.connect(self.fit_tab)
         form.addRow(self.fields)
-        self.apply = QPushButton(apptext("apply"), clicked=lambda: self.update("apply"))
-        self.cancel = QPushButton(apptext("cancel_edit"), clicked=self.show_record)
+        self.apply = QPushButton(appmessage("apply"), clicked=lambda: self.update("apply"))
+        self.cancel = QPushButton(appmessage("cancel_edit"), clicked=self.show_record)
         form.addRow(self.row(self.apply, self.cancel))
         self.up = QPushButton("↑", clicked=lambda: self.update("up"))
         self.down = QPushButton("↓", clicked=lambda: self.update("down"))
-        self.remove = QPushButton(apptext("delete"), clicked=self.delete)
+        self.remove = QPushButton(appmessage("delete"), clicked=self.delete)
         form.addRow(self.row(self.up, self.down, self.remove))
         self.fit_tab(0)
 
@@ -134,7 +134,7 @@ class PortalTools(QWidget):
     def load(self, source, server_data):
         self.pair = self.displayed = None
         self.adding = False
-        self.reason = "Matching server .svmap missing."
+        self.reason = appmessage("wld_portal_view_matching_server_svmap_missing")
         try:
             edit = self.document.data.server_edit
             path = edit[0] if edit is not None else matching_svmap(source, server_data)
@@ -159,21 +159,20 @@ class PortalTools(QWidget):
                 self.server, _ = self.pair.records(data)
                 message = "Client .wld + Server .svmap"
             except ValueError as error:
-                message = "Read-only · Portal pair unavailable"
+                message = appmessage("wld_portal_view_read_only_portal_pair_unavailable")
                 self.reason = str(error)
         self.help.setText(message)
-        details = ("Changes are saved together. The WLD holds the activation box. The SVMAP holds the "
-                   "server trigger, access and arrival. GX Server can override trigger bounds and arrival Y.")
+        details = (appmessage("wld_portal_view_changes_are_saved_together_the_wld_holds_the_activation"))
         if self.pair is not None:
             details = f"{details if self.server is not None else self.reason}\n{self.pair.path}"
         else:
-            details = message + "\nSelect a GX Server workspace or place the SVMAP beside the WLD."
+            details = message + appmessage("wld_portal_view_select_a_gx_server_workspace_or_place_the_svmap")
         self.help.setToolTip(details)
         with QSignalBlocker(self.area):
             self.area.clear()
             for i in range(section.count):
                 suffix = f" → Map {self.server.portals[i][6]}" if self.server is not None else ""
-                self.area.addItem(apptext("portal_0_1", f'{i}', f'{suffix}'))
+                self.area.addItem(appmessage("portal_0_1", f'{i}', f'{suffix}'))
             if section.count:
                 self.area.setCurrentIndex(max(0, min(previous, section.count-1)))
         self.show_record()
@@ -197,7 +196,7 @@ class PortalTools(QWidget):
         self.apply.setEnabled(enabled)
         self.cancel.hide()
         self.place.setEnabled(enabled)
-        self.place.setText(apptext("reposition"))
+        self.place.setText(appmessage("reposition"))
         self.up.setEnabled(enabled and index > 0)
         self.down.setEnabled(enabled and index + 1 < self.area.count())
         self.remove.setEnabled(enabled)
@@ -265,8 +264,8 @@ class PortalTools(QWidget):
         self.placing = True
         self.apply.setEnabled(False)
         self.fields.setCurrentIndex(0)
-        self.place.setText(apptext("picking"))
-        self.hint.setText(apptext("click_a_surface_to_place_the_box"))
+        self.place.setText(appmessage("picking"))
+        self.hint.setText(appmessage("click_a_surface_to_place_the_box"))
         self.hint.show()
         self.fit_tab(0)
         self.cancel.show()
@@ -283,7 +282,7 @@ class PortalTools(QWidget):
             field.setValue(field.value()+delta)
         self.placing = False
         self.apply.setEnabled(True)
-        self.place.setText(apptext("reposition"))
+        self.place.setText(appmessage("reposition"))
         self.hint.clear()
         self.hint.hide()
         self.fit_tab(0)
@@ -299,7 +298,7 @@ class PortalTools(QWidget):
         self.navigate.emit(*((lo+hi)/2 for lo, hi in zip(box[:3], box[3:6])))
 
     def delete(self):
-        if QMessageBox.question(self, apptext("delete_portal"), apptext("delete_this_portal_from_both_maps")) == QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, appmessage("delete_portal"), appmessage("delete_this_portal_from_both_maps")) == QMessageBox.StandardButton.Yes:
             self.update("remove")
 
     def update(self, operation):

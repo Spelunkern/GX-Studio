@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from tempfile import mkdtemp
 
-from .apptext import apptext
+from .appmessage import appmessage
 from .install import replace_file, sync_folder
 
 FILE_NAME = "ChaoticSquare.ini"
@@ -44,13 +44,13 @@ def parse(raw: bytes):
         def number(text, low, high):
             text = text.strip()
             if not (text.isascii() and text.isdigit()) or not low <= int(text) <= high:
-                raise ValueError(apptext("0_1_must_be_a_number_from_2_to", f'{name}', f'{text!r}', f'{low}', f'{high}'))
+                raise ValueError(appmessage("0_1_must_be_a_number_from_2_to", f'{name}', f'{text!r}', f'{low}', f'{high}'))
             return int(text)
 
         def column(key):
             parts = keys.get(key, "").split(",")
             if len(parts) > CELLS:
-                raise ValueError(apptext("0_1_has_more_than_2_entries", f'{name}', f'{key}', f'{CELLS}'))
+                raise ValueError(appmessage("0_1_has_more_than_2_entries", f'{name}', f'{key}', f'{CELLS}'))
             values = [number(part, 0, 255) for part in parts]
             return values + [0] * (CELLS - len(values))
 
@@ -61,9 +61,9 @@ def parse(raw: bytes):
         materials = tuple((kind * 1000 + identity, count) for kind, identity, count in cells
                           if kind and identity and count)
         if not materials:
-            raise ValueError(apptext("0_has_no_materials", f'{name}'))
+            raise ValueError(appmessage("0_has_no_materials", f'{name}'))
         if listed[square] == MAX_RECIPES:
-            raise ValueError(apptext("0_square_1_already_has_2_recipes", f'{name}', f'{square}', f'{MAX_RECIPES}'))
+            raise ValueError(appmessage("0_square_1_already_has_2_recipes", f'{name}', f'{square}', f'{MAX_RECIPES}'))
         listed[square] += 1
         recipes.append(Recipe(square, number(keys.get("successrate", ""), 1, 100), product,
                               number(keys.get("createcount", ""), 1, 255), materials))
@@ -77,14 +77,14 @@ def encode(recipes) -> bytes:
         where = f"Recipe {number + 1}"
         listed[recipe.square] += 1
         if listed[recipe.square] > MAX_RECIPES:
-            raise ValueError(apptext("0_square_1_lists_more_than_2_recipes", f'{where}', f'{recipe.square}', f'{MAX_RECIPES}'))
+            raise ValueError(appmessage("0_square_1_lists_more_than_2_recipes", f'{where}', f'{recipe.square}', f'{MAX_RECIPES}'))
         if not valid_item(recipe.square) or not valid_item(recipe.product):
-            raise ValueError(apptext("0_choose_the_square_and_the_product", f'{where}'))
+            raise ValueError(appmessage("0_choose_the_square_and_the_product", f'{where}'))
         if not 1 <= len(recipe.materials) <= CELLS:
-            raise ValueError(apptext("0_use_from_1_to_1_material_cells", f'{where}', f'{CELLS}'))
+            raise ValueError(appmessage("0_use_from_1_to_1_material_cells", f'{where}', f'{CELLS}'))
         if not 1 <= recipe.rate <= 100 or not 1 <= recipe.count <= 255 or any(
                 not valid_item(item) or not 1 <= count <= 255 for item, count in recipe.materials):
-            raise ValueError(apptext("0_check_the_success_rate_items_and_counts", f'{where}'))
+            raise ValueError(appmessage("0_check_the_success_rate_items_and_counts", f'{where}'))
         lines += ["", f"[ItemSynthesis_{number}]", f"ItemID={recipe.square}", f"SuccessRate={recipe.rate}",
                   "MaterialType=" + ",".join(str(item // 1000) for item, _ in recipe.materials),
                   "MaterialTypeID=" + ",".join(str(item % 1000) for item, _ in recipe.materials),
@@ -93,7 +93,7 @@ def encode(recipes) -> bytes:
                   f"CreateCount={recipe.count}"]
     raw = ("\r\n".join(lines) + "\r\n").encode("utf-8")
     if parse(raw) != tuple(recipes):
-        raise ValueError(apptext("could_not_verify_the_staged_recipes"))
+        raise ValueError(appmessage("could_not_verify_the_staged_recipes"))
     return raw
 
 
@@ -104,7 +104,7 @@ def read(path: Path):
 
 def save(path: Path, before, raw: bytes, backups: Path) -> Path:
     if read(path) != before:
-        raise ValueError(apptext("0_changed_on_disk_reload_before_saving", f'{FILE_NAME}'))
+        raise ValueError(appmessage("0_changed_on_disk_reload_before_saving", f'{FILE_NAME}'))
     backups.mkdir(mode=0o700, parents=True, exist_ok=True)
     folder = Path(mkdtemp(prefix=datetime.now().strftime("%Y%m%d-%H%M%S-ChaoticSquare-"), dir=backups))
     if before is not None:
@@ -112,5 +112,5 @@ def save(path: Path, before, raw: bytes, backups: Path) -> Path:
     sync_folder(backups)
     replace_file(path, raw, allow_create=before is None)
     if read(path) != raw:
-        raise ValueError(apptext("could_not_verify_the_saved_file_backup_folder_0", f'{folder}'))
+        raise ValueError(appmessage("could_not_verify_the_saved_file_backup_folder_0", f'{folder}'))
     return folder

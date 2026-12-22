@@ -25,4 +25,4 @@ Shaiya-GX = "https://github.com/Spelunkern/Shaiya-GX"
 include = ["gx_items*"]
 
 [tool.setuptools.package-data]
-gx_items = ["resources/*.ico", "resources/*.png", "resources/apptext"]
+gx_items = ["resources/*.ico", "resources/*.png", "resources/appmessage"]
