@@ -22,6 +22,7 @@ from .cash_catalog import CashCatalog, validate_products
 from .cash_view import CashWindow
 from .catalog import MAX_BYTES, Catalog, Edits, Item, read_file
 from .client_model_view import AUX_FILTER, ClientModelWindow, client_model_type
+from .utf8_view import Utf8Dialog
 from .world_drops_view import WorldDropsWindow
 from .item_sets_view import ItemSetsWindow
 from .chaos_view import ChaoticSquareWindow
@@ -733,6 +734,8 @@ class Window(QMainWindow):
         self.open_npc_skill_editor = edit.addAction("Open NpcSkill.SData", lambda: self.open_client_skills(npc=True))
         self.open_quest_editor = edit.addAction("Open NpcQuest.SData", self.open_client_npcquest)
         self.mipmap_action = edit.addAction("Check Texture Mipmaps…", self.check_mipmaps)
+        self.utf8_action = edit.addAction("Convert Text to UTF-8…", self.convert_utf8)
+        self.utf8_action.setVisible(not legacy)
         self.add_theme_menu()
         views = self.menuBar().addMenu("&Views")
         self.open_database = views.addAction("Select SQLite…", self.choose_database)
@@ -1772,6 +1775,20 @@ class Window(QMainWindow):
             QMessageBox.information(self, "Texture Mipmaps", "Open a client data folder first.")
             return
         MipmapDialog(self, self.client_data, self.backup_folder()).exec()
+
+    def convert_utf8(self):
+        if self.client_data is None:
+            QMessageBox.information(self, "Convert Text to UTF-8", "Open a client data folder first.")
+            return
+        if self.task is not None or not self.confirm_discard():
+            return
+        dialog = Utf8Dialog(self, self.client_data, self.backup_folder(), self.workspace_server_quest())
+        dialog.exec()
+        if dialog.converted:
+            # Editors still hold the previous bytes.
+            data = self.client_data
+            self.set_client_data(None)
+            self.set_client_data(data)
 
     def choose_mon_source(self):
         initial = str(self.legacy_open_directory()) if self.legacy else str(self.client_data or "")

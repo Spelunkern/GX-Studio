@@ -108,6 +108,7 @@ class NPCQuestCatalog:
         self.raw = raw
         self.plain, self.writable = seed.decode(raw)
         self.strings = {}
+        self.spans = []  # Position of every text
         self.data = self.parse()
 
     @classmethod
@@ -126,6 +127,7 @@ class NPCQuestCatalog:
 
         def text(key):
             raw = self.strings[key] = cursor.string()
+            self.spans.append((cursor.position - len(raw), cursor.position))
             return decode_game_text(raw)
 
         def links():

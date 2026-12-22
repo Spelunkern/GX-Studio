@@ -290,6 +290,27 @@ from the last stored level and encoded in the texture's own format (DXT1, DXT3,
 DXT5 or 24/32-bit uncompressed), like the GX client's offline tool. Other
 formats are skipped.
 
+## Convert text to UTF-8
+
+GX uses UTF-8 text. Older clients store names, descriptions and dialogue in a
+language-specific encoding. **Edit → Convert Text to UTF-8…** checks the Item,
+Skill, NpcSkill, Monster, Cash and NpcQuest catalogs and the INI files of the
+open client data, plus the server's NpcQuest catalog when it is connected, and
+lists the files with other text.
+
+Expand each file to preview the converted text. Studio detects Western, Russian,
+Turkish, Greek, Thai, Korean and Japanese text. Choose **Original language** when
+the preview is wrong, and always for Polish, Czech, Hungarian, Romanian,
+Vietnamese and Chinese, which cannot be told apart reliably. Korean text left
+in a translated client is still read as Korean.
+
+**Convert selected** copies each original to `backups/UTF-8/<date>/` and then
+replaces the file. Only text outside UTF-8 changes; IDs, values and encryption
+are kept. Open editors are closed so that they reload the new files. The
+`sysmsg-uni.txt` and `world/*.txt` tables use UTF-16 and are left as they are, and
+so are the resource names inside models and maps. Convert EP4.5 and EP6.4
+catalogs to EP5.4 first.
+
 ## Client world layouts
 
 In a GX workspace, use **File → Open World Layout** for a loose `.wld`, or
