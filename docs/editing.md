@@ -306,7 +306,9 @@ in a translated client is still read as Korean.
 
 **Convert selected** copies each original to `backups/UTF-8/<date>/` and then
 replaces the file. Only text outside UTF-8 changes; IDs, values and encryption
-are kept. Open editors are closed so that they reload the new files. The
+are kept. Studio closes the client data while it works and opens it again when
+you close the window. When you open client data with such text, Studio offers
+this tool; tick **Do not ask again for this folder** to stop the notice. The
 `sysmsg-uni.txt` and `world/*.txt` tables use UTF-16 and are left as they are, and
 so are the resource names inside models and maps. Convert EP4.5 and EP6.4
 catalogs to EP5.4 first.

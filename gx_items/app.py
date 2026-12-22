@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QLi
 from PySide6.QtWidgets import QPlainTextEdit, QProxyStyle, QStackedWidget, QStyle, QStyleFactory, QTabBar, QTableView, QToolButton, QTreeView, QTreeWidget
 from PySide6.QtWidgets import QTreeWidgetItem, QVBoxLayout, QWidget
 
-from . import themes
+from . import themes, utf8_text
 from .asset_models import AUDIO_EXTENSIONS, FONT_EXTENSIONS, IMAGE_EXTENSIONS, MODEL_EXTENSIONS
 from .asset_view import ASSET_EXTENSIONS, ASSET_FILTER, AssetWindow, read_document
 from .binary_sdata import BinarySData, binary_schema
@@ -63,7 +63,7 @@ from .skill_catalog import NPCSkillCatalog, SKILL_FIELDS_BY_NAME, SkillCatalog
 from .skill_view import SkillWindow
 from .sqlite_view import DebuffAssets, SQLiteWindow
 from .studio_settings import CLIENT_ROOT_KEY, DATABASE_KEY, LEGACY_SOURCE_KEY, SERVER_FOLDER_KEY
-from .studio_settings import open_settings, remember_path, studio_directory, workspace_path
+from .studio_settings import ignore_utf8, open_settings, remember_path, studio_directory, utf8_ignored, workspace_path
 from .workspace import TABLE, Workspace, read_database
 from .workspace_view import WorkspaceDialog
 
@@ -639,6 +639,11 @@ class Window(QMainWindow):
         self.task: Task | None = None
         self.task_message = ""
         self.connection_task: Task | None = None
+        self.text_tasks: list[Task] = []  # Kept alive until their threads finish
+        self.text_prompt: QMessageBox | None = None
+        self.text_prompt_folder: Path | None = None
+        self.text_prompt_convert = False
+        self.text_prompt_ignore: QCheckBox | None = None
         self.on_success: Callable[[object], None] | None = None
         self.manual_database = None if legacy else database.resolve() if database else workspace_path(
             self.settings, DATABASE_KEY, self.studio_dir,
@@ -787,6 +792,7 @@ class Window(QMainWindow):
         if not legacy:
             self.connection_timer.start()
             QTimer.singleShot(0, self.refresh_connection)
+            QTimer.singleShot(0, self.check_text_encoding)
 
     def tree_icon(self, kind: str) -> QIcon:
         if kind not in self.tree_icons:
@@ -1709,7 +1715,7 @@ class Window(QMainWindow):
             return True
         return find_child(directory, "cloak").is_dir()
 
-    def set_client_data(self, directory: Path | None):
+    def set_client_data(self, directory: Path | None, *, check_text=True):
         if directory != self.client_data or directory is None:
             self.item_window.clear_workspace()
             self.cash_window.clear()
@@ -1739,6 +1745,8 @@ class Window(QMainWindow):
             self.save_workspace_settings()
         self.populate_tree()
         self.update_actions()
+        if check_text:
+            self.check_text_encoding()
 
     def save_workspace_settings(self):
         self.settings.sync()
@@ -1777,18 +1785,77 @@ class Window(QMainWindow):
         MipmapDialog(self, self.client_data, self.backup_folder()).exec()
 
     def convert_utf8(self):
-        if self.client_data is None:
-            QMessageBox.information(self, "Convert Text to UTF-8", "Open a client data folder first.")
+        """Close the client data, convert it and open it again."""
+        data, title = self.client_data, "Convert Text to UTF-8"
+        if data is None:
+            QMessageBox.information(self, title, "Open a client data folder first.")
             return
-        if self.task is not None or not self.confirm_discard():
+        if self.task is not None:
+            QMessageBox.information(self, title, "Wait for the current operation to finish.")
             return
-        dialog = Utf8Dialog(self, self.client_data, self.backup_folder(), self.workspace_server_quest())
-        dialog.exec()
-        if dialog.converted:
-            # Editors still hold the previous bytes.
-            data = self.client_data
-            self.set_client_data(None)
-            self.set_client_data(data)
+        if not self.confirm_discard():
+            return
+        server_quest = self.workspace_server_quest()
+        self.set_client_data(None)
+        remember_path(self.settings, CLIENT_ROOT_KEY, data, self.studio_dir)  # Kept if Studio is interrupted
+        self.save_workspace_settings()
+        try:
+            Utf8Dialog(self, data, self.backup_folder(), server_quest).exec()
+        finally:
+            self.set_client_data(data, check_text=False)
+
+    def check_text_encoding(self):
+        """Look for text outside UTF-8 in the background and offer to convert it."""
+        data = self.client_data
+        if self.legacy or data is None or not data.is_dir() or str(data) in utf8_ignored(self.settings):
+            return
+        server_quest = self.workspace_server_quest()
+        task = Task(lambda: (data, len(utf8_text.scan(data, server_quest)[0])))
+        self.text_tasks.append(task)
+        task.signals.done.connect(self.text_encoding_checked)
+        QThreadPool.globalInstance().start(task)
+
+    @Slot(object)
+    def text_encoding_checked(self, result):
+        data, count = result
+        if not count or data != self.client_data or self.text_prompt is not None or not self.isVisible():
+            return
+        box = self.text_prompt = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setWindowTitle("Text in an older encoding")
+        box.setText(f"{count} file(s) in this client data contain text that is not UTF-8.")
+        box.setInformativeText(
+            "GX uses UTF-8, so names and dialogue may show wrong characters. Studio can close this data, "
+            "convert the text and open it again. You can preview the result first, and the originals are backed up."
+        )
+        convert = box.addButton("Convert…", QMessageBox.ButtonRole.AcceptRole)
+        box.setEscapeButton(box.addButton("Not now", QMessageBox.ButtonRole.RejectRole))
+        box.setDefaultButton(convert)
+        # The message box does not keep the Python object of its checkbox alive.
+        self.text_prompt_ignore = QCheckBox("Do not ask again for this folder", box)
+        box.setCheckBox(self.text_prompt_ignore)
+
+        self.text_prompt_folder = data
+        box.accepted.connect(self.text_prompt_accepted)
+        # Handled once the message box has finished closing.
+        box.finished.connect(self.text_prompt_closed, Qt.ConnectionType.QueuedConnection)
+        box.open()
+
+    @Slot()
+    def text_prompt_accepted(self):
+        self.text_prompt_convert = True
+
+    @Slot()
+    def text_prompt_closed(self):
+        box, self.text_prompt = self.text_prompt, None
+        convert, self.text_prompt_convert = self.text_prompt_convert, False
+        if self.text_prompt_ignore.isChecked():
+            ignore_utf8(self.settings, self.text_prompt_folder)
+            self.save_workspace_settings()
+        self.text_prompt_ignore = None
+        box.deleteLater()
+        if convert and self.text_prompt_folder == self.client_data:
+            self.convert_utf8()
 
     def choose_mon_source(self):
         initial = str(self.legacy_open_directory()) if self.legacy else str(self.client_data or "")

@@ -4,18 +4,22 @@ from struct import pack
 import tempfile
 import unittest
 from unicodedata import normalize
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QSettings, QThreadPool
+from PySide6.QtWidgets import QApplication, QMessageBox
 
 from gx_items import seed, utf8_text
+from gx_items.app import Window
 from gx_items.cash_catalog import CashCatalog
 from gx_items.catalog import Catalog
 from gx_items.fields import FIELDS_BY_NAME
 from gx_items.monster_data import BODY, MonsterCatalog
 from gx_items.npcquest_data import NPC, QUEST_FIELDS, NPC_FIELDS, NPCQuestCatalog, Quest, QuestData, empty_fields
 from gx_items.skill_catalog import SKILL_BYTES, SKILL_RANKS, SkillCatalog
+from gx_items.studio_settings import utf8_ignored
 from gx_items.utf8_view import Utf8Dialog
 
 from tests.test_items import fixture, string
@@ -113,6 +117,65 @@ class Utf8TextTest(unittest.TestCase):
         dialog.tree.topLevelItem(0).setCheckState(0, dialog.tree.topLevelItem(0).checkState(0).Unchecked)
         self.assertFalse(dialog.apply_button.isEnabled())
         app.processEvents()
+
+    def studio(self, files):
+        app = QApplication.instance() or QApplication([])
+        data, _ = self.folder(files)
+        settings = QSettings(str(data.parent / "studio.ini"), QSettings.Format.IniFormat)
+        window = Window(settings=settings)
+        window.studio_dir = data.parent
+        self.addCleanup(window.deleteLater)
+        self.addCleanup(window.connection_timer.stop)
+        window.show()
+
+        def wait():
+            QThreadPool.globalInstance().waitForDone()
+            for _ in range(5):
+                app.processEvents()
+
+        wait()
+        return window, data, wait
+
+    def test_opening_older_data_offers_the_conversion_and_reopens_it(self):
+        window, data, wait = self.studio(legacy_files("cp1251", "Меч дракона", "Описание"))
+        window.set_client_data(data)
+        wait()
+        box = window.text_prompt
+        self.assertIn("7 file(s)", box.text())
+        seen = []
+
+        def convert(dialog):
+            seen.append(window.client_data)
+            dialog.convert(dialog.selected())
+
+        with patch.object(Utf8Dialog, "exec", convert), patch.object(QMessageBox, "information"):
+            box.defaultButton().click()
+            wait()
+        self.assertEqual((seen, window.client_data), ([None], data))
+        self.assertEqual(utf8_text.scan(data)[0], [])
+        self.assertIsNone(window.text_prompt)
+        self.assertIsNotNone(window.client_catalog)
+        window.set_client_data(None)
+        window.set_client_data(data)
+        wait()
+        self.assertIsNone(window.text_prompt)
+
+    def test_the_offer_can_be_dismissed_for_a_folder(self):
+        window, data, wait = self.studio(legacy_files("cp1251", "Меч дракона", "Описание"))
+        for ignore in (False, True):
+            window.set_client_data(None)
+            window.set_client_data(data)
+            wait()
+            window.text_prompt_ignore.setChecked(ignore)
+            window.text_prompt.escapeButton().click()
+            wait()
+            self.assertIsNone(window.text_prompt)
+        self.assertEqual(utf8_ignored(window.settings), [str(data)])
+        window.set_client_data(None)
+        window.set_client_data(data)
+        wait()
+        self.assertIsNone(window.text_prompt)
+        self.assertEqual(len(utf8_text.scan(data)[0]), 7)
 
 
 if __name__ == "__main__":

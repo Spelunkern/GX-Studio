@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import sys
 
@@ -7,6 +8,7 @@ LEGACY_SOURCE_KEY = "legacy/lastData"
 CLIENT_ROOT_KEY = "workspace/clientData"
 SERVER_FOLDER_KEY = "workspace/serverFolder"
 DATABASE_KEY = "workspace/database"
+UTF8_IGNORED_KEY = "workspace/utf8Ignored"
 
 
 def studio_directory() -> Path:
@@ -46,3 +48,18 @@ def remember_path(settings: QSettings, key: str, path: Path | None, directory: P
         path = path.resolve()
         directory = directory.resolve()
         settings.setValue(key, path.relative_to(directory).as_posix() if path.is_relative_to(directory) else str(path))
+
+
+def utf8_ignored(settings: QSettings) -> list[str]:
+    """Client folders whose older text should not be reported when they open."""
+    try:
+        folders = json.loads(settings.value(UTF8_IGNORED_KEY, "[]", type=str))
+    except ValueError:
+        return []
+    return [folder for folder in folders if isinstance(folder, str)] if isinstance(folders, list) else []
+
+
+def ignore_utf8(settings: QSettings, folder: Path):
+    folders = utf8_ignored(settings)
+    if str(folder) not in folders:
+        settings.setValue(UTF8_IGNORED_KEY, json.dumps([*folders, str(folder)], ensure_ascii=False))
