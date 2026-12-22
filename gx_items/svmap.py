@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from struct import Struct
 
-from .catalog import Cursor, decode_text
+from .catalog import Cursor, decode_game_text, decode_text
 
 I32 = Struct("<i")
 POINT = Struct("<3f")
@@ -231,7 +231,7 @@ def read_area_text(raw):
     elif b"\0" in raw:
         text = raw.decode("utf-16-le", errors="replace")
     else:
-        text = raw.decode("utf-8-sig", errors="replace")
+        text = decode_game_text(raw.removeprefix(b"\xef\xbb\xbf"))
     labels = {}
     for line in text.splitlines():
         key, separator, value = line.partition("\t")

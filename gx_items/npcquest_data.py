@@ -4,7 +4,7 @@ from pathlib import Path
 from struct import Struct
 
 from . import seed
-from .catalog import MAX_BYTES, Cursor, WORD, decode_text, read_file
+from .catalog import MAX_BYTES, Cursor, WORD, decode_text, is_cyrillic, read_file
 
 U8, U16, U32, I16, I32, FLOAT = (Struct('<' + code) for code in ('B', 'H', 'I', 'h', 'i', 'f'))
 NPC_FIELDS = (("NPCType", U8), ("NPCTypeID", U16), ("Model", I32), ("MoveDistance", I32),
@@ -49,6 +49,8 @@ def decode_quest_text(raw: bytes) -> str:
     try:
         return visible.decode("utf-8")
     except UnicodeDecodeError:
+        if is_cyrillic(visible):
+            return visible.decode("cp1251")
         if any(a >= 128 and b >= 128 for a, b in zip(visible, visible[1:])):
             try:
                 return visible.decode("cp949")

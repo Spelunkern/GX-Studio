@@ -5,7 +5,7 @@ import re
 from struct import Struct
 
 from . import seed
-from .catalog import Cursor, decode_text
+from .catalog import Cursor, decode_game_text
 
 INT64 = Struct("<q")
 MAX_BYTES = 128 << 20
@@ -58,12 +58,12 @@ class BinarySData:
             rows = []
             for _ in range(self.count):
                 if text_width == 1:
-                    code = decode_text(cursor.take(cursor.take(1)[0]))
+                    code = decode_game_text(cursor.take(cursor.take(1)[0]))
                     cells = tuple(value for value, in INT64.iter_unpack(cursor.take((columns - 1) * INT64.size)))
                     rows.append((code, *cells))
                 else:
                     cells = tuple(value for value, in INT64.iter_unpack(cursor.take(prefix * INT64.size)))
-                    rows.append((*cells, *(decode_text(cursor.string()) for _ in range(columns - prefix))))
+                    rows.append((*cells, *(decode_game_text(cursor.string()) for _ in range(columns - prefix))))
             self.rows = tuple(rows)
         padding = self.plain[cursor.position:]
         if len(padding) > 15 or any(padding):

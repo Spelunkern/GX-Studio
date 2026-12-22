@@ -7,7 +7,7 @@ from sqlite3 import Error as SQLiteError
 from struct import Struct, iter_unpack
 
 from . import seed
-from .catalog import Cursor, decode_text, read_file
+from .catalog import Cursor, decode_game_text, read_file
 from .equipment_models import ModelAssets
 from .workspace import read_database
 
@@ -74,7 +74,7 @@ def read_quests(raw: bytes) -> tuple[dict[int, Quest], dict[int, set[int]]]:
     quests = {}
     for quest_id in range(1, count + 1):
         cursor.take(2)  # GX uses the one-based row ID for quest links.
-        name = decode_text(cursor.string()).strip()
+        name = decode_game_text(cursor.string()).strip()
         cursor.string()  # Summary
         cursor.take(50)  # Prerequisites and timers
         start_type = cursor.take(4)[0]
@@ -115,7 +115,7 @@ def read_monsters(raw: bytes) -> dict[int, Mob]:
         raise ValueError("Invalid monster count in Monster.SData.")
     mobs = {}
     for mob_id in range(count):
-        name = decode_text(cursor.string()).strip()
+        name = decode_game_text(cursor.string()).strip()
         quest_item, = MONSTER_RECORD.unpack(cursor.take(MONSTER_RECORD.size))
         mobs[mob_id] = Mob(name, quest_item)
     if cursor.position != len(plain):

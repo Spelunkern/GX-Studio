@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import seed
-from .catalog import Cursor, MAX_BYTES, Scalar, WORD, decode_text, read_file
+from .catalog import Cursor, MAX_BYTES, Scalar, WORD, decode_game_text, read_file
 from .fields import CLASSES, Field
 from .npc_skills import SKILL_BYTES, SKILL_RANKS
 
@@ -130,7 +130,7 @@ class SkillCatalog:
             start = record.body + field.offset
             return int.from_bytes(self.plain[start:start + field.size], "little", signed=field.signed)
         start, end = (record.start, record.description) if not field.offset else (record.description, record.body)
-        return decode_text(self.plain[start + WORD.size:end])
+        return decode_game_text(self.plain[start + WORD.size:end])
 
     def encode(self, edits: SkillEdits) -> bytes:
         if not edits:

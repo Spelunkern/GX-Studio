@@ -9,7 +9,7 @@ from sqlite3 import connect
 from tempfile import mkdtemp
 
 from . import seed
-from .catalog import Cursor, WORD, decode_text, read_file
+from .catalog import Cursor, WORD, decode_game_text, read_file
 from .fields import MAX_LOOT_GRADE
 from .install import backup_sqlite, sync_folder
 from .workspace import assert_safe_table, quote, read_database
@@ -188,7 +188,7 @@ class MonsterCatalog:
 
     def row(self, mob_id):
         name, body = self.records[mob_id]
-        return {"Name": decode_text(name), **{
+        return {"Name": decode_game_text(name), **{
             field.key: int.from_bytes(body[field.offset:field.offset + field.width], "little")
             for field in CLIENT_FIELDS if field.width
         }}
@@ -212,7 +212,7 @@ class MonsterCatalog:
                     value = field.parse(value)
                     expected[mob_id][key] = value
                     if not field.width:
-                        if value != decode_text(name):
+                        if value != decode_game_text(name):
                             name = value.encode("utf-8")
                     else:
                         start = field.offset

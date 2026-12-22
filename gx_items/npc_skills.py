@@ -5,7 +5,7 @@ from struct import unpack_from
 from PySide6.QtGui import QPixmap
 
 from . import seed
-from .catalog import Cursor, decode_text, read_file
+from .catalog import Cursor, decode_game_text, read_file
 from .equipment_models import ModelAssets
 from .image_assets import icon_atlas
 
@@ -35,10 +35,10 @@ def read_npc_skills(raw: bytes) -> dict[int, NPCSkill]:
             name, description = cursor.string(), cursor.string()
             record = cursor.take(SKILL_BYTES)
             if skill_id <= 255 and record[0] == 1:
-                title = " ".join(decode_text(name).split())
+                title = " ".join(decode_game_text(name).split())
                 if title and not title.startswith("?"):
                     skills[skill_id] = NPCSkill(
-                        title, decode_text(description).strip(), unpack_from("<H", record, 1)[0],
+                        title, decode_game_text(description).strip(), unpack_from("<H", record, 1)[0],
                         record[21], record[54], record[55],
                     )
     if cursor.position != len(plain):
