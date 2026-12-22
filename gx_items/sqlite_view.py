@@ -194,7 +194,7 @@ class SQLiteItemDialog(QDialog):
                 if options and parsed not in dict(options):
                     raise ValueError("Valid values: " + ", ".join(str(code) for code, _ in options))
                 if self.family == 42 and column == "Range" and not 0 <= parsed <= 255:
-                    raise ValueError("A mount model index must be between 0 and 255.")
+                    raise ValueError(apptext("a_mount_model_index_must_be_between_0_and"))
             except ValueError as error:
                 QMessageBox.warning(self, apptext("invalid_sqlite_value"), f"{column}: {error}")
                 self.table.setCurrentCell(row, 1)

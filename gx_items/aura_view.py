@@ -33,15 +33,15 @@ class AuraCatalog:
             if section := re.fullmatch(r"\[Aura_([0-9]+)\]", line, re.I):
                 key = int(section[1])
                 if key > 255 or key in self.rows:
-                    raise ValueError(f"Invalid or duplicate aura ID {key} in Auras.ini.")
+                    raise ValueError(apptext("invalid_or_duplicate_aura_id_0_in_auras_ini", f'{key}'))
                 self.rows[key] = ""
                 continue
             name, _, value = (part.strip() for part in line.partition("="))
             if key is None or name.lower() != "effect" or not re.fullmatch(r"[^\\/]+\.eft", value, re.I):
-                raise ValueError(f"Invalid Auras.ini line: {line}")
+                raise ValueError(apptext("invalid_auras_ini_line_0", f'{line}'))
             self.rows[key] = value
         if not all(self.rows.values()):
-            raise ValueError("Every aura needs an Effect file.")
+            raise ValueError(apptext("every_aura_needs_an_effect_file"))
 
     @classmethod
     def open(cls, path):
@@ -99,10 +99,10 @@ class AuraVisualEditor(QWidget):
         self.backups = backups
         self.source = assets.resolve(AURAS_INI)
         if self.source is None:
-            raise ValueError(f"Missing {AURAS_INI}.")
+            raise ValueError(apptext("missing_0", f'{AURAS_INI}'))
         self.catalog = AuraCatalog.open(self.source)
         if not 0 < offset <= 255:
-            raise ValueError("The aura Model goes from 1 to 255.")
+            raise ValueError(apptext("the_aura_model_goes_from_1_to_255"))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         form = QFormLayout()
@@ -163,7 +163,7 @@ class AuraDialog(QDialog):
         self.layout_ = QVBoxLayout(self)
         source = self.assets.resolve(AURAS_INI)
         if source is None:
-            raise ValueError(f"Missing {AURAS_INI}.")
+            raise ValueError(apptext("missing_0", f'{AURAS_INI}'))
         rows = AuraCatalog.open(source).rows
         self.selection = QComboBox()
         for key in sorted(rows):

@@ -168,7 +168,7 @@ def read_document(source, workspace, server_data=None):
         if not source.is_file():
             raise FileNotFoundError(source.name)
         return "audio", source
-    raise ValueError("This asset format has no viewer.")
+    raise ValueError(apptext("this_asset_format_has_no_viewer"))
 
 
 class AssetPreview(AnimatedPreview):
@@ -302,8 +302,8 @@ class AudioView(QWidget):
         self.volume.setRange(0, 100)
         self.volume.setValue(settings.value("asset/volume", 70, type=int))
         self.output.setVolume(self.volume.value() / 100)
-        self.volume.setAccessibleName("Volume")
-        self.seek.setAccessibleName("Playback Position")
+        self.volume.setAccessibleName(apptext("volume"))
+        self.seek.setAccessibleName(apptext("playback_position"))
         self.issue = QLabel()
         self.issue.setWordWrap(True)
         self.issue.setTextFormat(Qt.TextFormat.PlainText)
@@ -393,12 +393,12 @@ class AssetWindow(QMainWindow):
         layout = QVBoxLayout(body)
         controls = QHBoxLayout()
         self.selector = QComboBox()
-        self.selector.setAccessibleName("Preview Selection")
+        self.selector.setAccessibleName(apptext("preview_selection"))
         self.selector.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.selector.currentIndexChanged.connect(self.select_variant)
         controls.addWidget(self.selector, 1)
         self.components = QComboBox()
-        self.components.setAccessibleName("Effect Component")
+        self.components.setAccessibleName(apptext("effect_component"))
         self.components.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.components.currentIndexChanged.connect(self.select_component)
         controls.addWidget(self.components, 1)
@@ -406,7 +406,7 @@ class AssetWindow(QMainWindow):
         self.animation.toggled.connect(self.toggle_animation)
         controls.addWidget(self.animation)
         self.zoom = QComboBox()
-        self.zoom.setAccessibleName("Zoom")
+        self.zoom.setAccessibleName(apptext("zoom"))
         self.zoom.addItem(apptext("fit"), None)
         for scale in (.25, .5, 1, 2, 4):
             self.zoom.addItem(f"{scale * 100:.0f}%", scale)

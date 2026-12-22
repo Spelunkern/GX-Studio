@@ -22,15 +22,15 @@ class PetVisualEditor(QWidget):
         self.offset = offset
         self.source = assets.resolve(PET_MON)
         if self.source is None:
-            raise ValueError(f"Missing {PET_MON}.")
+            raise ValueError(apptext("missing_0", f'{PET_MON}'))
         self.catalog = MonCatalog.open(self.source)
         if not 0 < offset < len(self.catalog.records):
-            raise ValueError(f"No pet.MON record for pet Model {offset}.")
+            raise ValueError(apptext("no_pet_mon_record_for_pet_model_0", f'{offset}'))
         self.backups = backups
         self.record = self.catalog.records[offset]
         self.choice = mon_model_choice(self.record, "Monster", PET_MON)
         if self.choice is None:
-            raise ValueError(f"pet.MON record {offset} has no model.")
+            raise ValueError(apptext("pet_mon_record_0_has_no_model", f'{offset}'))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         form = QFormLayout()

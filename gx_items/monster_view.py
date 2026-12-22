@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from . import themes
 from .equipment_models import ModelAssets
 from .fields import MAX_LOOT_GRADE
@@ -316,7 +316,7 @@ class MonsterDialog(SkillSizedDialog):
             widget = QComboBox()
             widget.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
             for index, label in names:
-                widget.addItem(label, index)
+                widget.addItem(labeltext(label), index)
             selected = widget.findData(value)
             if selected < 0:
                 widget.addItem("—" if value is None else str(value), value)
@@ -331,19 +331,19 @@ class MonsterDialog(SkillSizedDialog):
         widget.setFixedHeight(20 if checkbox else 22)
         enabled = (self.window.catalog.writable if source == CLIENT else self.window.can_write_sqlite())
         widget.setEnabled(values is not None and enabled and not field.read_only)
-        widget.setAccessibleName(field.label)
+        widget.setAccessibleName(labeltext(field.label))
         widget.setProperty("mobSource", "client" if source == CLIENT else "sqlite")
         if values is not None:
             self.controls[source].append((field, widget))
-        text_source = "Client · Monster.SData" if source == CLIENT else f"SQLite · {TABLE}"
-        limit = "Read-only" if field.read_only else field.range_text
-        info = f"{field.label} · {text_source} · {field.key} · {limit}"
+        text_source = f"{apptext('client')} · Monster.SData" if source == CLIENT else f"SQLite · {TABLE}"
+        limit = apptext("read_only") if field.read_only else field.range_text
+        info = f"{labeltext(field.label)} · {text_source} · {field.key} · {limit}"
         if field.note:
-            info += f"  {field.note}"
+            info += "  " + labeltext(field.note)
         if values is None and source == SQLITE:
-            info += "  A GX SQLite database with a row for this MobID is required."
+            info += "  " + apptext("gx_sqlite_mob_required")
         elif values is not None and not enabled:
-            info += f"  {text_source} is read-only."
+            info += "  " + apptext("source_is_read_only", text_source)
         self.field_info[widget] = info
         widget.setToolTip(info)
         widget.setAccessibleDescription(info)
@@ -401,7 +401,7 @@ class MonsterDialog(SkillSizedDialog):
 
     @staticmethod
     def pair(grid, row, col, label, control, span=1):
-        caption = QLabel(label)
+        caption = QLabel(labeltext(label))
         caption.setBuddy(control)
         grid.addWidget(caption, row, col)
         grid.addWidget(control, row, col + 1, 1, span)
@@ -413,7 +413,7 @@ class MonsterDialog(SkillSizedDialog):
         self.pair(grid, 1, 0, apptext("model"), self.control(CLIENT, "Model"))
         self.preview_button = QPushButton(">>")
         self.preview_button.setFixedWidth(35)
-        self.preview_button.setAccessibleName("3D Preview")
+        self.preview_button.setAccessibleName(apptext("3d_preview"))
         self.preview_button.setAutoDefault(False)
         self.preview_button.clicked.connect(lambda: self.toggle_panel(0))
         grid.addWidget(self.preview_button, 1, 2)
@@ -442,7 +442,7 @@ class MonsterDialog(SkillSizedDialog):
         grid.addWidget(QLabel(apptext("normal")), 1, 1)
         grid.addWidget(QLabel(apptext("chase")), 1, 2)
         for row, (label, suffix) in enumerate((("Delay", "Time"), ("Step", "Step")), 2):
-            grid.addWidget(QLabel(label), row, 0)
+            grid.addWidget(QLabel(labeltext(label)), row, 0)
             grid.addWidget(self.preferred(f"Normal{suffix}", width=92), row, 1)
             grid.addWidget(self.preferred(f"Chase{suffix}", width=92), row, 2)
         if not self.window.studio.legacy:
@@ -455,7 +455,7 @@ class MonsterDialog(SkillSizedDialog):
         widget, grid = self.group(apptext("client_attack_settings") if offline else apptext("attacks"))
         if offline:
             for column, title in enumerate(("Animation", "Client attack metadata"), 1):
-                grid.addWidget(QLabel(title), 1, column)
+                grid.addWidget(QLabel(labeltext(title)), 1, column)
             for slot in range(1, 4):
                 grid.addWidget(QLabel(str(slot)), slot + 1, 0)
                 grid.addWidget(self.control(CLIENT, f"AttackAnimation{slot}"), slot + 1, 1)
@@ -469,7 +469,7 @@ class MonsterDialog(SkillSizedDialog):
             ("Param.", "Attackspecial", 84), ("Element", "Attackattrib", 65),
         )
         for column, (label, _, _) in enumerate(columns, 1):
-            grid.addWidget(QLabel(label), 1, column)
+            grid.addWidget(QLabel(labeltext(label)), 1, column)
         for slot in range(1, 4):
             grid.addWidget(QLabel(str(slot)), slot + 1, 0)
             for column, (_, prefix, width) in enumerate(columns, 1):
@@ -663,7 +663,7 @@ class MonsterListModel(QAbstractTableModel):
 
     def headerData(self, section, orientation, role=DISPLAY):
         if orientation == Qt.Orientation.Horizontal and role == DISPLAY:
-            return self.columns[section][0]
+            return labeltext(self.columns[section][0])
         return None
 
     def data(self, index, role=DISPLAY):
@@ -814,7 +814,7 @@ class MonsterWindow(QMainWindow):
         self.table.doubleClicked.connect(self.edit)
         self.table.selectionModel().currentChanged.connect(self.update_actions)
         layout.addWidget(self.table, 1)
-        search = QLineEdit(placeholderText="Find a MobID or name", clearButtonEnabled=True)
+        search = QLineEdit(placeholderText=apptext("find_a_mobid_or_name"), clearButtonEnabled=True)
         search.textChanged.connect(self.proxy.setFilterFixedString)
         layout.addWidget(search)
         layout.addWidget(self.client_label)

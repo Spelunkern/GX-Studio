@@ -42,14 +42,14 @@ def uint_value(text, maximum, field):
     except ValueError:
         result = -1
     if not 0 <= result <= maximum:
-        raise ValueError(f"{field} must be between 0 and {maximum:,}.")
+        raise ValueError(apptext("0_must_be_between_0_and_1", f'{field}', f'{maximum:,}'))
     return result
 
 
 def float_bytes(text):
     value = float(text)
     if not isfinite(value):
-        raise ValueError("Enter a finite 32-bit number.")
+        raise ValueError(apptext("enter_a_finite_32_bit_number"))
     return pack("<f", value)
 
 
@@ -179,7 +179,7 @@ class ClientRecordDialog(SkillSizedDialog):
         mode = before_mode if self.mode.text() == str(before_mode) else uint_value(self.mode.text(), 1, "Cloak mode")
         cols, rows = uint_value(self.columns.text(), 32, "Grid columns"), uint_value(self.rows.text(), 128, "Grid rows")
         if cols < 2 or rows < 2:
-            raise ValueError("The grid needs at least two columns and two rows.")
+            raise ValueError(apptext("the_grid_needs_at_least_two_columns_and_two"))
         raw = bytearray(self.before)
         PC_ROW.pack_into(raw, 0, body, self.texture.currentData(), mode, shoulder, cols - 1, rows - 1)
         original = cloak_emblem(self.before)

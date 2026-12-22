@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from .catalog import Catalog
 from .fields import FIELDS_BY_NAME
 from .gx_connection import read_catalog
@@ -65,7 +65,7 @@ class StarterItemsWindow(QMainWindow):
         top.addWidget(self.reload_button)
         top.addWidget(self.save_button)
         layout.addLayout(top)
-        note = QLabel(INFO)
+        note = QLabel(labeltext(INFO))
         note.setWordWrap(True)
         layout.addWidget(note)
 
@@ -76,7 +76,7 @@ class StarterItemsWindow(QMainWindow):
         for race, names in enumerate(si.CLASSES):
             for job in range(6):
                 if si.playable(race, job):
-                    entry = QListWidgetItem(f"{si.RACES[race]} · {names[job]}", self.combos)
+                    entry = QListWidgetItem(f"{labeltext(si.RACES[race])} · {names[job]}", self.combos)
                     entry.setData(USER, (race, job))
         self.combos.currentItemChanged.connect(self.show_combo)
         columns.addWidget(self.combos)
@@ -122,11 +122,11 @@ class StarterItemsWindow(QMainWindow):
         self.count.valueChanged.connect(self.edit_count)
         form.addRow(apptext("count"), self.count)
         self.mode = QComboBox()
-        self.mode.addItems(POSITIONS)
+        self.mode.addItems([labeltext(name) for name in POSITIONS])
         self.mode.currentIndexChanged.connect(self.edit_position)
         form.addRow(apptext("position"), self.mode)
         self.equip_slot = QComboBox()
-        self.equip_slot.addItems(si.EQUIPMENT_SLOTS)
+        self.equip_slot.addItems([labeltext(name) for name in si.EQUIPMENT_SLOTS])
         self.equip_slot.currentIndexChanged.connect(self.edit_position)
         form.addRow(apptext("slot"), self.equip_slot)
         self.bag = QSpinBox()
@@ -282,7 +282,7 @@ class StarterItemsWindow(QMainWindow):
         for index in range(self.combos.count()):
             entry = self.combos.item(index)
             race, job = entry.data(USER)
-            entry.setText(f"{si.RACES[race]} · {si.CLASSES[race][job]} ({counts.get((race, job), 0)})")
+            entry.setText(f"{labeltext(si.RACES[race])} · {labeltext(si.CLASSES[race][job])} ({counts.get((race, job), 0)})")
 
     def normalized(self, row):
         return si.normalize(row, self.catalog, *self.caps)
@@ -315,7 +315,7 @@ class StarterItemsWindow(QMainWindow):
         if not row.placed:
             return "Automatic"
         if row.bag == 0:
-            return f"Equipped · {si.EQUIPMENT_SLOTS[row.slot] if row.slot < len(si.EQUIPMENT_SLOTS) else row.slot}"
+            return f"Equipped · {labeltext(si.EQUIPMENT_SLOTS[row.slot]) if row.slot < len(si.EQUIPMENT_SLOTS) else row.slot}"
         return f"Bag {row.bag} · slot {row.slot + 1}"
 
     def craft_text(self, row):

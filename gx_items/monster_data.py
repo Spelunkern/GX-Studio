@@ -8,6 +8,7 @@ from pathlib import Path
 from sqlite3 import connect
 from tempfile import mkdtemp
 
+from .apptext import apptext
 from . import seed
 from .catalog import Cursor, WORD, decode_game_text, read_file
 from .fields import MAX_LOOT_GRADE
@@ -51,14 +52,14 @@ class MobField:
     def parse(self, value):
         if self.is_text:
             if not isinstance(value, str) or "\0" in value or len(value.encode("utf-8")) > NAME_BYTES:
-                raise ValueError(f"{self.label} accepts up to {NAME_BYTES} UTF-8 bytes and no NUL characters.")
+                raise ValueError(apptext("0_accepts_up_to_1_utf_8_bytes_and", f'{self.label}', f'{NAME_BYTES}'))
             return value
         digits = str(value).strip()
         if digits.isascii() and digits.isdecimal() and len(digits) <= 10:
             number = int(digits)
             if self.minimum <= number <= self.maximum:
                 return number
-        raise ValueError(f"{self.label} must be an integer in {self.range_text}.")
+        raise ValueError(apptext("0_must_be_an_integer_in_1", f'{self.label}', f'{self.range_text}'))
 
 
 def client(key, label, offset, width, note="", *, choices=()):
@@ -175,10 +176,10 @@ class MonsterCatalog:
         reader = Cursor(plain, "Monster.SData")
         count = reader.word()
         if count > min(U16 + 1, (len(plain) - reader.position) // (BODY + 4)):
-            raise ValueError("Invalid Monster.SData record count.")
+            raise ValueError(apptext("invalid_monster_sdata_record_count"))
         self.records = tuple((reader.string(), reader.take(BODY)) for _ in range(count))
         if reader.position != len(plain):
-            raise ValueError("Unexpected trailing bytes in Monster.SData.")
+            raise ValueError(apptext("unexpected_trailing_bytes_in_monster_sdata"))
 
     read = staticmethod(read_file)
 
@@ -197,10 +198,10 @@ class MonsterCatalog:
         if not edits:
             return self.raw
         if not self.writable:
-            raise ValueError("This Monster.SData encryption header is read-only.")
+            raise ValueError(apptext("this_monster_sdata_encryption_header_is_read_only"))
         for mob_id in edits:
             if not 0 <= mob_id < len(self.records):
-                raise ValueError(f"Unknown client MobID {mob_id}.")
+                raise ValueError(apptext("unknown_client_mobid_0", f'{mob_id}'))
         output = bytearray(WORD.pack(len(self.records)))
         expected = {}
         for mob_id, (name, payload) in enumerate(self.records):
@@ -224,7 +225,7 @@ class MonsterCatalog:
         raw = seed.encode_like(self.raw, bytes(output))
         checked = MonsterCatalog(raw)
         if any(checked.row(mob_id) != row for mob_id, row in expected.items()):
-            raise ValueError("Monster.SData failed round-trip verification.")
+            raise ValueError(apptext("monster_sdata_failed_round_trip_verification"))
         return raw
 
 
@@ -265,9 +266,9 @@ def read_monster_db(path):
 
 def save_mobs(path, baseline, edits, backup_root, *, drop_baseline=None, drop_edits=None):
     if not edits and not drop_edits:
-        raise ValueError("No SQLite edits to save.")
+        raise ValueError(apptext("no_sqlite_edits_to_save"))
     if drop_edits and drop_baseline is None:
-        raise ValueError("Reload the SQLite drop table before saving.")
+        raise ValueError(apptext("reload_the_sqlite_drop_table_before_saving"))
     path = path.resolve(strict=True)
     with closing(connect(path.as_uri() + "?mode=rw", uri=True, timeout=5)) as database, database:
         database.execute("PRAGMA trusted_schema=OFF")
@@ -281,28 +282,28 @@ def save_mobs(path, baseline, edits, backup_root, *, drop_baseline=None, drop_ed
             assert_safe_table(database, DROPS)
             for mob_id, slots in drop_edits.items():
                 if mob_id not in current:
-                    raise ValueError(f"Mob {mob_id} is missing from SQLite.")
+                    raise ValueError(apptext("mob_0_is_missing_from_sqlite", f'{mob_id}'))
                 for slot, (grade, rate) in slots.items():
                     previous = drop_baseline.get(mob_id, {}).get(slot, [])
                     stored = current_drops.get(mob_id, {}).get(slot, [])
                     if len(stored) > 1 or stored != previous:
-                        raise ValueError(f"Mob {mob_id}, drop slot {slot} changed or is duplicated in SQLite.")
+                        raise ValueError(apptext("mob_0_drop_slot_1_changed_or_is_duplicated", f'{mob_id}', f'{slot}'))
                     if not (1 <= slot <= 9 and 0 <= grade <= MAX_LOOT_GRADE and 0 <= rate <= drop_rate_max(slot)):
-                        raise ValueError(f"Invalid grade or chance for mob {mob_id}, drop slot {slot}.")
+                        raise ValueError(apptext("invalid_grade_or_chance_for_mob_0_drop_slot", f'{mob_id}', f'{slot}'))
         changes = {}
         for mob_id, patch in edits.items():
             old, stored = baseline.get(mob_id), current.get(mob_id)
             if old is None or stored is None or any(old[field] != stored[field] for field in patch):
-                raise ValueError(f"Mob {mob_id} changed in SQLite. Reload the SQLite data and reopen it.")
+                raise ValueError(apptext("mob_0_changed_in_sqlite_reload_the_sqlite_data", f'{mob_id}'))
             fields = {}
             for name, value in patch.items():
                 field = DB_BY_KEY[name]
                 if field.read_only:
-                    raise ValueError(f"{name} is read-only.")
+                    raise ValueError(apptext("0_is_read_only", f'{name}'))
                 fields[name] = field.parse(value)
             combined = stored | fields
             if fields.keys() & {"Money1", "Money2"} and combined["Money1"] + max(0, combined["Money2"] - 1) > U32:
-                raise ValueError(f"Mob {mob_id}: the highest gold payout exceeds {U32:,}.")
+                raise ValueError(apptext("mob_0_the_highest_gold_payout_exceeds_1", f'{mob_id}', f'{U32:,}'))
             changes[mob_id] = fields
         backup_root.mkdir(mode=0o700, parents=True, exist_ok=True)
         folder = Path(mkdtemp(prefix=datetime.now().strftime("%Y%m%d-%H%M%S-Mobs-"), dir=backup_root))
@@ -315,7 +316,7 @@ def save_mobs(path, baseline, edits, backup_root, *, drop_baseline=None, drop_ed
             values = ", ".join(f"{quote(name)} = ?" for name in fields)
             result = database.execute(f'UPDATE "{TABLE}" SET {values} WHERE "MobID" = ?', (*fields.values(), mob_id))
             if result.rowcount != 1:
-                raise ValueError(f"Could not save mob {mob_id}.")
+                raise ValueError(apptext("could_not_save_mob_0", f'{mob_id}'))
             current[mob_id] |= fields
         for mob_id, slots in (drop_edits or {}).items():
             for slot, (grade, rate) in slots.items():
@@ -326,7 +327,7 @@ def save_mobs(path, baseline, edits, backup_root, *, drop_baseline=None, drop_ed
                         (grade, rate, mob_id, slot),
                     )
                     if result.rowcount != 1:
-                        raise ValueError(f"Could not save mob {mob_id}, drop slot {slot}.")
+                        raise ValueError(apptext("could_not_save_mob_0_drop_slot_1", f'{mob_id}', f'{slot}'))
                 else:
                     database.execute(
                         f'INSERT INTO "{DROPS}" ("MobID", "ItemOrder", "Grade", "DropRate") VALUES (?, ?, ?, ?)',
@@ -334,7 +335,7 @@ def save_mobs(path, baseline, edits, backup_root, *, drop_baseline=None, drop_ed
                     )
                 existing[slot] = [(grade, rate)]
         if mob_rows(database) != current:
-            raise ValueError("Could not verify the SQLite mob edits.")
+            raise ValueError(apptext("could_not_verify_the_sqlite_mob_edits"))
         if drop_edits and drop_rows(database) != current_drops:
-            raise ValueError("Could not verify the SQLite drop edits.")
+            raise ValueError(apptext("could_not_verify_the_sqlite_drop_edits"))
     return (current, current_drops), backup

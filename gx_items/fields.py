@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from .apptext import apptext
 
 MAX_LOOT_GRADE = 5000
 
@@ -24,18 +25,18 @@ class Field:
             try:
                 encoded = value.encode("utf-8", errors="strict")
             except UnicodeEncodeError as error:
-                raise ValueError("This text contains characters that cannot be encoded in UTF-8.") from error
+                raise ValueError(apptext("this_text_contains_characters_that_cannot_be_encoded_in")) from error
             if "\0" in value or len(encoded) > 65535:
-                raise ValueError("Enter UTF-8 text up to 65,535 bytes, without NUL characters.")
+                raise ValueError(apptext("enter_utf_8_text_up_to_65_535_bytes"))
             return value
         minimum, maximum = self.numeric_limits()
         value = value.strip()
         digits = value[1:] if self.signed and value.startswith("-") else value
         if not digits.isascii() or not digits.isdecimal() or len(digits) > 10:
-            raise ValueError(f"Enter an integer from {minimum:,} to {maximum:,}.")
+            raise ValueError(apptext("enter_an_integer_from_0_to_1", f'{minimum:,}', f'{maximum:,}'))
         number = int(value)
         if not minimum <= number <= maximum:
-            raise ValueError(f"Enter an integer from {minimum:,} to {maximum:,}.")
+            raise ValueError(apptext("enter_an_integer_from_0_to_1", f'{minimum:,}', f'{maximum:,}'))
         return number
 
     def sql_value(self, value: str | int) -> str | int:

@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
     QSpinBox, QSplitter, QTabWidget, QTableView, QVBoxLayout, QWidget,
 )
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from .wld import WorldLayout
 from .wld_draft import WorldDraft
 
@@ -32,7 +32,7 @@ class RecordModel(QAbstractTableModel):
     def headerData(self, column, orientation, role):
         if role == Qt.ItemDataRole.DisplayRole:
             if orientation == Qt.Orientation.Horizontal:
-                return self.columns[column][0]
+                return labeltext(self.columns[column][0])
             if self.section.owners:
                 return f"{column} · {self.section.owners[column]}"
             return str(column)
@@ -123,8 +123,8 @@ class WorldLayoutView(QWidget):
         self.new_file = False
         self.draft = None
         self.sections = QComboBox()
-        self.sections.setAccessibleName("WLD section")
-        self.sections.currentTextChanged.connect(self.show_section)
+        self.sections.setAccessibleName(apptext("wld_section"))
+        self.sections.currentIndexChanged.connect(lambda: self.show_section(self.sections.currentData()))
         self.table = QTableView()
         self.table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
         self.add = QPushButton(apptext("add"), clicked=lambda: self.edit_rows("add"))
@@ -181,7 +181,7 @@ class WorldLayoutView(QWidget):
 
     @property
     def section(self):
-        return self.data.sections[self.sections.currentText()]
+        return self.data.sections[self.sections.currentData()]
 
     def load(self, data, new_file=False, minimap=None, *, drafts=None, source=None):
         self.data = self.original = data
@@ -219,9 +219,10 @@ class WorldLayoutView(QWidget):
 
     def populate_sections(self, selection=""):
         self.sections.clear()
-        self.sections.addItems(self.data.sections)
+        for name in self.data.sections:
+            self.sections.addItem(labeltext(name), name)
         if selection:
-            self.sections.setCurrentText(selection)
+            self.sections.setCurrentIndex(self.sections.findData(selection))
 
     def show_section(self, name):
         if not name or self.data is None:
@@ -249,7 +250,7 @@ class WorldLayoutView(QWidget):
             previous = self.data
             self.data = data
             if data.sections.keys() != previous.sections.keys():
-                self.populate_sections(self.sections.currentText())
+                self.populate_sections(self.sections.currentData())
                 self.add_sky.setVisible(data.kind == b"DUN" and "Sky" not in data.sections and data.footer == len(data.raw))
             self.edited.emit()
         return True
@@ -263,7 +264,7 @@ class WorldLayoutView(QWidget):
             self.error(error)
             return
         if data is not None:
-            selection = self.sections.currentText()
+            selection = self.sections.currentData()
             self.data = data
             self.populate_sections(selection)
             self.add_sky.setVisible(data.kind == b"DUN" and "Sky" not in data.sections and data.footer == len(data.raw))

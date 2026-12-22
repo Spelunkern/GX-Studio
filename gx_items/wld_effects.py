@@ -26,7 +26,7 @@ def rotate_effect_basis(basis, axis, degrees):
     pivot = ((0, 1, 0), cross(up, forward), forward)[axis]
     length = hypot(*pivot)
     if not length:
-        raise ValueError("The effect has an invalid orientation.")
+        raise ValueError(apptext("the_effect_has_an_invalid_orientation"))
     pivot = tuple(value/length for value in pivot)
     angle = radians(degrees)
     c, s = cos(angle), sin(angle)
@@ -178,7 +178,7 @@ class EffectTools(QWidget):
             try:
                 path = self.assets.resolve(f"Effect/{library}") if self.assets is not None else None
                 if path is None:
-                    raise ValueError(f"Missing effect library {library}.")
+                    raise ValueError(apptext("missing_effect_library_0", f'{library}'))
                 self.library = read_eft(path.read_bytes())
                 self.effect_names = tuple(name or f"Effect {i}" for i, name in enumerate(self.library.sequence_names))
             except (OSError, ValueError) as error:

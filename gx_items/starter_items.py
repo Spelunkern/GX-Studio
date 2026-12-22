@@ -14,6 +14,7 @@ from pathlib import Path
 from sqlite3 import connect
 from tempfile import mkdtemp
 
+from .apptext import apptext
 from .install import backup_sqlite, sync_folder
 from .workspace import assert_safe_table, quote, read_database
 
@@ -271,10 +272,9 @@ def read_starter_rows(path):
     with closing(read_database(path)) as database:
         if not database.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=? COLLATE NOCASE",
                                 (TABLE,)).fetchone():
-            raise ValueError(f"The database has no {TABLE} table.")
+            raise ValueError(apptext("the_database_has_no_0_table", f'{TABLE}'))
         if not has_identity_columns(database):
-            raise ValueError("The database predates starter-item identity. Start the current GX Server once "
-                             "to upgrade it, then reload.")
+            raise ValueError(apptext("the_database_predates_starter_item_identity_start_the_current"))
         columns = ", ".join(quote(name) for name in COLUMNS)
         return [row_from_record(r) for r in database.execute(f"SELECT {columns} FROM {quote(TABLE)} ORDER BY RowID")]
 
@@ -282,13 +282,13 @@ def read_starter_rows(path):
 def check_row(row):
     if not (playable(row.family, row.job) and 1 <= row.type <= 255 and 1 <= row.type_id <= 255
             and 1 <= row.count <= 65535 and len(row.gems) == 6 and all(0 <= g <= 255 for g in row.gems)):
-        raise ValueError(f"Invalid starter row for race {row.family}, class {row.job}, item {row.item_id}.")
+        raise ValueError(apptext("invalid_starter_row_for_race_0_class_1_item", f'{row.family}', f'{row.job}', f'{row.item_id}'))
     if row.craft and parse_craft(row.craft) is None:
-        raise ValueError(f"Item {row.item_id}: Craftname must be 20 digits.")
+        raise ValueError(apptext("item_0_craftname_must_be_20_digits", f'{row.item_id}'))
     if (row.bag is None) != (row.slot is None):
-        raise ValueError(f"Item {row.item_id}: Bag and Slot are set together.")
+        raise ValueError(apptext("item_0_bag_and_slot_are_set_together", f'{row.item_id}'))
     if row.placed and not (0 <= row.bag <= BAGS and 0 <= row.slot < BAG_SLOTS):
-        raise ValueError(f"Item {row.item_id}: position out of range.")
+        raise ValueError(apptext("item_0_position_out_of_range", f'{row.item_id}'))
 
 
 def save_starter_rows(path, baseline, edited, backup_root):
@@ -297,7 +297,7 @@ def save_starter_rows(path, baseline, edited, backup_root):
     changed = [k for k in sorted(keys)
                if [r for r in baseline if (r.family, r.job) == k] != [r for r in edited if (r.family, r.job) == k]]
     if not changed:
-        raise ValueError("No starter-item edits to save.")
+        raise ValueError(apptext("no_starter_item_edits_to_save"))
     for row in edited:
         check_row(row)
     path = path.resolve(strict=True)
@@ -312,10 +312,10 @@ def save_starter_rows(path, baseline, edited, backup_root):
         database.execute("BEGIN IMMEDIATE")
         assert_safe_table(database, TABLE)
         if not has_identity_columns(database):
-            raise ValueError("The database predates starter-item identity. Start the current GX Server once to upgrade it.")
+            raise ValueError(apptext("the_database_predates_starter_item_identity_start_the_current_2"))
         stored = current_rows(database)
         if stored != list(baseline):
-            raise ValueError("The starter items changed in SQLite. Reload them and apply your edits again.")
+            raise ValueError(apptext("the_starter_items_changed_in_sqlite_reload_them_and"))
         backup_root.mkdir(mode=0o700, parents=True, exist_ok=True)
         folder = Path(mkdtemp(prefix=datetime.now().strftime("%Y%m%d-%H%M%S-StarterItems-"), dir=backup_root))
         backup_sqlite(path, folder / "rapture.sqlite", lambda copy: current_rows(copy) == stored)
@@ -335,5 +335,5 @@ def save_starter_rows(path, baseline, edited, backup_root):
         for key in changed:
             if ([replace(r, row_id=0) for r in final if (r.family, r.job) == key] !=
                     [replace(r, row_id=0) for r in edited if (r.family, r.job) == key]):
-                raise ValueError("Could not save the starter items.")
+                raise ValueError(apptext("could_not_save_the_starter_items"))
     return folder, read_starter_rows(path)

@@ -3,7 +3,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QComboBox, QDialogButtonBox, QGridLayout, QHBoxLayout, QLabel
 from PySide6.QtWidgets import QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from .pickers import IconPicker
 from .skill_catalog import SKILL_FIELDS_BY_NAME, SkillEdits, SkillKey
 from .skill_sheet import SkillSizedDialog
@@ -36,13 +36,13 @@ class MobSkillDialog(SkillSizedDialog):
         self.icon = QPushButton()
         self.icon.setFixedSize(39, 39)
         self.icon.setIconSize(QSize(32, 32))
-        self.icon.setAccessibleName("Select NPC skill icon")
+        self.icon.setAccessibleName(apptext("select_npc_skill_icon"))
         self.icon.setEnabled(self.editable)
         self.icon.setAutoDefault(False)
         self.icon.clicked.connect(self.pick_icon)
         form.addWidget(self.icon, 0, 0, 2, 1)
         for row, (label, name) in enumerate((("Name:", "Name"), ("Spell effect:", "TypeDetail"))):
-            form.addWidget(QLabel(label), row, 1)
+            form.addWidget(QLabel(labeltext(label)), row, 1)
             form.addWidget(self.control(name), row, 2)
         identifiers = QHBoxLayout()
         identifiers.addWidget(QLabel(apptext("id_0", f'{key[0]}')))
@@ -76,7 +76,7 @@ class MobSkillDialog(SkillSizedDialog):
         )):
             for column, (label, name) in enumerate(entries):
                 control = self.control(name)
-                modes.addWidget(QLabel(label), row, column * 2)
+                modes.addWidget(QLabel(labeltext(label)), row, column * 2)
                 if name == "SuccessType":
                     chance = QHBoxLayout()
                     chance.addWidget(control, 1)
@@ -110,7 +110,7 @@ class MobSkillDialog(SkillSizedDialog):
         for row, pool in enumerate(("HP", "SP", "MP"), 1):
             damage.addWidget(QLabel(pool + ":"), row, 0, alignment=Qt.AlignmentFlag.AlignRight)
         for col, (label, prefix) in enumerate(DAMAGE_COLUMNS, 1):
-            damage.addWidget(QLabel(label), 0, col, alignment=Qt.AlignmentFlag.AlignHCenter)
+            damage.addWidget(QLabel(labeltext(label)), 0, col, alignment=Qt.AlignmentFlag.AlignHCenter)
             for row, pool in enumerate(("HP", "SP", "MP"), 1):
                 damage.addWidget(self.control(prefix + pool), row, col, alignment=Qt.AlignmentFlag.AlignHCenter)
         layout.addLayout(damage)

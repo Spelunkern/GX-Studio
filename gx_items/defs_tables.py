@@ -13,6 +13,7 @@ from pathlib import Path
 from sqlite3 import connect
 from tempfile import mkdtemp
 
+from .apptext import apptext
 from .install import backup_sqlite, sync_folder
 from .workspace import assert_safe_table, quote, read_database
 
@@ -80,7 +81,7 @@ def read_rows(path, spec):
     with closing(read_database(path)) as database:
         if not database.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=? COLLATE NOCASE",
                                 (spec.table,)).fetchone():
-            raise ValueError(f"The database has no {spec.table} table.")
+            raise ValueError(apptext("the_database_has_no_0_table", f'{spec.table}'))
         columns = ", ".join(quote(n) for n in spec.stored)
         return [tuple(int(v) for v in r) for r in database.execute(
             f"SELECT {columns} FROM {quote(spec.table)} ORDER BY {spec.order}")]
@@ -91,36 +92,36 @@ def check_rows(spec, rows):
     skip = len(spec.hidden)
     for row in rows:
         if len(row) != len(spec.stored):
-            raise ValueError(f"{spec.title}: malformed row.")
+            raise ValueError(apptext("0_malformed_row", f'{spec.title}'))
         for column, value in zip(spec.columns, row[skip:]):
             if not column.low <= value <= column.high:
-                raise ValueError(f"{spec.title}: {column.label} {value} is outside {column.low}-{column.high}.")
+                raise ValueError(apptext("0_1_2_is_outside_3_4", f'{spec.title}', f'{column.label}', f'{value}', f'{column.low}', f'{column.high}'))
     keys = [tuple(r[skip + i] for i, c in enumerate(spec.columns) if c.key) for r in rows]
     if len(set(keys)) != len(keys):
-        raise ValueError(f"{spec.title}: duplicate rows.")
+        raise ValueError(apptext("0_duplicate_rows", f'{spec.title}'))
     if spec is EXP:
         previous = [0, 0]
         for n, (level, exp) in enumerate(rows, 1):
             if level != n:
-                raise ValueError("Experience levels must be consecutive from 1.")
+                raise ValueError(apptext("experience_levels_must_be_consecutive_from_1"))
             if exp < previous[1] or (level > 2 and previous[1] == previous[0]):
-                raise ValueError(f"Experience at level {level} must not fall, and may repeat only once.")
+                raise ValueError(apptext("experience_at_level_0_must_not_fall_and_may", f'{level}'))
             previous = [previous[1], exp]
         if not rows:
-            raise ValueError("The experience table cannot be empty.")
+            raise ValueError(apptext("the_experience_table_cannot_be_empty"))
     if spec is STATUS:
         for job in {r[2] for r in rows}:
             levels = sorted(r[1] for r in rows if r[2] == job)
             if levels != list(range(1, len(levels) + 1)):
-                raise ValueError(f"{JOBS[job]}: levels must be consecutive from 1.")
+                raise ValueError(apptext("0_levels_must_be_consecutive_from_1", f'{JOBS[job]}'))
     if spec is CLASS and not rows:
-        raise ValueError("The class table cannot be empty.")
+        raise ValueError(apptext("the_class_table_cannot_be_empty"))
 
 
 def save_rows(path, spec, baseline, edited, backup_root):
     """Replace the table with the edited rows, atomically, after a backup and a concurrency check."""
     if list(baseline) == list(edited):
-        raise ValueError(f"No {spec.title} edits to save.")
+        raise ValueError(apptext("no_0_edits_to_save", f'{spec.title}'))
     check_rows(spec, edited)
     path = path.resolve(strict=True)
     columns = ", ".join(quote(n) for n in spec.stored)
@@ -136,7 +137,7 @@ def save_rows(path, spec, baseline, edited, backup_root):
         assert_safe_table(database, spec.table)
         stored = current(database)
         if stored != list(baseline):
-            raise ValueError(f"{spec.title} changed in SQLite. Reload it and apply your edits again.")
+            raise ValueError(apptext("0_changed_in_sqlite_reload_it_and_apply_your", f'{spec.title}'))
         backup_root.mkdir(mode=0o700, parents=True, exist_ok=True)
         folder = Path(mkdtemp(prefix=datetime.now().strftime("%Y%m%d-%H%M%S-") + spec.title.replace(" ", "") + "-",
                               dir=backup_root))
@@ -148,7 +149,7 @@ def save_rows(path, spec, baseline, edited, backup_root):
         for row in edited:
             database.execute(f"INSERT INTO {quote(spec.table)}({columns}) VALUES({marks})", row)
         if [r[len(spec.hidden):] for r in current(database)] != [r[len(spec.hidden):] for r in edited]:
-            raise ValueError(f"Could not save {spec.title}.")
+            raise ValueError(apptext("could_not_save_0", f'{spec.title}'))
     return folder, read_rows(path, spec)
 
 
@@ -166,8 +167,7 @@ def apply_per_level(rows, jobs, rules):
             for name, (start, step) in rules.items():
                 column, value = STATUS.columns[names.index(name)], start + step * (row[1] - 1)
                 if not column.low <= value <= column.high:
-                    raise ValueError(f"{name} at level {row[1]} would be {value:,}, outside "
-                                     f"{column.low:,}-{column.high:,}.")
+                    raise ValueError(apptext("0_at_level_1_would_be_2_outside_3", f'{name}', f'{row[1]}', f'{value:,}', f'{column.low:,}', f'{column.high:,}'))
                 row[1 + names.index(name)] = value
         out.append(tuple(row))
     return out

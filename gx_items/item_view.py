@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, Q
 from PySide6.QtWidgets import QHBoxLayout, QInputDialog, QLabel, QLayout, QLineEdit, QMessageBox, QPlainTextEdit
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from .catalog import Edits, Item, Scalar
 from .consumable_fields import CONSUMABLES, resolved_skill_id
 from .pet_view import PetStrip
@@ -243,7 +243,7 @@ class ItemModel(QAbstractTableModel):
     def headerData(self, section, orientation, role=DISPLAY):
         if role == DISPLAY and orientation == Qt.Orientation.Horizontal:
             column = self.columns[section]
-            return HEADINGS.get(column, column)
+            return labeltext(HEADINGS.get(column, column))
         return None
 
     def value(self, item: Item, name: str) -> Scalar:
@@ -287,7 +287,7 @@ class ItemModel(QAbstractTableModel):
             return None
         if column == "Faction":
             country = int(self.value(item, "Country"))
-            return FACTIONS[country] if country < len(FACTIONS) else str(country)
+            return labeltext(FACTIONS[country]) if country < len(FACTIONS) else str(country)
         column = {"MountModel": "Range", "MountSeats": "AttackTime", "MountCooldown": "ReqIg"}.get(column, column)
         return self.value(item, column)
 
@@ -418,7 +418,7 @@ class ItemDialog(QDialog):
         if title == "Item Definition":
             keys = QHBoxLayout()
             for label, value in (("Type", family), ("TypeID", item.type_id)):
-                keys.addWidget(QLabel(label + ":"))
+                keys.addWidget(QLabel(labeltext(label) + ":"))
                 field = QLineEdit(str(value))
                 field.setReadOnly(True)
                 field.setFixedWidth(45)
@@ -437,7 +437,7 @@ class ItemDialog(QDialog):
         self.icon = QPushButton()
         self.icon.setFixedSize(54, 36)
         self.icon.setIconSize(QSize(32, 32))
-        self.icon.setAccessibleName("Select inventory icon")
+        self.icon.setAccessibleName(apptext("select_inventory_icon_2"))
         self.icon.setShortcut(QKeySequence(Qt.Key.Key_F4))
         self.icon.clicked.connect(self.pick_icon)
         self.control("Icon").hide()
@@ -447,7 +447,7 @@ class ItemDialog(QDialog):
             identity += ((self.model_field, "Costume ID:" if family == 150 else "pet.MON record:" if family == 120 else "wing.MON record:" if family == 121 else "Auras.ini ID:" if family == 125 else "Model:"),)
         identity += (("ReqDex", "Color:"),)
         for row, (name, label) in enumerate(identity):
-            first.addWidget(QLabel(label), row, 1)
+            first.addWidget(QLabel(labeltext(label)), row, 1)
             first.addWidget(self.control(name), row, 2)
         outer.addLayout(first)
         outer.addWidget(QLabel(apptext("description_2")))
@@ -651,7 +651,7 @@ class ItemDialog(QDialog):
         elif options and isinstance(value, int):
             control = QComboBox()
             for code, label in options:
-                control.addItem(label, code)
+                control.addItem(labeltext(label), code)
             index = control.findData(value)
             if index < 0:
                 control.addItem(apptext("0_original", f'{value}'), value)
@@ -690,7 +690,7 @@ class ItemDialog(QDialog):
                 layout.setColumnMinimumWidth(pair * 2 + 1, stat_width)
         for row, entries in enumerate(rows):
             for pair, (label, name) in enumerate(entries):
-                layout.addWidget(QLabel(label + ":"), row, pair * 2)
+                layout.addWidget(QLabel(labeltext(label) + ":"), row, pair * 2)
                 control = self.control(name)
                 if isinstance(control, QLineEdit):
                     control.setFixedWidth(68 if name in ("BuyPrice", "SellPrice") else 55 if name == "ReqLuc" else 40)
@@ -813,7 +813,7 @@ class ItemDialog(QDialog):
                         rank = FIELDS_BY_NAME["AttackTime"].parse(self.controls["AttackTime"].text())
                         special = FIELDS_BY_NAME["Special"].parse(self.controls["Special"].text())
                         if resolved_skill_id(self.item.item_id, skill & 0xff, rank, special) != skill:
-                            raise ValueError("This skill ID cannot be represented for this item in Item.SData.")
+                            raise ValueError(apptext("this_skill_id_cannot_be_represented_for_this_item"))
                         text = str(skill & 0xff)
                 result[name] = FIELDS_BY_NAME[name].parse(text)
             except ValueError as error:
@@ -826,7 +826,7 @@ class ItemDialog(QDialog):
             if control.isEnabled() and (maximum != self.initial["AttackAdd"] or "Attack" in result):
                 try:
                     if not maximum.isascii() or not maximum.isdecimal():
-                        raise ValueError("Enter an integer attack maximum.")
+                        raise ValueError(apptext("enter_an_integer_attack_maximum"))
                     minimum = int(result.get("Attack", self.model.value(self.item, "Attack")))
                     variance = FIELDS_BY_NAME["AttackAdd"].parse(str(int(maximum) - minimum))
                 except ValueError as error:

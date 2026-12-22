@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from struct import Struct
 
+from .apptext import apptext
 from .catalog import Cursor, WORD, decode_text
 
 ROW = Struct("<6i")
@@ -42,12 +43,12 @@ def name_at(names: tuple[bytes, ...], index: int) -> str:
 class ItmCatalog:
     def __init__(self, raw: bytes):
         if len(raw) > MAX_BYTES:
-            raise ValueError("The ITM file exceeds 32 MiB.")
+            raise ValueError(apptext("the_itm_file_exceeds_32_mib"))
         self.raw = raw
         reader = Cursor(raw, "ITM")
         self.signature = reader.take(3)
         if self.signature not in SIGNATURES:
-            raise ValueError("Expected an ITM or IT2 model table.")
+            raise ValueError(apptext("expected_an_itm_or_it2_model_table"))
         self.meshes, self.textures = (
             tuple(reader.string() for _ in range(self.count(reader, 4))) for _ in range(2)
         )
@@ -57,18 +58,18 @@ class ItmCatalog:
             values = ROW.unpack(reader.take(ROW.size))
             variant = values[4]
             if variant not in (0, 1):
-                raise ValueError(f"Unsupported ITM model record format {variant}.")
+                raise ValueError(apptext("unsupported_itm_model_record_format_0", f'{variant}'))
             extended = reader.take(EXTENDED.size) if variant else b""
             records.append(ItmRecord(*values, extended, reader.take(binding_size)))
         if reader.position != len(raw):
-            raise ValueError(f"Unexpected bytes after the ITM records at byte {reader.position}.")
+            raise ValueError(apptext("unexpected_bytes_after_the_itm_records_at_byte_0", f'{reader.position}'))
         self.records = tuple(records)
 
     @staticmethod
     def count(reader, stride):
         count = reader.word()
         if count > (len(reader.data) - reader.position) // stride:
-            raise ValueError(f"Invalid ITM count at byte {reader.position}.")
+            raise ValueError(apptext("invalid_itm_count_at_byte_0", f'{reader.position}'))
         return count
 
     @staticmethod
@@ -98,5 +99,5 @@ class ItmCatalog:
         raw = bytes(output)
         check = ItmCatalog(raw)
         if (check.meshes, check.textures, check.records) != (meshes, textures, records):
-            raise ValueError("ITM failed round-trip verification.")
+            raise ValueError(apptext("itm_failed_round_trip_verification"))
         return raw

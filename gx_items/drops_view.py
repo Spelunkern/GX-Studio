@@ -50,7 +50,7 @@ def selection_slots(mobs, baseline, edits):
 def load_sources(database, client):
     rows, drops = read_monster_db(database)
     if drops is None:
-        raise ValueError(f"The SQLite database is missing {DROPS}.")
+        raise ValueError(apptext("the_sqlite_database_is_missing_0", f'{DROPS}'))
     grades = {}
     for identity, item in sorted(read_catalog(database).items()):
         grade = item.get("Grade") or 0
@@ -104,14 +104,14 @@ class DropsWindow(QMainWindow):
         left = QVBoxLayout()
         columns.addLayout(left, 3)
         self.maps = QComboBox()
-        self.maps.setAccessibleName("Server map")
+        self.maps.setAccessibleName(apptext("server_map"))
         self.maps.currentIndexChanged.connect(self.change_map)
         left.addWidget(self.maps)
         self.areas = QComboBox()
-        self.areas.setAccessibleName("Spawn area")
+        self.areas.setAccessibleName(apptext("spawn_area"))
         self.areas.currentIndexChanged.connect(self.refresh_list)
         left.addWidget(self.areas)
-        self.search = QLineEdit(placeholderText="Find MobID or name", clearButtonEnabled=True)
+        self.search = QLineEdit(placeholderText=apptext("find_mobid_or_name"), clearButtonEnabled=True)
         self.search.textChanged.connect(self.refresh_list)
         left.addWidget(self.search)
         self.mobs = QListWidget()

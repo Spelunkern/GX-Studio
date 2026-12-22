@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from struct import Struct
 
+from .apptext import apptext
 from . import seed
 from .fields import FIELDS_BY_NAME, Field
 from .legacy_text import decode_legacy
@@ -54,7 +55,7 @@ class Cursor:
     def take(self, size: int) -> bytes:
         end = self.position + size
         if end > len(self.data):
-            raise ValueError(f"{self.filename} is truncated at byte {self.position}.")
+            raise ValueError(apptext("0_is_truncated_at_byte_1", f'{self.filename}', f'{self.position}'))
         result = self.data[self.position:end]
         self.position = end
         return result
@@ -70,12 +71,12 @@ def read_items(plain: bytes) -> dict[int, Item]:
     cursor = Cursor(plain)
     groups = cursor.word()
     if not 1 <= groups <= 255:
-        raise ValueError("The family count does not match the GX EP5 format.")
+        raise ValueError(apptext("the_family_count_does_not_match_the_gx_ep5"))
     items = {}
     for family in range(1, groups + 1):
         count = cursor.word()
         if count > 255:
-            raise ValueError(f"Family {family} exceeds the EP5 limit of 255 records.")
+            raise ValueError(apptext("family_0_exceeds_the_ep5_limit_of_255_records", f'{family}'))
         for _ in range(count):
             start = cursor.position
             name = cursor.string()
@@ -88,10 +89,10 @@ def read_items(plain: bytes) -> dict[int, Item]:
             item_type, type_id = record[:2]
             item_id = item_type * 1000 + type_id
             if item_type != family or not type_id or item_id in items:
-                raise ValueError(f"Invalid or duplicate identity: {item_type}/{type_id} in family {family}.")
+                raise ValueError(apptext("invalid_or_duplicate_identity_0_1_in_family_2", f'{item_type}', f'{type_id}', f'{family}'))
             items[item_id] = Item(item_id, family, type_id, start, description, body)
     if cursor.position != len(plain):
-        raise ValueError(f"The catalog contains {len(plain) - cursor.position} trailing bytes.")
+        raise ValueError(apptext("the_catalog_contains_0_trailing_bytes", f'{len(plain) - cursor.position}'))
     return items
 
 
@@ -99,7 +100,7 @@ def read_file(path: Path) -> bytes:
     with path.open("rb") as file:
         raw = file.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
-        raise ValueError("The catalog exceeds the GX limit of 16 MiB.")
+        raise ValueError(apptext("the_catalog_exceeds_the_gx_limit_of_16_mib"))
     return raw
 
 
@@ -150,7 +151,7 @@ class Catalog:
         if not edits:
             return self.raw
         if not self.writable:
-            raise ValueError("This encrypted file is read-only.")
+            raise ValueError(apptext("this_encrypted_file_is_read_only"))
         output = bytearray()
         offset = 0
         for item_id in sorted(edits, key=lambda key: self.items[key].start):
@@ -162,11 +163,11 @@ class Catalog:
         if output == self.plain:
             return self.raw
         if len(output) > MAX_BYTES:
-            raise ValueError("The edited catalog exceeds the GX limit of 16 MiB.")
+            raise ValueError(apptext("the_edited_catalog_exceeds_the_gx_limit_of_16"))
         raw = seed.encode_like(self.raw, bytes(output))
         if len(raw) > MAX_BYTES:
-            raise ValueError("The encrypted catalog exceeds the GX limit of 16 MiB.")
+            raise ValueError(apptext("the_encrypted_catalog_exceeds_the_gx_limit_of_16"))
         verified = Catalog(raw)
         if verified.plain != output or verified.items.keys() != self.items.keys():
-            raise ValueError("Could not verify the generated catalog.")
+            raise ValueError(apptext("could_not_verify_the_generated_catalog"))
         return raw

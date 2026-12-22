@@ -231,7 +231,7 @@ class RegionTools(QWidget):
         else:
             self.reference.setVisible(index < 0 and kind == 2)
             if index < 0 and kind == 2:
-                self.reference.setPlainText("This WLD has no music zones.")
+                self.reference.setPlainText(apptext("this_wld_has_no_music_zones"))
         self.show_links()
         self.selection_changed.emit()
 
@@ -307,11 +307,11 @@ class RegionTools(QWidget):
         low = tuple(a - b for a, b in zip(center, (12, 6, 12))) if add else coords[::2]
         high = tuple(a + b for a, b in zip(center, (12, 6, 12))) if add else coords[1::2]
         if kind != 1 and any(a > b for a, b in zip(low, high)):
-            self.document.error(ValueError("Each minimum coordinate must be less than or equal to its maximum."))
+            self.document.error(ValueError(apptext("each_minimum_coordinate_must_be_less_than_or_equal")))
             return
         radius = {1: 16, 2: 0}.get(kind, 48) if add else self.radius.value()
         if kind not in (2, 3) and radius < 0:
-            self.document.error(ValueError("Radius cannot be negative."))
+            self.document.error(ValueError(apptext("radius_cannot_be_negative")))
             return
         name = self.asset.currentText().strip()
         try:
@@ -332,7 +332,7 @@ class RegionTools(QWidget):
                     data = data.add_record(data.sections[SECTION[kind]])
                 if kind in (1, 2):
                     if not name:
-                        raise ValueError("Choose an audio file first.")
+                        raise ValueError(apptext("choose_an_audio_file_first"))
                     catalog = "Music assets" if kind == 2 else "Sound assets"
                     data, asset = self.asset_index(data, catalog, name)
                     edits = enumerate((asset, *center, radius) if kind == 1 else (*low, *high, radius, asset))
@@ -343,7 +343,7 @@ class RegionTools(QWidget):
                     if mode == 2 and (original[9] != 2 or name != original[7]):
                         available = {Path(image).stem.casefold() for image in self.images}
                         if not name or Path(name).stem.casefold() not in available:
-                            raise ValueError("Choose a banner image from the workspace.")
+                            raise ValueError(apptext("choose_a_banner_image_from_the_workspace"))
                         edits.append((7, name))
                 for column, value in edits:
                     section = data.sections[SECTION[kind]]

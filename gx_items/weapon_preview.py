@@ -7,6 +7,7 @@ from struct import Struct
 
 import numpy as np
 
+from .apptext import apptext
 from .equipment_models import Cursor, I32, ModelFormatError, WEAPON_TYPES, basename
 from .effect_preview import (
     EffectMaterial, EffectPreviewRenderer, IDENTITY, MAX_EMITTERS, QUAD, QUAD_FACES, QUAD_UV, project_particle,
@@ -182,7 +183,7 @@ class WeaponPreviewRenderer(EffectPreviewRenderer):
                             raise ModelFormatError(f"Unsupported layer {i + 1}.")
                         path = f"Effect/DDS/{basename(emitter.texture)}"
                         if self.effects.assets.resolve(path) is None:
-                            raise FileNotFoundError(f"Missing {path}")
+                            raise FileNotFoundError(apptext("missing_0_2", f'{path}'))
                         effects.append(EnchantLayer(emitter, self.effects.texture(path), i * 977 + record))
                     except (OSError, ValueError) as error:
                         problems.append(f"SEFF #{record}: {error}")

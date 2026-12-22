@@ -60,7 +60,7 @@ def parse_fields(codec, labels, fields):
                 raise ValueError
             Struct("<" + code).pack(value)
         except (ValueError, OverflowError, StructError) as error:
-            raise ValueError(f"Enter a valid value for {label}.") from error
+            raise ValueError(apptext("enter_a_valid_value_for_0", f'{label}')) from error
         values.append(value)
     # Normalize floats to the precision stored in the file.
     return codec.unpack(codec.pack(*values))
@@ -196,12 +196,12 @@ class MapRecordDialog(QDialog):
         try:
             self.values = parse_fields(self.codec, self.labels, self.fields)
             if self.spec is SPECS["NPC"] and not (0 <= self.values[0] <= 255 and 0 <= self.values[1] <= 65535):
-                raise ValueError("NPC type must fit in 0–255 and the type ID in 0–65,535.")
+                raise ValueError(apptext("npc_type_must_fit_in_0_255_and_the"))
             if self.spec is SPECS["NPC"] and not self.nested:
-                raise ValueError("Add at least one position for the NPC.")
+                raise ValueError(apptext("add_at_least_one_position_for_the_npc"))
             if self.spec is SPECS["Portals"] and ((self.values[5] and self.values[4] > self.values[5])
                                                    or self.values[6] > 65535):
-                raise ValueError("Check the level range and target map ID.")
+                raise ValueError(apptext("check_the_level_range_and_target_map_id"))
         except ValueError as error:
             QMessageBox.warning(self, self.windowTitle(), str(error))
             return

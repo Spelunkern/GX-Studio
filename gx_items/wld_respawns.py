@@ -80,14 +80,14 @@ class RespawnTools(ActorTools):
             if operation == "add":
                 faction = dialog.values[3]
                 if faction not in (0, 1, 2, 3):
-                    self.document.error("Use 0 or 3 for both factions, 1 for Light, or 2 for Fury.")
+                    self.document.error(apptext("use_0_or_3_for_both_factions_1_for"))
                     return
                 groups.append(SpawnArea(faction, 0, ((*point, *point),)))
             else:
                 shift = tuple(new-old for new, old in zip(point, center(box)))
                 moved = tuple(value+delta for value, delta in zip(box, shift*2))
                 if not all(isfinite(v) and abs(v) <= 3.402823466e38 for v in moved):
-                    self.document.error("Respawn box exceeds the coordinate range.")
+                    self.document.error(apptext("respawn_box_exceeds_the_coordinate_range"))
                     return
                 groups[gi] = replace(group, boxes=group.boxes[:bi] + (moved,) + group.boxes[bi+1:])
         self.commit_server(replace(self.server, spawns=tuple(groups)), operation, index)

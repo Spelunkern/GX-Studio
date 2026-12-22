@@ -9,7 +9,7 @@ def quest_panel(references: QuestReferences | None) -> QTreeWidget | None:
     if references is None or not (references.quests or references.mobs):
         return None
     tree = QTreeWidget()
-    tree.setAccessibleName("Quest references")
+    tree.setAccessibleName(apptext("quest_references"))
     tree.setHeaderLabels((apptext("id"), apptext("name_2"), apptext("relation")))
     tree.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
     tree.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)

@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from . import defs_tables as dt
 
 
@@ -17,31 +17,31 @@ class DefsTableWindow(QMainWindow):
         self.database = None
         self.baseline, self.rows = [], []
         self.skip = len(spec.hidden)
-        self.setWindowTitle(spec.title)
+        self.setWindowTitle(labeltext(spec.title))
         self.resize(900 if len(spec.columns) < 8 else 1280, 640)
         page = QWidget()
         layout = QVBoxLayout(page)
         top = QHBoxLayout()
-        self.source = QLabel(apptext("select_a_gx_sqlite_database_to_edit_0", f'{spec.title.lower()}'))
+        self.source = QLabel(apptext("select_a_gx_sqlite_database_to_edit_0", labeltext(spec.title).lower()))
         self.source.setTextFormat(Qt.TextFormat.PlainText)
         top.addWidget(self.source, 1)
         self.filter = QComboBox()
         if spec.group:
-            self.filter.addItems(spec.group_names)
+            self.filter.addItems([labeltext(name) for name in spec.group_names])
             self.filter.currentIndexChanged.connect(self.fill)
             top.addWidget(self.filter)
         else:
             self.filter.hide()
         self.reload_button = QPushButton(apptext("reload_2"), clicked=lambda: self.open(reload=True))
-        self.save_button = QPushButton(apptext("save_0", f'{spec.title}'), clicked=self.save)
+        self.save_button = QPushButton(apptext("save_0", labeltext(spec.title)), clicked=self.save)
         top.addWidget(self.reload_button)
         top.addWidget(self.save_button)
         layout.addLayout(top)
-        note = QLabel(spec.info)
+        note = QLabel(labeltext(spec.info))
         note.setWordWrap(True)
         layout.addWidget(note)
         self.table = QTableWidget(0, len(spec.columns))
-        self.table.setHorizontalHeaderLabels([c.label for c in spec.columns])
+        self.table.setHorizontalHeaderLabels([labeltext(c.label) for c in spec.columns])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.verticalHeader().hide()
         self.table.itemChanged.connect(self.edited)
@@ -97,14 +97,14 @@ class DefsTableWindow(QMainWindow):
         if studio.task is not None:
             return
         if not studio.connection.connected:
-            QMessageBox.warning(studio, spec.title, apptext("select_a_connected_gx_sqlite_database_first"))
+            QMessageBox.warning(studio, labeltext(spec.title), apptext("select_a_connected_gx_sqlite_database_first"))
             return
         database = studio.connection.path
         if not reload and database == self.database:
             studio.show_editor(self)
             return
         if self.changed() and QMessageBox.question(
-            self, apptext("unsaved_0", f'{spec.title}'), apptext("discard_the_staged_0_edits_and_reload", f'{spec.title.lower()}'),
+            self, apptext("unsaved_0", labeltext(spec.title)), apptext("discard_the_staged_0_edits_and_reload", labeltext(spec.title).lower()),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         ) != QMessageBox.StandardButton.Discard:
@@ -118,12 +118,12 @@ class DefsTableWindow(QMainWindow):
             self.fill()
             studio.show_editor(self)
 
-        studio.run_task(apptext("loading_0", f'{spec.title.lower()}'), lambda: dt.read_rows(database, spec), loaded)
+        studio.run_task(apptext("loading_0", labeltext(spec.title).lower()), lambda: dt.read_rows(database, spec), loaded)
 
     def clear(self):
         self.close()
         self.database, self.baseline, self.rows, self.shown = None, [], [], []
-        self.source.setText(apptext("select_a_gx_sqlite_database_to_edit_0", f'{self.spec.title.lower()}'))
+        self.source.setText(apptext("select_a_gx_sqlite_database_to_edit_0", labeltext(self.spec.title).lower()))
         self.fill()
 
     # --- table ---
@@ -157,7 +157,7 @@ class DefsTableWindow(QMainWindow):
             if not column.low <= value <= column.high:
                 raise ValueError
         except ValueError:
-            self.statusBar().showMessage(apptext("0_must_be_a_whole_number_from_1_to", f'{column.label}', f'{column.low:,}', f'{column.high:,}'))
+            self.statusBar().showMessage(apptext("0_must_be_a_whole_number_from_1_to", labeltext(column.label), f'{column.low:,}', f'{column.high:,}'))
             value = old
         row = list(self.rows[index])
         row[self.skip + col] = value
@@ -212,7 +212,7 @@ class DefsTableWindow(QMainWindow):
         try:
             self.rows = dt.apply_per_level(self.rows, jobs, rules)
         except ValueError as error:
-            QMessageBox.warning(self, self.spec.title, str(error))
+            QMessageBox.warning(self, labeltext(self.spec.title), str(error))
             return
         self.fill()
 
@@ -249,9 +249,9 @@ class DefsTableWindow(QMainWindow):
         try:
             dt.check_rows(spec, self.rows)
         except ValueError as error:
-            QMessageBox.warning(self, spec.title, str(error))
+            QMessageBox.warning(self, labeltext(spec.title), str(error))
             return
-        if QMessageBox.question(self, apptext("save_0", f'{spec.title}'), apptext("save_0_to_sqlite", f'{spec.title.lower()}'),
+        if QMessageBox.question(self, apptext("save_0", labeltext(spec.title)), apptext("save_0_to_sqlite", labeltext(spec.title).lower()),
                                 QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
                                 QMessageBox.StandardButton.Cancel) != QMessageBox.StandardButton.Save:
             return
@@ -261,6 +261,6 @@ class DefsTableWindow(QMainWindow):
             folder, rows = result
             self.baseline, self.rows = rows, list(rows)
             self.fill()
-            self.statusBar().showMessage(apptext("0_saved_backup_1", f'{spec.title}', f'{folder}'))
+            self.statusBar().showMessage(apptext("0_saved_backup_1", labeltext(spec.title), f'{folder}'))
 
-        self.studio.run_task(apptext("saving_0", f'{spec.title.lower()}'), lambda: dt.save_rows(path, spec, baseline, edited, backups), saved)
+        self.studio.run_task(apptext("saving_0", labeltext(spec.title).lower()), lambda: dt.save_rows(path, spec, baseline, edited, backups), saved)

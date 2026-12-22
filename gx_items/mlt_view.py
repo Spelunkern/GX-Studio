@@ -3,7 +3,7 @@ from dataclasses import replace
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QComboBox, QFormLayout, QHBoxLayout, QMessageBox, QVBoxLayout
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from .catalog import decode_text
 from .equipment_models import BODIES, ModelAssets, armor_choice, armor_pose, basename
 from .equipment_preview import AnimatedPreview
@@ -57,7 +57,7 @@ class MltEditor(SkillSizedDialog):
                                          self.refresh_preview)
         self.alpha = QComboBox()
         for value, label in enumerate(ALPHA_MODES):
-            self.alpha.addItem(label, value)
+            self.alpha.addItem(labeltext(label), value)
         if not 0 <= record.alpha < len(ALPHA_MODES):
             self.alpha.addItem(apptext("0_no_cutout", f'{record.alpha}'), record.alpha)
         self.alpha.setCurrentIndex(self.alpha.findData(record.alpha))

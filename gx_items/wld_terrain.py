@@ -9,6 +9,7 @@ from struct import pack, unpack_from
 import numpy as np
 from PIL import Image
 
+from .apptext import apptext
 from .equipment_models import ModelAssets
 from .wld import WorldLayout
 
@@ -186,7 +187,7 @@ class MaskSource:
     def paint_dabs(self, data, points, radius, strength, hardness, slot, exposure=1, fractions=None):
         layers = data.sections["Terrain layers"]
         if not 0 <= slot < min(layers.count, 8) or not data.record(layers, slot)[0]:
-            raise ValueError("Choose a terrain layer with a texture.")
+            raise ValueError(apptext("choose_a_terrain_layer_with_a_texture"))
         masks = dict(data.terrain_masks)
         sections = 2 if data.size >= 1536 else 1
         extent = data.size / sections

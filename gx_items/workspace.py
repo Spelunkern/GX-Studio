@@ -7,6 +7,7 @@ from sqlite3 import Connection, connect
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
+from .apptext import apptext
 from .catalog import Catalog, Edits, Item, Scalar, read_file
 from .fields import FIELDS, FIELDS_BY_NAME
 
@@ -59,7 +60,7 @@ def assert_safe_table(database: Connection, table: str = TABLE) -> None:
         "SELECT type, sql FROM sqlite_schema WHERE tbl_name = ? COLLATE NOCASE", (table,)
     ).fetchall()
     if not any(kind == "table" and ddl and ddl.upper().startswith("CREATE TABLE") for kind, ddl in schema):
-        raise ValueError(f"{table} is not a GX SQLite table.")
+        raise ValueError(apptext("0_is_not_a_gx_sqlite_table", f'{table}'))
     allowed = {identity_trigger(table)} if table in (
         TABLE, SKILL_TABLE, NPC_SKILL_TABLE, "PS_GameDefs_Mobs", "PS_GameDefs_MobItems", "PS_GameDefs_BaseItemsDefs",
         "PS_GameDefs_StatusDefs",
@@ -67,12 +68,12 @@ def assert_safe_table(database: Connection, table: str = TABLE) -> None:
     if table == NPC_SKILL_TABLE:
         allowed.add(NPC_IDENTITY_TRIGGER.strip())
     if any(kind == "trigger" and ddl not in allowed for kind, ddl in schema):
-        raise ValueError(f"{table} has custom triggers that need review.")
+        raise ValueError(apptext("0_has_custom_triggers_that_need_review", f'{table}'))
     if database.execute(
         "SELECT 1 FROM sqlite_schema AS m, pragma_foreign_key_list(m.name) AS f "
         "WHERE m.type = 'table' AND f.[table] = ? COLLATE NOCASE LIMIT 1", (table,)
     ).fetchone():
-        raise ValueError(f"{table} has external references that need review.")
+        raise ValueError(apptext("0_has_external_references_that_need_review", f'{table}'))
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,7 +110,7 @@ class Workspace:
                 column = field.column if self.database_path and include_sql else ""
                 row = self.sql_rows.get(item_id)
                 if column and row is None:
-                    raise ValueError(f"Item {item_id} has no unique SQLite row for {column}.")
+                    raise ValueError(apptext("item_0_has_no_unique_sqlite_row_for_1", f'{item_id}', f'{column}'))
                 changes.append(Change(
                     item, name, before, after, column,
                     row[column] if column and row is not None else None,
@@ -127,7 +128,7 @@ class Workspace:
             with copy:
                 self._apply_database(copy, [change for change in changes if change.column])
             if copy.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
-                raise ValueError("The SQLite copy failed its integrity check.")
+                raise ValueError(apptext("the_sqlite_copy_failed_its_integrity_check"))
 
     def _apply_database(self, database: Connection, changes: list[Change]) -> None:
         if not changes:
@@ -138,7 +139,7 @@ class Workspace:
             item = change.item
             row = current.get(item.item_id)
             if row is None or row[change.column] != change.sql_before:
-                raise ValueError(f"SQLite changed for {item.item_id}/{change.column}. Reopen the catalog.")
+                raise ValueError(apptext("sqlite_changed_for_0_1_reopen_the_catalog", f'{item.item_id}', f'{change.column}'))
         for change in changes:
             item = change.item
             identity = (item.item_id, item.family, item.type_id)
@@ -148,14 +149,14 @@ class Workspace:
             )
             stored = database.execute(f'SELECT {column} FROM "{TABLE}" WHERE {KEY}', identity).fetchall()
             if result.rowcount != 1 or stored != [(change.sql_after,)]:
-                raise ValueError(f"Could not verify item {item.item_id} in SQLite.")
+                raise ValueError(apptext("could_not_verify_item_0_in_sqlite", f'{item.item_id}'))
 
     def export(self, parent: Path, edits: Edits) -> Path:
         changes = self.changes(edits)
         if not changes:
-            raise ValueError("Make at least one change before exporting.")
+            raise ValueError(apptext("make_at_least_one_change_before_exporting"))
         if read_file(self.source) != self.catalog.raw:
-            raise ValueError("Item.SData changed after opening. Reopen the catalog.")
+            raise ValueError(apptext("item_sdata_changed_after_opening_reopen_the_catalog"))
         raw = self.catalog.encode(edits)
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         destination = parent / f"GX Items {stamp}-{uuid4().hex[:8]}"
@@ -167,7 +168,7 @@ class Workspace:
             if self.database_path:
                 self._copy_database(stage / "rapture.sqlite", changes)
             if read_file(self.source) != self.catalog.raw:
-                raise ValueError("Item.SData changed during export. Reopen the catalog.")
+                raise ValueError(apptext("item_sdata_changed_during_export_reopen_the_catalog"))
             if destination.exists():
                 raise FileExistsError(destination)
             stage.rename(destination)

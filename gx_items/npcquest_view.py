@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMai
 from PySide6.QtWidgets import QPushButton, QScrollArea, QSizePolicy, QSpinBox, QTabBar, QTableView, QTreeWidget, QTreeWidgetItem
 from PySide6.QtWidgets import QToolButton, QVBoxLayout, QWidget
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from . import themes
 from .catalog import Catalog
 from .equipment_models import ModelAssets
@@ -68,12 +68,12 @@ OPTIONS = {
 
 def label(name):
     if name.startswith("Party") and name[5:] in LABELS:
-        return "Party " + LABELS[name[5:]]
-    return LABELS.get(name, re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name))
+        return apptext("party_field", labeltext(LABELS[name[5:]]))
+    return labeltext(LABELS.get(name, re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name)))
 
 
 def option_text(options, value):
-    return options[value] if 0 <= value < len(options) else str(value)
+    return labeltext(options[value]) if 0 <= value < len(options) else str(value)
 
 
 def buttons(dialog, layout):
@@ -184,7 +184,7 @@ class QuestForm(SkillSizedDialog):
         else:
             control = QComboBox()
             for code, title in (options.items() if isinstance(options, dict) else enumerate(options)):
-                control.addItem(title, code)
+                control.addItem(labeltext(title), code)
             if control.findData(value) < 0:
                 control.addItem(f"{value}", value)
             control.setCurrentIndex(control.findData(value))
@@ -212,7 +212,7 @@ class QuestForm(SkillSizedDialog):
                     raise ValueError
                 values[name] = codec.unpack(codec.pack(number))[0]
             except (ValueError, OverflowError, StructError) as error:
-                raise ValueError(f"{label(name)} has an invalid value for its native field.") from error
+                raise ValueError(apptext("0_has_an_invalid_value_for_its_native_field", f'{label(name)}')) from error
         return values
 
     def line(self, text):
@@ -259,7 +259,7 @@ class QuestForm(SkillSizedDialog):
                 continue
             ids = tuple(int(token) for token in line.replace(",", " ").split())
             if any(quest_id not in self.editor.draft.quests and quest_id not in before for quest_id in ids):
-                raise ValueError("Quest links must reference IDs listed in Quests.")
+                raise ValueError(apptext("quest_links_must_reference_ids_listed_in_quests"))
             values.append(ids)
         return tuple(values)
 
@@ -296,7 +296,7 @@ class NPCDialog(QuestForm):
         self.avatar = QToolButton()
         self.avatar.setFixedSize(80, 62)
         self.avatar.setIconSize(QSize(64, 64))
-        self.avatar.setAccessibleName("NPC portrait")
+        self.avatar.setAccessibleName(apptext("npc_portrait"))
         self.avatar.setEnabled(self.editable)
         self.avatar.clicked.connect(self.choose_portrait)
         self.name = self.line(npc.name)
@@ -324,12 +324,12 @@ class NPCDialog(QuestForm):
         self.preview.hide()
         body.addWidget(self.preview, 0, Qt.AlignmentFlag.AlignTop)
 
-        native = QAction("NPC Details…", self)
+        native = QAction(apptext("npc_details_2"), self)
         native.triggered.connect(self.show_native_details)
         self.addAction(native)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
         if group == 1 and self.models:
-            self.preview_action = QAction("Show 3D Preview", self, checkable=True)
+            self.preview_action = QAction(apptext("show_3d_preview"), self, checkable=True)
             self.preview_action.triggered.connect(self.toggle_preview)
             self.addAction(self.preview_action)
         link_layout, self.links = self.link_fields(npc.links)
@@ -422,7 +422,7 @@ class NPCDialog(QuestForm):
             name = self.line(gate.label)
             name.setMinimumWidth(100)
             name.setFixedHeight(22)
-            name.setAccessibleName(f"Destination {slot} name")
+            name.setAccessibleName(apptext("destination_0_name", f'{slot}'))
             destinations.addWidget(name, slot, 0)
             fields = {}
             for column, (field, codec) in enumerate(GATE_FIELDS, 1):
@@ -481,7 +481,7 @@ class NPCDialog(QuestForm):
         transfer.addStretch(2)
         add = QPushButton("<<")
         add.setFixedSize(40, 24)
-        add.setAccessibleName("Add selected items")
+        add.setAccessibleName(apptext("add_selected_items"))
         add.setEnabled(self.editable)
         add.clicked.connect(self.add_product)
         transfer.addWidget(add)
@@ -517,7 +517,7 @@ class NPCDialog(QuestForm):
             self.sold.addAction(entry)
             if title == "Remove":
                 QShortcut(QKeySequence.StandardKey.Delete, self.sold, activated=action)
-        find = QAction("Find Item…", self.stock)
+        find = QAction(apptext("find_item"), self.stock)
         find.triggered.connect(self.focus_shop_search)
         self.stock.addAction(find)
         self.stock.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
@@ -545,7 +545,7 @@ class NPCDialog(QuestForm):
         stock.addWidget(self.stock, 1)
         self.stock_search = QLineEdit()
         self.stock_search.setPlaceholderText(apptext("find_by_name_or_item_id"))
-        self.stock_search.setAccessibleName("Find available items")
+        self.stock_search.setAccessibleName(apptext("find_available_items"))
         self.stock_search.setClearButtonEnabled(True)
         self.stock_search.textChanged.connect(self.stock_proxy.find_items)
         stock.addWidget(self.stock_search)
@@ -763,10 +763,10 @@ class NPCDialog(QuestForm):
             if key is None:
                 family = values["NPCType"]
                 if family not in STANDARD_FAMILIES:
-                    raise ValueError("Choose a family for the NPC.")
+                    raise ValueError(apptext("choose_a_family_for_the_npc"))
                 row = self.editor.next_npc_row(family)
                 if row > 65535:
-                    raise ValueError("This NPC family has reached its row limit.")
+                    raise ValueError(apptext("this_npc_family_has_reached_its_row_limit"))
                 key = family, row
                 values["NPCTypeID"] = row
             gates = []
@@ -809,7 +809,7 @@ class QuestDialog(QuestForm):
         layout.addWidget(self.scroll(content), 1)
 
         self.additional_fields = self.build_additional_fields()
-        extra = QAction("Additional Fields…", self)
+        extra = QAction(apptext("additional_fields"), self)
         extra.triggered.connect(self.additional_fields.exec)
         self.addAction(extra)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
@@ -832,7 +832,7 @@ class QuestDialog(QuestForm):
 
         self.name = self.line(self.quest.name)
         self.name.setFixedHeight(20)
-        self.name.setAccessibleName("Name of Quest")
+        self.name.setAccessibleName(apptext("name_of_quest_2"))
         name_label = QLabel(apptext("name_of_quest"))
         name_label.setFixedWidth(95)
         name_label.setBuddy(self.name)
@@ -961,7 +961,7 @@ class QuestDialog(QuestForm):
             item_count.setReadOnly(True)
             item_count.setFixedSize(44, 20)
             item_count.setToolTip(apptext("gx_awards_one_item_per_reward_variant"))
-            item_count.setAccessibleName(f"Reward {slot} item count")
+            item_count.setAccessibleName(apptext("reward_0_item_count", f'{slot}'))
 
             def update_count(widget=item_count, kind=item_type, ident=item_id):
                 try:
@@ -1115,9 +1115,9 @@ class ItemLinksDialog(QuestForm):
             if self.key is None:
                 key = divmod(self.item_id.value(), 1000)
                 if not 1 <= key[0] <= 255 or not 1 <= key[1] <= 255:
-                    raise ValueError("Item type and ID must each be between 1 and 255.")
+                    raise ValueError(apptext("item_type_and_id_must_each_be_between_1"))
                 if key in self.editor.draft.item_links:
-                    raise ValueError("This item already has links. Open its row to edit them.")
+                    raise ValueError(apptext("this_item_already_has_links_open_its_row_to"))
             else:
                 key = self.key
             self.result_data = key, self.read_links(self.controls, self.original)
@@ -1155,7 +1155,7 @@ class QuestList(QAbstractTableModel):
     def headerData(self, section, orientation, role=DISPLAY):
         if orientation == Qt.Orientation.Horizontal:
             if role == DISPLAY:
-                return self.headers[section]
+                return labeltext(self.headers[section])
             if role == Qt.ItemDataRole.TextAlignmentRole:
                 return self.alignment(section)
 
@@ -1204,7 +1204,7 @@ class NPCQuestWindow(QMainWindow):
         edit = self.menuBar().addMenu(apptext("edit"))
         self.edit = edit.addAction(apptext("edit_entry"), "Return", self.edit_selected)
         self.add = edit.addAction(apptext("new_entry"), "Ctrl+N", self.add_entry)
-        self.remove = edit.addAction(apptext("delete_entry"), "Delete", self.remove_entry)
+        self.remove = edit.addAction(apptext("delete_entry"), apptext("delete"), self.remove_entry)
         edit.addSeparator()
         self.item_links = edit.addAction(apptext("item_links"), self.open_item_links)
 

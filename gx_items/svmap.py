@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from struct import Struct
 
+from .apptext import apptext
 from .catalog import Cursor, decode_game_text, decode_text
 
 I32 = Struct("<i")
@@ -89,7 +90,7 @@ class ServerMap:
         rows(NAMED, self.named)
         output.extend(self.tail)
         if len(output) > MAX_FILE_BYTES:
-            raise ValueError("The server map exceeds 32 MiB.")
+            raise ValueError(apptext("the_server_map_exceeds_32_mib"))
         return bytes(output)
 
     def replace_portals(self, entries):
@@ -114,7 +115,7 @@ class ServerMap:
         def count(label, minimum):
             value = read(I32)[0]
             if not 0 <= value <= (len(raw) - cursor.position) // minimum:
-                raise ValueError(f"Invalid {label} count in {filename}: {value}.")
+                raise ValueError(apptext("invalid_0_count_in_1_2", f'{label}', f'{filename}', f'{value}'))
             return value
 
         def rows(codec, length):
@@ -122,11 +123,11 @@ class ServerMap:
 
         size = read(I32)[0]
         if not 0 < size <= MAX_MAP_SIZE:
-            raise ValueError(f"Invalid map size in {filename}: {size}.")
+            raise ValueError(apptext("invalid_map_size_in_0_1", f'{filename}', f'{size}'))
         mask = cursor.take(size * size // 8)
         cell_size = read(I32)[0]
         if cell_size < 0:
-            raise ValueError(f"Invalid cell size in {filename}: {cell_size}.")
+            raise ValueError(apptext("invalid_cell_size_in_0_1", f'{filename}', f'{cell_size}'))
         ladders = rows(POINT, count("ladder", POINT.size))
         monsters = []
         for _ in range(count("monster area", BOUNDS.size + I32.size)):
@@ -152,7 +153,7 @@ class ServerMap:
         with path.open("rb") as stream:
             raw = stream.read(MAX_FILE_BYTES + 1)
         if len(raw) > MAX_FILE_BYTES:
-            raise ValueError("The server map exceeds 32 MiB.")
+            raise ValueError(apptext("the_server_map_exceeds_32_mib"))
         return cls.read(raw, path.name)
 
 
@@ -180,11 +181,11 @@ def read_world_area_names(raw, localized, map_id, banner_file):
     if kind == b"FLD":
         size = cursor.word()
         if not 0 < size <= MAX_MAP_SIZE:
-            raise ValueError("Invalid WLD map size.")
+            raise ValueError(apptext("invalid_wld_map_size"))
         skip((size // 2 + 1) ** 2, 3)
         skip_list(516)
     elif kind != b"DUN":
-        raise ValueError("Unknown WLD map format.")
+        raise ValueError(apptext("unknown_wld_map_format"))
     cursor.take(256)
     for _ in range(7):
         group()
@@ -206,7 +207,7 @@ def read_world_area_names(raw, localized, map_id, banner_file):
     record_size = BOUNDS.size + 4 + 512 + 8
     count = cursor.word()
     if count > (len(raw) - cursor.position) // record_size:
-        raise ValueError("Invalid WLD named area count.")
+        raise ValueError(apptext("invalid_wld_named_area_count"))
     for index in range(count):
         bounds = BOUNDS.unpack(cursor.take(BOUNDS.size))
         cursor.take(4)

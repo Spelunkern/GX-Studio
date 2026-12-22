@@ -75,11 +75,11 @@ class WorkspaceDialog(QDialog):
             if server is not None and server != studio.server_folder:
                 server = server.resolve(strict=True)
                 if server_data_folder(server) is None:
-                    raise ValueError("Select a GX Server install folder or its data folder containing game/.")
+                    raise ValueError(apptext("select_a_gx_server_install_folder_or_its_data"))
             if database is not None and database != studio.manual_database:
                 status = probe(database, "Selected manually")
                 if not status.connected:
-                    raise ValueError(f"Could not open GX SQLite.\n{database}\n\n{status.detail}")
+                    raise ValueError(apptext("could_not_open_gx_sqlite_0_1", f'{database}', f'{status.detail}'))
                 database = status.path
         except (OSError, RuntimeError, ValueError) as error:
             QMessageBox.warning(self, apptext("workspace_settings_2"), str(error))

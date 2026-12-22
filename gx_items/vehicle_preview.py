@@ -6,6 +6,7 @@ from functools import lru_cache
 import numpy as np
 from PIL import Image, ImageDraw
 
+from .apptext import apptext
 from .equipment_models import DEATH, ELF, HUMAN, VILE, armor_choice, table_rows
 from .model_render import BACKGROUND, camera_axes, fit_frame, model_buffers, read_animation
 
@@ -32,7 +33,7 @@ def rider_surfaces(renderer, race, board, female):
     if not board or renderer.assets.resolve(pose) is None:
         pose = f"{folder}/ANI/{prefix}_021_veh_br.ANI"
     if renderer.assets.resolve(pose) is None:
-        raise FileNotFoundError(f"Missing rider animation {pose}")
+        raise FileNotFoundError(apptext("missing_rider_animation_0", f'{pose}'))
     parts = []
     for name in ("upper", "lower", "hand", "foot", "face", "hair"):
         file = f"{folder}/{prefix}_{name}.MLT"
@@ -44,7 +45,7 @@ def rider_surfaces(renderer, race, board, female):
             if part and renderer.assets.resolve(part.surfaces[0].mesh):
                 parts.append(renderer.prepare(part.surfaces[0]))
     if not parts:
-        raise ValueError(f"No rider meshes found for {race}.")
+        raise ValueError(apptext("no_rider_meshes_found_for_0", f'{race}'))
     return tuple(parts)
 
 

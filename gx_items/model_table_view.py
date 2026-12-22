@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (
     QPushButton, QTableView, QVBoxLayout, QWidget,
 )
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from .equipment_models import ModelAssets
 from .install import replace_file, save_model_table
 from .item_view import find_child
@@ -34,7 +34,7 @@ def file_reference_field(form, parent, title, directory, filters, name, changed)
     field.setMinimumWidth(166)
     field.editingFinished.connect(changed)
     browse = QPushButton("…")
-    browse.setAccessibleName(f"Browse {directory.name} files")
+    browse.setAccessibleName(apptext("browse_0_files", f'{directory.name}'))
     browse.setFixedWidth(28)
 
     def pick():
@@ -75,7 +75,7 @@ class ModelTableWindow(QMainWindow):
         self.add_action = edit.addAction(apptext("new_model"), "Ctrl+N", self.add_model)
         self.duplicate_action = edit.addAction(apptext("duplicate_model"), self.duplicate)
         self.clear_action = edit.addAction(apptext("clear_model"), self.clear_selected)
-        self.remove_action = edit.addAction(apptext("delete_last_model"), "Delete", self.delete_last)
+        self.remove_action = edit.addAction(apptext("delete_last_model"), apptext("delete"), self.delete_last)
         self.up_action = edit.addAction(apptext("move_up"), lambda: self.move_record(-1))
         self.down_action = edit.addAction(apptext("move_down"), lambda: self.move_record(1))
         view = self.menuBar().addMenu(apptext("views"))
@@ -91,7 +91,7 @@ class ModelTableWindow(QMainWindow):
         layout.addLayout(listing, 1)
         self.table = QTableView()
         self.model = QStandardItemModel(self)
-        self.model.setHorizontalHeaderLabels(self.HEADERS)
+        self.model.setHorizontalHeaderLabels([labeltext(header) for header in self.HEADERS])
         self.proxy = QSortFilterProxyModel(self)
         self.proxy.setSourceModel(self.model)
         self.proxy.setFilterKeyColumn(-1)
@@ -108,7 +108,7 @@ class ModelTableWindow(QMainWindow):
         self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self.context_menu)
         listing.addWidget(self.table, 1)
-        self.search = QLineEdit(placeholderText="Find a model, mesh or texture", clearButtonEnabled=True)
+        self.search = QLineEdit(placeholderText=apptext("find_a_model_mesh_or_texture"), clearButtonEnabled=True)
         self.search.textChanged.connect(self.proxy.setFilterFixedString)
         listing.addWidget(self.search)
         self.preview_container = QWidget()
@@ -245,12 +245,12 @@ class ModelTableWindow(QMainWindow):
     def clear_selected(self):
         if self.clear_action.isEnabled():
             index = self.selected()
-            if self.confirm("Clear Model", f"Clear model {index} and keep its index?"):
+            if self.confirm(apptext("clear_model_2"), apptext("clear_model_0_and_keep_its_index", f'{index}')):
                 self.records[index] = self.empty_record()
                 self.refresh(index)
 
     def delete_last(self):
-        if self.remove_action.isEnabled() and self.confirm("Delete Model", f"Delete the last model, index {self.selected()}?"):
+        if self.remove_action.isEnabled() and self.confirm(apptext("delete_model"), apptext("delete_the_last_model_index_0", f'{self.selected()}')):
             self.records.pop()
             self.refresh(len(self.records) - 1)
 
@@ -260,7 +260,7 @@ class ModelTableWindow(QMainWindow):
             return
         other = index + delta
         if 0 <= other < len(self.records) and self.confirm(
-            "Move Model", f"Swap indices {index} and {other}? Other GX files may refer to these indices.",
+            apptext("move_model"), apptext("swap_indices_0_and_1_other_gx_files_may", f'{index}', f'{other}'),
         ):
             self.records[index], self.records[other] = self.records[other], self.records[index]
             self.refresh(other)

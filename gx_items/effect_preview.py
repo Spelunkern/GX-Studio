@@ -7,6 +7,7 @@ from struct import Struct
 
 import numpy as np
 
+from .apptext import apptext
 from .equipment_models import Cursor, I32, ModelAssets, ModelFormatError, Surface, basename
 from .model_render import (
     BACKGROUND, PreparedSurface, PreviewRenderer, camera_axes, draw_triangles, model_buffers, read_mesh, sample_texture,
@@ -389,7 +390,7 @@ class EffectPreviewRenderer(PreviewRenderer):
             raise ModelFormatError(f"Emitter {index} has no valid textures.")
         for name in names:
             if self.effects.assets.resolve(name) is None:
-                raise FileNotFoundError(f"Missing {name}")
+                raise FileNotFoundError(apptext("missing_0_2", f'{name}'))
         mesh = path = None
         if 0 <= emitter.mesh_index < len(library.meshes):
             name = f"Effect/3DE/{basename(library.meshes[emitter.mesh_index])}"

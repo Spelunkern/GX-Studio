@@ -65,7 +65,9 @@ to apply the selection. The interface language is saved in `studio.ini`.
 Interface strings live in the UTF-8 JSON file `gx_items/resources/apptext`.
 Each stable ID maps to an English string and its translations. Preserve the
 numbered placeholders in translations, and use English as the fallback for
-new entries until their translations are ready.
+new entries until their translations are ready. Editor tabs, field labels,
+tooltips, and Studio validation messages use the selected language. Game
+catalog text and native identifiers are displayed as stored.
 
 ## Workspace
 

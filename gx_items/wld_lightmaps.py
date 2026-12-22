@@ -241,11 +241,11 @@ class LightmapTools(QWidget):
 
     def write(self, image):
         if image.width*image.height > 3_000_000:
-            raise ValueError("Lightmaps are limited to three million pixels.")
+            raise ValueError(apptext("lightmaps_are_limited_to_three_million_pixels"))
         mips = self.mips if self.image is not None else max(image.size).bit_length()
         raw = encode_mask(np.asarray(image.convert("RGBA")), mips)
         if len(raw) > 16 << 20:
-            raise ValueError("The lightmap exceeds the 16 MiB draft limit.")
+            raise ValueError(apptext("the_lightmap_exceeds_the_16_mib_draft_limit"))
         data = self.document.data
         files = data.terrain_masks | {self.name: (self.digest, raw)}
         self.document.modify(WorldLayout(data.raw, files, data.server_edit))

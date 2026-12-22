@@ -5,7 +5,7 @@ from PySide6.QtGui import QActionGroup, QIcon
 from PySide6.QtWidgets import QAbstractItemView, QDialog, QHBoxLayout, QLabel, QLineEdit
 from PySide6.QtWidgets import QMainWindow, QMenu, QTabBar, QTableView, QVBoxLayout, QWidget
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from . import themes
 from .catalog import Scalar
 from .equipment_models import ModelAssets
@@ -46,7 +46,7 @@ class SkillModel(QAbstractTableModel):
 
     def headerData(self, section, orientation, role=DISPLAY):
         if orientation == Qt.Orientation.Horizontal and role == DISPLAY:
-            return self.columns[section][1]
+            return labeltext(self.columns[section][1])
         return None
 
     def data(self, index, role=DISPLAY):
@@ -121,9 +121,9 @@ class SkillWindow(QMainWindow):
             self.class_menu = views.addMenu(apptext("class"))
             classes = QActionGroup(self)
             for field, title in ((None, "All Classes"), *zip(CLASS_FIELDS, (
-                f"{light} / {dark}" for light, dark in zip(LIGHT_CLASSES, DARK_CLASSES)
+                f"{labeltext(light)} / {labeltext(dark)}" for light, dark in zip(LIGHT_CLASSES, DARK_CLASSES)
             ))):
-                action = self.class_menu.addAction(title)
+                action = self.class_menu.addAction(labeltext(title))
                 action.setCheckable(True)
                 action.setChecked(field == self.class_field)
                 classes.addAction(action)
@@ -132,7 +132,7 @@ class SkillWindow(QMainWindow):
         self.tabs = QTabBar()
         self.tabs.setExpanding(False)
         for name in (("Mobs Skills",) if npc else ("Toon Skills", "Noss Skills")):
-            self.tabs.addTab(name)
+            self.tabs.addTab(labeltext(name))
         saved_page = self.settings.value(self.setting("tab"), TOON, type=int)
         self.tabs.setCurrentIndex(NOSS if saved_page == NOSS and not npc else TOON)
         self.tabs.currentChanged.connect(self.change_page)

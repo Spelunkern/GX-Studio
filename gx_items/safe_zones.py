@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 from struct import Struct
 
+from .apptext import apptext
 from .equipment_models import ModelAssets
 from .install import save_model_table
 
@@ -23,24 +24,24 @@ class SafeZone:
 
     def validated(self):
         if not self.name.strip() or any(token in self.name for token in ("[", "]", "\r", "\n", "/*", "*/")):
-            raise ValueError("Enter a valid INI section name.")
+            raise ValueError(apptext("enter_a_valid_ini_section_name"))
         if self.faction.casefold() not in ("light", "fury", "both") or not 0 <= self.map_id <= 65535:
-            raise ValueError("Choose Light, Fury or Both for a valid map ID.")
+            raise ValueError(apptext("choose_light_fury_or_both_for_a_valid_map"))
         if len(self.points) != 4:
-            raise ValueError("A safe zone requires four vertices.")
+            raise ValueError(apptext("a_safe_zone_requires_four_vertices"))
         try:
             points = tuple(tuple(FLOAT32.unpack(FLOAT32.pack(value))[0] for value in point) for point in self.points)
         except OverflowError as error:
-            raise ValueError("A safe-zone coordinate exceeds the native range.") from error
+            raise ValueError(apptext("a_safe_zone_coordinate_exceeds_the_native_range")) from error
         if not all(isfinite(value) for point in points for value in point):
-            raise ValueError("Safe-zone coordinates must be finite.")
+            raise ValueError(apptext("safe_zone_coordinates_must_be_finite"))
         directions = []
         for i, (x, z) in enumerate(points):
             bx, bz = points[(i + 1) % 4]
             cx, cz = points[(i + 2) % 4]
             directions.append((bx - x) * (cz - z) - (bz - z) * (cx - x))
         if not all(direction * directions[0] > 0 for direction in directions):
-            raise ValueError("Vertices must form a convex quadrilateral in perimeter order.")
+            raise ValueError(apptext("vertices_must_form_a_convex_quadrilateral_in_perimeter_order"))
         return SafeZone(self.name.strip(), self.map_id, self.faction.title(), points)
 
 
@@ -71,11 +72,11 @@ class SafeZones:
         for key, values in fields.items():
             try:
                 if values.keys() != {"MAP", "PROTECTEDFACTION", "VERTICES"}:
-                    raise ValueError("Expected Map, ProtectedFaction and Vertices.")
+                    raise ValueError(apptext("expected_map_protectedfaction_and_vertices"))
                 values_xz = tuple(float(value) for value in re.split(r"[(),\s]+", values["VERTICES"].strip(" ,()")) if value)
                 points = tuple(zip(values_xz[::2], values_xz[1::2]))
                 if len(values_xz) != 8:
-                    raise ValueError("Expected four X, Z pairs.")
+                    raise ValueError(apptext("expected_four_x_z_pairs"))
                 records.append(SafeZone(names[key], int(values["MAP"]), values["PROTECTEDFACTION"], points).validated())
             except ValueError as error:
                 raise ValueError(f"[{names[key]}] {error}") from error
@@ -94,9 +95,9 @@ class SafeZones:
         new = {zone.name.upper(): zone for zone in zones}
         reserved = {zone.name.upper() for zone in self.zones if zone.map_id != map_id}
         if len(new) != len(zones) or reserved.intersection(new):
-            raise ValueError("Safe-zone section names must be unique across all maps.")
+            raise ValueError(apptext("safe_zone_section_names_must_be_unique_across_all"))
         if any(zone.map_id != map_id for zone in zones):
-            raise ValueError("A safe zone belongs to a different map.")
+            raise ValueError(apptext("a_safe_zone_belongs_to_a_different_map"))
         if old == new:
             return self.raw
         changed = {name for name in old | new if old.get(name) != new.get(name)}
@@ -145,4 +146,4 @@ def check_map_config(path, map_id):
             if prefix == "set_zone" and separator and identifier.isascii() and identifier.isdecimal():
                 if int(identifier) == map_id:
                     return
-    raise ValueError(f"Map {map_id} is missing from server Map.ini.")
+    raise ValueError(apptext("map_0_is_missing_from_server_map_ini", f'{map_id}'))

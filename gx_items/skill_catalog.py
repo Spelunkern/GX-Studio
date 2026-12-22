@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from .apptext import apptext
 from . import seed
 from .catalog import Cursor, MAX_BYTES, Scalar, WORD, decode_game_text, read_file
 from .fields import CLASSES, Field
@@ -101,7 +102,7 @@ class SkillCatalog:
         cursor = Cursor(self.plain)
         groups = cursor.word()
         if not 1 <= groups <= min(65535, (len(self.plain) - 4) // (SKILL_RANKS * (SKILL_BYTES + 8))):
-            raise ValueError(f"Invalid group count in {self.filename}.")
+            raise ValueError(apptext("invalid_group_count_in_0", f'{self.filename}'))
         self.records: dict[SkillKey, SkillRecord] = {}
         for skill_id in range(1, groups + 1):
             for _ in range(SKILL_RANKS):
@@ -115,10 +116,10 @@ class SkillCatalog:
                     continue
                 key = skill_id, rank
                 if key in self.records:
-                    raise ValueError(f"Duplicate skill {skill_id} rank {rank}.")
+                    raise ValueError(apptext("duplicate_skill_0_rank_1", f'{skill_id}', f'{rank}'))
                 self.records[key] = SkillRecord(start, description, body)
         if cursor.position != len(self.plain):
-            raise ValueError(f"Unexpected bytes after the {self.filename} catalog.")
+            raise ValueError(apptext("unexpected_bytes_after_the_0_catalog", f'{self.filename}'))
 
     @classmethod
     def open(cls, path: Path):
@@ -136,7 +137,7 @@ class SkillCatalog:
         if not edits:
             return self.raw
         if not self.writable:
-            raise ValueError("This encrypted file is read-only.")
+            raise ValueError(apptext("this_encrypted_file_is_read_only"))
         output = bytearray()
         offset = 0
         verified = {}
@@ -164,11 +165,11 @@ class SkillCatalog:
         output.extend(self.plain[offset:])
         raw = seed.encode_like(self.raw, bytes(output))
         if len(raw) > MAX_BYTES:
-            raise ValueError(f"The {self.filename} catalog exceeds 16 MiB.")
+            raise ValueError(apptext("the_0_catalog_exceeds_16_mib", f'{self.filename}'))
         parsed = type(self)(raw)
         if parsed.records.keys() != self.records.keys() or any(parsed.value(key, field) != value
                                                               for (key, field), value in verified.items()):
-            raise ValueError(f"{self.filename} failed round-trip verification.")
+            raise ValueError(apptext("0_failed_round_trip_verification", f'{self.filename}'))
         return raw
 
     def sql_rows(self):
@@ -182,4 +183,4 @@ class NPCSkillCatalog(SkillCatalog):
         super().__init__(raw)
         for skill_id, rank in self.records:
             if rank > SKILL_RANKS:
-                raise ValueError(f"NPC skill {skill_id} has invalid rank {rank}. GX stores ranks 1–{SKILL_RANKS}.")
+                raise ValueError(apptext("npc_skill_0_has_invalid_rank_1_gx_stores", f'{skill_id}', f'{rank}', f'{SKILL_RANKS}'))

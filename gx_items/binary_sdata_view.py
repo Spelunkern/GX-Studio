@@ -45,7 +45,7 @@ class BinaryTableDialog(QDialog):
         column.addItems(table.headers)
         column.currentIndexChanged.connect(proxy.setFilterKeyColumn)
         search.addWidget(column)
-        query = QLineEdit(placeholderText="Find in column", clearButtonEnabled=True)
+        query = QLineEdit(placeholderText=apptext("find_in_column"), clearButtonEnabled=True)
         query.textChanged.connect(proxy.setFilterFixedString)
         search.addWidget(query, 1)
         view = QTableView()

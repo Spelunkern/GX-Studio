@@ -34,16 +34,16 @@ class CostumeCatalog:
             if section := re.fullmatch(r"\[Costume_([0-9]+)\]", line, re.I):
                 key = int(section[1])
                 if key > 255 or key in self.rows:
-                    raise ValueError(f"Invalid or duplicate costume ID {key} in Costumes.ini.")
+                    raise ValueError(apptext("invalid_or_duplicate_costume_id_0_in_costumes_ini", f'{key}'))
                 row = self.rows[key] = [key, None, None, None, None, None]
                 continue
             name, _, value = (part.strip() for part in line.partition("="))
             index = next((i for i, (_, part, _) in enumerate(PARTS, 1) if KEYS[part] == name.title()), None)
             if row is None or index is None or not re.fullmatch(r"[0-9]+", value) or int(value) > 0xffff:
-                raise ValueError(f"Invalid Costumes.ini line: {line}")
+                raise ValueError(apptext("invalid_costumes_ini_line_0", f'{line}'))
             row[PARTS[index - 1][2]] = int(value)
         if any(None in row for row in self.rows.values()):
-            raise ValueError("Every costume needs Upper, Hands, Lower, Feet and Helmet.")
+            raise ValueError(apptext("every_costume_needs_upper_hands_lower_feet_and_helmet"))
         self.rows = {key: tuple(row) for key, row in self.rows.items()}
 
     @classmethod
@@ -84,11 +84,11 @@ class CostumePreview(AnimatedPreview):
             filename = f"{folder}/{prefix}_{part}.MLT"
             choices = self.materials(filename)
             if index >= len(choices) or choices[index] is None:
-                raise ValueError(f"{filename} · missing model {index}")
+                raise ValueError(apptext("0_missing_model_1", f'{filename}', f'{index}'))
             mesh, texture, cut, _ = choices[index]
             surface = armor_choice(mesh, texture, cut, folder, pose, filename).surfaces[0]
             if not self.assets.resolve(surface.mesh) or not self.assets.resolve(surface.texture):
-                raise ValueError(f"{filename} · missing mesh or texture for model {index}")
+                raise ValueError(apptext("0_missing_mesh_or_texture_for_model_1", f'{filename}', f'{index}'))
             return surface
 
         try:
@@ -116,7 +116,7 @@ class CostumeItemPreview(QWidget):
         self.problem = ""
         try:
             if path is None:
-                raise ValueError("Missing Item/Costumes.ini.")
+                raise ValueError(apptext("missing_item_costumes_ini"))
             self.catalog = CostumeCatalog.open(path)
         except (OSError, ValueError) as error:
             self.problem = str(error)

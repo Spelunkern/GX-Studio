@@ -9,6 +9,8 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from gx_items.app import Window
 from gx_items.apptext import CATALOG, LANGUAGE_KEY, LANGUAGES, apptext, set_language
+from gx_items.wld import WorldLayout
+from gx_items.wld_view import WorldLayoutView
 
 
 class AppTextTest(unittest.TestCase):
@@ -53,3 +55,23 @@ class AppTextTest(unittest.TestCase):
             self.assertEqual(window.tree.headerItem().text(0), "Nombre de archivo")
             self.assertEqual(window.languages_menu.title(), "🇪🇸 Idiomas")
             window.close()
+
+
+    def test_internal_labels_translate_without_changing_editor_keys(self):
+        set_language(self.app, "es")
+        with TemporaryDirectory() as tmp:
+            settings = QSettings(str(Path(tmp) / "studio.ini"), QSettings.Format.IniFormat)
+            settings.setValue(LANGUAGE_KEY, "es")
+            window = Window(settings=settings)
+            self.addCleanup(window.close)
+            self.assertEqual(window.item_window.tabs.tabText(0), "Equipo de la Luz")
+            self.assertEqual(window.npc_skill_window.tabs.tabText(0), "Habilidades de monstruos")
+            self.assertEqual(window.item_window.save.shortcut().toString(), "Ctrl+S")
+            view = WorldLayoutView(window)
+            view.load(WorldLayout.new(b"FLD", 16))
+            index = view.sections.findData("Terrain layers")
+            view.sections.setCurrentIndex(index)
+            self.assertEqual(view.sections.currentText(), "Capas de terreno")
+            self.assertEqual(view.section.name, "Terrain layers")
+            with self.assertRaisesRegex(ValueError, apptext("expected_a_fld_or_dun_world")):
+                WorldLayout.new(b"BAD")

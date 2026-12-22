@@ -8,6 +8,7 @@ from shutil import rmtree
 from struct import Struct
 from tempfile import mkdtemp
 
+from .apptext import apptext
 from .catalog import Cursor
 
 SAF_ENTRY = Struct("<qii")
@@ -19,19 +20,19 @@ WINDOWS_RESERVED = getattr(ntpath, "isreserved", lambda name: PureWindowsPath(na
 def safe_component(name: str):
     if (not name or name in (".", "..") or name.endswith((" ", ".")) or WINDOWS_RESERVED(name)
             or any(char in '<>:"/\\|?*' or ord(char) < 32 for char in name)):
-        raise ValueError(f"Invalid client path component {name!r}.")
+        raise ValueError(apptext("invalid_client_path_component_0", f'{name!r}'))
     return name
 
 
 @contextmanager
 def new_output_folder(destination):
     if destination.exists() or destination.is_symlink():
-        raise ValueError("Choose a new output folder.")
+        raise ValueError(apptext("choose_a_new_output_folder"))
     staging = Path(mkdtemp(prefix=".gx-data-", dir=destination.parent))
     try:
         yield staging
         if destination.exists() or destination.is_symlink():
-            raise ValueError("The output folder was created during the operation.")
+            raise ValueError(apptext("the_output_folder_was_created_during_the_operation"))
         staging.rename(destination)
     finally:
         if staging.exists():
@@ -59,7 +60,7 @@ class LegacySource:
         if path.is_dir():
             indexes = [item for item in path.iterdir() if item.name.casefold() == "data.sah" and item.is_file()]
             if len(indexes) > 1:
-                raise ValueError("Select the SAH file to use from this folder.")
+                raise ValueError(apptext("select_the_sah_file_to_use_from_this_folder"))
             if indexes:
                 return cls.open(indexes[0])
             entries = []
@@ -75,20 +76,20 @@ class LegacySource:
         if path.suffix.casefold() == ".sdata":
             return cls(path, (LegacyEntry(Path(path.name), path.stat().st_size),), single_file=True)
         if path.suffix.casefold() != ".sah":
-            raise ValueError("Select a client folder, SAH index or SData file.")
+            raise ValueError(apptext("select_a_client_folder_sah_index_or_sdata_file"))
         matches = [item for item in path.parent.iterdir()
                    if item.name.casefold() == path.with_suffix(".saf").name.casefold() and item.is_file()]
         if len(matches) != 1:
-            raise ValueError("Select a SAH index with its matching SAF file in the same folder.")
+            raise ValueError(apptext("select_a_sah_index_with_its_matching_saf_file"))
         archive = matches[0]
         archive_size = archive.stat().st_size
         with path.open("rb") as stream:
             raw = stream.read(64 * BLOCK_SIZE + 1)
         if len(raw) > 64 * BLOCK_SIZE:
-            raise ValueError("The SAH index exceeds 64 MiB.")
+            raise ValueError(apptext("the_sah_index_exceeds_64_mib"))
         cursor = Cursor(raw, path.name)
         if cursor.take(3) != b"SAH":
-            raise ValueError("Invalid SAH signature.")
+            raise ValueError(apptext("invalid_sah_signature"))
         cursor.word()  # Archive revision, independent of the client episode.
         cursor.word()  # File count in the header may include older entries.
         cursor.take(40)
@@ -96,7 +97,7 @@ class LegacySource:
         def read_name():
             size = cursor.word()
             if size > 1024:
-                raise ValueError("Invalid SAH name length.")
+                raise ValueError(apptext("invalid_sah_name_length"))
             name = cursor.take(size).partition(b"\0")[0]
             try:
                 return name.decode("utf-8")
@@ -114,12 +115,12 @@ class LegacySource:
             size = cursor.word() ^ mask
             remaining -= size
             if remaining < 0:
-                raise ValueError("Too many SAH entries.")
+                raise ValueError(apptext("too_many_sah_entries"))
             return size
 
         def directory(parent, depth, file_count_mask):
             if depth > 64:
-                raise ValueError("The SAH directory tree is too deep.")
+                raise ValueError(apptext("the_sah_directory_tree_is_too_deep"))
             folder_name = read_name()
             prefix = parent / safe_component(folder_name) if depth else parent
             files = {}
@@ -127,7 +128,7 @@ class LegacySource:
                 name = safe_component(read_name())
                 offset, length, _ = SAF_ENTRY.unpack(cursor.take(SAF_ENTRY.size))
                 if not 0 <= offset <= archive_size or not 0 <= length <= archive_size - offset:
-                    raise ValueError(f"Invalid SAF range for {prefix / name}.")
+                    raise ValueError(apptext("invalid_saf_range_for_0", f'{prefix / name}'))
                 files[name.casefold()] = LegacyEntry(prefix / name, length, offset)
             children = {}
             for _ in range(count()):
@@ -150,7 +151,7 @@ class LegacySource:
             cursor.position = tree_start
             _, entries = directory(Path(), 0, file_count_mask)
             if any(raw[cursor.position:]):
-                raise ValueError("Unexpected data after the SAH directory tree.")
+                raise ValueError(apptext("unexpected_data_after_the_sah_directory_tree"))
             return entries
 
         try:
@@ -167,16 +168,16 @@ class LegacySource:
 
     def validate_destination(self, destination: Path):
         if self.archive is None and not self.single_file and destination.resolve().is_relative_to(self.path):
-            raise ValueError("Choose an output folder outside the source data.")
+            raise ValueError(apptext("choose_an_output_folder_outside_the_source_data"))
 
     def read_catalog(self, entry: LegacyEntry, limit: int):
         if entry.size > limit:
-            raise ValueError(f"{entry.path.name} exceeds the catalog size limit.")
+            raise ValueError(apptext("0_exceeds_the_catalog_size_limit", f'{entry.path.name}'))
         with (self.archive or self.entry_source(entry)).open("rb") as stream:
             stream.seek(entry.offset)
             data = stream.read(entry.size)
         if len(data) != entry.size:
-            raise ValueError(f"{entry.path} was truncated after loading the client data.")
+            raise ValueError(apptext("0_was_truncated_after_loading_the_client_data", f'{entry.path}'))
         return data
 
     def extract(self, destination: Path):
@@ -203,6 +204,6 @@ class LegacySource:
             while remaining:
                 block = stream.read(min(BLOCK_SIZE, remaining))
                 if not block:
-                    raise ValueError(f"{entry.path} was truncated during extraction.")
+                    raise ValueError(apptext("0_was_truncated_during_extraction", f'{entry.path}'))
                 output.write(block)
                 remaining -= len(block)

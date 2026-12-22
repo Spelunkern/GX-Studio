@@ -10,6 +10,7 @@ from sqlite3 import Connection, connect
 from stat import S_IMODE
 from tempfile import NamedTemporaryFile, mkdtemp
 
+from .apptext import apptext
 from .cash_catalog import SLOTS, Product
 from .catalog import Catalog, Scalar, read_file
 from .fields import FIELDS
@@ -38,7 +39,7 @@ class Table:
         rows = database.execute(f"SELECT {columns} FROM {quote(self.name)}").fetchall()
         indexed = {(row[0] if len(keys) == 1 else row[:len(keys)]): row[len(keys):] for row in rows}
         if len(indexed) != len(rows):
-            raise ValueError(f"{self.name} contains duplicate keys.")
+            raise ValueError(apptext("0_contains_duplicate_keys", f'{self.name}'))
         return indexed
 
 
@@ -92,7 +93,7 @@ def reconcile(database: Connection, table: Table, current: Rows, desired: Rows, 
         missing = ((added | removed) & baseline.keys()) - current.keys()
         conflicts = (revisions.keys() - baseline.keys()) & current.keys()
         if missing or conflicts:
-            raise ValueError(f"{table.name} has conflicting rows for {', '.join(map(str, sorted(missing | conflicts)))}.")
+            raise ValueError(apptext("0_has_conflicting_rows_for_1", f'{table.name}', f"{', '.join(map(str, sorted(missing | conflicts)))}"))
     expected = current.copy()
     for identifier in removed:
         del expected[identifier]
@@ -113,7 +114,7 @@ def reconcile(database: Connection, table: Table, current: Rows, desired: Rows, 
         for code, row in PRODUCTS.snapshot(database).items():
             for item_id in row[2::2]:
                 if item_id in removed:
-                    raise ValueError(f"Item {item_id} is still used by cash product {code}. Update Cash.SData before removing it.")
+                    raise ValueError(apptext("item_0_is_still_used_by_cash_product_1", f'{item_id}', f'{code}'))
     database.executemany(f"DELETE FROM {name} WHERE {where}", map(key_values, removed))
     if added:
         columns = (*table.keys, *table.columns)
@@ -121,7 +122,7 @@ def reconcile(database: Connection, table: Table, current: Rows, desired: Rows, 
         if table == PRODUCTS:
             last, = database.execute(f'SELECT COALESCE(MAX("RowID"), 0) FROM {name}').fetchone()
             if last + len(added) > (1 << 63) - 1:
-                raise ValueError("ProductList RowID range is exhausted.")
+                raise ValueError(apptext("productlist_rowid_range_is_exhausted"))
             columns = ("RowID", *columns)
             bindings = [(row_id, *values) for row_id, values in enumerate(bindings, last + 1)]
         parameters = ", ".join("?" for _ in columns)
@@ -137,7 +138,7 @@ def reconcile(database: Connection, table: Table, current: Rows, desired: Rows, 
         fields = ", ".join(f"{quote(table.columns[index])} = ?" for index in changes)
         database.executemany(f"UPDATE {name} SET {fields} WHERE {where}", bindings)
     if table.snapshot(database) != expected:
-        raise ValueError(f"{table.name} failed verification. Changes were rolled back.")
+        raise ValueError(apptext("0_failed_verification_changes_were_rolled_back", f'{table.name}'))
     return expected
 
 
@@ -149,10 +150,10 @@ def validate_product_items(database: Connection, products: Rows):
             if not item_id and not count:
                 continue
             if not item_id or item_id not in ids or not isinstance(count, int) or not 1 <= count <= 255:
-                raise ValueError(f"Product {code}, slot {slot}: item {item_id} or its quantity is invalid in SQLite.")
+                raise ValueError(apptext("product_0_slot_1_item_2_or_its_quantity", f'{code}', f'{slot}', f'{item_id}'))
             occupied = True
         if not occupied:
-            raise ValueError(f"Product {code} needs at least one item in SQLite.")
+            raise ValueError(apptext("product_0_needs_at_least_one_item_in_sqlite", f'{code}'))
 
 
 def rows_hash(rows: Rows) -> str:
@@ -180,7 +181,7 @@ def backup_sqlite(path: Path, backup: Path, verify):
         original.backup(copy)
         copy.execute("PRAGMA journal_mode=DELETE")
         if not verify(copy) or copy.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
-            raise ValueError(f"SQLite backup failed verification. Backup folder\n{backup.parent}")
+            raise ValueError(apptext("sqlite_backup_failed_verification_backup_folder_0", f'{backup.parent}'))
 
 
 def replace_file(path: Path, raw: bytes, *, allow_create: bool = False):
@@ -226,24 +227,24 @@ def create_file(path: Path, raw: bytes):
 
 def save_model_table(path, catalog, raw, backups, *, format_name, read):
     if read(path) != catalog.raw:
-        raise ValueError(f"The {format_name} file changed on disk. Reload before saving.")
+        raise ValueError(apptext("the_0_file_changed_on_disk_reload_before_saving", f'{format_name}'))
     backups.mkdir(mode=0o700, parents=True, exist_ok=True)
     folder = Path(mkdtemp(prefix=datetime.now().strftime(f"%Y%m%d-%H%M%S-{format_name}-"), dir=backups))
     backup = folder / path.name
     replace_file(backup, catalog.raw, allow_create=True)
     sync_folder(backups)
     if read(backup) != catalog.raw or read(path) != catalog.raw:
-        raise ValueError(f"Could not verify the source and backup. Backup folder\n{folder}")
+        raise ValueError(apptext("could_not_verify_the_source_and_backup_backup_folder", f'{folder}'))
     replace_file(path, raw)
     saved = type(catalog).open(path)
     if saved.raw != raw:
-        raise ValueError(f"Could not verify the saved {format_name}. Backup folder\n{folder}")
+        raise ValueError(apptext("could_not_verify_the_saved_0_backup_folder_1", f'{format_name}', f'{folder}'))
     return saved, backup
 
 
 def resolve_pending(pending: Path, database: Connection, table: Table, source: Path, metadata: dict):
     if metadata["source"] != str(source) or metadata["table"] != table.name:
-        raise ValueError(f"Finish recovery for the previous installation first. Backup:\n{pending.parent}")
+        raise ValueError(apptext("finish_recovery_for_the_previous_installation_first_backup_0", f'{pending.parent}'))
     raw_hash = file_hash(read_file(source))
     sql_hash = rows_hash(table.snapshot(database))
     if raw_hash == metadata["file_after"] and sql_hash == metadata["sql_after"]:
@@ -252,11 +253,11 @@ def resolve_pending(pending: Path, database: Connection, table: Table, source: P
         if raw_hash != metadata["file_before"]:
             original = read_file(pending.parent / source.name)
             if file_hash(original) != metadata["file_before"]:
-                raise ValueError(f"The recovery copy failed verification. Backup:\n{pending.parent}")
+                raise ValueError(apptext("the_recovery_copy_failed_verification_backup_0", f'{pending.parent}'))
             replace_file(source, original)
         pending.replace(pending.with_name("rolled-back.json"))
     else:
-        raise ValueError(f"The targets changed after an interrupted installation. Backup:\n{pending.parent}")
+        raise ValueError(apptext("the_targets_changed_after_an_interrupted_installation_backup_0", f'{pending.parent}'))
 
 
 def install_catalog(source: Path, before: bytes, after: bytes, database_path: Path, backups: Path,
@@ -278,9 +279,9 @@ def install_catalog(source: Path, before: bytes, after: bytes, database_path: Pa
             if metadata["database"] == str(database_path):
                 resolve_pending(pending, database, table, source, metadata)
             elif metadata["source"] == str(source):
-                raise ValueError(f"This file has a pending installation to another SQLite database. Backup:\n{pending.parent}")
+                raise ValueError(apptext("this_file_has_a_pending_installation_to_another_sqlite", f'{pending.parent}'))
         if read_file(source) != before:
-            raise ValueError(f"{source.name} changed after opening. Reopen the catalog.")
+            raise ValueError(apptext("0_changed_after_opening_reopen_the_catalog", f'{source.name}'))
         current = table.snapshot(database)
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         backup = Path(mkdtemp(prefix=f"{stamp}-{source.stem}-", dir=backups))
@@ -291,7 +292,7 @@ def install_catalog(source: Path, before: bytes, after: bytes, database_path: Pa
         backup_sqlite(database_path, backup / "rapture.sqlite", lambda copy: table.snapshot(copy) == current)
         final = reconcile(database, table, current, desired, baseline)
         if read_file(source) != before:
-            raise ValueError(f"{source.name} changed during preparation. Backups:\n{backup}")
+            raise ValueError(apptext("0_changed_during_preparation_backups_1", f'{source.name}', f'{backup}'))
         metadata = {
             "source": str(source), "database": str(database_path), "table": table.name,
             "operation": "install" if baseline is None else "save",
@@ -309,7 +310,7 @@ def install_catalog(source: Path, before: bytes, after: bytes, database_path: Pa
             if before != after:
                 replace_file(source, after)
             if read_file(source) != after:
-                raise ValueError(f"Could not verify {source.name} after writing.")
+                raise ValueError(apptext("could_not_verify_0_after_writing", f'{source.name}'))
             database.commit()
         except BaseException:
             database.rollback()

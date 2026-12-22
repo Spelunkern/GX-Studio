@@ -346,7 +346,7 @@ class MapLayerPage(QWidget):
         self.table.sortByColumn(0, Qt.SortOrder.AscendingOrder)
         self.table.resizeColumnsToContents()
         if layer.title == "Monsters":
-            search = QLineEdit(placeholderText="Find monster by name", clearButtonEnabled=True)
+            search = QLineEdit(placeholderText=apptext("find_monster_by_name"), clearButtonEnabled=True)
             self.proxy.setFilterKeyColumn(3)
             self.proxy.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
             search.textChanged.connect(self.proxy.setFilterFixedString)

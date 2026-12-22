@@ -13,8 +13,7 @@ from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QLi
 from PySide6.QtWidgets import QPlainTextEdit, QProxyStyle, QStackedWidget, QStyle, QStyleFactory, QTabBar, QTableView, QToolButton, QTreeView, QTreeWidget
 from PySide6.QtWidgets import QTreeWidgetItem, QVBoxLayout, QWidget
 
-from .apptext import apptext
-from .apptext import LANGUAGE_KEY, LANGUAGES, RESOURCES, apptext, language_code, set_language
+from .apptext import LANGUAGE_KEY, LANGUAGES, RESOURCES, apptext, labeltext, language_code, set_language
 from . import themes, utf8_text
 from .asset_models import AUDIO_EXTENSIONS, FONT_EXTENSIONS, IMAGE_EXTENSIONS, MODEL_EXTENSIONS
 from .asset_view import ASSET_EXTENSIONS, ASSET_FILTER, AssetWindow, read_document
@@ -227,7 +226,7 @@ class ItemWindow(QMainWindow):
         self.tabs.setExpanding(False)
         self.tabs.setElideMode(Qt.TextElideMode.ElideNone)
         for title, *_ in PAGES:
-            self.tabs.addTab(title)
+            self.tabs.addTab(labeltext(title))
         self.tabs.currentChanged.connect(self.change_page)
         self.tabs.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.tabs.customContextMenuRequested.connect(self.tab_filter_menu)
@@ -451,9 +450,9 @@ class ItemWindow(QMainWindow):
         if self.model is None:
             return
         for group, (title, choices) in enumerate(self.model.filter_groups()):
-            menu.addSection(title)
+            menu.addSection(labeltext(title))
             for choice, (label, _) in enumerate(choices):
-                action = menu.addAction(apptext("all_0", f'{title.lower()}') if choice == 0 else label)
+                action = menu.addAction(apptext("all_0", labeltext(title).lower()) if choice == 0 else labeltext(label))
                 action.setCheckable(True)
                 action.setChecked(choice == self.model.choice(group))
                 action.triggered.connect(lambda _=False, g=group, c=choice: self.choose_filter(g, c))
@@ -467,7 +466,7 @@ class ItemWindow(QMainWindow):
         groups = self.model.filter_groups()
         chosen = [choices[self.model.choice(group)][0]
                   for group, (_, choices) in enumerate(groups) if self.model.choice(group)]
-        self.filter_button.setText(apptext("filter_0", f"{', '.join(chosen) or 'All'}"))
+        self.filter_button.setText(apptext("filter_0", ", ".join(map(labeltext, chosen)) or apptext("all")))
         self.filter_button.setEnabled(bool(groups))
 
     def filter_values(self):
@@ -851,7 +850,7 @@ class Window(QMainWindow):
         self.starter_node.setHidden(self.legacy)
         self.defs_nodes = []
         for kind, window in self.defs_windows.items():
-            node = QTreeWidgetItem(self.tree, (window.spec.title,))
+            node = QTreeWidgetItem(self.tree, (labeltext(window.spec.title),))
             node.setData(0, USER_ROLE, f"defs_{kind}")
             node.setIcon(0, self.tree_icon("table"))
             node.setHidden(self.legacy)
@@ -993,7 +992,7 @@ class Window(QMainWindow):
         if label is None:
             label = QLabel()
             label.setTextFormat(Qt.TextFormat.RichText)
-            label.setAccessibleName("EP5.4 (GX)")
+            label.setAccessibleName(apptext("ep5_4_gx"))
             label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             self.tree.setItemWidget(node, 5, label)
         label.setText(text)
@@ -1562,7 +1561,7 @@ class Window(QMainWindow):
                     raw = read()
                     _, episode = inspect_catalog(path.name, raw)
                     if episode == "8":
-                        raise ValueError("EP8 conversion to EP5.4 is unavailable.")
+                        raise ValueError(apptext("ep8_conversion_to_ep5_4_is_unavailable"))
                     episode = episode if episode in CONVERSION_EPISODES else detected_episode
                     if episode not in CONVERSION_EPISODES:
                         episode = "4.5"  # A validated shared layout needs only decryption.
@@ -1626,7 +1625,7 @@ class Window(QMainWindow):
             ):
                 return candidate.resolve()
         client = "Shaiya" if self.legacy else "Shaiya GX"
-        raise ValueError(f"Select a {client} client install folder or its data folder with supported client files.")
+        raise ValueError(apptext("select_a_0_client_install_folder_or_its_data", f'{client}'))
 
     def choose_workspace(self):
         if self.task is not None:

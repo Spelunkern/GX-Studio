@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QLabel
 from PySide6.QtWidgets import QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton, QSpinBox, QTableView, QTableWidget
 from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QTableWidgetItem, QVBoxLayout, QWidget
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from .catalog import decode_text
 from .effect_preview import MonPreviewRenderer
 from .equipment_models import ModelAssets, basename, is_vehicle_mon, mon_model_choice
@@ -54,7 +54,7 @@ class MonPreview(AnimatedPreview):
         self.attachments = ()
         self.actions = ()
         self.effect_mode = QComboBox()
-        self.effect_mode.setAccessibleName("Effect Preview")
+        self.effect_mode.setAccessibleName(apptext("effect_preview"))
         self.effect_mode.currentIndexChanged.connect(self.restart_effects)
         self.effect_mode.hide()
         self.layout().insertWidget(1, self.effect_mode)
@@ -64,7 +64,7 @@ class MonPreview(AnimatedPreview):
         self.missing.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.layout().insertWidget(3, self.missing)
         self.zoom = QComboBox()
-        self.zoom.setAccessibleName("Mount zoom")
+        self.zoom.setAccessibleName(apptext("mount_zoom"))
         self.zoom.setToolTip(apptext("zoom_with_the_mouse_wheel_over_the_mount"))
         for scale in (.5, .75, 1, 1.25, 1.5, 2, 3, 4):
             self.zoom.addItem(apptext("fit") if scale == 1 else f"{scale:.0%}", scale)
@@ -196,7 +196,7 @@ class VertexTextureDialog(QDialog):
     def accept(self):
         try:
             if not all(field.text().strip() for field in self.controls):
-                raise ValueError("Enter both a vertices file and a texture file.")
+                raise ValueError(apptext("enter_both_a_vertices_file_and_a_texture_file"))
             self.pair = tuple(text_bytes(field.text(), raw) for field, raw in zip(self.controls, self.before))
         except ValueError as error:
             QMessageBox.warning(self, apptext("mon_vertex_texture_editor"), str(error))
@@ -395,7 +395,7 @@ class MonEditor(SkillSizedDialog):
             label.setToolTip(apptext("highlighted_in_0_on_the_mount", f'{color}'))
             layout.addWidget(label)
             field = QSpinBox(minimum=-1, maximum=1023, value=bone)
-            field.setSpecialValueText("None")
+            field.setSpecialValueText(apptext("none"))
             label.setBuddy(field)
             field.setAccessibleName(label.text())
             field.valueChanged.connect(self.update_seat_preview)
@@ -407,7 +407,7 @@ class MonEditor(SkillSizedDialog):
         self.bone_map.toggled.connect(self.update_seat_preview)
         self.preview.layout().insertWidget(1, self.bone_map)
         self.bone_picker = QComboBox()
-        self.bone_picker.setAccessibleName("Mount bone")
+        self.bone_picker.setAccessibleName(apptext("mount_bone"))
         self.bone_picker.currentIndexChanged.connect(self.update_seat_preview)
         self.preview.layout().insertWidget(2, self.bone_picker)
         self.seat_assign = []
@@ -579,7 +579,7 @@ class MonEditor(SkillSizedDialog):
                     self.result_seats = Seats(overlay.rider, overlay.passenger)
                     self.result_seats.validate(len(self.preview.seat_bone_parents()) or 1024)
                 elif overlay.passenger >= 0:
-                    raise ValueError("Choose a rider bone before adding a passenger.")
+                    raise ValueError(apptext("choose_a_rider_bone_before_adding_a_passenger"))
             height = self.height_edit.text().strip()
             height_bytes = self.record.height_bytes if height == self.height_display else self.record.edit_height(height)
             self.result_record = replace(
@@ -628,7 +628,7 @@ class MonList(QAbstractTableModel):
     def headerData(self, section, orientation, role=DISPLAY):
         if orientation == Qt.Orientation.Horizontal:
             if role == DISPLAY:
-                return self.HEADERS[section]
+                return labeltext(self.HEADERS[section])
             if role == Qt.ItemDataRole.TextAlignmentRole and section in (0, 1, 7):
                 return (Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter).value
 
@@ -678,7 +678,7 @@ class MonWindow(QMainWindow):
         self.paste_action = edit.addAction(apptext("paste_model"), "Ctrl+V", self.paste_record)
         self.duplicate_action = edit.addAction(apptext("duplicate_model_2"), self.duplicate)
         self.clear_action = edit.addAction(apptext("clear_model"), self.clear_record)
-        self.remove_action = edit.addAction(apptext("delete_last_model"), "Delete", self.remove_record)
+        self.remove_action = edit.addAction(apptext("delete_last_model"), apptext("delete"), self.remove_record)
         self.up_action = edit.addAction(apptext("move_up"), lambda: self.move_record(-1))
         self.down_action = edit.addAction(apptext("move_down"), lambda: self.move_record(1))
         view = self.menuBar().addMenu(apptext("views"))
@@ -891,14 +891,14 @@ class MonWindow(QMainWindow):
 
     def clear_record(self):
         selected = self.selected()
-        if selected is not None and self.confirm("Clear Model", f"Clear model {selected} and keep its index?"):
+        if selected is not None and self.confirm(apptext("clear_model_2"), apptext("clear_model_0_and_keep_its_index", f'{selected}')):
             self.records[selected] = MonRecord(flags=0)
             self.set_seats(selected, None)
             self.refresh(selected)
 
     def remove_record(self):
         selected = self.selected()
-        if selected is not None and selected == len(self.records) - 1 and self.confirm("Delete Model", f"Delete the last model, index {selected}?"):
+        if selected is not None and selected == len(self.records) - 1 and self.confirm(apptext("delete_model"), apptext("delete_the_last_model_index_0", f'{selected}')):
             self.records.pop()
             self.set_seats(selected, None)
             self.refresh(len(self.records) - 1)
@@ -912,7 +912,7 @@ class MonWindow(QMainWindow):
             QMessageBox.warning(self, apptext("move_model"), apptext("a_vehicle_with_seat_bindings_must_stay_within_models"))
             return
         if 0 <= other < len(self.records) and self.confirm(
-                "Move Model", f"Swap indices {selected} and {other}? Other GX files may refer to these indices."):
+                apptext("move_model"), apptext("swap_indices_0_and_1_other_gx_files_may", f'{selected}', f'{other}')):
             self.records[selected], self.records[other] = self.records[other], self.records[selected]
             first, second = self.seats.get(self.seat_key(selected)), self.seats.get(self.seat_key(other))
             self.set_seats(selected, second)
@@ -921,7 +921,7 @@ class MonWindow(QMainWindow):
 
     def confirm_format(self):
         if self.signature == b"MO2" and any(slot_text(record.effects[-1]) for record in self.records):
-            return self.confirm("Save MO2", "MO2 has no Attach effect slot. Continue with the selected format?")
+            return self.confirm(apptext("save_mo2"), apptext("mo2_has_no_attach_effect_slot_continue_with_the"))
         return True
 
     def save(self):

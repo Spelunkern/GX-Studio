@@ -3,8 +3,6 @@
 import json
 from pathlib import Path
 
-from PySide6.QtCore import QLibraryInfo, QTranslator
-
 LANGUAGE_KEY = "appearance/language"
 LANGUAGES = {
     "en": ("US", "english"),
@@ -18,6 +16,7 @@ LANGUAGES = {
 
 RESOURCES = Path(__file__).with_name("resources")
 CATALOG = json.loads((RESOURCES / "apptext").read_text(encoding="utf-8"))
+_LABEL_IDS = {entry["en"]: text_id for text_id, entry in CATALOG.items()}
 _language = "en"
 
 
@@ -31,7 +30,15 @@ def apptext(text_id, *values, locale=None):
     return result.format(*values) if values else result
 
 
+def labeltext(label):
+    """Localize metadata labels while leaving their original keys available to editors."""
+    text_id = _LABEL_IDS.get(label)
+    return apptext(text_id) if text_id else label
+
+
 def set_language(app, locale):
+    from PySide6.QtCore import QLibraryInfo, QTranslator
+
     global _language
     _language = language_code(locale)
     previous = getattr(app, "studio_translator", None)

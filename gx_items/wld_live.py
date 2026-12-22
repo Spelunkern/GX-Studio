@@ -123,7 +123,7 @@ class LiveWorldView(QWidget):
         )
         for module_id in modules_by_id:
             self.module.addItem(apptext(module_id), module_id)
-        self.module.setAccessibleName("Editing module")
+        self.module.setAccessibleName(apptext("editing_module"))
         sidebar.addWidget(self.module)
         modules = ModuleStack()
         modules.currentChanged.connect(modules.fit_current_page)

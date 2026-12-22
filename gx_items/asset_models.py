@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from .apptext import apptext
 from .hidden_boxes import TEXTURE, collision_parts, is_hidden_box
 from .catalog import decode_text
 from .client_model_data import AltCatalog, TextureCatalog
@@ -393,7 +394,7 @@ def open_model(source, workspace):
     else:
         variants = world_scenes(source, assets, raw)
     if not variants:
-        raise ValueError("This table contains no previewable entries.")
+        raise ValueError(apptext("this_table_contains_no_previewable_entries"))
     return ModelDocument(AssetRenderer(assets), variants)
 
 

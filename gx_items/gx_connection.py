@@ -218,10 +218,10 @@ def parse_sql_value(field: Field, value: str) -> Scalar:
         number = value.strip()
         digits = number.removeprefix("-")
         if not digits.isascii() or not digits.isdecimal() or len(digits) > 10:
-            raise ValueError(f"Expected an integer between {minimum} and {maximum}.")
+            raise ValueError(apptext("expected_an_integer_between_0_and_1", f'{minimum}', f'{maximum}'))
         parsed = int(number)
         if not minimum <= parsed <= maximum:
-            raise ValueError(f"Expected an integer between {minimum} and {maximum}.")
+            raise ValueError(apptext("expected_an_integer_between_0_and_1", f'{minimum}', f'{maximum}'))
         return parsed
     return field.parse(value)
 
@@ -249,7 +249,7 @@ def update_item(
         query = f'SELECT {selection} FROM "{TABLE}" AS d WHERE {KEY}'
         current = [tuple(before[name] for name in columns)]
         if database.execute(query, identity).fetchall() != current:
-            raise ValueError(f"Item {item_id} changed in SQLite. Refresh the table and reopen the item.")
+            raise ValueError(apptext("item_0_changed_in_sqlite_refresh_the_table_and", f'{item_id}'))
         if backups is not None:
             backups.mkdir(mode=0o700, parents=True, exist_ok=True)
             stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -261,5 +261,5 @@ def update_item(
             f'UPDATE "{TABLE}" SET {assignments} WHERE {KEY}', (*expected.values(), *identity)
         )
         if result.rowcount != 1 or database.execute(query, identity).fetchall() != [tuple(expected.values())]:
-            raise ValueError(f"Could not verify the update for item {item_id} ({selected}).")
+            raise ValueError(apptext("could_not_verify_the_update_for_item_0_1", f'{item_id}', f'{selected}'))
     return folder

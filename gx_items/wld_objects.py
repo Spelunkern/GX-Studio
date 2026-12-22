@@ -157,7 +157,7 @@ class ObjectTools(QWidget):
         self.left = QPushButton(apptext("rotate_2"), clicked=lambda: self.rotate(-1))
         self.right = QPushButton(apptext("rotate_3"), clicked=lambda: self.rotate(1))
         placed.addRow(EffectTools.row(self.left, self.right))
-        self.search = QLineEdit(placeholderText=f"Search {self.folder.lower()} models")
+        self.search = QLineEdit(placeholderText=apptext("search_0_models", f'{self.folder.lower()}'))
         self.search.textChanged.connect(self.filter_catalog)
         catalog.addRow(self.search)
         self.catalog = QComboBox()
@@ -329,7 +329,7 @@ class ObjectTools(QWidget):
 
     def start(self, action):
         if self.is_ladders and self.pair is None:
-            self.document.error(ValueError(f"{self.problem or 'No server .svmap.'} Ladders cannot be edited without it."))
+            self.document.error(ValueError(apptext("0_ladders_cannot_be_edited_without_it", f"{self.problem or 'No server .svmap.'}")))
             return
         self.token += 1
         self.action = action
@@ -400,7 +400,7 @@ class ObjectTools(QWidget):
         if not self.is_ladders:
             return layout
         if self.pair is None or self.assets is None:
-            raise ValueError(f"{self.problem or 'Open the client data first.'} Ladders cannot be edited without it.")
+            raise ValueError(apptext("0_ladders_cannot_be_edited_without_it", f"{self.problem or 'Open the client data first.'}"))
         return with_ladders(layout, self.pair, self.assets.read)
 
     def write(self, values):

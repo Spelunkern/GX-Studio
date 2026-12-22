@@ -60,7 +60,7 @@ class PortalTools(QWidget):
         self.destination = self.vector(settings, "Arrival", inline=True, arrows=False)
         self.target = QSpinBox()
         self.target.setRange(-1, 65535)
-        self.target.setSpecialValueText("Choose…")
+        self.target.setSpecialValueText(apptext("choose"))
         settings.addRow(apptext("target_map"), self.target)
         self.access = QSpinBox()
         self.access.setRange(-2147483648, 2147483647)

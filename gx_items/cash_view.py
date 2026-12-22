@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QListView, QMainWi
 from PySide6.QtWidgets import QPlainTextEdit, QPushButton, QSpinBox, QStackedWidget, QStyle
 from PySide6.QtWidgets import QStyledItemDelegate, QTabBar, QTableView, QVBoxLayout, QWidget
 
-from .apptext import apptext
+from .apptext import apptext, labeltext
 from .cash_catalog import BAGS, EMPTY_BUNDLE, SLOTS, CashCatalog, Product, validate_products
 from .item_view import ItemIcons
 from .pickers import IconPicker, ItemEntry, ItemPicker, is_blank_icon
@@ -44,7 +44,7 @@ class CashModel(QAbstractTableModel):
 
     def headerData(self, section, orientation, role=DISPLAY):
         if orientation == Qt.Orientation.Horizontal and role == DISPLAY:
-            return self.HEADERS[section]
+            return labeltext(self.HEADERS[section])
         return None
 
     def data(self, index, role=DISPLAY):
@@ -132,7 +132,7 @@ class CashProductDialog(QDialog):
         self.icon_button = QPushButton()
         self.icon_button.setFixedSize(38, 38)
         self.icon_button.setIconSize(QSize(32, 32))
-        self.icon_button.setAccessibleName("Product icon")
+        self.icon_button.setAccessibleName(apptext("product_icon"))
         self.icon_button.clicked.connect(self.pick_icon)
         self.set_icon(product.icon)
 
@@ -187,7 +187,7 @@ class CashProductDialog(QDialog):
                 id_input.setValue(item_id)
                 id_input.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
                 id_input.setAlignment(Qt.AlignmentFlag.AlignRight)
-                id_input.setAccessibleName(f"Item ID {slot}")
+                id_input.setAccessibleName(apptext("item_id_0_2", f'{slot}'))
                 id_input.setToolTip(self.item_name(item_id))
                 id_input.valueChanged.connect(lambda value, field=id_input: field.setToolTip(self.item_name(value)))
                 quantity = QSpinBox()
@@ -195,7 +195,7 @@ class CashProductDialog(QDialog):
                 quantity.setValue(count)
                 quantity.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
                 quantity.setAlignment(Qt.AlignmentFlag.AlignRight)
-                quantity.setAccessibleName(f"Count {slot}")
+                quantity.setAccessibleName(apptext("count_0", f'{slot}'))
                 self.bundle.append((id_input, quantity))
                 grid.addWidget(QLabel(f"# {slot}"), row, 0)
                 grid.addWidget(id_input, row, 1)
@@ -204,7 +204,7 @@ class CashProductDialog(QDialog):
 
         picker = QHBoxLayout()
         self.slot = QComboBox()
-        self.slot.setAccessibleName("Item slot")
+        self.slot.setAccessibleName(apptext("item_slot_2"))
         for index in range(SLOTS):
             self.slot.addItem(f"# {index + 1}")
         self.slot.setCurrentIndex(next((index for index, (item_id, _) in enumerate(product.bundle) if not item_id), 0))
@@ -272,9 +272,9 @@ class CashProductDialog(QDialog):
                               bundle=tuple((item_id.value(), count.value()) for item_id, count in self.bundle),
                               name=self.name.text(), code=self.code.currentText(), description=self.description.toPlainText())
             if not product.name.strip() or not product.description.strip():
-                raise ValueError("Enter a product name and description.")
+                raise ValueError(apptext("enter_a_product_name_and_description"))
             if product.description != self.original.description and len(product.description) > 512:
-                raise ValueError("Enter a description of up to 512 characters.")
+                raise ValueError(apptext("enter_a_description_of_up_to_512_characters"))
             validate_products((*self.other_products, product))
         except ValueError as error:
             QMessageBox.warning(self, apptext("cash_product"), str(error))
@@ -303,7 +303,7 @@ class CashWindow(QMainWindow):
         edit = self.menuBar().addMenu(apptext("edit"))
         self.new_product = edit.addAction(apptext("new_product"), "Ctrl+N", self.add_product)
         self.edit_product = edit.addAction(apptext("edit_product"), "Return", self.open_selected)
-        self.delete_product = edit.addAction(apptext("delete_product"), "Delete", self.remove_selected)
+        self.delete_product = edit.addAction(apptext("delete_product"), apptext("delete"), self.remove_selected)
         views = self.menuBar().addMenu(apptext("views"))
         self.modes = QActionGroup(self)
         self.modes.setExclusive(True)

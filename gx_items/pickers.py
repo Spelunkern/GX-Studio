@@ -127,9 +127,9 @@ class ItemPicker(QDialog):
         if max_grade:
             self.grade = QSpinBox()
             self.grade.setRange(0, max_grade)
-            self.grade.setAccessibleName("Filter by grade")
-            self.grade.setSpecialValueText("All grades")
-            self.grade.setPrefix("Grade ")
+            self.grade.setAccessibleName(apptext("filter_by_grade"))
+            self.grade.setSpecialValueText(apptext("all_grades"))
+            self.grade.setPrefix(apptext("grade_2"))
             self.grade.valueChanged.connect(self.filter_grade)
             layout.addWidget(self.grade)
         layout.addWidget(self.table)

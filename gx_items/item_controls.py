@@ -33,7 +33,7 @@ def color_swatch(color: str) -> QIcon:
 class NameColorCombo(QComboBox):
     def __init__(self, current: int | None):
         super().__init__()
-        self.setAccessibleName("Name color")
+        self.setAccessibleName(apptext("name_color"))
         self.setIconSize(QSize(14, 14))
         for code, (name, color) in enumerate(NAME_COLORS):
             # GX uses the same color for 8 and 10. Preserve 10 in existing items.
@@ -53,7 +53,7 @@ class NameColorCombo(QComboBox):
 class ForgeCostCombo(QComboBox):
     def __init__(self, family: int, current: int | None):
         super().__init__()
-        self.setAccessibleName("Forge cost")
+        self.setAccessibleName(apptext("forge_cost"))
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         for code, label in choices_for_lapis(family, "ReqIg"):
             self.addItem(label, code)
@@ -73,7 +73,7 @@ class ForgeCostCombo(QComboBox):
 class LapisiaSuccessCombo(QComboBox):
     def __init__(self, current: int | None):
         super().__init__()
-        self.setAccessibleName("Upgrade success (Special)")
+        self.setAccessibleName(apptext("upgrade_success_special"))
         self.addItem(apptext("standard_rate_0"), 0)
         self.addItem(apptext("guaranteed_100_71"), 71)
         index = self.findData(current) if current is not None else -1
@@ -86,7 +86,7 @@ class LapisiaSuccessCombo(QComboBox):
 class SpellGroupCombo(QComboBox):
     def __init__(self, current: int | None):
         super().__init__()
-        self.setAccessibleName("Spell group")
+        self.setAccessibleName(apptext("spell_group"))
         for group in REUSE_SECONDS:
             self.addItem(spell_group_label(group), group)
         index = self.findData(current) if current is not None else -1
@@ -114,7 +114,7 @@ class DebuffCombo(QComboBox):
         self.preview = DebuffIcon()
         self.preview.setFixedSize(26, 26)
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.setAccessibleName("Debuff")
+        self.setAccessibleName(apptext("debuff"))
         names = dict(NPC_EFFECT_NAMES)
         for code, skill in self.assets.skills.items():
             if code != 16 and skill.effect in (1, 3):

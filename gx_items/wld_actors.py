@@ -24,7 +24,7 @@ def sync_npc(layout, old, new):
             if (kind, identifier) == (old.kind, old.identifier) and dist((x, y, z), old.patrol[0][:3]) < 2:
                 matches.append(index)
     if len(matches) > 1:
-        raise ValueError("Several WLD NPC placements match this SVMAP entry. Resolve the duplicate placements first.")
+        raise ValueError(apptext("several_wld_npc_placements_match_this_svmap_entry_resolve"))
     start = end = layout.npc_end
     if matches:
         index = matches[0]

@@ -32,7 +32,7 @@ class ItmPreview(AnimatedPreview):
         self.item_type = 0
         self.kind = "weapon"
         self.enchant = QComboBox()
-        self.enchant.setAccessibleName("Enchant Preview")
+        self.enchant.setAccessibleName(apptext("enchant_preview_2"))
         self.enchant.currentIndexChanged.connect(self.restart_effects)
         self.show_fx = QCheckBox(apptext("show_effects"), checked=True)
         self.show_fx.toggled.connect(self.restart_effects)
@@ -182,7 +182,7 @@ class ItmEditor(SkillSizedDialog):
                         else:
                             value = float(fields[index])
                             if not isfinite(value):
-                                raise ValueError("Rotation and scale must be finite.")
+                                raise ValueError(apptext("rotation_and_scale_must_be_finite"))
                             values.append(pack("<f", value))
                     values.append(fields[3].to_bytes(4, "little", signed=True))
                     extended = b"".join(values)

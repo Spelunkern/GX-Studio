@@ -5,6 +5,7 @@ from math import isfinite
 from pathlib import Path
 from struct import Struct
 
+from .apptext import apptext
 from .catalog import decode_text
 
 I32 = Struct("<i")
@@ -59,7 +60,7 @@ class WorldLayout:
         if self.kind == b"FLD":
             self.size = self.word()
             if not 2 <= self.size <= 8192:
-                raise ValueError("Invalid FLD map size.")
+                raise ValueError(apptext("invalid_fld_map_size"))
             self.side = self.size // 2 + 1
             self.heights = self.offset
             self.take(self.side ** 2 * 2)
@@ -68,7 +69,7 @@ class WorldLayout:
             self.section("Terrain layers", fields("text", "Texture") + fields("f", "Tile size (GX)")
                          + fields("text", "Sound"))
         elif self.kind != b"DUN":
-            raise ValueError("Expected a FLD or DUN world.")
+            raise ValueError(apptext("expected_a_fld_or_dun_world"))
         self.section("Layout", NAME, counted=False)
         for name in ("Buildings", "Shapes", "Trees", "Grass", "VANI A", "VANI B", "Dungeons"):
             self.group(name)
@@ -112,7 +113,7 @@ class WorldLayout:
             self.take(24)
             patrol = self.count(12)
             if patrol >= remaining:
-                raise ValueError("NPC patrol exceeds the remaining WLD records.")
+                raise ValueError(apptext("npc_patrol_exceeds_the_remaining_wld_records"))
             for _ in range(patrol):
                 points.append(self.offset)
                 npc_owners.append(index)
@@ -131,7 +132,7 @@ class WorldLayout:
             self.take(4)
             self.section("Sky", fields("text", "Sky", "Cloud A", "Cloud B"), counted=False)
             if self.offset != len(self.raw):
-                raise ValueError("Invalid GXSK footer length.")
+                raise ValueError(apptext("invalid_gxsk_footer_length"))
 
     @classmethod
     def open(cls, path):
@@ -140,9 +141,9 @@ class WorldLayout:
     @classmethod
     def new(cls, kind, size=256):
         if kind not in (b"FLD", b"DUN"):
-            raise ValueError("Expected a FLD or DUN world.")
+            raise ValueError(apptext("expected_a_fld_or_dun_world"))
         if kind == b"FLD" and (not 2 <= size <= 8192 or size % 2):
-            raise ValueError("Field size must be even and between 2 and 8192.")
+            raise ValueError(apptext("field_size_must_be_even_and_between_2_and"))
         raw = kind + b"\0"
         if kind == b"FLD":
             raw += I32.pack(size) + U16.pack(10000) * (size // 2 + 1) ** 2 + bytes((size // 2 + 1) ** 2 + 4)
@@ -154,7 +155,7 @@ class WorldLayout:
     def take(self, size):
         end = self.offset + size
         if size < 0 or end > len(self.raw):
-            raise ValueError(f"Truncated WLD at byte {self.offset}.")
+            raise ValueError(apptext("truncated_wld_at_byte_0", f'{self.offset}'))
         start, self.offset = self.offset, end
         return self.raw[start:end]
 
@@ -164,7 +165,7 @@ class WorldLayout:
     def count(self, minimum_size):
         count = self.word()
         if not 0 <= count <= (len(self.raw) - self.offset) // minimum_size:
-            raise ValueError(f"Invalid WLD record count at byte {self.offset - 4}.")
+            raise ValueError(apptext("invalid_wld_record_count_at_byte_0", f'{self.offset - 4}'))
         return count
 
     def section(self, name, layout, *, counted=True):
@@ -210,20 +211,20 @@ class WorldLayout:
         if kind == "text":
             data = value.encode("utf-8")
             if b"\0" in data or len(data) >= 256:
-                raise ValueError("Text must fit in 255 UTF-8 bytes.")
+                raise ValueError(apptext("text_must_fit_in_255_utf_8_bytes"))
             if section.name == "Sky" and self.kind == b"DUN" and (
                 value in (".", "..") or any(char in value for char in "/\\:")
             ):
-                raise ValueError("Dungeon sky entries must be filenames.")
+                raise ValueError(apptext("dungeon_sky_entries_must_be_filenames"))
             data = data.ljust(256, b"\0")
         elif kind == "f":
             if not isfinite(value) or abs(value) > 3.402823466e38:
-                raise ValueError("Expected a finite single-precision number.")
+                raise ValueError(apptext("expected_a_finite_single_precision_number"))
             data = F32.pack(value)
         else:
             low, high = {"i": (-2 ** 31, 2 ** 31 - 1), "short": (-32768, 32767), "byte": (0, 255)}[kind]
             if not low <= value <= high:
-                raise ValueError(f"Expected an integer from {low} to {high}.")
+                raise ValueError(apptext("expected_an_integer_from_0_to_1", f'{low}', f'{high}'))
             data = NUMBERS[kind].pack(value)
         return self.patch(offset, offset + len(data), data)
 
@@ -250,13 +251,13 @@ class WorldLayout:
 
     def sample_index(self, x, z):
         if self.kind != b"FLD" or not (0 <= x < self.side and 0 <= z < self.side):
-            raise ValueError("Terrain sample is outside the field.")
+            raise ValueError(apptext("terrain_sample_is_outside_the_field"))
         return z * self.side + x
 
     def set_sample(self, x, z, height, layer):
         index = self.sample_index(x, z)
         if not 0 <= height <= 65535 or not 0 <= layer <= 255:
-            raise ValueError("Terrain height must fit in 16 bits and the texture byte in 8 bits.")
+            raise ValueError(apptext("terrain_height_must_fit_in_16_bits_and_the"))
         raw = bytearray(self.raw)
         U16.pack_into(raw, self.heights + index * 2, height)
         raw[self.texture_map + index] = layer
@@ -264,12 +265,12 @@ class WorldLayout:
 
     def add_sky(self):
         if self.kind != b"DUN" or "Sky" in self.sections or self.footer != len(self.raw):
-            raise ValueError("This world cannot accept a GXSK footer.")
+            raise ValueError(apptext("this_world_cannot_accept_a_gxsk_footer"))
         return self.patch(self.footer, self.footer, b"GXSK" + bytes(768))
 
     def add_record(self, section, *, copy_index=None):
         if not section.counted:
-            raise ValueError("This section has a fixed record count.")
+            raise ValueError(apptext("this_section_has_a_fixed_record_count"))
         if copy_index is None:
             record = bytearray(section.record_size)
             if ("Forward Z", "f") in section.fields:
@@ -286,7 +287,7 @@ class WorldLayout:
 
     def remove_record(self, section, index):
         if not section.counted:
-            raise ValueError("This section has a fixed record count.")
+            raise ValueError(apptext("this_section_has_a_fixed_record_count"))
         offset = self.record_offset(section, index)
         return self.patch(section.start, section.end, I32.pack(section.count - 1)
                           + self.raw[section.offset:offset] + self.raw[offset + section.record_size:section.end])

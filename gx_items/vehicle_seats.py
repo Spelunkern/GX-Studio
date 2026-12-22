@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 from tempfile import mkdtemp
 
+from .apptext import apptext
 from .install import create_file, replace_file
 from .mon_catalog import MonCatalog, read_mon
 
@@ -26,9 +27,9 @@ class Seats:
 
     def validate(self, count=1024):
         if not 0 <= self.rider < count or not -1 <= self.passenger < count:
-            raise ValueError(f"Seat bones must be in the range 0–{count - 1}.")
+            raise ValueError(apptext("seat_bones_must_be_in_the_range_0_0", f'{count - 1}'))
         if self.rider == self.passenger:
-            raise ValueError("Rider and passenger must use different bones.")
+            raise ValueError(apptext("rider_and_passenger_must_use_different_bones"))
 
 
 class VehicleBones:
@@ -47,21 +48,21 @@ class VehicleBones:
                 if line.startswith("[") and line.endswith("]"):
                     current = line[1:-1]
                     if current not in RACES.values() or current in self.sections:
-                        raise ValueError("Unknown or duplicate race section.")
+                        raise ValueError(apptext("unknown_or_duplicate_race_section"))
                     self.sections[current] = line_index
                     continue
                 index, raw_seats = line.split("=", 1)
                 parts = (index, *raw_seats.split(","))
                 if len(parts) not in (2, 3) or not all(INTEGER.fullmatch(value.strip()) for value in parts):
-                    raise ValueError("Expected index=rider[,passenger].")
+                    raise ValueError(apptext("expected_index_rider_passenger"))
                 index, rider, *passenger = map(int, parts)
                 key = current, index
                 if current is None or not 0 <= index <= 255 or key in self.rows:
-                    raise ValueError("Invalid or duplicate model index.")
+                    raise ValueError(apptext("invalid_or_duplicate_model_index"))
                 seats = Seats(rider, *passenger)
                 seats.validate()
             except ValueError as error:
-                raise ValueError(f"bones.ini line {line_index + 1}: {error}") from error
+                raise ValueError(apptext("bones_ini_line_0_1", f'{line_index + 1}', f'{error}')) from error
             self.rows[key] = line_index
             self.values[key] = seats
 
@@ -90,7 +91,7 @@ class VehicleBones:
                 new_sections.append(f"{newline}[{race}]{newline}{text}")
         raw = ("".join(lines + new_sections)).encode("latin-1")
         if VehicleBones(raw).values != values:
-            raise ValueError("bones.ini failed round-trip verification.")
+            raise ValueError(apptext("bones_ini_failed_round_trip_verification"))
         return raw
 
 
@@ -106,16 +107,16 @@ def save_vehicle_tables(source, catalog, records, signature, bones_path, bones, 
     raw_mon = catalog.encode(records, signature)
     raw_bones = bones.encode(seats)
     if read_mon(source) != catalog.raw or read_bones(bones_path) != bones.raw:
-        raise ValueError("Vehicle.MON or bones.ini changed on disk. Reload before saving.")
+        raise ValueError(apptext("vehicle_mon_or_bones_ini_changed_on_disk_reload"))
     backups.mkdir(mode=0o700, parents=True, exist_ok=True)
     folder = Path(mkdtemp(prefix=datetime.now().strftime("%Y%m%d-%H%M%S-Vehicle-"), dir=backups))
     replace_file(folder / source.name, catalog.raw, allow_create=True)
     if bones.raw is not None:
         replace_file(folder / bones_path.name, bones.raw, allow_create=True)
     if read_mon(folder / source.name) != catalog.raw or read_bones(folder / bones_path.name) != bones.raw:
-        raise ValueError(f"Could not verify the backup. Backup folder\n{folder}")
+        raise ValueError(apptext("could_not_verify_the_backup_backup_folder_0", f'{folder}'))
     if read_mon(source) != catalog.raw or read_bones(bones_path) != bones.raw:
-        raise ValueError("Vehicle.MON or bones.ini changed on disk. Reload before saving.")
+        raise ValueError(apptext("vehicle_mon_or_bones_ini_changed_on_disk_reload"))
 
     wrote_mon = wrote_bones = False
     try:
@@ -124,7 +125,7 @@ def save_vehicle_tables(source, catalog, records, signature, bones_path, bones, 
             replace_file(source, raw_mon)
         if raw_bones != bones.raw:
             if read_bones(bones_path) != bones.raw:
-                raise ValueError("bones.ini changed on disk during the save.")
+                raise ValueError(apptext("bones_ini_changed_on_disk_during_the_save"))
             wrote_bones = True
             if bones.raw is None:
                 try:
@@ -136,7 +137,7 @@ def save_vehicle_tables(source, catalog, records, signature, bones_path, bones, 
                 replace_file(bones_path, raw_bones)
         saved = MonCatalog.open(source)
         if saved.raw != raw_mon or read_bones(bones_path) != raw_bones:
-            raise ValueError("Could not verify the saved vehicle files.")
+            raise ValueError(apptext("could_not_verify_the_saved_vehicle_files"))
     except Exception as error:
         recovery_errors = []
         for path, wrote, before, after in (

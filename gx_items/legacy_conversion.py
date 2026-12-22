@@ -4,6 +4,7 @@ from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
+from .apptext import apptext
 from . import seed
 from .binary_sdata import binary_schema
 from .cash_catalog import CashCatalog
@@ -22,7 +23,7 @@ CONVERSION_EPISODES = ("4.5", "6.4")
 def read_count(cursor, maximum):
     count = cursor.word()
     if count > maximum:
-        raise ValueError(f"Invalid record count {count} in {cursor.filename}.")
+        raise ValueError(apptext("invalid_record_count_0_in_1", f'{count}', f'{cursor.filename}'))
     return count
 
 
@@ -72,7 +73,7 @@ def convert_skills(cursor, episode, losses, *, npc):
                 body = bytes((rank,)) + body[1:]
                 losses["NPC skills with rank marker 100 normalized to rank 1"] += 1
             if rank > source_ranks:
-                raise ValueError(f"Rank {rank} exceeds the EP{episode} skill layout.")
+                raise ValueError(apptext("rank_0_exceeds_the_ep_1_skill_layout", f'{rank}', f'{episode}'))
             if rank > SKILL_RANKS:
                 losses["skill ranks above 9 removed"] += 1
                 continue
@@ -86,7 +87,7 @@ def convert_skills(cursor, episode, losses, *, npc):
                     losses["ranks with a separate EP6 effect value removed"] += 1
                 body = body[:5] + body[6:97] + body[118:]
             if rank and rank in converted:
-                raise ValueError(f"Duplicate rank {rank} in a skill group.")
+                raise ValueError(apptext("duplicate_rank_0_in_a_skill_group", f'{rank}'))
             if rank:
                 converted[rank] = cursor.data[start:body_at] + body
             elif any(body) or name.rstrip(b"\0") or description.rstrip(b"\0"):
@@ -187,11 +188,11 @@ def convert_quests(cursor, losses, *, split_text=False):
 
 def convert_catalog(name: str, raw: bytes, episode: str):
     if episode not in CONVERSION_EPISODES:
-        raise ValueError("GX conversion supports source episodes 4.5 and 6.4.")
+        raise ValueError(apptext("gx_conversion_supports_source_episodes_4_5_and_6"))
     filename = Path(name).name.casefold()
     parser = TARGET_CATALOGS.get(filename)
     if parser is None:
-        raise ValueError(f"{name} has no GX EP5.4 catalog converter.")
+        raise ValueError(apptext("0_has_no_gx_ep5_4_catalog_converter", f'{name}'))
     plain, _ = seed.decode(raw)
     losses = Counter()
 
@@ -199,7 +200,7 @@ def convert_catalog(name: str, raw: bytes, episode: str):
     try:
         compatible = parser(plain)
         if isinstance(compatible, SkillCatalog) and any(rank > SKILL_RANKS for _, rank in compatible.records):
-            raise ValueError("The input contains ranks outside GX EP5.4.")
+            raise ValueError(apptext("the_input_contains_ranks_outside_gx_ep5_4"))
     except ValueError:
         cursor = Cursor(plain, name)
         if filename in ("skill.sdata", "npcskill.sdata"):
@@ -211,12 +212,12 @@ def convert_catalog(name: str, raw: bytes, episode: str):
         elif episode == "6.4" and filename == "npcquest.sdata":
             output = convert_quests(cursor, losses)
         else:
-            raise ValueError(f"{name} does not match the supported EP{episode} layout.") from None
+            raise ValueError(apptext("0_does_not_match_the_supported_ep_1_layout", f'{name}', f'{episode}')) from None
         if cursor.position != len(plain):
-            raise ValueError(f"{name} has trailing bytes for the EP{episode} layout.")
+            raise ValueError(apptext("0_has_trailing_bytes_for_the_ep_1_layout", f'{name}', f'{episode}'))
         plain = bytes(output)
         if len(plain) > MAX_BYTES:
-            raise ValueError(f"The converted {name} exceeds the GX catalog size limit.")
+            raise ValueError(apptext("the_converted_0_exceeds_the_gx_catalog_size_limit", f'{name}'))
         parser(plain)
     return plain, losses
 
@@ -229,7 +230,7 @@ def inspect_catalog(name, raw):
         catalog = parser(raw)
         if isinstance(catalog, SkillCatalog):
             if any(rank > SKILL_RANKS for _, rank in catalog.records):
-                raise ValueError("Invalid EP5.4 skill rank.")
+                raise ValueError(apptext("invalid_ep5_4_skill_rank"))
             return catalog, "5.4"
         return catalog, None
     except ValueError as native_error:
@@ -248,7 +249,7 @@ def inspect_catalog(name, raw):
                 cursor = Cursor(plain, name)
                 normalized = convert_quests(cursor, Counter(), split_text=True)
                 if cursor.position != len(plain):
-                    raise ValueError("Trailing bytes in EP8 NpcQuest.")
+                    raise ValueError(apptext("trailing_bytes_in_ep8_npcquest"))
                 catalog = parser(bytes(normalized))
             except ValueError:
                 pass
@@ -256,7 +257,7 @@ def inspect_catalog(name, raw):
                 catalog.writable = False
                 catalog.legacy_preview = True
                 return catalog, "8"
-        raise ValueError(f"{name} does not match a supported legacy layout. {native_error}") from native_error
+        raise ValueError(apptext("0_does_not_match_a_supported_legacy_layout_1", f'{name}', f'{native_error}')) from native_error
 
 
 def attach_ep8_quest_translation(catalog, filename, raw):
@@ -266,20 +267,20 @@ def attach_ep8_quest_translation(catalog, filename, raw):
     for group in range(1, 14):
         entries = [(key, npc) for key, npc in catalog.data.npcs.items() if key[0] == group]
         if cursor.word() != len(entries):
-            raise ValueError(f"{filename} does not match the NPC groups.")
+            raise ValueError(apptext("0_does_not_match_the_npc_groups", f'{filename}'))
         for key, npc in entries:
             name, welcome = (decode_game_text(cursor.string()) for _ in range(2))
             gates = tuple(replace(gate, label=decode_game_text(cursor.string())) for gate in npc.gates)
             npcs[key] = replace(npc, name=name, welcome=welcome, gates=gates)
     if cursor.word() != len(catalog.data.quests):
-        raise ValueError(f"{filename} does not match the quest count.")
+        raise ValueError(apptext("0_does_not_match_the_quest_count", f'{filename}'))
     quests = {}
     for key, quest in catalog.data.quests.items():
         name, summary, *texts = (decode_game_text(cursor.string()) for _ in range(12))
         quests[key] = replace(quest, name=name, texts=(summary, *texts[6:], *texts[:3]))
     padding = plain[cursor.position:]
     if len(padding) > 15 or any(padding):
-        raise ValueError(f"Unexpected bytes after the translations in {filename}.")
+        raise ValueError(apptext("unexpected_bytes_after_the_translations_in_0", f'{filename}'))
     catalog.data = replace(catalog.data, npcs=npcs, quests=quests)
 
 
@@ -300,7 +301,7 @@ def inspect_source(source):
                 continue
             episodes[entry.path] = episode
     if candidates and not episodes:
-        raise ValueError("The client catalogs do not match EP4.5, EP5.4 or EP6.4.")
+        raise ValueError(apptext("the_client_catalogs_do_not_match_ep4_5_ep5"))
     known = {episode for episode in episodes.values() if episode is not None}
     variants = known - {"5.4"}
     if "8" in known:

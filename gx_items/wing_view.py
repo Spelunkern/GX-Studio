@@ -27,14 +27,14 @@ class WingVisualEditor(QWidget):
         self.assets = assets
         self.source = assets.resolve(WING_MON)
         if self.source is None:
-            raise ValueError(f"Missing {WING_MON}.")
+            raise ValueError(apptext("missing_0", f'{WING_MON}'))
         self.catalog = MonCatalog.open(self.source)
         if not 0 < offset < len(self.catalog.records):
-            raise ValueError(f"No wing.MON record for wing Model {offset}.")
+            raise ValueError(apptext("no_wing_mon_record_for_wing_model_0", f'{offset}'))
         self.record = self.catalog.records[offset]
         self.choice = mon_model_choice(self.record, "Character/Wing", WING_MON)
         if self.choice is None:
-            raise ValueError(f"wing.MON record {offset} has no model.")
+            raise ValueError(apptext("wing_mon_record_0_has_no_model", f'{offset}'))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         form = QFormLayout()
