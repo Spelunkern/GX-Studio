@@ -1,10 +1,10 @@
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from struct import Struct
 
 from . import seed
 from .fields import FIELDS_BY_NAME, Field
+from .legacy_text import decode_legacy
 
 WORD = Struct("<I")
 BODY_SIZE = 81
@@ -21,33 +21,6 @@ def decode_text(raw: bytes) -> str:
         return text.decode("cp1252", errors="replace")
 
 
-CYRILLIC_LETTERS = rb"\xa8\xb8\xc0-\xff"
-CYRILLIC_RUN = re.compile(rb"[%b]{3}" % CYRILLIC_LETTERS)
-CYRILLIC_ONLY = re.compile(rb"[%b]{2,}" % CYRILLIC_LETTERS)
-NOT_CYRILLIC_TEXT = re.compile(rb"[^\x00-\x7f%b\x84\x85\x91-\x97\xa0\xab\xb9\xbb]" % CYRILLIC_LETTERS)
-
-
-def is_korean(text: bytes) -> bool:
-    """Whether every non-ASCII character is a Hangul syllable in CP949."""
-    try:
-        characters = [character for character in text.decode("cp949") if not character.isascii()]
-    except UnicodeDecodeError:
-        return False
-    return bool(characters) and all("\uac00" <= character <= "\ud7a3" for character in characters)
-
-
-def is_cyrillic(text: bytes) -> bool:
-    """Recognize Windows-1251 words.
-
-    Western languages keep accented letters apart, so three in a row, or a
-    text whose only letters are high bytes, is Cyrillic.
-    """
-    if NOT_CYRILLIC_TEXT.search(text) or is_korean(text):
-        return False
-    letters = re.sub(rb"[^A-Za-z\x80-\xff]", b"", text)
-    return bool(CYRILLIC_RUN.search(text) or CYRILLIC_ONLY.fullmatch(letters))
-
-
 def decode_game_text(raw: bytes) -> str:
     """Decode names and descriptions. Resource names keep decode_text, which
     matches how GX resolves files."""
@@ -55,7 +28,7 @@ def decode_game_text(raw: bytes) -> str:
     try:
         return text.decode("utf-8")
     except UnicodeDecodeError:
-        return text.decode("cp1251") if is_cyrillic(text) else decode_text(text)
+        return decode_legacy(text)
 
 
 @dataclass(frozen=True, slots=True)

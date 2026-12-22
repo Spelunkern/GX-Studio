@@ -4,7 +4,7 @@ from pathlib import Path
 from struct import Struct
 
 from . import seed
-from .catalog import MAX_BYTES, Cursor, WORD, decode_text, is_cyrillic, read_file
+from .catalog import MAX_BYTES, Cursor, WORD, decode_game_text, read_file
 
 U8, U16, U32, I16, I32, FLOAT = (Struct('<' + code) for code in ('B', 'H', 'I', 'h', 'i', 'f'))
 NPC_FIELDS = (("NPCType", U8), ("NPCTypeID", U16), ("Model", I32), ("MoveDistance", I32),
@@ -44,23 +44,8 @@ QUEST_FIELDS = (("EmbeddedID", U16), *QUEST_REQUIREMENTS, *QUEST_TRIGGER, *quest
 QUEST_PAYLOAD = QUEST_FIELDS[1:]
 
 
-def decode_quest_text(raw: bytes) -> str:
-    visible = raw.split(b"\0", 1)[0]
-    try:
-        return visible.decode("utf-8")
-    except UnicodeDecodeError:
-        if is_cyrillic(visible):
-            return visible.decode("cp1251")
-        if any(a >= 128 and b >= 128 for a, b in zip(visible, visible[1:])):
-            try:
-                return visible.decode("cp949")
-            except UnicodeDecodeError:
-                pass
-        return decode_text(visible)
-
-
 def text_bytes(value: str, before: bytes) -> bytes:
-    if value == decode_quest_text(before):
+    if value == decode_game_text(before):
         return before
     data = value.encode("utf-8")
     _, nul, suffix = before.partition(b"\0")
@@ -141,7 +126,7 @@ class NPCQuestCatalog:
 
         def text(key):
             raw = self.strings[key] = cursor.string()
-            return decode_quest_text(raw)
+            return decode_game_text(raw)
 
         def links():
             start = tuple(row for row, in U16.iter_unpack(cursor.take(2 * count(65536))))

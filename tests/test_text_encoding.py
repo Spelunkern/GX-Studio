@@ -1,9 +1,9 @@
 import unittest
 from struct import pack
 
-from gx_items.catalog import Catalog, decode_game_text, decode_text
+from gx_items.catalog import Catalog, decode_game_text
 from gx_items.fields import FIELDS_BY_NAME
-from gx_items.npcquest_data import decode_quest_text, text_bytes
+from gx_items.npcquest_data import text_bytes
 from gx_items.svmap import read_area_text
 
 from tests.test_items import fixture, string
@@ -15,17 +15,22 @@ class TextEncodingTest(unittest.TestCase):
     def test_russian_reads_from_utf8_and_windows_1251(self):
         for text in RUSSIAN:
             for encoding in ("utf-8", "cp1251"):
-                for decode in (decode_game_text, decode_quest_text):
-                    with self.subTest(text=text, encoding=encoding, decode=decode.__name__):
-                        self.assertEqual(decode(text.encode(encoding) + b"\0tail"), text)
+                with self.subTest(text=text, encoding=encoding):
+                    self.assertEqual(decode_game_text(text.encode(encoding) + b"\0tail"), text)
 
-    def test_western_and_korean_text_is_unchanged(self):
-        for text in ("Espada ñ", "Poção de ações", "Größe", "Épée à deux mains", "Año", "É", "naïve", "Lâmina “GX”"):
-            self.assertEqual(decode_game_text(text.encode("cp1252")), text)
-        for text in ("안녕하세요", "검", "퀘스트 완료!", "Lv 3 검사"):
-            raw = text.encode("cp949")
-            self.assertEqual(decode_quest_text(raw), text)
-            self.assertEqual(decode_game_text(raw), decode_text(raw))
+    def test_other_languages_read_from_their_code_page(self):
+        for encoding, texts in {
+            "cp1252": ("Espada ñ", "Poção de ações", "ATENÇÃO", "Größe", "Épée à deux mains", "É", "Lâmina “GX”", "Ääni"),
+            "cp1251": ("Захисний обладунок",),
+            "cp949": ("안녕하세요", "검", "퀘스트 완료!", "Lv 3 검사"),
+            "cp932": ("ドラゴンの剣", "こんにちは"),
+            "cp874": ("ดาบมังกร", "สวัสดีนักรบ"),
+            "cp1253": ("Σπαθί του δράκου",),
+            "cp1254": ("Ejderha Kılıcı", "Güçlü savaşçı", "Işık"),
+        }.items():
+            for text in texts:
+                with self.subTest(text=text, encoding=encoding):
+                    self.assertEqual(decode_game_text(text.encode(encoding)), text)
 
     def test_editing_one_russian_text_keeps_the_other_bytes(self):
         name, description = "Меч дракона".encode("cp1251") + b"\0", "Описание меча".encode("cp1251") + b"\0"

@@ -7,9 +7,9 @@ from pathlib import Path
 from . import seed
 from .binary_sdata import binary_schema
 from .cash_catalog import CashCatalog
-from .catalog import BODY_SIZE, MAX_BYTES, WORD, Catalog, Cursor
+from .catalog import BODY_SIZE, MAX_BYTES, WORD, Catalog, Cursor, decode_game_text
 from .monster_data import BODY as MONSTER_BYTES, MonsterCatalog
-from .npcquest_data import GATE_FIELDS, ITEM_PAIR, NPC_FIELDS, NPCQuestCatalog, QUEST_PAYLOAD, REWARD_FIELDS, decode_quest_text
+from .npcquest_data import GATE_FIELDS, ITEM_PAIR, NPC_FIELDS, NPCQuestCatalog, QUEST_PAYLOAD, REWARD_FIELDS
 from .skill_catalog import NPCSkillCatalog, SKILL_BYTES, SKILL_RANKS, SkillCatalog
 
 TARGET_CATALOGS = {
@@ -268,14 +268,14 @@ def attach_ep8_quest_translation(catalog, filename, raw):
         if cursor.word() != len(entries):
             raise ValueError(f"{filename} does not match the NPC groups.")
         for key, npc in entries:
-            name, welcome = (decode_quest_text(cursor.string()) for _ in range(2))
-            gates = tuple(replace(gate, label=decode_quest_text(cursor.string())) for gate in npc.gates)
+            name, welcome = (decode_game_text(cursor.string()) for _ in range(2))
+            gates = tuple(replace(gate, label=decode_game_text(cursor.string())) for gate in npc.gates)
             npcs[key] = replace(npc, name=name, welcome=welcome, gates=gates)
     if cursor.word() != len(catalog.data.quests):
         raise ValueError(f"{filename} does not match the quest count.")
     quests = {}
     for key, quest in catalog.data.quests.items():
-        name, summary, *texts = (decode_quest_text(cursor.string()) for _ in range(12))
+        name, summary, *texts = (decode_game_text(cursor.string()) for _ in range(12))
         quests[key] = replace(quest, name=name, texts=(summary, *texts[6:], *texts[:3]))
     padding = plain[cursor.position:]
     if len(padding) > 15 or any(padding):
