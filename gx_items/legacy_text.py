@@ -1,8 +1,7 @@
 """Read game text written before UTF-8.
 
 The files do not name their code page, so each text is recognized by how its
-bytes are arranged. GX applies the same rules in internal/textwire/legacy.go;
-keep both in step.
+bytes are arranged. GX itself expects UTF-8; utf8_text.py converts older data.
 """
 import re
 
