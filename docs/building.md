@@ -52,3 +52,21 @@ beginning with `v` builds both packages. After every target passes, the
 workflow attaches the archives and `SHA256SUMS.txt` to a GitHub release. Tags with a suffix such as `-beta.1` publish as pre-releases.
 Manual runs produce workflow artifacts. Update `docs/release-notes.md` and
 the version in `pyproject.toml` before tagging a release.
+
+## Internal macOS packaging
+
+The repository includes an opt-in local packaging path for a Universal 2
+`GX Studio.app`. Public releases are built for Linux and Windows.
+
+On a Mac, use Universal 2 Python 3.12 in a virtual environment. The helper
+combines the architecture-specific NumPy, Pillow and psutil wheels before
+PyInstaller packages the app.
+
+```sh
+python -m pip install delocate==0.13.0
+python tools/macos_universal_wheels.py
+python -m pip install -r tools/release-requirements.txt .
+python tools/package_studio.py
+```
+
+The app bundle is placed in `dist/GX Studio/GX Studio.app`.
