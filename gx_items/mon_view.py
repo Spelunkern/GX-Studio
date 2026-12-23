@@ -347,9 +347,18 @@ class MonEditor(SkillSizedDialog):
         self.height_edit.setToolTip(str(height))
         row.addWidget(self.height_edit)
         row.addSpacing(10)
-        row.addWidget(QLabel("Unkn:"))
-        self.flags = QSpinBox(maximum=255, value=record.flags)
-        row.addWidget(self.flags)
+        self.flags = self.rider_pose = None
+        if is_vehicle_mon(self.window.source):
+            row.addWidget(QLabel("Rider pose:"))
+            self.rider_pose = QComboBox()
+            self.rider_pose.addItem("Seated", 1)
+            self.rider_pose.addItem("Standing", 2)
+            self.rider_pose.setCurrentIndex(1 if record.flags == 2 else 0)
+            row.addWidget(self.rider_pose)
+        else:
+            row.addWidget(QLabel("Unkn:"))
+            self.flags = QSpinBox(maximum=255, value=record.flags)
+            row.addWidget(self.flags)
         row.addStretch()
         add = QPushButton("Add files")
         add.clicked.connect(self.add_part)
@@ -582,7 +591,7 @@ class MonEditor(SkillSizedDialog):
             height = self.height_edit.text().strip()
             height_bytes = self.record.height_bytes if height == self.height_display else self.record.edit_height(height)
             self.result_record = replace(
-                self.record, name=text_bytes(self.name.text(), self.record.name), flags=self.flags.value(),
+                self.record, name=text_bytes(self.name.text(), self.record.name), flags=self.rider_pose.currentData() if self.rider_pose else self.flags.value(),
                 height_bytes=height_bytes, parts=tuple(self.parts),
                 animations=self.read_slots(self.animation_fields, self.record.animations),
                 waves=self.read_slots(self.wave_fields, self.record.waves),

@@ -243,6 +243,9 @@ backup. Restart GX World to load the changes.
   references, sounds, height and effect bindings. **Bone Effects…** edits
   emitter-to-bone assignments. Preview configured action effects from the
   control under the model.
+- **Vehicle.MON** records have a **Rider pose** of *Seated* (1) or *Standing*
+  (2), stored in the byte after the record name. Accepting the editor writes 1
+  for any value other than 2.
 - **Vehicle.MON** also loads the sibling `bones.ini` for its race. Open a
   model to see the male rider and optional female passenger in the mount's
   idle pose. Use the zoom menu or scroll over the preview. At magnifications
